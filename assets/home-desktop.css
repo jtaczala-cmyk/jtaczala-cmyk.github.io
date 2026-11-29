@@ -2,7 +2,7 @@
    Below 960px nothing changes (mobile/tablet stay as they are). */
 @media (min-width:960px){
   body .wrap,body .xm .wrap{max-width:1180px}
-  body .s60b .wrap{max-width:880px}
+  body .s60b .wrap{max-width:860px}
   body .xm-art{min-height:440px}
   /* Kod dnia: full-width horizontal strip instead of a narrow box */
   body .kd .wrap{max-width:1180px}
@@ -22,13 +22,11 @@
 }
 @media (min-width:1280px){
   body .wrap,body .xm .wrap,body .kd .wrap{max-width:1240px}
-  body .s60b .wrap{max-width:940px}
   body .xm-art{min-height:470px}
 }
 @media (min-width:1600px){body .cards{grid-template-columns:repeat(4,minmax(0,1fr))}body .cards .play{gap:6px}body .cards .play a{padding:0 11px}body .cards .play a.o{padding:0 9px}}
 @media (min-width:1600px){
   body .wrap,body .xm .wrap,body .kd .wrap{max-width:1440px}
-  body .s60b .wrap{max-width:1000px}
   body .xm-art{min-height:520px}
 }
 @media (min-width:2200px){
