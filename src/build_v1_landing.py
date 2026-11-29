@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# LEGACY (pre-2026-10-11 landing). Superseded by src/build.py (home redesign). Kept for reference/rollback; do NOT run – it would overwrite the new home pages.
+# LEGACY (pre-2026-10-11 landing). Superseded by src/build.py (home redesign). Kept for reference/rollback; do NOT run – it would overwrite the new home pages. Its template still names assets/logo.svg and assets/hero-*.webp, which were removed on 2026-11-29.
 """Builds the Stop60 landing pages (NO at /, EN at /en/, PL at /pl/).
 Edit BASE when moving to the stop60.no domain, then re-run: python3 src/build.py"""
 import json, html, os
