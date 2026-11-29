@@ -217,20 +217,6 @@ GAMES = [
             "en": "Drive a truck across a night-time truck park, squash black bugs with red eyes and dodge their venom. 60 seconds a round.",
             "pl": "Jedź ciężarówką po nocnym parkingu, rozgniataj czarne robaki o czerwonych oczach i unikaj jadu. 60 sekund na rundę."},
       modes={"no": "Én spiller · runder på 60 s", "en": "Single player · 60-second rounds", "pl": "Jeden gracz · rundy po 60 s"}),
- dict(id="angielski", hidden=True, cats=["learning"], langs=["pl"], aux="en",  # hidden 2026-10-11 (owner request): no card, not in sitemap; app still works at its URL
-      url={l: "/angielski-elektryk/" for l in LANGS},
-      og={l: "/angielski-elektryk/icons/icon-512.png" for l in LANGS},
-      versions=[("pl", "Angielski elektryk", "/angielski-elektryk/")],
-      img={l: "tutor" for l in LANGS},
-      name={l: "Angielski elektryk" for l in LANGS},
-      sub={"no": "Engelsk samtaleøving for elektrikere", "en": "English conversation practice for electricians", "pl": "Rozmowa po angielsku dla elektryka"},
-      desc={"no": "Øv på britisk engelsk fra byggeplassen: samtaler, gloser og repetisjon på nivå A2–C1. Grensesnittet er på polsk.",
-            "en": "Practise British English from the building site: conversations, vocabulary and reviews at levels A2–C1. The interface is in Polish.",
-            "pl": "Ćwicz brytyjski angielski z budowy: rozmowy, słówka i powtórki na poziomach A2–C1."},
-      warn={"no": "AI-samtalen bruker din egen API-nøkkel (betales hos leverandøren).",
-            "en": "AI conversation uses your own API key (paid to the provider).",
-            "pl": "Rozmowa z AI wymaga własnego klucza API (płatnego u dostawcy)."},
-      modes={"no": "Læringsapp", "en": "Learning app", "pl": "Aplikacja do nauki"}),
 ]
 # hidden=True keeps a game's entry here (easy to restore: delete the flag) but leaves it off the home pages, 404 and sitemap
 GAMES_ALL = GAMES
