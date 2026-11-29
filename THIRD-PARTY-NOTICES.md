@@ -6,7 +6,7 @@ Page code, texts and the Stop60 logo are © 2026 Stop60, all rights reserved (se
 |---|---|---|
 | GoatCounter `count.js` (self-hosted, unmodified, file `count.js`) | ISC | © Martin Tournoij |
 | IBM Plex Sans (`fonts/ibm-plex-sans-latin*.woff2`, unmodified) | SIL Open Font License 1.1 | © 2017 IBM Corp., Reserved Font Name "Plex" |
-| Oswald (`fonts/oswald-latin*.woff2`, unmodified; logo letters in `assets/logo.svg` are outlines of Oswald Bold) | SIL Open Font License 1.1 | © 2016 The Oswald Project Authors |
+| Oswald (`fonts/oswald-latin*.woff2`, unmodified; logo letters in `assets/logo-round.svg` are outlines of Oswald Bold) | SIL Open Font License 1.1 | © 2016 The Oswald Project Authors |
 
 Licence texts: `fonts/OFL-IBMPlexSans.txt`, `fonts/OFL-Oswald.txt`. No requests to Google Fonts are made.
 
