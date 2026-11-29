@@ -4,11 +4,10 @@ Palettes taken from the live games' CSS:
  STRØM  : electric teal #2dd4bf, concrete #1c1917, safety yellow #f5c542, rose #e11d48, cream #f5f1e8
  Robaki : ink #1c1518, wine #351b20, venom #8cff3a, eye red #ff1a1a, gold #ffc94a, pink #ed354b
  Logikk : bg #12110f, teal #2dd4bf, teal2 #99f6e4, red #e11d2a, ink #f5f1e8
- Angielski elektryk: navy #07111c/#0c1a2b/#0c2340, spark #5ad4ff, gold #f0d48a, red #c8102e, ink #e7eef6
 © 2026 Stop60"""
 import math, random
 
-ACCENT = {"aximore": "#E8B33C", "stjernestorm": "#f59e0b", "aspheris": "#c084fc", "lavakule": "#fb923c", "redning": "#2dd4bf", "ufobang": "#4ade80", "hefau": "#f2c14e", "strom": "#f5c542", "robaki": "#8cff3a", "logikk": "#2dd4bf", "angielski": "#5ad4ff"}
+ACCENT = {"aximore": "#E8B33C", "stjernestorm": "#f59e0b", "aspheris": "#c084fc", "lavakule": "#fb923c", "redning": "#2dd4bf", "ufobang": "#4ade80", "hefau": "#f2c14e", "strom": "#f5c542", "robaki": "#8cff3a", "logikk": "#2dd4bf"}
 
 def f(v): return f"{v:.1f}".rstrip("0").rstrip(".")
 
@@ -102,7 +101,6 @@ def defs_svg(): return '<svg width="0" height="0" style="position:absolute" aria
 # STRØM/POWER/PRĄD: the player "człowieczek" (drawn in-game with Phaser graphics: yellow helmet, orange vest with the game name),
 #   redrawn here as a clean vector from the game's look
 # Sneaky Bugs: the game's own bug.png and truck.png sprites -> assets/games/robaki-*.webp
-# Angielski elektryk: the app's own icon (icons/icon-512.png) -> assets/games/angielski-icon.webp (no character in the app)
 
 def img(rel, name, x, y, w, h, extra=""):
     return f'<image href="{rel}assets/games/{name}" x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" preserveAspectRatio="xMidYMid meet"{extra}/>'
@@ -213,15 +211,6 @@ def card_robaki(uid, rel, label):
     return (css + '<g class="rbA">' + sky + road + beam + truck + bugs
             + '<g class="rbSq">' + bg(530, 318, 2.3, -90, cls="") + '</g>' + splat + '</g>')
 
-
-def card_angielski(uid, rel, label):
-    return ('<rect width="800" height="420" fill="#07111c"/>'
-            f'<linearGradient id="ag{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c2340"/><stop offset="1" stop-color="#07111c"/></linearGradient><rect width="800" height="420" fill="url(#ag{uid})"/>'
-            + img(rel, "angielski-icon.webp", 520, 70, 280, 280, ' opacity=".95"') +
-            '<g font-family="IBM Plex Sans,sans-serif" font-weight="600" font-size="30">'
-            '<rect x="40" y="70" width="400" height="62" rx="26" fill="#f7f3ea"/><text x="66" y="111" fill="#122033">Where’s the fuse board?</text>'
-            '<rect x="150" y="170" width="250" height="62" rx="26" fill="#5ad4ff"/><text x="178" y="211" fill="#07111c">Cheers, mate!</text>'
-            '<rect x="50" y="270" width="290" height="62" rx="26" fill="#f7f3ea"/><text x="78" y="311" fill="#122033">Isolate it first.</text></g>')
 
 def card_ufobang(uid, rel, label):
     """Ufobang: friendly animated card (inline SVG + CSS, no image request). Laser cannon over the glowing Earth,
@@ -372,7 +361,7 @@ def card_lavakule(uid, rel, label):
             '<circle cx="640" cy="120" r="70" fill="url(#lkGl)" opacity=".6"/>' + lava + track + coins + emb + marble + '</g>')
     return body
 
-CARDS = {"lavakule": card_lavakule, "redning": card_redning, "ufobang": card_ufobang, "hefau": card_hefau, "strom": card_strom, "robaki": card_robaki, "logikk": lambda uid, rel, label: card_logikk(uid), "angielski": card_angielski}
+CARDS = {"lavakule": card_lavakule, "redning": card_redning, "ufobang": card_ufobang, "hefau": card_hefau, "strom": card_strom, "robaki": card_robaki, "logikk": lambda uid, rel, label: card_logikk(uid)}
 
 def card_svg(gid, rel="", label="STRØM"):
     return svg("0 0 800 420", CARDS[gid](gid, rel, label), "art")
