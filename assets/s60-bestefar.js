@@ -129,7 +129,8 @@
 
   function thermos(c, x, y, k){ // bottom-centre at x,y
     c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
-    rr(c, -7, -34, 14, 34, 5, "#2F6B4B"); rr(c, -7, -34, 4, 34, 3, "#4C8C68"); rr(c, -4.5, -24, 9, 8, 2, "#E8E4D8"); rr(c, -7, -6, 14, 3, 1, "#24553B");
+    if (O.game === "mormors-hage"){ rr(c, -7, -34, 14, 34, 5, "#D3263A"); rr(c, -7, -34, 4, 34, 3, "#F04A5C"); rr(c, -7, -22, 14, 6, 1, "#F4EFE4"); rr(c, -7, -6, 14, 3, 1, "#9E1A2B"); } // red coffee thermos (no bottle look)
+    else { rr(c, -7, -34, 14, 34, 5, "#2F6B4B"); rr(c, -7, -34, 4, 34, 3, "#4C8C68"); rr(c, -4.5, -24, 9, 8, 2, "#E8E4D8"); rr(c, -7, -6, 14, 3, 1, "#24553B"); }
     rr(c, -8, -42, 16, 9, 3, "#B9BFC6"); rr(c, -8, -42, 16, 3, 2, "#D8DDE2");
     c.restore();
   }
@@ -208,7 +209,7 @@
     ell(c, -7, -40.5, 9.5, 4.6, GREY, -.22 + mw); ell(c, 7, -40.5, 9.5, 4.6, GREY, .22 - mw); ell(c, -13, -38.5, 4, 3, GREY, -.6); ell(c, 13, -38.5, 4, 3, GREY, .6);
     ln(c, [-3, -42, 0, -40.5, 3, -42], GREY2, 1);
     // unlit pipe (no smoke)
-    if (pose !== "cookie" && pose !== "sip" && pose !== "cheer" && pose !== "wave" && !HX.oMouth && !(pose === "drop" && HX.p < .25)){
+    if (O.game !== "mormors-hage" && pose !== "cookie" && pose !== "sip" && pose !== "cheer" && pose !== "wave" && !HX.oMouth && !(pose === "drop" && HX.p < .25)){
       var dr = doze ? 4 : 0;
       ln(c, [5, -37, 13, -35 + dr*.5, 18, -36 + dr], "#3A2418", 2.4);
       rr(c, 15, -45 + dr, 8, 10, 3, "#6B3E22"); ell(c, 19, -45 + dr, 4, 1.6, "#2A1810");
