@@ -316,7 +316,7 @@ def page(L):
 <h2>{e(t["ph"])}</h2>
 <p>{e(t["priv"])}</p>
 <p><a href="{PRIV[L]}">{e(t["privlink"])}</a></p>
-<div class="row"><span>© 2026 Stop60</span><span>{e(t["contactline"])} {em("kontakt", t)}</span><span>Created with Grok</span></div>
+<div class="row"><span>© 2026 Stop60</span><span>{e(t["contactline"])} {em("kontakt", t)}</span></div>
 </div></footer>
 </body>
 </html>
