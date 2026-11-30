@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Free Christmas browser game: steer Santa's sleigh with Rudolph in front, drop presents down the chimneys and watch the wind.">
+<meta name="theme-color" content="#0B1640">
+<title>Santa's Gift Run – drop presents down the chimneys | Stop60</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/julegaver/game.css?v=1">
+</head>
+<body>
+<canvas id="c" aria-label="Santa's Gift Run"></canvas>
+<div id="hud" hidden><div class="v"><small>Score</small><span id="scoreV">0</span></div><div class="v"><small>Gifts</small><span id="giftV">30</span></div><div class="v"><small>Hearts</small><span id="heartV">❤️❤️❤️</span></div><div class="v"><small>Streak</small><span id="multV">×1</span></div></div>
+<div class="tb"><button id="pauseBtn" type="button" aria-label="Paused" hidden>⏸</button><button id="muteBtn" type="button" aria-label="Sound on/off">🔊</button></div>
+<div class="ov" id="menu"><div class="card">
+  <p class="brand"><img src="/assets/logo-round.svg" alt="" width="30" height="30">STOP60</p>
+  <canvas class="hero" id="hero" width="440" height="240" aria-hidden="true"></canvas>
+  <h1 class="logo">Santa's Gift Run</h1>
+  <p class="tag">Play Santa and do a good deed – deliver the presents!</p>
+  <ul class="how"><li><b>Tap</b>, click or <b>Space</b> = drop a present.</li><li>Presents keep flying forward – drop <b>early</b> and watch the <b>wind</b>.</li><li>🏠 Dark houses: <b>nobody home</b> – don't drop there!</li><li>👵👴 Grandparents' chimney ×3 · 🐍 Hefau's golden chimney = big bonus.</li><li>🐞 Sneaky Bugs try to steal presents – Gloppo happily catches one.</li></ul>
+  <button class="btn" id="playBtn" type="button">START</button>
+  <p class="best">🏆 Best: <span id="bestM">0</span></p>
+  <nav class="langs" aria-label="Language"><a href="/julegaver/" hreflang="nb">Norsk</a><a href="/julegaver/pl/" hreflang="pl">Polski</a><a href="/julegaver/en/" hreflang="en" class="cur" aria-current="page">English</a></nav>
+  <p class="love">Made with passion</p>
+  <p class="seo-lead">Santa's Gift Run is a free Christmas game with no ads for phone and computer. Magic rides in the sleigh, Rudolph lights the way and Grandpa and Grandma wave from the window.</p>
+  <p class="small">© 2026 Stop60 · <a href="/julegaver/en/privacy/">Privacy</a> · <a href="/en/">stop60.no</a></p>
+</div></div>
+<div class="ov" id="pauseOv" hidden><div class="card"><h2 class="logo">Paused</h2><button class="btn" id="resumeBtn" type="button">▶ Resume</button><p class="love">Made with passion</p></div></div>
+<div class="ov" id="over" hidden><div class="card">
+  <canvas class="hero" id="hero2" width="440" height="240" aria-hidden="true"></canvas>
+  <h2 class="logo" id="overTitle">Thanks for your help, Santa!</h2>
+  <p class="tag" id="overSub"></p>
+  <div class="big" id="finalV">0<small>points</small></div>
+  <div class="rec" id="recB" hidden>🎉 New best!</div>
+  <div class="stats"><span>🎁 Delivered<b id="delV">0</b></span><span>🔥 Best streak<b id="strV">0</b></span><span>🏆 Best<b id="bestO">0</b></span></div>
+  <div class="row"><button class="btn" id="againBtn" type="button">↻ Play again</button></div>
+  <div class="shareBox"><div class="qr"><span id="qr"></span>Scan &amp; play</div><div class="row"><button class="btn alt" id="scoreShare" type="button">📣 Share score</button><button class="btn alt" id="shareBtn" type="button">🔗 Copy link</button></div></div>
+  <div id="scoreLinks" hidden></div>
+  <div class="copied" id="copied" data-ok="Link copied!" aria-live="polite"></div>
+  <a class="more" href="/en/">More free games at stop60.no</a>
+  <nav class="langs" aria-label="Language"><a href="/julegaver/" hreflang="nb">Norsk</a><a href="/julegaver/pl/" hreflang="pl">Polski</a><a href="/julegaver/en/" hreflang="en" class="cur" aria-current="page">English</a></nav>
+  <p class="love">Made with passion</p>
+  <p class="small">© 2026 Stop60 · <a href="/julegaver/en/privacy/">Privacy</a> · <a href="/en/">stop60.no</a></p>
+</div></div>
+<script src="/assets/vendor/qrcode/qrcode.min.js"></script>
+<script src="/assets/s60-social.js"></script>
+<script src="/assets/score-share.js"></script>
+<script src="/assets/s60-bestefar.js"></script>
+<script src="/julegaver/game.js?v=1"></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+<script src="/assets/s60-back.js?v=3" data-game="julegaver" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
+</body>
+</html>

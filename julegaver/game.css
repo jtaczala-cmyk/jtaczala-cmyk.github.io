@@ -1,0 +1,56 @@
+@import url("/fonts/fonts.css");
+:root{--gold:#FFD34D;--red:#E8283A;--green:#1FBF6A;--ink:#0E1838;--ice:#CFEFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0B1640;color:#fff;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:calc(58px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 50% 15%,rgba(120,200,255,.10),rgba(6,10,36,.55) 70%);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov[hidden]{display:none}
+.card{width:100%;max-width:430px;margin:auto 0;text-align:center;padding:18px 18px 16px;border-radius:28px;background:linear-gradient(165deg,rgba(26,44,110,.94),rgba(10,18,54,.96));border:3px solid rgba(255,211,77,.9);box-shadow:0 0 0 6px rgba(232,40,58,.28),0 18px 50px rgba(0,0,20,.6),inset 0 2px 0 rgba(255,255,255,.18);overflow-wrap:anywhere}
+.brand{display:flex;align-items:center;justify-content:center;gap:7px;font:700 .82rem/1 Oswald,sans-serif;letter-spacing:.22em;color:#FF6B6B;margin:0 0 4px}
+.brand img{width:30px;height:30px}
+.hero{width:220px;max-width:100%;height:120px;margin:0 auto;display:block}
+.logo{margin:4px 0 2px;font-family:Oswald,"IBM Plex Sans",sans-serif;font-weight:700;font-size:clamp(2rem,10vw,3rem);line-height:1.05;letter-spacing:.01em;background:linear-gradient(180deg,#FFFBE0 0%,#FFD34D 45%,#FF8A3D 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #8A1020) drop-shadow(0 0 14px rgba(255,200,80,.55));overflow-wrap:anywhere;hyphens:auto}
+h2.logo{font-size:clamp(1.6rem,8vw,2.3rem)}
+.tag{margin:6px auto 10px;max-width:24rem;font:600 1.04rem/1.35 "IBM Plex Sans",sans-serif;color:#FFE6EA}
+.how{list-style:none;margin:8px 0 12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08);font-size:.9rem;line-height:1.45;text-align:left}
+.how li{margin:2px 0}
+.how b{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;max-width:100%;padding:0 30px;border:0;border-radius:999px;font:700 1.35rem/1 Oswald,"IBM Plex Sans",sans-serif;letter-spacing:.06em;color:#3B0A00;cursor:pointer;background:linear-gradient(180deg,#FFE36B,#FFB21E 55%,#FF8A1E);box-shadow:0 5px 0 #A8320E,0 0 22px rgba(255,190,60,.7);animation:pulse 1.6s ease-in-out infinite}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #A8320E}
+.btn.alt{min-height:46px;font-size:1rem;letter-spacing:.02em;padding:0 18px;color:#fff;background:linear-gradient(180deg,#3BD98A,#14A060);box-shadow:0 4px 0 #0B6A3E,0 0 16px rgba(40,220,140,.45);animation:none;white-space:normal;text-align:center;line-height:1.15}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@media (prefers-reduced-motion:reduce){.btn{animation:none}}
+.best{margin:12px 0 4px;font-weight:700;color:#FFE9A8}
+.love{margin:12px 0 0;font-style:italic;font-weight:600;color:#FFB8C4;font-size:.95rem}
+.langs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.langs a{padding:7px 12px;min-height:36px;border-radius:999px;font-weight:700;font-size:.9rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.1);border:2px solid transparent}
+.langs a.cur{border-color:var(--gold);background:rgba(255,211,77,.22)}
+.big{font:700 3.4rem/1 Oswald,sans-serif;color:var(--gold);text-shadow:0 3px 0 #8A1020,0 0 18px rgba(255,200,60,.65);margin:4px 0}
+.big small{display:block;font:700 .75rem/1.4 "IBM Plex Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#CFE3FF;text-shadow:none}
+.rec{display:inline-block;margin:4px 0;padding:4px 12px;border-radius:999px;background:linear-gradient(90deg,#E8283A,#FFB21E);font-weight:800;color:#fff;animation:pulse 1s infinite}
+.rec[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.stats span{background:rgba(255,255,255,.08);border-radius:14px;padding:6px 4px;font-size:.78rem;line-height:1.25;color:#CFE3FF}
+.stats b{display:block;font:700 1.25rem/1.2 Oswald,sans-serif;color:#fff}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.shareBox{display:flex;gap:12px;align-items:center;justify-content:center;margin:12px auto 0;max-width:360px}
+.qr{flex:none;width:92px;font:700 .68rem/1.2 "IBM Plex Sans",sans-serif;color:#E6F0FF}
+.qr span{display:block;background:#fff;border-radius:10px;padding:4px;margin-bottom:4px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.qr svg{display:block;width:100%;height:auto}
+.shareBox .row{flex:1;min-width:0;flex-direction:column;margin:0}
+.shareBox .btn.alt{width:100%}
+.more{display:inline-block;margin:12px 0 0;padding:8px 14px;border-radius:999px;background:rgba(255,211,77,.16);border:1.5px solid rgba(255,211,77,.6);color:#FFE9A8;font-weight:700;text-decoration:none}
+#hud{position:fixed;top:calc(6px + env(safe-area-inset-top));left:56px;right:104px;z-index:10;pointer-events:none;display:flex;justify-content:center;gap:12px;flex-wrap:nowrap}
+#hud[hidden]{display:none}
+#hud .v{min-width:0;text-align:center;font:700 1.45rem/1 Oswald,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,30,.6),0 0 10px rgba(120,190,255,.7);white-space:nowrap}
+#hud .v small{display:block;font:700 .66rem/1.35 "IBM Plex Sans",sans-serif;color:#DDEBFF;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+.tb{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:12;display:flex;gap:6px}
+.tb button{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(10,18,54,.65);color:#fff;font-size:1.1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tb button[hidden]{display:none}
+.seo-lead{margin:10px 0 0;font-size:.84rem;line-height:1.5;color:#DDE8FF;opacity:.9}
+.small{margin:8px 0 0;font-size:.8rem;color:#C8D6F2}
+.small a{color:#FFE9A8;display:inline-block;padding:6px 2px}
+#scoreLinks{margin-top:8px}
+#heartV{font-size:1.05rem;letter-spacing:-.08em}
+@media (max-width:430px){#hud{gap:7px;left:52px;right:100px}#hud .v{font-size:1.25rem}#hud .v small{font-size:.6rem;letter-spacing:0}}
+@media (max-height:640px){.hero{height:90px}.how{font-size:.84rem}.seo-lead{display:none}}
