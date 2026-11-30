@@ -224,17 +224,17 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
     <div id="sxMenu"></div>
     <nav class="langs flags mflags"><button data-l="no" aria-label="Norsk">🇳🇴</button><button data-l="pl" aria-label="Polski">🇵🇱</button><button data-l="en" aria-label="English">🇬🇧</button></nav>
     <p class="love" id="loveP" data-t="love">Zrobione z pasją</p>
-    <p class="small"><span data-t="local">Postęp zapisuje się tylko na tym urządzeniu</span> · <a href="/">stop60.no</a></p>
+    <p class="small"><span data-t="local">Postęp zapisuje się tylko na tym urządzeniu</span> · <a href="/pl/" data-home>stop60.no</a></p>
   </div>
 </section>
 
 <section id="worlds" class="screen dim">
-  <div class="bar"><button class="ib back" data-to="menu" aria-label="Back"><span class="ico" data-i="back"></span></button><h2 data-t="worlds"></h2><span class="prog"><span class="ico" data-i="star"></span><b id="wStars">0</b></span></div>
+  <div class="bar"><button class="ib back" data-to="menu" aria-label="Wróć"><span class="ico" data-i="back"></span></button><h2 data-t="worlds"></h2><span class="prog"><span class="ico" data-i="star"></span><b id="wStars">0</b></span></div>
   <div id="wlist"></div>
 </section>
 
 <section id="levels" class="screen dim">
-  <div class="bar"><button class="ib back" id="levelsBack" data-to="worlds" aria-label="Back"><span class="ico" data-i="back"></span></button><h2 id="lTitle"></h2><span class="prog"><span class="ico" data-i="star"></span><b id="lStars">0</b></span></div>
+  <div class="bar"><button class="ib back" id="levelsBack" data-to="worlds" aria-label="Wróć"><span class="ico" data-i="back"></span></button><h2 id="lTitle"></h2><span class="prog"><span class="ico" data-i="star"></span><b id="lStars">0</b></span></div>
   <div id="lhead"><div class="pb"><i id="lBar"></i></div></div>
   <div id="grid"></div>
 </section>
@@ -301,7 +301,7 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
     <div id="sxEnd"></div>
     <div class="stop">STOP</div>
     <p class="love" id="endLove" data-t="love">Zrobione z pasją</p>
-    <p class="small"><a href="/">stop60.no</a></p>
+    <p class="small"><a href="/pl/" data-home>stop60.no</a></p>
   </div>
 </section>
 <div id="jinfo"><div class="js"><i>★</i><i>★</i><i>★</i></div><small id="jMoves"></small></div>
@@ -1074,5 +1074,6 @@ $("sxMenu").hidden = true; $("sxMenu").appendChild(SX.block()); $("sxWd").append
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="aximore" data-pos="tl" data-dx="50" data-compact="1" data-end="in:#pause .panel|before:#doneLinks|before:#wdLinks|before:#endLinks" defer></script>
 <script src="/assets/s60-cameo.js?v=2" data-game="aximore" data-block=".screen.on,#intro" data-ls="aximore.v1:mute" data-top="60" defer></script>
+<script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 </body>
 </html>
