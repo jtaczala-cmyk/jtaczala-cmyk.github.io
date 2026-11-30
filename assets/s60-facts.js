@@ -81,7 +81,7 @@
     window.__s60fApi = { paused: function(){ return paused; }, x: function(){ return xpos; }, w: function(){ return w; }, k: function(){ return k; }, count: F.length, next: fill };
   }
   function load(){
-    var src = (CS && CS.dataset.src) || ("/assets/facts/s60-facts-" + L + ".json?v=1");
+    var src = (CS && CS.dataset.src) || ("/assets/facts/s60-facts-" + L + ".json?v=2");
     fetch(src, { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) start(j); }).catch(function(){});
   }
   if (d.readyState === "complete") load(); else window.addEventListener("load", load);

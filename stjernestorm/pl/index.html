@@ -118,7 +118,7 @@ button.big{background:linear-gradient(180deg,#FFD978,#E8B33C 55%,#C98A1E);box-sh
   <div id="sxMenu"></div>
   <div class="row"><button class="sndB"></button><button class="vibB"></button></div>
   <p class="love" data-t="love">Stworzone z pasji</p>
-  <p class="small"><span data-t="local">Postęp zapisuje się tylko na tym urządzeniu</span> · <a href="/">stop60.no</a></p>
+  <p class="small"><span data-t="local">Postęp zapisuje się tylko na tym urządzeniu</span> · <a href="/pl/" data-home>stop60.no</a></p>
 </section>
 
 <section id="shop" class="card" hidden>
@@ -149,7 +149,7 @@ button.big{background:linear-gradient(180deg,#FFD978,#E8B33C 55%,#C98A1E);box-sh
   <div id="scoreLinks"></div>
   <div id="sxOver"></div>
   <p class="love" id="overLove" data-t="love">Stworzone z pasji</p>
-  <p class="small"><a href="/">stop60.no</a></p>
+  <p class="small"><a href="/pl/" data-home>stop60.no</a></p>
 </section>
 <div id="toast"></div>
 
@@ -919,5 +919,6 @@ if (DEBUG && QS.get("start") === "1") newRun();
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="stjernestorm" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=2" data-game="stjernestorm" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
+<script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 </body>
 </html>

@@ -135,7 +135,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
     <p data-t="local">Rekorden lagres bare på denne enheten.</p>
     <div id="sxMenu"></div>
   </details>
-  <p class="foot"><span class="love" data-t="love">Laget med lidenskap</span> · <a href="/pepperkaketarn/personvern/" data-t="privacy">Personvern</a> · <a href="/">stop60.no</a></p>
+  <p class="foot"><span class="love" data-t="love">Laget med lidenskap</span> · <a href="/pepperkaketarn/personvern/" data-t="privacy">Personvern</a> · <a href="/" data-home>stop60.no</a></p>
 </section>
 
 <section id="pause" class="card" hidden>
@@ -163,7 +163,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
   <p id="oCd" class="cd" hidden></p>
   <p id="oGran" class="gran"></p>
   <p id="oKody" class="small" hidden></p><div id="sxOver"></div><div id="sxOverD" hidden></div>
-  <p class="foot"><span class="love" id="overLove" data-t="love">Laget med lidenskap</span> · <a href="/pepperkaketarn/personvern/" data-t="privacy">Personvern</a> · <a href="/">stop60.no</a></p>
+  <p class="foot"><span class="love" id="overLove" data-t="love">Laget med lidenskap</span> · <a href="/pepperkaketarn/personvern/" data-t="privacy">Personvern</a> · <a href="/" data-home>stop60.no</a></p>
 </section>
 <div id="toast"></div>
 
@@ -823,5 +823,6 @@ window.__pk = {
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="pepperkaketarn" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#overRow|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=2" data-game="pepperkaketarn" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
+<script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 </body>
 </html>
