@@ -10,5 +10,5 @@ Page code, texts and the Stop60 logo are © 2026 Stop60, all rights reserved (se
 
 Licence texts: `fonts/OFL-IBMPlexSans.txt`, `fonts/OFL-Oswald.txt`. No requests to Google Fonts are made.
 
-Images: hero and share images reuse the game title art, created with Grok (xAI) – "Created with Grok".
-- Gameplay clips, posters and stills in `media/` are recordings of the author's own games (© Stop60); game graphics created with Grok.
+Images: hero and share images reuse the game title art (© 2026 Stop60).
+- Gameplay clips, posters and stills in `media/` are recordings of the author's own games (© Stop60).
