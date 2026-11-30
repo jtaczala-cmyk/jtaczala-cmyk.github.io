@@ -51,6 +51,7 @@ h2.logo{font-size:clamp(1.6rem,8vw,2.3rem)}
 .small{margin:8px 0 0;font-size:.8rem;color:#C8D6F2}
 .small a{color:#FFE9A8;display:inline-block;padding:6px 2px}
 #scoreLinks{margin-top:8px}
-#heartV{font-size:1.05rem;letter-spacing:-.08em}
+#heartV{display:inline-block;font-size:1.05rem;line-height:1.35;letter-spacing:-.08em;margin-top:1px}
 @media (max-width:430px){#hud{gap:7px;left:52px;right:100px}#hud .v{font-size:1.25rem}#hud .v small{font-size:.6rem;letter-spacing:0}}
+@media (max-width:374px){#hud{gap:5px}#hud .v{font-size:1.1rem}#heartV{font-size:.92rem}}
 @media (max-height:640px){.hero{height:90px}.how{font-size:.84rem}.seo-lead{display:none}}

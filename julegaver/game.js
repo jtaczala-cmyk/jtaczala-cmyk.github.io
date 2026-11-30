@@ -125,11 +125,9 @@ var IMG = {};
 ["gloppo", "bug", "hefau"].forEach(function(n){ var im = new Image(); im.src = "/julegaver/img/" + n + ".webp?v=1"; IMG[n] = im; });
 function ready(im){ return im && im.complete && im.naturalWidth > 0; }
 
-/* ---------- Magic (Cat Leap standard): brown tabby, green eyes, soft smile, polka-dot bow tie ---------- */
-function osloDay(){ try { return +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Oslo", day: "numeric"}).format(new Date()); } catch(e){ return new Date().getDate(); } }
-var BOWQ = (function(){ try { return new URLSearchParams(location.search).get("bow"); } catch(e){ return null; } })();
-var BOWK = BOWQ === "black" || BOWQ === "red" ? BOWQ : (osloDay() % 2 === 0 ? "black" : "red");
-var BOWC = BOWK === "black" ? ["#1C1A22", "#3A3542", "#0A090D"] : ["#D3263A", "#F04A5C", "#7E1020"];
+/* ---------- Magic (Cat Leap standard 29.11): orange tabby, white muzzle and chest, fully green eyes,
+   black bow tie with white polka dots (always black in this game), soft smile; Santa hat until 26.12 ---------- */
+var BOWC = ["#1C1A22", "#3A3542", "#0A090D"];
 function drawBow(c, x, y, k){
   c.save(); c.translate(x, y); c.scale(k, k);
   var col = BOWC[0], hi = BOWC[1], ink = BOWC[2];
@@ -147,9 +145,10 @@ function drawBow(c, x, y, k){
   circ(c, -.3, -.4, .55, "#FFFFFF");
   c.restore();
 }
-var FUR = "#A8703C", DARK = "#5E3618", LIGHT = "#E6C394";
+var FUR = "#F28C28", DARK = "#B4520E", LIGHT = "#FFFFFF";
 function drawCatHead(c, expr, look){
   look = look || 0;
+  ell(c, 0, 12, 8.5, 6, FUR); ell(c, 0, 12.6, 6, 5, "#FFFFFF");
   c.fillStyle = FUR;
   c.beginPath(); c.moveTo(-11, -4); c.lineTo(-9, -17); c.lineTo(-2, -9); c.closePath(); c.fill();
   c.beginPath(); c.moveTo(11, -4); c.lineTo(9, -17); c.lineTo(2, -9); c.closePath(); c.fill();
@@ -159,7 +158,7 @@ function drawCatHead(c, expr, look){
   ell(c, 0, 0, 12.5, 10.5, FUR);
   line(c, [-3, -9, -2, -5], DARK, 1.6); line(c, [0, -10, 0, -5], DARK, 1.6); line(c, [3, -9, 2, -5], DARK, 1.6);
   line(c, [-12, -1, -8, 0], DARK, 1.4); line(c, [12, -1, 8, 0], DARK, 1.4);
-  ell(c, 0, 4, 6.5, 4.5, LIGHT);
+  ell(c, 0, 4.2, 7, 4.9, LIGHT);
   if (expr === "laugh"){
     c.strokeStyle = "#2a1a10"; c.lineCap = "round"; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(-7, 0); c.quadraticCurveTo(-4.6, -4, -2.2, 0); c.stroke();
@@ -172,8 +171,8 @@ function drawCatHead(c, expr, look){
     if (expr === "blink"){ line(c, [-6.8, -1, -2.6, -1], "#2a1a10", 1.3); line(c, [2.6, -1, 6.8, -1], "#2a1a10", 1.3); }
     else {
       var ex = look * 1.2;
-      ell(c, -4.6, -1, 2.6, 3, "#5FBF4A"); ell(c, 4.6, -1, 2.6, 3, "#5FBF4A");
-      ell(c, -4.6 + ex, -1, 1, 2.4, "#1a1a1a"); ell(c, 4.6 + ex, -1, 1, 2.4, "#1a1a1a");
+      ell(c, -4.6, -1, 3.1, 3.3, "#2E7A22"); ell(c, 4.6, -1, 3.1, 3.3, "#2E7A22"); ell(c, -4.6, -1, 2.75, 3, "#5FCF3A"); ell(c, 4.6, -1, 2.75, 3, "#5FCF3A");
+      ell(c, -4.6 + ex, -1, .75, 2, "#16300F"); ell(c, 4.6 + ex, -1, .75, 2, "#16300F");
       circ(c, -5.2 + ex, -2.2, .7, "#fff"); circ(c, 4 + ex, -2.2, .7, "#fff");
     }
     c.fillStyle = "#E87A8A"; c.beginPath(); c.moveTo(-1.6, 2.4); c.lineTo(1.6, 2.4); c.lineTo(0, 4); c.fill();
