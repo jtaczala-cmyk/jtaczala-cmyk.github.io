@@ -66,9 +66,12 @@ function resize(){
   K = Math.min(ch / 700, cw / 380); W = cw / K; H = ch / K;
   layout();
 }
+var SXB = 200, SXL = 60, SXR = 40, sxOff = 0, DSC = 1, lean = 0, spShow = 0, marks = [];
 var GY, SX, SY, SS, SY0 = 128, SYMAX = 128, alt = .3, altHold = 0;
 /* sleigh altitude: alt 0 = highest (just below the HUD), 1 = lowest (still above the tallest roofs) */
-function layout(){ GY = H - Math.max(64, 62 / Math.max(.5, K)); SS = Math.max(.7, Math.min(1, W / 520)); SX = Math.min(W * .3, 300);
+function layout(){ GY = H - Math.max(64, 62 / Math.max(.5, K)); SS = Math.max(.68, Math.min(1, W / 560)); DSC = W < 700 ? .7 : 1;
+  /* the present drops from the sack; put that drop point at the middle of the screen so the player sees it fall and land */
+  SXB = W * .5 + 24 * SS; var front = (30 + DSC * 200 + 46) * SS; SXL = Math.min(W * .2, 170); SXR = Math.max(26, Math.min(W * .16, 150, W - 6 - SXB - front)); SX = SXB + sxOff;
   SY0 = Math.max(128, H * .17); SYMAX = SY0 + Math.max(90, Math.min(240, (GY - SY0) * .36)); SY = SY0 + alt * (SYMAX - SY0); }
 function altSet(a){ alt = clamp(a, 0, 1); SY = SY0 + alt * (SYMAX - SY0); }
 window.addEventListener("resize", resize);
@@ -380,13 +383,13 @@ function deerHead(c, x, y, s, rudolph, blink){
 var magicPaw = 0;
 function drawTeam(c, t){
   var gal = RM ? 0 : t * 11;
-  var deer = [[230, 0, true], [175, 5, false], [120, 0, false], [65, 5, false]];
+  var deer = [[230, 0, true], [175, 5, false], [120, 0, false], [65, 5, false]].map(function(d){ return [Math.round(30 + (d[0] - 30) * DSC), d[1], d[2]]; });
   // Rudolph's red nose lights the way
-  var nx = 258, ny = -18;
+  var nx = deer[0][0] + 28, ny = -18;
   var lg = c.createRadialGradient(nx, ny, 2, nx + 60, ny + 20, 130);
   lg.addColorStop(0, "rgba(255,90,90,.55)"); lg.addColorStop(1, "rgba(255,60,60,0)");
   c.fillStyle = lg; c.beginPath(); c.moveTo(nx, ny - 4); c.lineTo(nx + 170, ny - 60); c.lineTo(nx + 190, ny + 70); c.closePath(); c.fill();
-  line(c, [-4, -18, 65, 2, 120, -2, 175, 2, 230, -2], "#C9A227", 2.2); // reins
+  line(c, [-4, -18, deer[3][0], 2, deer[2][0], -2, deer[1][0], 2, deer[0][0], -2], "#C9A227", 2.2); // reins
   deer.forEach(function(d, i){
     var x = d[0], y = d[1] + (RM ? 0 : Math.sin(gal + i * 1.3) * 3), ph = gal + i * 1.3;
     [[-12, 0], [-6, 1], [10, 2], [16, 3]].forEach(function(L){ var sw = Math.sin(ph + L[1] * 1.6) * .6; line(c, [x + L[0], y + 6, x + L[0] + Math.sin(sw) * 12, y + 22], "#5e3a1f", 3.4); });
@@ -471,7 +474,7 @@ var PAL = {
   pole: {wall: ["#FFFFFF", "#DFF6FF", "#BDEBFF", "#FFFFFF"], roof: ["#E8283A", "#1FBF6A", "#E8283A", "#2F7BFF"]},
   bonus: {wall: ["#FFC94A", "#FF8FC2", "#7CDB6A", "#4FC3F7", "#FFA04D"], roof: ["#8A2A2A", "#2A4A9A", "#7A2A6A"]}
 };
-var SPMIN = .6, SPMAX = 1.5;
+var SPMIN = .5, SPMAX = 2;
 
 /* ---------- world state ---------- */
 var mode = "menu", tt = 0, wt = 0, play = 0, camX = 0, speed = 120, score = 0, gifts = 12, hearts = 3, streak = 0, bestStreak = 0, delivered = 0, perfects = 0;
@@ -535,7 +538,7 @@ function reset(){
   houses = []; trees = []; items = []; fx = []; pops = []; birds = []; puffs = []; bugs = []; pw = []; calls = []; gloppo = null; closeup = null; flyby = null; banner = null; gn = null; gnWant = 0;
   nextGloppo = rnd(14, 20); nextBird = rnd(7, 10); wind = 0; windTo = 0; windT = 5; cool = 0; houseN = 0; hefauAt = 0; endT = 0; endWhy = ""; magicPaw = 0;
   CNT = {gnHit: 0, gnSnatch: 0, pw: 0, gust: 0, storm: 0, raid: 0, flyby: 0, gnurre: 0}; si = 0; prevSi = 0; sT = 0; stTrans = 0; evI = 0; skyFade = 0; nightK = 0; stormK = 0; raidN = 0; nextPw = 6; stageReached = 0;
-  pwT = {magnet: 0, slow: 0, star: 0}; gust = {warn: 0, on: 0, dir: 1, next: 8}; storm = {warn: 0, on: 0, t: 0}; sp = 1; spHold = 0; altHold = 0; altSet(.3); ptrs = {}; drag = null; dragged = false; hintT = 0;
+  pwT = {magnet: 0, slow: 0, star: 0}; gust = {warn: 0, on: 0, dir: 1, next: 8}; storm = {warn: 0, on: 0, t: 0}; sp = 1; sxOff = 0; lean = 0; marks = []; SX = SXB; spHold = 0; altHold = 0; altSet(.3); ptrs = {}; drag = null; dragged = false; hintT = 0;
   gifts = STG[0].gifts;
   lastHouseX = SX + 60; ensureHouses();
 }
@@ -619,11 +622,11 @@ function onMove(e){
     else { p.moved = true; drag = p; dragged = true; p.x0 = e.clientX; p.y0 = e.clientY; p.sp0 = sp; p.sy0 = SY; dx = 0; dy = 0; }
   }
   if (p.moved && drag === p){
-    var span = clamp(window.innerWidth * .6, 180, 420), o = sp;
+    var span = clamp(window.innerWidth * .42, 140, 320), o = sp;
     sp = clamp(p.sp0 + dx / span * (SPMAX - SPMIN), SPMIN, SPMAX);
     altSet((p.sy0 + dy / K - SY0) / Math.max(1, SYMAX - SY0));
     if (Math.round(sp * 20) !== Math.round(o * 20)) SFX.speed(sp);
-    spUI();
+    spUI(); spShow = 1.2;
   }
 }
 function onUp(e){
@@ -634,6 +637,14 @@ function onUp(e){
 cv.addEventListener("pointerdown", onPress, {passive: false});
 cv.addEventListener("pointermove", onMove, {passive: false});
 cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp); cv.addEventListener("lostpointercapture", function(e){ var p = ptrs[e.pointerId]; if (p){ delete ptrs[e.pointerId]; if (drag === p) drag = null; } });
+if (!window.PointerEvent){
+  var tw = function(fn){ return function(e){ for (var i = 0; i < e.changedTouches.length; i++){ var t = e.changedTouches[i]; fn({pointerId: "t" + t.identifier, clientX: t.clientX, clientY: t.clientY, pointerType: "touch", button: 0, type: e.type === "touchend" ? "pointerup" : e.type, cancelable: e.cancelable, preventDefault: function(){ if (e.cancelable) e.preventDefault(); }}); } }; };
+  cv.addEventListener("touchstart", tw(onPress), {passive: false}); cv.addEventListener("touchmove", tw(onMove), {passive: false});
+  cv.addEventListener("touchend", tw(onUp), {passive: false}); cv.addEventListener("touchcancel", tw(onUp), {passive: false});
+  cv.addEventListener("mousedown", function(e){ onPress({pointerId: "m", clientX: e.clientX, clientY: e.clientY, pointerType: "mouse", button: e.button, cancelable: false}); });
+  window.addEventListener("mousemove", function(e){ onMove({pointerId: "m", clientX: e.clientX, clientY: e.clientY, cancelable: false}); });
+  window.addEventListener("mouseup", function(e){ onUp({pointerId: "m", type: "pointerup"}); });
+}
 /* stop the page from scrolling, zooming or pull-to-refresh while playing (iOS Safari and Android Chrome) */
 ["touchstart", "touchmove"].forEach(function(ev){ cv.addEventListener(ev, function(e){ if (e.cancelable) e.preventDefault(); }, {passive: false}); });
 document.addEventListener("touchmove", function(e){ if (mode === "play" && e.cancelable) e.preventDefault(); }, {passive: false});
@@ -749,7 +760,7 @@ function deliver(g, h){
   g.st = "in"; g.t = 0; h.glow = 1;
   var c = h.ch, cx = c.x + c.w / 2, half = c.w / 2 - c.lip, perfect = Math.abs(g.x - cx) < half * .38;
   if (h.kind === "dark"){
-    hearts--; streak = 0; SFX.dark(); SFX.heart(); shake = .3; pop(cx, c.top - 20, T.dark, "#FF8A8A", true);
+    hearts--; streak = 0; marks.push({x: cx, y: c.top, ok: 0, t: 0}); SFX.dark(); SFX.heart(); shake = .3; pop(cx, c.top - 20, T.dark, "#FF8A8A", true);
     if (hearts <= 0){ endWhy = "hearts"; endT = .9; }
     hud(); return;
   }
@@ -764,7 +775,7 @@ function deliver(g, h){
   var dbl = pwT.star > 0 || ST().bonus === 2;
   pts = Math.round(pts * spF() * (dbl ? 2 : 1) / 10) * 10;
   score += pts;
-  pop(cx, c.top - 16, label, col, h.kind !== "lit");
+  marks.push({x: cx, y: c.top, ok: 1, t: 0}); pop(cx, c.top - 16, label, col, h.kind !== "lit");
   pop(cx, c.top - 42, "+" + fmt(pts) + (m > 1 ? "  ×" + m : "") + (dbl ? " ⭐" : ""), dbl ? "#FFE36B" : "#FFFFFF");
   if (streak % 3 === 0 && streak <= 12){ pop(cx, c.top - 68, T.combo[streak / 3 - 1], ["#7CFFB2", "#4FC3F7", "#FF8FC2", "#FFD34D"][streak / 3 - 1]); SFX.combo(streak / 3); }
   if (h.kind === "lit" && streak % 5 === 0 && !closeup){ showClose("magic", T.meow); SFX.meow(); }
@@ -772,7 +783,7 @@ function deliver(g, h){
 }
 function missed(g, text, stolen){
   if (g.bounced < 0) return;
-  streak = 0; pop(g.x, g.y - 14, text || T.miss, "#BFD4FF"); if (stolen) SFX.steal(); else SFX.miss(); hud(); g.bounced = -1;
+  streak = 0; marks.push({x: g.x, y: g.y, ok: 0, t: 0}); pop(g.x, g.y - 14, text || T.miss, "#BFD4FF"); if (stolen) SFX.steal(); else SFX.miss(); hud(); g.bounced = -1;
 }
 function bounce(g, dir, txt){ g.vx = dir * rnd(60, 140); g.vy = -Math.abs(g.vy) * .35 - 60; g.vr = rnd(-9, 9); if (g.bounced >= 0) g.bounced++; SFX.bounce(); if (txt) pop(g.x, g.y - 10, txt, "#E6F0FF"); }
 
@@ -870,7 +881,13 @@ function update(dt){
     if ((sT >= s.dur || (!s.bonus && gifts <= 0)) && !fl) endStage();
   }
   var tgt = (s.base + s.ramp * Math.min(1, sT / s.dur) + Math.min(20, delivered * .4)) * sp;
-  speed += (clamp(tgt, 65, 340) - speed) * Math.min(1, dt * 2.5);
+  speed += (clamp(tgt, 50, 440) - speed) * Math.min(1, dt * 4.5);
+  /* the sleigh slides right of centre when fast, left when slow, and leans into it, so speed is easy to see */
+  var offT = sp >= 1 ? (sp - 1) / (SPMAX - 1) * SXR : -(1 - sp) / (1 - SPMIN) * SXL;
+  sxOff += (offT - sxOff) * Math.min(1, dt * 6); SX = SXB + sxOff;
+  lean += (clamp((sp - 1) * .16, -.07, .14) - lean) * Math.min(1, dt * 5);
+  if (spShow > 0) spShow -= dt;
+  for (i = marks.length - 1; i >= 0; i--){ marks[i].t += dt; if (marks[i].t > .9) marks.splice(i, 1); }
   camX += speed * dt; cool -= dt; if (magicPaw > 0) magicPaw -= dt * 2.4;
   /* wind, gusts with a warning, snowstorm */
   windT -= dt; if (windT <= 0){ windT = rnd(6, 10); var mx = .25 + .6 * d; windTo = Math.random() < .25 ? 0 : rnd(-mx, mx); if (Math.abs(windTo) < .12) windTo = 0; }
@@ -1265,7 +1282,7 @@ function drawNight(){
   c.globalCompositeOperation = "destination-out";
   function hole(x, y, r, a){ var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(0,0,0," + a + ")"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
   // Rudolph's nose lights the way ahead
-  var bob = RM ? 0 : Math.sin(tt * 2.2) * 6, nx = SX + 258 * SS, ny = SY - 18 * SS + bob;
+  var bob = RM ? 0 : Math.sin(tt * 2.2) * 6, nx = SX + (DSC * 230 + 28) * SS, ny = SY - 18 * SS + bob;
   hole(SX, SY + bob, 150 * SS + 40, .95); hole(nx + 120, ny + 150, 190, .9); hole(nx + 40, ny + 40, 90, 1);
   houses.forEach(function(h){ var x = h.x - camX; if (x > W + 60 || x + h.w < -60 || h.kind === "dark") return;
     hole(x + h.w * .26, h.top + 39, 56, .9); hole(x + h.w * .74, h.top + 39, 56, .9); hole(h.ch.x - camX + h.ch.w / 2, h.ch.top, 50, .8); });
@@ -1357,9 +1374,17 @@ function render(){
   pw.forEach(drawPw);
   items.forEach(drawGift);
   drawNight();
-  ctx.save(); var bob = RM ? 0 : Math.sin(tt * 2.2) * 6; ctx.translate(SX, SY + bob); ctx.scale(SS, SS);
+  ctx.save(); var bob = RM ? 0 : Math.sin(tt * 2.2) * 6; ctx.translate(SX, SY + bob); ctx.rotate(lean); ctx.scale(SS, SS);
+  if (sp > 1.08){ var sk = Math.min(1, (sp - 1) / (SPMAX - 1)); ctx.strokeStyle = "rgba(255,255,255," + (.25 + .45 * sk) + ")"; ctx.lineWidth = 2.4; for (var q = 0; q < 5; q++){ var ly = -46 + q * 18, lx = -96 - ((tt * 900 + q * 53) % 70); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 30 - 60 * sk, ly); ctx.stroke(); } }
   for (var s = 0; s < 10; s++){ ctx.globalAlpha = (1 - s / 10) * .7; flake(ctx, -90 - s * 18, 20 + Math.sin(tt * 5 + s) * 8, 3 + (1 - s / 10) * 2, "#FFF7C2"); } ctx.globalAlpha = 1;
   drawTeam(ctx, tt); ctx.restore();
+  marks.forEach(function(m){ var x = m.x - camX, k = m.t / .9, a = 1 - k; ctx.save(); ctx.globalAlpha = a;
+    if (m.ok){ ctx.strokeStyle = "#7CFFB2"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, m.y, 14 + k * 30, 0, 6.28); ctx.stroke(); }
+    else { ctx.strokeStyle = "#FF5A6A"; ctx.lineWidth = 5; ctx.lineCap = "round"; var r = 11; ctx.beginPath(); ctx.moveTo(x - r, m.y - r - 8); ctx.lineTo(x + r, m.y + r - 8); ctx.moveTo(x + r, m.y - r - 8); ctx.lineTo(x - r, m.y + r - 8); ctx.stroke(); }
+    ctx.restore(); });
+  if (spShow > 0 && mode === "play"){ var st = (sp > 1.02 ? "» " : sp < .98 ? "« " : "") + Math.round(sp * 100) + (LANG === "no" ? " %" : "%");
+    ctx.save(); ctx.globalAlpha = Math.min(1, spShow * 3); ctx.font = "700 15px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; var sw = ctx.measureText(st).width + 18, sxx = clamp(SX - 10 * SS, sw / 2 + 6, W - sw / 2 - 6), syy = SY - 78 * SS;
+    rr(ctx, sxx - sw / 2, syy - 12, sw, 24, 12, "rgba(8,16,50,.7)"); ctx.fillStyle = sp > 1.02 ? "#FFD34D" : sp < .98 ? "#9FD4FF" : "#FFFFFF"; ctx.fillText(st, sxx, syy + 1); ctx.restore(); ctx.textBaseline = "alphabetic"; }
   fx.forEach(function(f){ ctx.globalAlpha = Math.max(0, Math.min(1, f.l)); circ(ctx, f.x - camX, f.y, f.r, f.c); }); ctx.globalAlpha = 1;
   ctx.fillStyle = "rgba(255,255,255,.85)"; flakes.forEach(function(f){ ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 + stormK * .4), 0, 6.28); ctx.fill(); });
   if (stormK > .02){ ctx.fillStyle = "rgba(225,238,255," + (.26 * stormK) + ")"; ctx.fillRect(0, 0, W, H); }
@@ -1432,7 +1457,7 @@ requestAnimationFrame(loop);
 window.__jgPlay = function(){ return mode === "play"; };
 window.__jgMute = function(){ return muteSfx; };
 window.__jg = {
-  state: function(){ return {mode: mode, score: score, gifts: gifts, hearts: hearts, streak: streak, bestStreak: bestStreak, delivered: delivered, perfects: perfects, play: play, speed: speed, sp: sp, stage: si, wind: wind, items: items.length, W: W, H: H, closeup: closeup && closeup.k}; },
+  state: function(){ return {mode: mode, score: score, gifts: gifts, hearts: hearts, streak: streak, bestStreak: bestStreak, delivered: delivered, perfects: perfects, play: play, speed: speed, sp: sp, stage: si, wind: wind, items: items.length, W: W, H: H, SX: SX, cam: camX, closeup: closeup && closeup.k}; },
   drop: drop, start: start, finish: finish, closeup: showClose,
   stage: function(){ return {i: si, k: ST().k, sT: sT, dur: ST().dur, trans: stTrans, night: nightK, storm: stormK, gust: gust.on > 0 ? gust.dir : 0, sp: sp, speed: speed, pw: pwT, powerups: pw.length, gn: gn ? gn.st : null, banner: banner && banner.title}; },
   counts: function(){ return CNT; },
