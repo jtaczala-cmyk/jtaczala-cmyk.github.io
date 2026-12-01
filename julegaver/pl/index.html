@@ -2,25 +2,25 @@
 <html lang="pl" data-lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Darmowa gra świąteczna w przeglądarce: prowadź sanie Mikołaja z Rudolfem na przedzie, wrzucaj prezenty do kominów i uważaj na wiatr.">
 <meta name="theme-color" content="#0B1640">
 <title>Misja Mikołaja – wrzuć prezenty przez komin | Stop60</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/julegaver/game.css?v=3">
+<link rel="stylesheet" href="/julegaver/game.css?v=4">
 </head>
 <body>
 <canvas id="c" aria-label="Misja Mikołaja"></canvas>
 <div id="hud" hidden><div class="v"><small>Punkty</small><span id="scoreV">0</span></div><div class="v"><small>Prezenty</small><span id="giftV">12</span></div><div class="v"><small>Serca</small><span id="heartV">❤️❤️❤️</span></div><div class="v"><small>Seria</small><span id="multV">×1</span></div></div>
 <div class="tb"><button id="pauseBtn" type="button" aria-label="Pauza" hidden>⏸</button></div>
-<div id="ctl" hidden><button id="musicBtn" class="snd" type="button">♫</button><div class="spv" id="spd"><span class="spt"><span id="spdL">Prędkość</span> <span id="spdV">100%</span> <em aria-hidden="true">⇆</em></span><i><b id="spdBar"></b></i></div><button id="sfxBtn" class="snd" type="button">🔊</button></div>
+<div id="ctl" hidden><button id="musicBtn" class="snd" type="button">♫</button><div class="spv" id="spd"><span class="spt"><span id="spdL">Prędkość</span> <span id="spdV">100%</span> <em aria-hidden="true">⇆ ⇅</em></span><i><b id="spdBar"></b></i></div><button id="sfxBtn" class="snd" type="button">🔊</button></div>
 <div class="ov" id="menu"><div class="card">
   <p class="brand"><img src="/assets/logo-round.svg" alt="" width="30" height="30">STOP60</p>
   <canvas class="hero" id="hero" width="440" height="240" aria-hidden="true"></canvas>
   <h1 class="logo">Misja Mikołaja</h1>
   <p class="tag">Zabaw się w Świętego Mikołaja i zrób dobry uczynek – rozwieź prezenty!</p>
-  <ul class="how"><li><b>Dotknij</b>, kliknij lub <b>spacja</b> = zrzuć prezent.</li><li><b>Przesuń palcem</b> w prawo/lewo lub <b>← →</b> = szybciej/wolniej – szybciej to więcej punktów.</li><li>Prezent leci dalej do przodu – zrzucaj <b>z wyprzedzeniem</b> i patrz na <b>wiatr</b>.</li><li>🏠 Ciemne domy: <b>nikogo nie ma</b> – tam nie zrzucaj!</li><li>👵👴 Komin dziadków ×3 · 🐍 złoty komin Hefau = wielka premia.</li><li>🐞 Sneaky Bugs i 😠 Zrzęda chcą ukraść prezenty – traf ich! Gloppo chętnie jakiś złapie.</li><li>5 etapów + rundy bonusowe. Traf prezentem w ⭐🧲⏳❤️!</li></ul>
+  <ul class="how"><li><b>Dotknij</b>, kliknij lub <b>spacja</b> = zrzuć prezent.</li><li><b>Przesuwaj palcem</b> w bok = prędkość (w prawo szybciej), w górę/dół = wysokość. Komputer: <b>← →</b> i <b>↑ ↓</b>. Szybciej i wyżej = więcej punktów.</li><li>Prezent leci dalej do przodu – zrzucaj <b>z wyprzedzeniem</b> i patrz na <b>wiatr</b>.</li><li>🏠 Ciemne domy: <b>nikogo nie ma</b> – tam nie zrzucaj!</li><li>👵👴 Komin dziadków ×3 · 🐍 złoty komin Hefau = wielka premia.</li><li>🐞 Sneaky Bugs i 😠 Zrzęda chcą ukraść prezenty – traf ich! Gloppo chętnie jakiś złapie.</li><li>5 etapów + rundy bonusowe. Traf prezentem w ⭐🧲⏳❤️!</li></ul>
   <button class="btn" id="playBtn" type="button">START</button><div class="sndRow"><button class="tg tgMusic" type="button">♫</button><button class="tg tgSfx" type="button">🔊</button></div>
   <p class="best">🏆 Rekord: <span id="bestM">0</span></p>
   <nav class="langs" aria-label="Language"><a href="/julegaver/" hreflang="nb">Norsk</a><a href="/julegaver/pl/" hreflang="pl" class="cur" aria-current="page">Polski</a><a href="/julegaver/en/" hreflang="en">English</a></nav>
@@ -49,7 +49,7 @@
 <script src="/assets/s60-social.js"></script>
 <script src="/assets/score-share.js"></script>
 <script src="/assets/s60-bestefar.js"></script>
-<script src="/julegaver/game.js?v=3"></script>
+<script src="/julegaver/game.js?v=4"></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="julegaver" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
 </body>
