@@ -117,7 +117,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
   <div id="kodyBox"></div>
   <div class="row"><button class="sndB"></button><button class="vibB"></button></div>
   <p class="love" data-t="love">Made with passion</p>
-  <p class="small"><span data-t="local">Your best score is saved on this device only</span> · <a href="/nostekurv/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a></p>
+  <p class="small"><span data-t="local">Your best score is saved on this device only</span> · <a href="/nostekurv/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 
 <section id="cal" class="card" hidden>
@@ -152,7 +152,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
   <div id="scoreLinks"></div>
   <p id="oKody" class="small" hidden></p><div id="sxOver"></div><div id="sxOverD" hidden></div>
   <p class="love" id="overLove" data-t="love">Made with passion</p>
-  <p class="small"><a href="/nostekurv/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a></p>
+  <p class="small"><a href="/nostekurv/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 <div id="toast"></div>
 
@@ -615,7 +615,7 @@ function drop(x){
   if (Math.random() < .12) SFX.meow();
   nextSprite(); updHud(); return true;
 }
-function say(s, d){ banner = {s: s, t: d || 1.6}; }
+function say(s, d){ var bd = Math.min(d || 1.6, 1.8); banner = {s: s, t: bd, d: bd}; }
 function win(){ return playMode === "daily" ? Math.min(7, Math.floor(Math.max(0, throws - 1)/5)) : Math.min(7, Math.floor(Math.max(0, throws - 1)/5) % 8); }
 function addPts(p, x, y){ score += p; texts.push({s: "+" + p, x: x, y: y, l: 1}); }
 function burst(x, y, col, n){ for (var i = 0; i < n; i++){ var a = Math.random()*6.283, v = rnd(10, 40); parts.push({x: x, y: y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 10, l: rnd(.4, .8), c: col}); } }
@@ -889,8 +889,10 @@ function render(){
   for (i = 0; i < parts.length; i++){ var p = parts[i]; ctx.globalAlpha = Math.min(1, p.l*2); circ(ctx, wx(p.x), wy(p.y), 2.4, p.c); } ctx.globalAlpha = 1;
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "800 " + Math.round(clamp(S*4.5, 14, 22)) + "px system-ui, sans-serif";
   for (i = 0; i < texts.length; i++){ var tx = texts[i]; ctx.globalAlpha = Math.min(1, tx.l*2); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(40,10,30,.8)"; ctx.strokeText(tx.s, wx(tx.x), wy(tx.y)); ctx.fillStyle = "#FFE9A8"; ctx.fillText(tx.s, wx(tx.x), wy(tx.y)); } ctx.globalAlpha = 1;
-  if (banner && mode === "play"){ ctx.font = "800 " + Math.round(clamp(W*.05, 16, 26)) + "px system-ui, sans-serif"; var by = wy(BH*.34); ctx.globalAlpha = Math.min(1, banner.t*2);
-    var tw = ctx.measureText(banner.s).width + 28; ctx.fillStyle = "rgba(42,22,38,.82)"; ctx.beginPath(); ctx.roundRect(W/2 - tw/2, by - 20, tw, 40, 20); ctx.fill(); ctx.fillStyle = "#FFE9A8"; ctx.fillText(banner.s, W/2, by); ctx.globalAlpha = 1; }
+  /* in-play callout: small pill at the top edge just under the HUD, semi-transparent, fades in/out, never over the board */
+  if (banner && mode === "play"){ ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; var bfs = Math.round(clamp(W*.036, 13, 16)); ctx.font = "700 " + bfs + "px system-ui, sans-serif";
+    var bmw = Math.min(W - 112, 440), btw = Math.min(bmw, ctx.measureText(banner.s).width + 24), bh = bfs + 12, by = HUDH + 6 + bh/2; ctx.globalAlpha = Math.max(0, Math.min(1, banner.t*4, ((banner.d || banner.t) - banner.t)*6 + .15));
+    ctx.fillStyle = "rgba(42,22,38,.6)"; ctx.beginPath(); ctx.roundRect(W/2 - btw/2, by - bh/2, btw, bh, bh/2); ctx.fill(); ctx.fillStyle = "#FFE9A8"; ctx.fillText(banner.s, W/2, by + 1, btw - 18); ctx.restore(); }
 }
 function fx(dt){
   for (var i = parts.length - 1; i >= 0; i--){ var p = parts[i]; p.l -= dt; if (p.l <= 0){ parts.splice(i, 1); continue; } p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 60*dt; }

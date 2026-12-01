@@ -35,7 +35,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/lavakule/favicon-32.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/lavakule/style.css">
+<link rel="stylesheet" href="/lavakule/style.css?v=6">
 </head>
 <body>
 <canvas id="land"></canvas>
@@ -56,7 +56,7 @@
   <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Mynter i banken</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
   <div id="miss" class="panel" hidden><ul id="missList"></ul></div>
   <p class="warn">⚠ <span data-t="flash">Advarsel: spillet har korte lysglimt og risting av skjermen.</span></p>
-  <p class="small"><span data-t="local">Rekord, mynter og skins lagres bare på denne enheten.</span> · <a href="/lavakule/personvern/">Personvern</a> · <a href="/lavakule/lisenser.html" data-t="lic">Lisenser</a> · <a href="/" data-home>stop60.no</a></p>
+  <p class="small"><span data-t="local">Rekord, mynter og skins lagres bare på denne enheten.</span> · <a href="/lavakule/personvern/">Personvern</a> · <a href="/lavakule/lisenser.html" data-t="lic">Lisenser</a> · <a href="/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 <div id="hud" hidden>
   <div class="top"><div><small data-t="score">Poeng</small><b id="hScore">0</b></div><div><small data-t="dist">Distanse</small><b id="hDist">0</b></div><div><small data-t="coins">Mynter</small><b id="hCoins">0</b></div><div><b id="hp" class="hp">●●●</b></div></div>
@@ -81,7 +81,7 @@
 <div id="pops"></div>
 <div id="toast"></div>
 <script src="/assets/score-share.js?v=2"></script>
-<script type="module" src="/lavakule/game.js?v=5"></script>
+<script type="module" src="/lavakule/game.js?v=6"></script>
 <script>S60ScoreShare.bind(document.getElementById("scoreShare"),{game:"lavakule",links:document.getElementById("scoreLinks"),lang:function(){return document.documentElement.dataset.lang||"no"},gameName:function(){var h=document.querySelector("h1");return (h&&h.textContent)||"Lavakule"},score:function(){return document.getElementById("ovScore").textContent||"0"},text:function(){var g=document.getElementById("overGrid");return (g&&g.textContent)||""}});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=2" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("startBtn")})});</script>
