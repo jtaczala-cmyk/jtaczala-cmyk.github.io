@@ -406,7 +406,7 @@
       var y = cur.y + (RM ? 0 : Math.sin(t * 3) * 6 * u);
       if (RM) { c.globalAlpha = 1; x = cw / 2; }
       c.save(); c.translate(x, y); c.scale(u * cur.dir, u); drawTeam(c, t, u); c.restore();
-      if (t > 0.5 && t < cur.dur - 0.4) bubble(c, x - cur.dir * 120 * u, y - 52 * u, cur.text, cur.dir > 0 ? 1 : -1, u);
+      // no speech bubble: in-game texts kept to a minimum (2026-12-01)
     } else {
       var inT = 0.45, outT = 0.45, d = cur.dur, e;
       if (RM) e = 1; else if (t < inT) e = 1 - Math.pow(1 - t / inT, 3); else if (t > d - outT) e = Math.pow(1 - (t - (d - outT)) / outT, 2); else e = 1;
@@ -414,7 +414,7 @@
       var px = cur.side < 0 ? -halfW + e * (halfW * 2 + pad) : cw + halfW - e * (halfW * 2 + pad);
       var bob = RM ? 0 : Math.sin(t * 5) * 2 * u;
       c.save(); c.translate(px, cur.y + bob); c.scale(u, u); c.rotate(RM ? 0 : cur.side * -0.05 * Math.sin(t * 3)); (CHAR[cur.kind] || drawMagic)(c, t); c.restore();
-      if (e > 0.9) bubble(c, px - cur.side * 30 * u, cur.y - 62 * u, cur.text, -cur.side, u);
+      // no speech bubble: in-game texts kept to a minimum (2026-12-01)
     }
     requestAnimationFrame(frame);
   }
