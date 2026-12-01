@@ -591,7 +591,7 @@ function restart(){
 function commitPour(){
   var p = pour, a = p.a, b = p.b; jars = jars.slice(); jars[b] = jars[b] + jars[a].slice(jars[a].length - p.k); jars[a] = jars[a].slice(0, jars[a].length - p.k);
   hist.push({a: a, b: b, k: p.k, f: p.f}); rowAll.push(p.f); pour = null; hop = 1; idleT = 0; hint = null; hintTried = false;
-  if (jarComplete(jars[b])){ lidT[b] = 0; burst(JX[b] + JW/2, JY[b], FR[p.f].c, 22); SFX.lid(); vib([20, 30, 20]); cheer = 1.2; say(t("jarDone").replace("{f}", t("fruits")[p.f]), 1.6, "level"); }
+  if (jarComplete(jars[b])){ lidT[b] = 0; burst(JX[b] + JW/2, JY[b], FR[p.f].c, 22); SFX.lid(); vib([20, 30, 20]); cheer = 1.2; BF("level"); }
   if (isSolved(jars)){ win(); return; }
   if (!hasMove()) say(t("stuck"), 3, "stuck");
   saveDailyProgress();
@@ -693,7 +693,7 @@ function setMode(m){
 function start(m){
   audio();
   if (m === "daily" && dailyDoneToday()){ lastShown = "daily"; newBest = false; setMode("over"); return; }
-  newRun(m, true); lastShown = playMode; setMode("play"); say(playMode === "daily" ? t("goDaily") : t("goFree"), 2.2); BF("start"); updHud(true);
+  newRun(m, true); lastShown = playMode; setMode("play");  BF("start"); updHud(true);
   runT0 = Date.now(); kodyUsed = false; kodyAsked = false; if (playMode === "daily") SXD.start(); else SX.start();
   gc("start", "start " + playMode);
 }
@@ -727,7 +727,7 @@ function step(dt){
   idleT += dt;
   if (idleT > HINT_IDLE && !hint && !hintTried && !finished && !pour){
     hintTried = true; var sol = solve(jars.slice(), 120000);
-    if (sol && sol.path.length){ hint = sol.path[0]; say(t("hint"), 2.4, "stuck"); SFX.meow(); } else if (hasMove()) say(t("tryUndo"), 3);
+    if (sol && sol.path.length){ hint = sol.path[0]; BF("stuck"); SFX.meow(); } else if (hasMove()) say(t("tryUndo"), 3);
   }
 }
 function fx(dt){

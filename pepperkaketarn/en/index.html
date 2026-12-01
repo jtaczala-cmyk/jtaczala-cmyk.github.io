@@ -536,9 +536,9 @@ function drop(){
   if (Math.abs(off) <= PERF){
     perf = true; x = tp.x; combo++; perfects++; maxCombo = Math.max(maxCombo, combo);
     var pts = 10 + 25 + 5*Math.min(combo - 1, 10); addPts(pts, x + w/2, h + LH);
-    if (combo % 3 === 0 && w < BASEW){ var nw = Math.min(BASEW, w + GROW); x -= (nw - w)/2; w = nw; say(t("icing"), 1.2); SFX.grow(); } else SFX.perfect(combo);
+    if (combo % 3 === 0 && w < BASEW){ var nw = Math.min(BASEW, w + GROW); x -= (nw - w)/2; w = nw;  SFX.grow(); } else SFX.perfect(combo);
     sparkle(x, w, h); heart = 1.2; hop = 1; vib(18);
-    texts.push({s: combo >= 2 ? t("perfect") + " ×" + combo : t("perfect"), x: x + w/2, h: h + LH*4.2, l: 1.1, big: 1}); flash = .35;
+    if (combo >= 2) texts.push({s: "×" + combo, x: x + w/2, h: h + LH*4.2, l: 1.1, big: 1}); flash = .35;
   } else {
     var l = Math.max(x, tp.x), r = Math.min(x + w, tp.x + tp.w);
     if (r - l <= 0.3){
@@ -563,12 +563,12 @@ function drop(){
 }
 /* ---------- UFO (endless): wobbles the dough for 3 floors ---------- */
 function ufoCheck(){
-  if (ufo){ if (floors >= ufo.until && ufo.ph !== "out"){ ufo.ph = "out"; ufo.t = 0; toast(t("ufoBye")); } return; }
+  if (ufo){ if (floors >= ufo.until && ufo.ph !== "out"){ ufo.ph = "out"; ufo.t = 0; } return; }
   if (floors >= 12 && (floors - 12) % 15 === 0) ufoNow();
 }
 function ufoNow(){
   if (ufo || playMode !== "free" || mode !== "play" || finished) return false;
-  var dir = Math.random() < .5 ? -1 : 1; ufo = {x: dir < 0 ? 125 : -25, dh: 40, ph: "in", t: 0, dir: dir, until: floors + 3}; SFX.ufo(); toast(t("ufo")); return true;
+  var dir = Math.random() < .5 ? -1 : 1; ufo = {x: dir < 0 ? 125 : -25, dh: 40, ph: "in", t: 0, dir: dir, until: floors + 3}; SFX.ufo(); return true;
 }
 function ufoTick(dt){
   if (!ufo) return; var u = ufo; u.t += dt;
@@ -670,7 +670,7 @@ function setMode(m){
 function start(m){
   audio();
   if (m === "daily" && dailyDoneToday()){ showSavedDaily(); return; }
-  newRun(m); lastShown = playMode; setMode("play"); say(playMode === "daily" ? t("goDaily") : t("goFree"), 1.8);
+  newRun(m); lastShown = playMode; setMode("play"); 
   if (playMode === "daily"){ SXD.start(); saveDailyProgress(); } else SX.start();
   if (!DEBUG) try { window.goatcounter && goatcounter.count && goatcounter.count({path: "pepperkaketarn-start", title: "pepperkaketarn start " + playMode, event: true}); } catch(e){}
 }

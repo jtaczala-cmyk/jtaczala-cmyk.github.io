@@ -870,10 +870,10 @@ function hurt() {   // obstacle collision
   if (S.pu.shell > 0) { S.pu.shell = 0; S.inv = 1; sfx.shell(); haptic(120, 0.5); return; }
   (S.log = S.log || []).push('hit@' + (S.s | 0)); S.hp--; S.lastHitS = S.s; S.healT = 0; S.combo = 0; S.inv = 1.5;
   if (S.hp <= 0) { S.dead = true; shatterFx(marble.position); glass.visible = false; sfx.shatter(); haptic(500, 1.2); flash('#ffffff', 0.5); gameOver('shattered'); }
-  else { setCracks(MAXHP - S.hp); burst(marble.position, 0xffffff, 24, 5); sfx.crack(); haptic(150, 0.7); toast(T.crack); flash('#ffffff', 0.25); }
+  else { setCracks(MAXHP - S.hp); burst(marble.position, 0xffffff, 24, 5); sfx.crack(); haptic(150, 0.7); flash('#ffffff', 0.25); }
 }
 function grabPU(type) { S.pus++; sfx.power(); haptic(40, 0.15);
-  if (type === 'repair') { S.hp = Math.min(MAXHP, S.hp + 1); S.cap = Math.max(S.cap, S.hp); setCracks(MAXHP - S.hp); sfx.heal(); toast(T.repair); return; }
+  if (type === 'repair') { S.hp = Math.min(MAXHP, S.hp + 1); S.cap = Math.max(S.cap, S.hp); setCracks(MAXHP - S.hp); sfx.heal(); return; }
   S.pu[type] = PU[type].d; toast(T[PU[type].k]); }
 
 /* ---------- update ---------- */
@@ -889,7 +889,7 @@ function update(dtReal) {
   if (!S.dead) glass.visible = S.inv <= 0 || Math.floor(S.t * 10) % 2 === 0;
   if (S.respawnT > 0) { S.respawnT -= dtReal; if (S.respawnT <= 0) respawn(); }
   // heal cracks over time
-  if (!S.dead && S.hp < S.cap) { S.healT += dtReal; if (S.healT > HEAL_T) { S.healT = 0; S.hp++; setCracks(MAXHP - S.hp); sfx.heal(); toast(T.healed); } } else S.healT = 0;
+  if (!S.dead && S.hp < S.cap) { S.healT += dtReal; if (S.healT > HEAL_T) { S.healT = 0; S.hp++; setCracks(MAXHP - S.hp); sfx.heal(); } } else S.healT = 0;
   const p = at(S.s), f = p.f;
   if (!S.fall && !S.dead) {
     const d = difficulty(S.s);
@@ -899,7 +899,7 @@ function update(dtReal) {
     if (f === 7) target = Math.max(target, 10);            // ramp pulls you up to jump speed
     if (S.boost > 0) target = vmax;
     S.v += (Math.max(vmin, target) - S.v) * (1 - Math.exp(-dt * (f === 2 ? 3 : f === 7 ? 4 : heavy ? 0.9 : 1.4)));
-    if (f === 4 && !S.air && S.boost <= 0) { S.boost = 1.6; S.v += 4; burst(marble.position, 0x5ff6ff, 30, 5); flash('#40f0ff', 0.15); sfx.power(); toast(T.boost, 700); }
+    if (f === 4 && !S.air && S.boost <= 0) { S.boost = 1.6; S.v += 4; burst(marble.position, 0x5ff6ff, 30, 5); flash('#40f0ff', 0.15); sfx.power(); }
     S.sway = 0.05 * Math.sin(S.t * 0.7) + 0.03 * Math.sin(S.t * 1.9 + 1);
     const ice = f === 1 && !S.air, early = S.s < EASY_S;
     const steerA = (heavy ? 7.5 : 11.5) * inp.steer * (ice ? 0.55 : 1);
@@ -925,12 +925,12 @@ function update(dtReal) {
       S.edgeT += dt; S.vx -= Math.sign(S.x) * 14 * dt; if (S.edgeT < 0.3) off = false;
     } else if (!off) S.edgeT = 0;
     if (off && S.rescue > 0 && nf !== 3 && onPlat) {   // one free auto-recover per run
-      S.rescue = 0; S.x = Math.sign(S.x) * (p.w - 0.6); S.vx = -Math.sign(S.x) * 3; S.inv = 1.5; S.edgeT = 0; off = false; toast(T.rescue); sfx.calib(); }
+      S.rescue = 0; S.x = Math.sign(S.x) * (p.w - 0.6); S.vx = -Math.sign(S.x) * 3; S.inv = 1.5; S.edgeT = 0; off = false; sfx.calib(); }
     if (off) { S.fall = { vy: 0, y: 0, vside: S.vx }; sfx.fall(); haptic(200, 0.6); S.combo = 0; }
     // checkpoints
     const cp = Math.floor(S.s / CP) * CP; if (cp > S.lastCp) { S.lastCp = cp; S.cps++; sfx.cp(); burst(marble.position, 0x5ff6ff, 50, 6); flash('#5ff6ff', 0.18); toast(T.cp + ' · ' + cp + ' m', 1000); }
     // biome change
-    const b = biomeOf(S.s); if (b !== S.biome) { applyBiome(b); toast(T[BIOMES[b].k], 1400); }
+    const b = biomeOf(S.s); if (b !== S.biome) { applyBiome(b); }
   }
   tintFog(Math.min(1, dtReal * 0.8));
   const q = at(S.s), cx = Math.cos(q.h), sz = Math.sin(q.h);
@@ -974,7 +974,7 @@ function update(dtReal) {
         S.v *= 0.4; S.vx = (S.x > it.x ? 1 : -1) * 4; it.hit = true; hurt(); it.alive = false; scene.remove(it.m); continue; }
       if (Math.abs(ds) < 1.2) it.near = Math.min(it.near, Math.abs(S.x - it.x));
       if (ds < -1.2 && !it.hit && !it.nearDone) { it.nearDone = true;
-        if (!['bumper', 'divider', 'hole'].includes(it.type) && (it.near < r + 1.05 || ['bar', 'hammer', 'jet', 'gate', 'blade', 'slider', 'wave', 'boulder'].includes(it.type))) { S.nears++; S.pts += 25; toast(T.near + ' +25', 700); } }
+        if (!['bumper', 'divider', 'hole'].includes(it.type) && (it.near < r + 1.05 || ['bar', 'hammer', 'jet', 'gate', 'blade', 'slider', 'wave', 'boulder'].includes(it.type))) { S.nears++; S.pts += 25; } }
       continue;
     }
     const hitR = it.type === 'coin' ? 0.6 : 0.65;

@@ -329,7 +329,7 @@ function newRun(){
   if (DEBUG && QS.get("wave") !== null) wave = Math.max(1, +QS.get("wave") || 1);
   spawnWave(); keys = {}; stick = null; firePtr = null;
   P.games++; save(); setMode("play"); updHud(true);
-  banner = {txt: t("go"), t: 1.4, col: "#F2C14E"}; SFX.bell();
+  SFX.bell();
   if (!DEBUG) try { window.goatcounter && goatcounter.count && goatcounter.count({path: "kometknus-start", title: "kometknus start", event: true}); } catch(e){}
 }
 function setMode(m){
@@ -401,7 +401,7 @@ function hurtShip(){
   if (ship.shield > 0){ ship.shield = 0; ship.inv = .9; ring(ship.x, ship.y, "120,200,255", 70); SFX.crack(1); vib(30); return; }
   lives--; flash = .45; flashCol = "226,59,59"; shake = 14; SFX.hurt(); vib([90, 40, 90]);
   burst(ship.x, ship.y, 40, "242,193,78", 240, 1); burst(ship.x, ship.y, 26, "246,241,230", 200, .9); ring(ship.x, ship.y, "255,120,120", 90);
-  floatText(ship.x, ship.y - 30*K, t("ouch"), "#FF9A9A");
+  
   updHud(true);
   if (lives <= 0){ ship.dead = 99; endRun("dead"); return; }
   ship.dead = 1.1;
@@ -521,7 +521,7 @@ function update(dt){
     for (j = rocks.length - 1; j >= 0; j--){ rr = rocks[j]; if (Math.hypot(ship.x - rr.x, ship.y - rr.y) < rr.r*.82 + sr){ if (ship.inv <= 0){ var hadShield = ship.shield > 0; breakRock(j); hurtShip(); if (!hadShield) break; } } }
     for (j = ubul.length - 1; j >= 0; j--){ var b = ubul[j]; if (Math.hypot(ship.x - b.x, ship.y - b.y) < sr + 4*K && ship.inv <= 0){ ubul.splice(j, 1); hurtShip(); } }
     for (j = ufos.length - 1; j >= 0; j--){ u = ufos[j]; if (Math.hypot(ship.x - u.x, ship.y - u.y) < u.r + sr && ship.inv <= 0){ killUfo(j); hurtShip(); } }
-    for (j = deers.length - 1; j >= 0; j--){ var dd = deers[j]; if (!dd.got && Math.hypot(ship.x - dd.x, ship.y - dd.y) < 30*K + sr){ dd.got = 1; deerCaught++; addScore(200, dd.x, dd.y - 20*K, "#FFD978"); ship.triple = 8; banner = {txt: t("deer"), t: 1.4, col: "#FFD978", small: 1}; SFX.pu(); SFX.bell(); vib([20, 30, 40]); burst(dd.x, dd.y, 30, "255,220,120", 180, .8); } }
+    for (j = deers.length - 1; j >= 0; j--){ var dd = deers[j]; if (!dd.got && Math.hypot(ship.x - dd.x, ship.y - dd.y) < 30*K + sr){ dd.got = 1; deerCaught++; addScore(200, dd.x, dd.y - 20*K, "#FFD978"); ship.triple = 8; SFX.pu(); SFX.bell(); vib([20, 30, 40]); burst(dd.x, dd.y, 30, "255,220,120", 180, .8); } }
     for (j = pickups.length - 1; j >= 0; j--){ var pk = pickups[j]; if (Math.hypot(ship.x - pk.x, ship.y - pk.y) < 16*K + sr){ pickups.splice(j, 1); takePickup(pk); } }
   }
   // pickups
@@ -541,16 +541,16 @@ function update(dt){
     if (dd.x < -80*K || dd.x > W + 80*K || dd.y < -80) deers.splice(i, 1); }
   // wave clear
   if (mode === "play" && rocks.length === 0){
-    if (waveDelay <= 0){ waveDelay = 1.1; addScore(250); banner = {txt: t("cleared").replace("{w}", wave), t: 1.5, col: "#59E3A0"}; SFX.wave(); vib([20, 20, 20]); }
+    if (waveDelay <= 0){ waveDelay = 1.1; addScore(250, W/2, H*.3, "#59E3A0"); SFX.wave(); vib([20, 20, 20]); }
     else { waveDelay -= dt; if (waveDelay <= 0){ wave++; spawnWave(); waveDelay = 0; } }
   }
   if (mode === "play") updHud();
 }
 function killUfo(j){ var u = ufos[j]; ufos.splice(j, 1); ko++; addScore(300, u.x, u.y - 20*K, "#59E3A0"); burst(u.x, u.y, 40, "89,227,160", 240, .9); burst(u.x, u.y, 20, "255,255,255", 180, .7); ring(u.x, u.y, "89,227,160", 90); SFX.ufoBoom(); shake = Math.max(shake, 8); vib(40); }
 function takePickup(pk){
-  if (pk.k === "c"){ lives = Math.min(5, lives + 1); banner = {txt: t("cookie"), t: 1.5, col: "#F2C14E", small: 1}; updHud(true); }
-  else if (pk.k === "s"){ ship.shield = 7; banner = {txt: t("shield"), t: 1.3, col: "#9FD8FF", small: 1}; }
-  else { ship.triple = 9; banner = {txt: t("triple"), t: 1.3, col: "#FFD978", small: 1}; }
+  if (pk.k === "c"){ lives = Math.min(5, lives + 1); floatText(ship.x, ship.y - 30*K, "+1 ❤", "#F2C14E"); updHud(true); }
+  else if (pk.k === "s"){ ship.shield = 7; }
+  else { ship.triple = 9; }
   SFX.pu(); vib([20, 30, 40]); ring(pk.x, pk.y, "242,193,78", 50);
 }
 

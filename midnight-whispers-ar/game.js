@@ -297,7 +297,7 @@
     game.toSpawn = 4 + game.wave * 2;
     game.spawnTimer = 0.8;
     ui.wave.textContent = game.wave;
-    showBanner(`${T.wave} ${game.wave}`, game.wave === 1 ? T.wave1 : T.waveN);
+    showBanner(`${T.wave} ${game.wave}`);
     audio.wave();
   }
 
@@ -451,7 +451,7 @@
     } else if (game.monsters.length === 0) {
       game.waveBreak = 2.2;
       game.score += game.wave * 250; ui.score.textContent = game.score;
-      showBanner(T.cleared, `${T.bonus} +${game.wave * 250}`);
+      showBanner(`+${game.wave * 250}`);
     }
 
     // combo

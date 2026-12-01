@@ -553,7 +553,7 @@ function bfDraw(){ if (!window.S60Bestefar) return; var s = gS*.92, x = (side &&
 function addPts(p, x, y){ score += p; texts.push({s: "+" + fmtN(p), x: x, y: y, l: 1}); }
 function burst(x, y, col, n, up){ for (var i = 0; i < n; i++){ var a = Math.random()*6.283, v = rnd(40, 160); parts.push({x: x, y: y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - (up || 40), l: rnd(.4, .8), c: col}); } }
 function segNow(){ return Math.min(7, Math.floor(Math.max(0, moves - 1)/SEG)); }
-function note(nl){ row[segNow()] = Math.max(row[segNow()], nl); if (nl > topL){ topL = nl; if (nl >= 3 && nl > seenTop){ seenTop = nl; say(t("newItem").replace("{i}", t("items")[nl]), 1.8, "level"); setTimeout(SFX.newItem, 200); } } }
+function note(nl){ row[segNow()] = Math.max(row[segNow()], nl); if (nl > topL){ topL = nl; if (nl >= 3 && nl > seenTop){ seenTop = nl; BF("level"); setTimeout(SFX.newItem, 200); } } }
 function hasMerge(){ return !!findPair(); }
 
 /* a move: drag plant A onto plant B (same kind → grows one step) or onto an empty bed (replant) */
@@ -570,7 +570,7 @@ function act(c1, r1, c2, r2){
     var o = mk(a.l); o.hold = .16; o.from = -1; grid[c2][r2] = o; grid[c1][r1] = null; SFX.land(); vib(6);
   } else if (a.l === NL - 1){ // two prize plants → Grandma's rosette
     flyers.push({l: a.l, x: cellX(c1), y: cellY(r1), tx: x, ty: y, t: 0, d: .2}); flyers.push({l: b.l, x: x, y: y, tx: x, ty: y - CS, t: 0, d: .3});
-    grid[c1][r1] = null; grid[c2][r2] = null; merges++; addPts(STAR, x, y - CS*.3); burst(x, y, "#FFE066", 40); burst(x, y, "#fff", 20); say(t("star"), 2.2, "win"); SFX.star(); vib([30, 40, 60]); note(NL - 1);
+    grid[c1][r1] = null; grid[c2][r2] = null; merges++; addPts(STAR, x, y - CS*.3); burst(x, y, "#FFE066", 40); burst(x, y, "#fff", 20); BF("win"); SFX.star(); vib([30, 40, 60]); note(NL - 1);
   } else {
     var nl = a.l + 1; merges++;
     flyers.push({l: a.l, x: cellX(c1), y: cellY(r1), tx: x, ty: y, t: 0, d: .16});
@@ -583,7 +583,7 @@ function act(c1, r1, c2, r2){
   if (moves % DIG_EVERY === 0 && moves < limit()){
     var minL = 99; for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) if (grid[c][r]) minL = Math.min(minL, grid[c][r].l);
     if (minL <= 2){ var cand = []; for (c = 0; c < COLS; c++) for (r = 0; r < ROWS; r++) if (grid[c][r] && grid[c][r].l === minL) cand.push([c, r]);
-      var pc = cand[Math.floor(rng()*cand.length)]; dig = {c: pc[0], r: pc[1], l: minL, t: 0, did: false}; skip = pc; grid[pc[0]][pc[1]] = null; say(t("dig"), 1.6, "combo"); }
+      var pc = cand[Math.floor(rng()*cand.length)]; dig = {c: pc[0], r: pc[1], l: minL, t: 0, did: false}; skip = pc; grid[pc[0]][pc[1]] = null; BF("combo"); }
   }
   spawn(skip);
   if (moves === limit() - 5) say(t("last5"), 0, "hurry");
@@ -697,7 +697,7 @@ function setMode(m){
 function start(m){
   audio();
   if (m === "daily" && dailyDoneToday()){ lastShown = "daily"; newBest = false; setMode("over"); return; }
-  newRun(m); lastShown = playMode; setMode("play"); say(playMode === "daily" ? t("goDaily") : t("goFree"), 1.8); BF("start");
+  newRun(m); lastShown = playMode; setMode("play");  BF("start");
   if (playMode === "daily"){ SXD.start(); saveDailyProgress(); } else SX.start();
   gc("mormors-hage-start", "mormors-hage start " + playMode);
 }

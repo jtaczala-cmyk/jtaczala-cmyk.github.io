@@ -271,7 +271,7 @@ function emit(p,col,n,spd){const pa=spark.geometry.attributes.position,ca=spark.
     o.v.set((Math.random()-.5),(Math.random()-.2),(Math.random()-.5)).normalize().multiplyScalar(spd*(0.4+Math.random()));o.life=1;}
   ca.needsUpdate=true;}
 function pickup(c){
-  const p=c.position;if(score===3)toast(L().ev[zone],1800);else toast(score>=7?L().got:'+1',score>=7?1200:700);if(navigator.vibrate)navigator.vibrate(30);
+  const p=c.position;toast(score>=7?L().got:'+1',score>=7?1200:700);if(navigator.vibrate)navigator.vibrate(30);
   try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.setValueAtTime(660+score*80,A.currentTime);o.frequency.exponentialRampToValueAtTime(1320+score*80,A.currentTime+0.15);g.gain.setValueAtTime(0.15,A.currentTime);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+0.3);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+0.3);}catch(e){}
   emit(p,c.userData.col,40,0.22);emit(p,null,30,0.14);
   shell.position.copy(p);shell.material.color.copy(c.userData.col);shell.material.opacity=0.8;shell.scale.setScalar(0.3);

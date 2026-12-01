@@ -548,14 +548,14 @@ function beginStage(i){
   gifts = s.bonus ? 0 : s.gifts; nextPw = s.bonus ? 999 : rnd(4, 7);
   gust.next = rnd(5, 8); gust.warn = 0; gust.on = 0; storm.warn = 0; storm.on = 0; raidN = 0;
   var nm = T.st[s.k];
-  banner = {t: 0, d: 2.2, top: s.bonus ? T.bonusW : T.stageW.replace("{n}", stageNum(i)), title: nm[0], sub: nm[1], bonus: !!s.bonus};
+  banner = {t: 0, d: 1.8, top: s.bonus ? T.bonusW : T.stageW.replace("{n}", stageNum(i)), title: nm[0], sub: nm[1], bonus: !!s.bonus};
   if (mode === "play" && i > 0) SFX.stage();
   musicStage(s.tune, s.bpm); hud();
 }
 function endStage(){
   var s = ST(), left = s.bonus ? 0 : gifts, bp = left * 50;
   score += bp; stTrans = 1.5; gifts = 0;
-  callout(T.clear + (bp ? "  +" + fmt(bp) : ""), "#7CFFB2"); SFX.clear(); hud();
+  if (bp) pop(camX + SX, SY + 40, "+" + fmt(bp), "#7CFFB2"); SFX.clear(); hud();
 }
 function start(){
   unlock(); mode = "play"; reset(); SFX.start();
@@ -681,7 +681,7 @@ function startGnurre(){
   houses.forEach(function(h){ var sx = h.ch.x - camX; if (!best && h.kind === "lit" && !h.gifted && !h.mv && sx > W * .5 && sx < W + 120 && !bugs.some(function(b){ return b.h === h && !b.dead; })) best = h; });
   if (!best){ gnWant = 1; return; }
   gnWant = 0; gn = {h: best, u: 0, st: "up", t: 0, x: 0, y: 0, loot: 0, vy: 0};
-  callout(T.gnurre, "#5CE0C0"); SFX.gnurre();
+  SFX.gnurre();
 }
 function updGnurre(dt){
   if (gnWant && !gn) startGnurre();
@@ -699,7 +699,7 @@ function gnurreGift(g){
   if (d < 24){ // direct hit: he runs away, bonus
     gn.st = "flee"; gn.vy = -320; var bp = Math.round(150 * mult() * spF() / 10) * 10; score += bp; streak++; bestStreak = Math.max(bestStreak, streak);
     CNT.gnHit++; SFX.gnurreHit(); sparkle(gn.x, gn.y, 22, ["#5CE0C0", "#FFFFFF", "#B78CFF", "#FFE36B"]); shake = .12;
-    pop(gn.x, gn.y - 40, T.gnHit, "#7CFFD8", true); pop(gn.x, gn.y - 64, "+" + fmt(bp), "#FFFFFF"); g.vy = -160; g.vx = rnd(-80, 80); g.bounced = -1; hud(); return true;
+    pop(gn.x, gn.y - 40, "+" + fmt(bp), "#7CFFD8"); g.vy = -160; g.vx = rnd(-80, 80); g.bounced = -1; hud(); return true;
   }
   if (d < 44 && g.vy > 0 && gn.st === "sit" && g.y > gn.y - 6 && Math.abs(g.x - gn.x) > 12){ // a near miss: he snatches it
     CNT.gnSnatch++; g.st = "gone"; gn.loot++; gn.grin = 1.2; SFX.gnurreSnatch(); missed(g, T.gnSnatch); return true;
@@ -760,7 +760,7 @@ function deliver(g, h){
   g.st = "in"; g.t = 0; h.glow = 1;
   var c = h.ch, cx = c.x + c.w / 2, half = c.w / 2 - c.lip, perfect = Math.abs(g.x - cx) < half * .38;
   if (h.kind === "dark"){
-    hearts--; streak = 0; marks.push({x: cx, y: c.top, ok: 0, t: 0}); SFX.dark(); SFX.heart(); shake = .3; pop(cx, c.top - 20, T.dark, "#FF8A8A", true);
+    hearts--; streak = 0; marks.push({x: cx, y: c.top, ok: 0, t: 0}); SFX.dark(); SFX.heart(); shake = .3; pop(cx, c.top - 20, "−❤️", "#FF8A8A", true);
     if (hearts <= 0){ endWhy = "hearts"; endT = .9; }
     hud(); return;
   }
@@ -775,17 +775,18 @@ function deliver(g, h){
   var dbl = pwT.star > 0 || ST().bonus === 2;
   pts = Math.round(pts * spF() * (dbl ? 2 : 1) / 10) * 10;
   score += pts;
-  marks.push({x: cx, y: c.top, ok: 1, t: 0}); pop(cx, c.top - 16, label, col, h.kind !== "lit");
-  pop(cx, c.top - 42, "+" + fmt(pts) + (m > 1 ? "  ×" + m : "") + (dbl ? " ⭐" : ""), dbl ? "#FFE36B" : "#FFFFFF");
-  if (streak % 3 === 0 && streak <= 12){ pop(cx, c.top - 68, T.combo[streak / 3 - 1], ["#7CFFB2", "#4FC3F7", "#FF8FC2", "#FFD34D"][streak / 3 - 1]); SFX.combo(streak / 3); }
+  var extra = h.kind === "hefau" ? 3 : h.kind === "grand" ? 2 : 0; if (perfect && !bonus) extra++;
+  marks.push({x: cx, y: c.top, ok: 1, t: 0});
+  pop(cx, c.top - 20, "+" + fmt(pts) + (m > 1 ? " ×" + m : "") + (!bonus && extra ? "  +" + extra + "🎁" : ""), h.kind !== "lit" ? col : dbl ? "#FFE36B" : "#FFFFFF", h.kind !== "lit");
+  if (streak % 3 === 0 && streak <= 12) SFX.combo(streak / 3);
   if (h.kind === "lit" && streak % 5 === 0 && !closeup){ showClose("magic", T.meow); SFX.meow(); }
   hud();
 }
 function missed(g, text, stolen){
   if (g.bounced < 0) return;
-  streak = 0; marks.push({x: g.x, y: g.y, ok: 0, t: 0}); pop(g.x, g.y - 14, text || T.miss, "#BFD4FF"); if (stolen) SFX.steal(); else SFX.miss(); hud(); g.bounced = -1;
+  streak = 0; marks.push({x: g.x, y: g.y, ok: 0, t: 0});  if (stolen) SFX.steal(); else SFX.miss(); hud(); g.bounced = -1;
 }
-function bounce(g, dir, txt){ g.vx = dir * rnd(60, 140); g.vy = -Math.abs(g.vy) * .35 - 60; g.vr = rnd(-9, 9); if (g.bounced >= 0) g.bounced++; SFX.bounce(); if (txt) pop(g.x, g.y - 10, txt, "#E6F0FF"); }
+function bounce(g, dir, txt){ g.vx = dir * rnd(60, 140); g.vy = -Math.abs(g.vy) * .35 - 60; g.vr = rnd(-9, 9); if (g.bounced >= 0) g.bounced++; SFX.bounce();  }
 
 /* ---------- power-ups: hit them with a present ---------- */
 var PWK = ["magnet", "slow", "star", "heart"];
@@ -795,16 +796,16 @@ function getPw(p){
   if (p.got) return; CNT.pw++; p.got = 1; p.gt = 0; SFX.power(p.k); sparkle(p.x, p.y, 18, ["#FFFFFF", "#FFE36B", "#7CFFB2", "#FF8FC2"]);
   if (p.k === "heart"){ hearts = Math.min(4, hearts + 1); }
   else pwT[p.k] = p.k === "magnet" ? 12 : p.k === "slow" ? 7 : 10;
-  callout(T.pw[p.k], p.k === "heart" ? "#FF8FA8" : p.k === "slow" ? "#9FE0FF" : p.k === "magnet" ? "#FF8A6B" : "#FFE36B"); hud();
+  pop(p.x, p.y - 26, {magnet: "🧲", slow: "⏳", heart: "+❤️", star: "⭐ ×2"}[p.k], p.k === "heart" ? "#FF8FA8" : "#FFE36B"); hud();
 }
 function startEvent(e){
   if (CNT[e] != null) CNT[e]++;
   if (e === "raid"){
-    raidN = 4; callout(T.raid, "#FF8A6B"); SFX.raid(); var n = 0;
+    raidN = 4; SFX.raid(); var n = 0;
     houses.forEach(function(h){ var sx = h.x - camX; if (n < 3 && h.kind === "lit" && !h.gifted && sx > SX + 120 && sx < W + 60){ addBug(h); n++; } });
-  } else if (e === "storm"){ storm.warn = 1.6; callout(T.storm, "#DFF3FF"); SFX.gustWarn(); }
+  } else if (e === "storm"){ storm.warn = 1.6; SFX.gustWarn(); }
   else if (e === "gnurre") startGnurre();
-  else if (e === "flyby"){ flyby = {x: camX + W + 60, y: Math.max(SY + 60, H * .26), t: 0, drops: [.72, .42]}; callout(T.flyby, "#DFE538"); SFX.ufo(); }
+  else if (e === "flyby"){ flyby = {x: camX + W + 60, y: Math.max(SY + 60, H * .26), t: 0, drops: [.72, .42]}; SFX.ufo(); }
 }
 
 function stepGift(g, dt){
@@ -820,15 +821,15 @@ function stepGift(g, dt){
   for (var q = 0; q < pw.length; q++){ var p = pw[q]; if (!p.got && Math.hypot(g.x - p.x, g.y - p.y) < 26) getPw(p); }
   if (gloppo && !gloppo.got && Math.hypot(g.x - gloppo.x, g.y - gloppo.y) < 34){
     g.st = "gone"; gloppo.got = 1; gloppo.t = 0; if (!ST().bonus) gifts += 2; var gp = 50 * mult(); score += gp; SFX.gloppo(); sparkle(gloppo.x, gloppo.y, 22, ["#DFE538", "#77A304", "#FFFFFF"]);
-    pop(gloppo.x, gloppo.y - 40, T.gloppo, "#DFE538", true); pop(gloppo.x, gloppo.y - 64, "+" + gp, "#FFFFFF"); hud(); return;
+    pop(gloppo.x, gloppo.y - 40, "+" + gp + (!ST().bonus ? "  +2🎁" : ""), "#DFE538"); hud(); return;
   }
   for (var i = 0; i < birds.length; i++){ var b = birds[i]; if (!b.scared && Math.hypot(g.x - b.x, g.y - b.y) < 19){ b.scared = 1; bounce(g, g.x < b.x ? -1 : 1, T.bird); SFX.bird(); } }
-  for (i = 0; i < puffs.length; i++){ var pf = puffs[i]; if (!pf.hit && pf.r > 9 && Math.hypot(g.x - pf.x, g.y - pf.y) < pf.r + 7){ pf.hit = 1; g.vy = Math.min(g.vy * .3, -40) - 80; g.vx += rnd(-120, 120); if (g.bounced >= 0) g.bounced++; pop(g.x, g.y - 10, T.puff, "#E6F0FF"); SFX.bounce(); } }
+  for (i = 0; i < puffs.length; i++){ var pf = puffs[i]; if (!pf.hit && pf.r > 9 && Math.hypot(g.x - pf.x, g.y - pf.y) < pf.r + 7){ pf.hit = 1; g.vy = Math.min(g.vy * .3, -40) - 80; g.vx += rnd(-120, 120); if (g.bounced >= 0) g.bounced++;  SFX.bounce(); } }
   for (i = 0; i < bugs.length; i++){
     var bg = bugs[i]; if (bg.dead || !bg.pos) continue;
     if (Math.hypot(g.x - bg.pos.x, g.y - (bg.pos.y - 10)) < 18){
       bg.dead = 1; bg.vy = -280; bg.vx = rnd(-60, 60); bg.rot = 0; var bp = 30 * mult(); score += bp; SFX.bonk(); sparkle(bg.pos.x, bg.pos.y, 10, ["#FFFFFF", "#FF5B5B"]);
-      pop(bg.pos.x, bg.pos.y - 30, T.bonk + " +" + bp, "#FFB0B0"); g.vy = -180; g.vx = rnd(-80, 80); g.bounced = -1; hud(); return;
+      pop(bg.pos.x, bg.pos.y - 30, "+" + bp, "#FFB0B0"); g.vy = -180; g.vx = rnd(-80, 80); g.bounced = -1; hud(); return;
     }
   }
   for (i = 0; i < houses.length; i++){
@@ -895,7 +896,7 @@ function update(dt){
   if (s.gusts && !s.bonus && stTrans <= 0){
     if (gust.on > 0){ gust.on -= dt; wTo = gust.dir * 1.25; wRate = 3; if (gust.on <= 0) gust.next = rnd(6, 10); }
     else if (gust.warn > 0){ gust.warn -= dt; if (gust.warn <= 0){ gust.on = 2.6; SFX.gust(); shake = .15; } }
-    else { gust.next -= dt; if (gust.next <= 0 && sT > 3){ CNT.gust++; gust.warn = 1.7; gust.dir = Math.random() < .5 ? -1 : 1; callout(T.gust + (gust.dir > 0 ? " →" : " ←"), "#FFB36B"); SFX.gustWarn(); } }
+    else { gust.next -= dt; if (gust.next <= 0 && sT > 3){ CNT.gust++; gust.warn = 1.7; gust.dir = Math.random() < .5 ? -1 : 1; SFX.gustWarn(); } }
   }
   if (storm.warn > 0){ storm.warn -= dt; if (storm.warn <= 0){ storm.on = 6.5; storm.t = 0; SFX.storm(); } }
   else if (storm.on > 0){ storm.on -= dt; storm.t -= dt; if (storm.t <= 0){ storm.t = 1.4; windTo = rnd(-.8, .8); } }
@@ -910,7 +911,7 @@ function update(dt){
   for (i = puffs.length - 1; i >= 0; i--){ var p = puffs[i]; p.l -= dt; p.y += p.vy * dt; p.x += wind * 40 * dt; p.r = Math.min(20, p.r + 9 * dt); if (p.l <= 0) puffs.splice(i, 1); }
   nextBird -= dt;
   if (nextBird <= 0 && play > 6 && !s.bonus){ nextBird = rnd(4.5, 7.5) - d * 2.2; birds.push({x: camX + W + 30, y: rnd(SY + 70, Math.max(SY + 80, Math.min(GY - 250, H * .5))), vx: -rnd(40, 90), ph: Math.random() * 6, scared: 0}); }
-  for (i = birds.length - 1; i >= 0; i--){ var b = birds[i]; if (!b.scared && Math.abs(b.y - SY) < 20 && b.x - camX > SX - 80 * SS && b.x - camX < SX + 250 * SS){ b.scared = 1; streak = 0; shake = .2; cool = .5; pop(b.x, b.y - 16, T.bird, "#FFB0B0"); SFX.bonk(); hud(); }
+  for (i = birds.length - 1; i >= 0; i--){ var b = birds[i]; if (!b.scared && Math.abs(b.y - SY) < 20 && b.x - camX > SX - 80 * SS && b.x - camX < SX + 250 * SS){ b.scared = 1; streak = 0; shake = .2; cool = .5;  SFX.bonk(); hud(); }
     b.x += b.vx * dt; b.y += (b.scared ? -160 : Math.sin(tt * 2 + b.ph) * 14) * dt; if (b.scared) b.x -= 80 * dt; if (b.x < camX - 60 || b.y < -40) birds.splice(i, 1); }
   nextGloppo -= dt;
   if (!gloppo && nextGloppo <= 0 && !s.bonus && !flyby){ gloppo = {x: camX + W + 50, y0: Math.max(SY + 110, H * .34), y: 0, t: 0, got: 0}; nextGloppo = rnd(18, 26); }
@@ -1202,14 +1203,10 @@ function drawTicker(x, y){
   var k = Math.max(0, Math.min(1, it.t / .2, (it.d - it.t) / .3)), maxW = Math.min(W - 24, 420);
   ctx.save(); ctx.globalAlpha = k; ctx.translate(0, (1 - k) * -8); ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (b){
-    var head = b.top.toUpperCase() + "  ·  " + b.title;
-    fitFont(head, "700", 17, "Oswald, sans-serif", maxW - 28); var hw = ctx.measureText(head).width, hf = ctx.font;
-    fitFont(b.sub, "600", 11.5, "'IBM Plex Sans', sans-serif", maxW - 28); var sw2 = ctx.measureText(b.sub).width, sf = ctx.font;
-    var bw = Math.min(maxW, Math.max(hw, sw2) + 28);
-    rr(ctx, x - bw / 2, y - 16, bw, 42, 14, b.bonus ? "rgba(120,40,10,.7)" : "rgba(10,20,64,.7)");
-    ctx.strokeStyle = "rgba(255,211,77,.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, y - 16, bw, 42, 14); else ctx.rect(x - bw / 2, y - 16, bw, 42); ctx.stroke();
-    ctx.font = hf; ctx.fillStyle = "#FFE36B"; ctx.fillText(head, x, y - 3);
-    ctx.font = sf; ctx.fillStyle = "#EAF2FF"; ctx.fillText(b.sub, x, y + 15);
+    var head = b.top.toUpperCase() + "  ·  " + b.title; // one line only, no sub-text (texts in play kept to a minimum)
+    fitFont(head, "700", 15, "Oswald, sans-serif", maxW - 28); var bw = Math.min(maxW, ctx.measureText(head).width + 28);
+    rr(ctx, x - bw / 2, y - 15, bw, 30, 15, b.bonus ? "rgba(120,40,10,.62)" : "rgba(10,20,64,.62)");
+    ctx.fillStyle = "#FFE36B"; ctx.fillText(head, x, y + 1);
   } else {
     fitFont(c.text, "700", 15, "Oswald, sans-serif", maxW - 28); var cw = Math.min(maxW, ctx.measureText(c.text).width + 28);
     rr(ctx, x - cw / 2, y - 15, cw, 30, 15, "rgba(8,16,50,.72)");
@@ -1354,7 +1351,7 @@ function drawCloseup(){
   else { ctx.translate(0, 10); ctx.scale(R / 17, R / 17); drawCatHead(ctx, closed ? "blink" : t > 1.25 ? "laugh" : "normal", 0); }
   ctx.restore(); ctx.restore();
   ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.font = "700 24px Oswald, sans-serif"; ctx.textAlign = "center";
-  var ly = y + R * s + 30; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(10,10,40,.85)"; ctx.strokeText(closeup.text, x, ly); ctx.fillStyle = "#FFE36B"; ctx.fillText(closeup.text, x, ly);
+  var ly = y + R * s + 30; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(10,10,40,.85)"; 
   ctx.restore();
 }
 function render(){

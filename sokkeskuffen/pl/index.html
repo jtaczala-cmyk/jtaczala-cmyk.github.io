@@ -565,17 +565,17 @@ function tryPair(a, b){
   var xa = cellX(a[0]), ya = cellY(a[1]), xb = cellX(b[0]), yb = cellY(b[1]), mx = (xa + xb)/2, my = (ya + yb)/2;
   sel = null;
   if (!ok){
-    miss++; combo = 0; tleft = Math.max(0, tleft - PEN); oa.wig = ob.wig = .4; SFX.bad(); vib([40, 30, 40]); say(t("tangle").replace("{s}", PEN), 1, "oops");
+    miss++; combo = 0; tleft = Math.max(0, tleft - PEN); oa.wig = ob.wig = .4; SFX.bad(); vib([40, 30, 40]); BF("oops");
     texts.push({s: "−" + PEN + " s", x: mx, y: my, l: 1}); return false;
   }
   var nn = counts(), sock = oa.k === YARN ? ob : oa, oddSaved = wild && nn[sock.k] % 2 === 1, code, pts;
   if (wild){
     pts = oddSaved ? 250 : 30; code = oddSaved ? 4 : 5; if (!oddSaved) combo = 0;
-    if (oddSaved){ say(t("oddSaved"), 1.6, "combo"); SFX.yarn(); burst(mx, my, "#C9A4FF", 24); } else SFX.pair(0);
+    if (oddSaved){ BF("combo"); SFX.yarn(); burst(mx, my, "#C9A4FF", 24); } else SFX.pair(0);
   } else {
     combo = comboT <= 3 && combo > 0 ? combo + 1 : 1; bestCombo = Math.max(bestCombo, combo);
     pts = 50 + 25*Math.min(combo, 6); code = sinceT <= 2.5 ? 3 : sinceT <= 5 ? 2 : 1; SFX.pair(combo); burst(mx, my, DES[oa.k].b, 14);
-    if (combo >= 3) say(t("combo").replace("{n}", combo), 1.1, "combo");
+    if (combo >= 3) BF("combo");
   }
   comboT = 0; sinceT = 0; pairs++; rows[dr].push(code); cheer = 1.2; hop = 1; vib(12);
   flyers.push({k: oa.k, flip: oa.flip, x: xa, y: ya, tx: mx, ty: my, t: 0, d: .2}, {k: ob.k, flip: ob.flip, x: xb, y: yb, tx: mx, ty: my, t: 0, d: .2});
@@ -592,7 +592,7 @@ function drawerDone(){
   items().forEach(function(e){ flyers.push({k: e.o.k, flip: e.o.flip, x: cellX(e.c), y: cellY(e.r), tx: TX + magicX*CS, ty: TY - 20, t: 0, d: .7}); grid[e.c][e.r] = null; });
   if (dr >= D.length - 1){ addPts(Math.round(tleft)*10, W/2, TY + CS*ROWS*.5); endRun("done"); return; }
   tleft += playMode === "daily" ? BONUS_DAILY : BONUS_FREE; drawerT = 1.6; SFX.drawer(); vib([20, 30, 40]); hop = 1; cheer = 2;
-  say(t("drawerDone").replace("{s}", playMode === "daily" ? BONUS_DAILY : BONUS_FREE), 1.5, "level");
+  say("+" + (playMode === "daily" ? BONUS_DAILY : BONUS_FREE) + " s", 1.5, "level");
   if (playMode === "daily") saveDailyProgress();
 }
 
@@ -701,7 +701,7 @@ function setMode(m){
 function start(m){
   audio();
   if (m === "daily" && dailyDoneToday()){ lastShown = "daily"; newBest = false; setMode("over"); return; }
-  newRun(m); lastShown = playMode; setMode("play"); say(playMode === "daily" ? t("goDaily") : t("goFree"), 1.8); BF("start");
+  newRun(m); lastShown = playMode; setMode("play");  BF("start");
   if (playMode === "daily"){ SXD.start(); saveDailyProgress(); } else SX.start();
   gc("sokkeskuffen-start", "sokkeskuffen start " + playMode);
 }
