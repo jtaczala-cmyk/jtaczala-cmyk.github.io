@@ -637,13 +637,13 @@ function updWorldFx(dt){
     var sx = d.x - camX;
     if (!d.hit && sx > cat.x - 14 && sx < cat.x + 26 && d.y > cat.y - 44 && d.y < cat.y){
       d.hit = true; d.splat = .01;
-      if (inv <= 0 && grace <= 0){ SFX.splat(); cat.splatT = 1.4; floatTxt(cat.x + 10, cat.y - 60, T.splat, "#FFFFFF"); for (var s = 0; s < 12; s++) parts.push({x: cat.x + 14, y: cat.y - 34, vx: rnd(-160, 160), vy: rnd(-260, -60), l: .7, m: .7, r: rnd(2, 4.5), c: "#FFFFFF", g: 700}); hurt("poop"); }
+      if (inv <= 0 && grace <= 0){ SFX.splat(); cat.splatT = 1.4;  for (var s = 0; s < 12; s++) parts.push({x: cat.x + 14, y: cat.y - 34, vx: rnd(-160, 160), vy: rnd(-260, -60), l: .7, m: .7, r: rnd(2, 4.5), c: "#FFFFFF", g: 700}); hurt("poop"); }
       continue;
     }
     var p = platAt(d.x);
     if ((p && p.kind !== "line" && d.y >= p.y) || d.y > H + 20){
       if (p && d.y < H) { d.y = p.y; d.splat = .01; SFX.splat2(); } else drops.splice(j, 1);
-      if (!d.hit && Math.abs(sx - cat.x) < 140 && mode === "play"){ gain(20, cat.x + 10, cat.y - 60, "#9FF5E6"); floatTxt(cat.x + 10, cat.y - 84, T.phew, "#FFE36B"); blowKiss(3); }
+      if (!d.hit && Math.abs(sx - cat.x) < 140 && mode === "play"){ gain(20, cat.x + 10, cat.y - 60, "#9FF5E6");  blowKiss(3); }
     }
   }
   if (cat.splatT > 0) cat.splatT -= dt;
@@ -654,7 +654,7 @@ function updWorldFx(dt){
     if (u.phase === 0){ u.x -= 150 * dt; u.tilt = .12; u.beam = Math.min(1, u.beam + dt * 2); if (u.x < W * .04){ u.phase = 1; } }
     else { u.x -= 420 * dt; u.y -= 260 * dt; u.tilt = -.3; u.beam = Math.max(0, u.beam - dt * 4); if (u.y < -60) ufo = null; }
     if (ufo && u.beam > .5 && !u.scanned && Math.abs(u.x - (cat.x + 6)) < 40 && !cat.ground){
-      u.scanned = true; SFX.scan(); gain(30, cat.x + 10, cat.y - 64, "#7FF0FF"); floatTxt(cat.x + 10, cat.y - 90, "SCAN!", "#9CFF6B"); sparkle(cat.x + 6, cat.y - 24, 22, "#9CFFE0");
+      u.scanned = true; SFX.scan(); gain(30, cat.x + 10, cat.y - 64, "#7FF0FF");  sparkle(cat.x + 6, cat.y - 24, 22, "#9CFFE0");
     } else if (ufo && u.beam > .5 && Math.abs(u.x - (cat.x + 6)) < 40 && Math.random() < .3) parts.push({x: cat.x + rnd(-14, 26), y: cat.y - rnd(0, 44), vx: 0, vy: -90, l: .4, m: .4, r: 2, c: "#9CFFE0", g: 0, star: true});
   }
 }

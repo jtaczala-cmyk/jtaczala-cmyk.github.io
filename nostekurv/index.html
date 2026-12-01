@@ -626,11 +626,11 @@ function doMerge(a, b){
   var w = win();
   if (a.l === NL - 1){ // two sweaters → star
     addPts(PAIR, x, y); row[w] = Math.max(row[w], 7); burst(x, y, "#FFE066", 40); burst(x, y, "#fff", 20);
-    say(t("star"), 2.2); SFX.star(); vib([30, 40, 60]); topL = Math.max(topL, NL - 1); return;
+     SFX.star(); vib([30, 40, 60]); topL = Math.max(topL, NL - 1); return;
   }
   var l = a.l + 1, nb = newBall(l, x, y); nb.r = Math.max(a.r, RAD[l]*.72); nb.m = nb.r*nb.r; nb.px = x - vx*.5; nb.py = y - vy*.5; nb.born = Math.min(a.born, b.born); balls.push(nb);
   addPts(PTS[l], x, y); row[w] = Math.max(row[w], l); burst(x, y, LCOL[l], 10 + l*3); SFX.pop(l); vib(12 + l*4);
-  if (l > topL){ topL = l; if (l >= 3 && l > seenTop){ seenTop = l; say(t("newItem").replace("{i}", t("items")[l])); SFX.newItem(); } }
+  if (l > topL){ topL = l; if (l >= 3 && l > seenTop){ seenTop = l;  SFX.newItem(); } }
 }
 function physStep(){
   var n = balls.length, i, j, a, b;
@@ -685,7 +685,7 @@ function ufoTick(dt){
   ufo.t += dt; var u = ufo, tb = u.b;
   if (u.ph === "in"){ u.x += (u.tx - u.x)*Math.min(1, dt*2.2); if (Math.abs(u.x - u.tx) < 1){ u.ph = "beam"; u.t = 0; tb.beam = 1; SFX.ufo(); } }
   else if (u.ph === "beam"){ tb.x += (u.x - tb.x)*Math.min(1, dt*3); tb.y += (u.y + 6 - tb.y)*Math.min(1, dt*1.6); tb.px = tb.x; tb.py = tb.y;
-    if (u.t > 1.3){ balls = balls.filter(function(x){ return x !== tb; }); u.ph = "out"; u.t = 0; toast(t("ufo")); calmT = 0; } }
+    if (u.t > 1.3){ balls = balls.filter(function(x){ return x !== tb; }); u.ph = "out"; u.t = 0; calmT = 0; } }
   else { u.x += u.dir*80*dt; u.y -= 20*dt; if (u.x < -40 || u.x > BW + 40){ ufo = null; ufoT = rnd(40, 65); } }
 }
 function ufoNow(){
@@ -779,7 +779,7 @@ function setMode(m){
 function start(m){
   audio();
   if (m === "daily" && dailyDoneToday()){ showSavedDaily(); return; }
-  P.adv.just = 0; newRun(m); lastShown = playMode; setMode("play"); say(playMode === "daily" ? t("goDaily") : t("goFree"), 1.8);
+  P.adv.just = 0; newRun(m); lastShown = playMode; setMode("play"); 
   if (playMode === "daily"){ SXD.start(); saveDailyProgress(); } else SX.start();
   if (!DEBUG) try { window.goatcounter && goatcounter.count && goatcounter.count({path: "nostekurv-start", title: "nostekurv start " + playMode, event: true}); } catch(e){}
 }

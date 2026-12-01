@@ -555,15 +555,15 @@ function tap(c, r){
   var seg = Math.min(5, Math.floor((moves - 1)/5));
   if (L === NL - 1){ // two cakes → Grandma's star, all leave the tin
     g.forEach(function(p){ var q = grid[p[0]][p[1]]; flyers.push({l: L, x: cellX(p[0]), y: cellY(p[1]), tx: W/2, ty: HUDH + 20, t: 0, d: .5}); grid[p[0]][p[1]] = null; });
-    addPts(STAR*(n - 1), x, y); burst(x, y, "#FFE066", 40); burst(x, y, "#fff", 20); say(t("star"), 2.2, "win"); SFX.star(); vib([30, 40, 60]); topL = NL - 1; row[seg] = Math.max(row[seg], 7);
+    addPts(STAR*(n - 1), x, y); burst(x, y, "#FFE066", 40); burst(x, y, "#fff", 20); BF("win"); SFX.star(); vib([30, 40, 60]); topL = NL - 1; row[seg] = Math.max(row[seg], 7);
   } else {
     var nl = Math.min(NL - 1, L + (n >= BIG ? 2 : 1));
     g.forEach(function(p){ if (p[0] === c && p[1] === r) return; flyers.push({l: L, x: cellX(p[0]), y: cellY(p[1]), tx: x, ty: y, t: 0, d: .16}); grid[p[0]][p[1]] = null; });
     o.from = L; o.l = nl; o.hold = .16; o.pop = 0;
     addPts(PTS[nl] + 5*n*(L + 1), x, y - CS*.3); row[seg] = Math.max(row[seg], nl);
     setTimeout(function(){ burst(x, y, PLATE[nl], 10 + nl*3); SFX.pop(nl, n); vib(10 + nl*4); }, 150);
-    if (n >= BIG) say(t("big"), 1.4, "combo");
-    if (nl > topL){ topL = nl; if (nl >= 3 && nl > seenTop){ seenTop = nl; say(t("newItem").replace("{i}", t("items")[nl]), 1.8, "level"); setTimeout(SFX.newItem, 200); } }
+    if (n >= BIG) BF("combo");
+    if (nl > topL){ topL = nl; if (nl >= 3 && nl > seenTop){ seenTop = nl; BF("level"); setTimeout(SFX.newItem, 200); } }
   }
   fill(); needCheck = true;
   if (moves === limit() - 5) say(t("last5"), 0, "hurry");
@@ -572,7 +572,7 @@ function tap(c, r){
   updHud(); return true;
 }
 function shake(){
-  shakes--; shakeT = .7; SFX.shake(); say(t("shake"), 1.6, "stuck"); hop = 1; vib([20, 30, 20]);
+  shakes--; shakeT = .7; SFX.shake(); BF("stuck"); hop = 1; vib([20, 30, 20]);
   var all = []; for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) all.push(grid[c][r]);
   for (var guard = 0; guard < 40; guard++){
     for (var i = all.length - 1; i > 0; i--){ var j = Math.floor(rng()*(i + 1)), tmp = all[i]; all[i] = all[j]; all[j] = tmp; }
@@ -661,7 +661,7 @@ function setMode(m){
 function start(m){
   audio();
   if (m === "daily" && dailyDoneToday()){ lastShown = "daily"; newBest = false; setMode("over"); return; }
-  newRun(m); lastShown = playMode; setMode("play"); say(playMode === "daily" ? t("goDaily") : t("goFree"), 1.8); BF("start");
+  newRun(m); lastShown = playMode; setMode("play");  BF("start");
   if (playMode === "daily"){ SXD.start(); saveDailyProgress(); } else SX.start();
   gc("kakeboksen-start", "kakeboksen start " + playMode);
 }

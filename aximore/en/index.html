@@ -136,8 +136,9 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
 #intro{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 84px);z-index:13;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1)}
 #intro.on{opacity:.92;transform:none}
 #intro small{display:block;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-size:.68rem}
-#intro b{display:block;font-size:1.5rem;line-height:1.15;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3),0 0 30px rgba(255,255,255,.3)}
-#intro span{display:inline-flex;align-items:center;gap:6px;margin-top:4px;background:rgba(0,0,0,.3);border:1px solid rgba(255,211,107,.45);color:var(--gold2);padding:3px 12px;border-radius:20px;font-weight:800;font-size:.8rem}
+#intro small,#intro span{display:none!important}
+#intro b{display:inline;font-size:1.15rem;line-height:1.15;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3),0 0 30px rgba(255,255,255,.3)}
+#intro span{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;vertical-align:middle;background:rgba(0,0,0,.3);border:1px solid rgba(255,211,107,.45);color:var(--gold2);padding:3px 12px;border-radius:20px;font-weight:800;font-size:.8rem}
 /* done */
 .stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 8px;height:96px}
 .stars span{display:block;width:72px;height:72px;color:rgba(0,0,0,.3);opacity:.5;transform:scale(.6)}
