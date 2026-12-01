@@ -1,0 +1,28 @@
+{
+ "name": "Misja Mikołaja",
+ "short_name": "Misja Mikołaja",
+ "start_url": "/julegaver/pl/",
+ "scope": "/julegaver/pl/",
+ "display": "standalone",
+ "background_color": "#0B1640",
+ "theme_color": "#0B1640",
+ "lang": "pl",
+ "icons": [
+  {
+   "src": "/julegaver/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/julegaver/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/julegaver/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
