@@ -545,7 +545,7 @@ function beginStage(i){
   gifts = s.bonus ? 0 : s.gifts; nextPw = s.bonus ? 999 : rnd(4, 7);
   gust.next = rnd(5, 8); gust.warn = 0; gust.on = 0; storm.warn = 0; storm.on = 0; raidN = 0;
   var nm = T.st[s.k];
-  banner = {t: 0, d: 3, top: s.bonus ? T.bonusW : T.stageW.replace("{n}", stageNum(i)), title: nm[0], sub: nm[1], bonus: !!s.bonus};
+  banner = {t: 0, d: 2.2, top: s.bonus ? T.bonusW : T.stageW.replace("{n}", stageNum(i)), title: nm[0], sub: nm[1], bonus: !!s.bonus};
   if (mode === "play" && i > 0) SFX.stage();
   musicStage(s.tune, s.bpm); hud();
 }
@@ -741,7 +741,7 @@ function drawGn(){
 function pop(x, y, text, col, big){ pops.push({x: x, y: y, text: text, col: col || "#FFE36B", l: 1.3, big: !!big}); }
 function sparkle(x, y, n, cols){ for (var i = 0; i < n; i++){ var a = Math.random() * 6.28, v = rnd(60, 220); fx.push({x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: rnd(.5, 1), c: pick(cols || ["#FFE36B", "#FFFFFF", "#FF6B8A", "#7CFFB2"]), r: rnd(2, 4.5)}); } }
 function showClose(kind, text){ closeup = {k: kind, t: 0, d: kind === "hefau" ? 2.2 : 1.7, text: text}; }
-function callout(text, col){ calls.push({text: text, col: col || "#FFE36B", t: 0, d: 1.5}); if (calls.length > 3) calls.shift(); }
+function callout(text, col){ calls.push({text: text, col: col || "#FFE36B", t: 0, d: 1.5}); while (calls.length > 2) calls.splice(1, 1); } // shown one at a time in the small top pill
 function spF(){ return (.5 + .5 * sp) * (1 + .2 * (1 - alt)); } // faster and higher = more points (lower = easier aim)
 
 /* ---------- gift resolution ---------- */
@@ -766,7 +766,7 @@ function deliver(g, h){
   score += pts;
   pop(cx, c.top - 16, label, col, h.kind !== "lit");
   pop(cx, c.top - 42, "+" + fmt(pts) + (m > 1 ? "  ×" + m : "") + (dbl ? " ⭐" : ""), dbl ? "#FFE36B" : "#FFFFFF");
-  if (streak % 3 === 0 && streak <= 12){ callout(T.combo[streak / 3 - 1], ["#7CFFB2", "#4FC3F7", "#FF8FC2", "#FFD34D"][streak / 3 - 1]); SFX.combo(streak / 3); }
+  if (streak % 3 === 0 && streak <= 12){ pop(cx, c.top - 68, T.combo[streak / 3 - 1], ["#7CFFB2", "#4FC3F7", "#FF8FC2", "#FFD34D"][streak / 3 - 1]); SFX.combo(streak / 3); }
   if (h.kind === "lit" && streak % 5 === 0 && !closeup){ showClose("magic", T.meow); SFX.meow(); }
   hud();
 }
@@ -844,8 +844,10 @@ function flying(){ for (var i = 0; i < items.length; i++) if (items[i].st === "f
 function update(dt){
   tt += dt;
   if (closeup){ closeup.t += dt; if (closeup.t > closeup.d) closeup = null; }
-  for (var i = calls.length - 1; i >= 0; i--){ calls[i].t += dt; if (calls[i].t > calls[i].d) calls.splice(i, 1); }
+  var i;
+
   if (banner){ banner.t += dt; if (banner.t > banner.d) banner = null; }
+  else if (calls.length){ calls[0].t += dt; if (calls[0].t > calls[0].d) calls.shift(); }
   if (skyFade > 0) skyFade = Math.max(0, skyFade - dt);
   var s = ST();
   nightK += ((s.night && mode !== "menu" ? 1 : 0) - nightK) * Math.min(1, dt * 1.6);
@@ -1178,8 +1180,29 @@ function drawGloppo(){
 }
 function fitFont(text, weight, size, family, maxW){ ctx.font = weight + " " + size + "px " + family; var w = ctx.measureText(text).width; if (w > maxW){ size = Math.max(9, Math.floor(size * maxW / w)); ctx.font = weight + " " + size + "px " + family; } return size; }
 function wrap(text, maxW){ var words = text.split(" "), out = [], cur = ""; words.forEach(function(w){ var t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur){ out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
+function drawTicker(x, y){
+  var b = banner, c = calls[0], it = b || c; if (!it) return false;
+  var k = Math.max(0, Math.min(1, it.t / .2, (it.d - it.t) / .3)), maxW = Math.min(W - 24, 420);
+  ctx.save(); ctx.globalAlpha = k; ctx.translate(0, (1 - k) * -8); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (b){
+    var head = b.top.toUpperCase() + "  ·  " + b.title;
+    fitFont(head, "700", 17, "Oswald, sans-serif", maxW - 28); var hw = ctx.measureText(head).width, hf = ctx.font;
+    fitFont(b.sub, "600", 11.5, "'IBM Plex Sans', sans-serif", maxW - 28); var sw2 = ctx.measureText(b.sub).width, sf = ctx.font;
+    var bw = Math.min(maxW, Math.max(hw, sw2) + 28);
+    rr(ctx, x - bw / 2, y - 16, bw, 42, 14, b.bonus ? "rgba(120,40,10,.7)" : "rgba(10,20,64,.7)");
+    ctx.strokeStyle = "rgba(255,211,77,.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, y - 16, bw, 42, 14); else ctx.rect(x - bw / 2, y - 16, bw, 42); ctx.stroke();
+    ctx.font = hf; ctx.fillStyle = "#FFE36B"; ctx.fillText(head, x, y - 3);
+    ctx.font = sf; ctx.fillStyle = "#EAF2FF"; ctx.fillText(b.sub, x, y + 15);
+  } else {
+    fitFont(c.text, "700", 15, "Oswald, sans-serif", maxW - 28); var cw = Math.min(maxW, ctx.measureText(c.text).width + 28);
+    rr(ctx, x - cw / 2, y - 15, cw, 30, 15, "rgba(8,16,50,.72)");
+    ctx.fillStyle = c.col; ctx.fillText(c.text, x, y + 1);
+  }
+  ctx.restore(); ctx.textBaseline = "alphabetic"; return true;
+}
 function drawWind(){
   var s = ST(), x = W / 2, y = Math.max(70, SY0 - 62), a = Math.abs(wind), dir = wind >= 0 ? 1 : -1;
+  if (drawTicker(x, y)) return;
   var name = T.st[s.k][0];
   ctx.font = "700 12px 'IBM Plex Sans', sans-serif"; ctx.textBaseline = "middle";
   var lw = ctx.measureText(T.wind).width, nw = ctx.measureText(name).width, showName = lw + nw + 120 < W - 130, bw = lw + 84 + (showName ? nw + 22 : 0);
@@ -1266,13 +1289,13 @@ function drawCalls(){
   ctx.textBaseline = "alphabetic";
 }
 function drawHint(){
-  if (mode !== "play" || si !== 0 || sT > 9 || (dragged && sT > 4)) return;
-  var k = Math.min(1, sT / .4, (9 - sT) / .6), txt = COARSE ? T.hintT : T.hintK;
-  ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.font = "700 14px 'IBM Plex Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  var lines = wrap(txt, Math.min(W - 40, 420)).slice(0, 3), lh = 19, bw = 0; lines.forEach(function(l){ bw = Math.max(bw, ctx.measureText(l).width); });
-  bw = Math.min(W - 20, bw + 28); var bh = lines.length * lh + 16, y = GY - 18 - bh;
-  rr(ctx, W / 2 - bw / 2, y, bw, bh, 14, "rgba(10,18,54,.82)"); ctx.strokeStyle = "rgba(255,211,77,.8)"; ctx.lineWidth = 2; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(W / 2 - bw / 2, y, bw, bh, 14); else ctx.rect(W / 2 - bw / 2, y, bw, bh); ctx.stroke();
-  ctx.fillStyle = "#FFF3C4"; lines.forEach(function(l, i){ ctx.fillText(l, W / 2, y + 8 + lh / 2 + i * lh); });
+  if (mode !== "play" || si !== 0 || sT > 6.5 || (dragged && sT > 3)) return;
+  var k = Math.min(1, sT / .4, (6.5 - sT) / .5), txt = COARSE ? T.hintT : T.hintK;
+  ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.font = "600 12px 'IBM Plex Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  var lines = wrap(txt, Math.min(W - 40, 460)).slice(0, 3), lh = 15, bw = 0; lines.forEach(function(l){ bw = Math.max(bw, ctx.measureText(l).width); });
+  bw = Math.min(W - 20, bw + 28); var bh = lines.length * lh + 10, y = GY + 2 - bh;
+  rr(ctx, W / 2 - bw / 2, y, bw, bh, 12, "rgba(10,18,54,.62)"); ctx.strokeStyle = "rgba(255,211,77,.8)"; ctx.lineWidth = 2; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(W / 2 - bw / 2, y, bw, bh, 14); else ctx.rect(W / 2 - bw / 2, y, bw, bh); ctx.stroke();
+  ctx.fillStyle = "#FFF3C4"; lines.forEach(function(l, i){ ctx.fillText(l, W / 2, y + 5 + lh / 2 + i * lh); });
   ctx.restore(); ctx.textBaseline = "alphabetic";
 }
 function drawBanner(){
@@ -1342,7 +1365,7 @@ function render(){
   if (stormK > .02){ ctx.fillStyle = "rgba(225,238,255," + (.26 * stormK) + ")"; ctx.fillRect(0, 0, W, H); }
   drawPops();
   if (mode === "play" || mode === "pause") drawWind();
-  drawCalls(); drawBanner(); drawHint();
+  drawHint();
   drawCloseup();
 }
 
