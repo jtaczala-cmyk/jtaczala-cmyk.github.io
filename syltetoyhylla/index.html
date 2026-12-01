@@ -124,7 +124,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
   <div id="kodyBox"></div>
   <div class="row"><button class="sndB"></button><button class="vibB"></button></div>
   <p class="love" data-t="love"></p>
-  <p class="small"><span data-t="local"></span> · <a href="/syltetoyhylla/personvern/" data-t="privacy" class="privA"></a> · <a href="/" data-home>stop60.no</a></p>
+  <p class="small"><span data-t="local"></span> · <a href="/syltetoyhylla/personvern/" data-t="privacy" class="privA"></a> · <a href="/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 <section id="pause" class="card" hidden>
   <h2 data-t="paused"></h2>
@@ -149,7 +149,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
   <div id="scoreLinks"></div>
   <p id="oKody" class="small" hidden></p><div id="sxOver"></div><div id="sxOverD" hidden></div>
   <p class="love" id="overLove" data-t="love"></p>
-  <p class="small"><a href="/syltetoyhylla/personvern/" data-t="privacy" class="privA"></a> · <a href="/" data-home>stop60.no</a></p>
+  <p class="small"><a href="/syltetoyhylla/personvern/" data-t="privacy" class="privA"></a> · <a href="/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 <div id="toast"></div>
 <script src="/assets/vendor/qrcode/qrcode.min.js"></script>
@@ -539,7 +539,7 @@ function drawMagic(x, y, s, look, paw, hop){
 var mode = "menu", playMode = "daily", jars = [], init = [], sel = -1, hist = [], rowAll = [], undoLeft = 3, undoMax = 3, baseMoves = 0, restarts = 0, par = 0;
 var finished = false, endWhy = "", pour = null, hint = null, idleT = 0, hintTried = false, banner = null, parts = [], texts = [], paw = 0, hop = 0, cheer = 0, magicX = 0, look = 0, jl = [], lidT = [], cursor = -1, score = 0, stars = 0, newBest = false, lastShown = "daily", shakeT = 0;
 function movesN(){ return baseMoves + hist.length; }
-function say(s, d, k){ banner = {s: s, t: d || 1.8}; if (k) BF(k); }
+function say(s, d, k){ var bd = Math.min(d || 1.8, 1.8); banner = {s: s, t: bd, d: bd}; if (k) BF(k); }
 function BF(k){ if (window.S60Bestefar) S60Bestefar.react(k); }
 function bfDraw(){ if (!window.S60Bestefar) return; var s = gS*.92, rx = JX.length ? Math.max.apply(null, JX) + JW : W*.7, x = side ? (gX - 170*gS > 6 ? gX - 125*gS : Math.min(W - 50*s, rx + 95*gS)) : Math.min(W - 46*s, Math.max(gX + 120*gS, W*.62)); S60Bestefar.draw(ctx, x, gY, s); }
 function burst(x, y, col, n){ for (var i = 0; i < n; i++){ var a = Math.random()*6.283, v = rnd(50, 200); parts.push({x: x, y: y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 80, l: rnd(.5, 1), c: col}); } }
@@ -770,8 +770,10 @@ function render(){
   }
   for (i = 0; i < parts.length; i++){ var pp = parts[i]; ctx.globalAlpha = Math.min(1, pp.l*2); circ(ctx, pp.x, pp.y, 3.5, pp.c); } ctx.globalAlpha = 1;
   if (window.S60Bestefar) S60Bestefar.bubble(ctx);
-  if (banner && mode === "play"){ ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "800 " + Math.round(clamp(W*.045, 15, 22)) + "px system-ui, sans-serif"; var by = HUDH + (side ? 34 : 62); ctx.globalAlpha = Math.min(1, banner.t*2);
-    var tw = Math.min(W - 16, ctx.measureText(banner.s).width + 28); ctx.fillStyle = "rgba(42,22,38,.9)"; ctx.beginPath(); ctx.roundRect(W/2 - tw/2, by - 20, tw, 40, 20); ctx.fill(); ctx.fillStyle = "#FFE9A8"; ctx.fillText(banner.s, W/2, by, W - 30); ctx.globalAlpha = 1; }
+  /* in-play callout: small pill at the top edge just under the HUD, semi-transparent, fades in/out, never over the board */
+  if (banner && mode === "play"){ ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; var bfs = Math.round(clamp(W*.036, 13, 16)); ctx.font = "700 " + bfs + "px system-ui, sans-serif";
+    var bmw = Math.min(W - 112, 440), btw = Math.min(bmw, ctx.measureText(banner.s).width + 24), bh = bfs + 12, by = HUDH + 6 + bh/2; ctx.globalAlpha = Math.max(0, Math.min(1, banner.t*4, ((banner.d || banner.t) - banner.t)*6 + .15));
+    ctx.fillStyle = "rgba(42,22,38,.6)"; ctx.beginPath(); ctx.roundRect(W/2 - btw/2, by - bh/2, btw, bh, bh/2); ctx.fill(); ctx.fillStyle = "#FFE9A8"; ctx.fillText(banner.s, W/2, by + 1, btw - 18); ctx.restore(); }
 }
 
 /* ---------- input ---------- */

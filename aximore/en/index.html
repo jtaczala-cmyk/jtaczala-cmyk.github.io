@@ -132,11 +132,12 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
 #hintBtn{color:var(--gold2)}
 #tip{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:11;width:min(90vw,440px);text-align:center;background:rgba(20,6,10,.55);border:1px solid var(--line);border-radius:18px;padding:10px 14px;font-size:.92rem;line-height:1.35;opacity:0;transition:.4s;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #tip.on{opacity:1;transform:translate(-50%,0)}
-#intro{position:fixed;left:0;right:0;top:34%;z-index:13;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1)}
-#intro.on{opacity:1;transform:none}
-#intro small{display:block;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-size:.8rem}
-#intro b{display:block;font-size:3.2rem;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3),0 0 30px rgba(255,255,255,.3)}
-#intro span{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,211,107,.5);color:var(--gold2);padding:7px 16px;border-radius:20px;font-weight:800}
+/* level title: compact line under the HUD, never over the board */
+#intro{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 84px);z-index:13;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+#intro.on{opacity:.92;transform:none}
+#intro small{display:block;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-size:.68rem}
+#intro b{display:block;font-size:1.5rem;line-height:1.15;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3),0 0 30px rgba(255,255,255,.3)}
+#intro span{display:inline-flex;align-items:center;gap:6px;margin-top:4px;background:rgba(0,0,0,.3);border:1px solid rgba(255,211,107,.45);color:var(--gold2);padding:3px 12px;border-radius:20px;font-weight:800;font-size:.8rem}
 /* done */
 .stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 8px;height:96px}
 .stars span{display:block;width:72px;height:72px;color:rgba(0,0,0,.3);opacity:.5;transform:scale(.6)}
@@ -224,7 +225,7 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
     <div id="sxMenu"></div>
     <nav class="langs flags mflags"><button data-l="no" aria-label="Norsk">🇳🇴</button><button data-l="pl" aria-label="Polski">🇵🇱</button><button data-l="en" aria-label="English">🇬🇧</button></nav>
     <p class="love" id="loveP" data-t="love">Made with passion</p>
-    <p class="small"><span data-t="local">Progress is saved on this device only</span> · <a href="/en/" data-home>stop60.no</a></p>
+    <p class="small"><span data-t="local">Progress is saved on this device only</span> · <a href="/en/" data-home>stop60.no</a> · © 2026 Stop60</p>
   </div>
 </section>
 
@@ -301,7 +302,7 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
     <div id="sxEnd"></div>
     <div class="stop">STOP</div>
     <p class="love" id="endLove" data-t="love">Made with passion</p>
-    <p class="small"><a href="/en/" data-home>stop60.no</a></p>
+    <p class="small"><a href="/en/" data-home>stop60.no</a> · © 2026 Stop60</p>
   </div>
 </section>
 <div id="jinfo"><div class="js"><i>★</i><i>★</i><i>★</i></div><small id="jMoves"></small></div>
@@ -687,7 +688,7 @@ function load(i){
   fitCam(); playing = true; state = "play"; show(null); hud(); P.last = i; save(); audio();
   if (!load.gc) try { if (window.goatcounter && goatcounter.count){ goatcounter.count({path: "aximore-start", title: "aximore start", event: true}); load.gc = 1; } } catch(e){}
   $("iWorld").textContent = t("world") + " " + (worldOf(i) + 1) + " · " + t("wnames")[worldOf(i)]; $("iLevel").textContent = t("lvl") + " " + (i + 1);
-  $("iTarget").innerHTML = IC.star + " " + fmt("goal3", {n: LEVELS[i].opt}); if (!JP.on) $("intro").classList.add("on"); clearTimeout(load.t); load.t = setTimeout(function(){ $("intro").classList.remove("on"); }, 1900);
+  $("iTarget").innerHTML = IC.star + " " + fmt("goal3", {n: LEVELS[i].opt}); if (!JP.on) $("intro").classList.add("on"); clearTimeout(load.t); load.t = setTimeout(function(){ $("intro").classList.remove("on"); }, 1600);
   tutorial = i === 0 && !P.stars[0]; setTip(); if (tutorial) setTimeout(function(){ if (tutorial && li === 0 && !moves && state === "play") showHint(solveFrom(st)); }, 1400);
 }
 function setTip(){ var h = T[lang].hints[li + 1]; $("tip").textContent = h || ""; $("tip").classList.toggle("on", !!h && moves < 2 && screen === null); }

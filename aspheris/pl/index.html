@@ -58,9 +58,12 @@
   #langs{margin-top:14px;display:flex;gap:8px;justify-content:center}
   #langs button{margin:0;padding:7px 14px;font-size:13px;animation:none;box-shadow:none;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.4)}
   #langs button.on{background:#fff;color:#4a0a8a}
-  #toast.long{font-size:20px;max-width:86vw;text-align:center}
+  #toast.long{font-size:14px;font-weight:800;max-width:calc(100vw - 120px);padding:5px 12px;border-radius:999px;background:rgba(40,0,90,.45);text-shadow:0 1px 4px #000a;white-space:normal}
+  /* narrow phones: HUD pill and gyro button side by side without overlapping */
+  @media (max-width:420px){#hud{top:10px;left:10px;padding:7px 12px;font-size:13px}#tiltBtn{top:10px!important;right:10px!important;padding:8px 10px!important;font-size:12px!important}}
   #tiltBtn{position:absolute;top:14px;right:14px;z-index:10;padding:10px 14px;font-size:14px;font-weight:800;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:linear-gradient(90deg,rgba(0,220,255,.55),rgba(60,120,255,.55));color:#fff;display:none;box-shadow:0 0 14px rgba(0,220,255,.6)}
-  #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:40px;font-weight:900;color:#fff;text-shadow:0 0 12px #ff4fd8,0 0 30px #ffe600,0 3px 0 #7a0a6a;z-index:15;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s}
+  /* in-play callouts sit at the top edge under the HUD, small and see-through, never over the sphere */
+  #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);transform:translateX(-50%);font-size:22px;font-weight:900;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 0 8px #ff4fd8,0 2px 0 #7a0a6a;z-index:15;pointer-events:none;opacity:0;transition:opacity .25s}
   #win{position:absolute;inset:0;display:none;align-items:center;justify-content:safe center;flex-direction:column;z-index:20;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:8px 10px;background:radial-gradient(circle,rgba(255,80,200,.75),rgba(40,0,90,.92));text-align:center;font-weight:700}
   #splash{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 42%,#14063a 0%,#040018 62%);transition:opacity .55s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
   #splash.out{opacity:0;pointer-events:none}
@@ -90,6 +93,7 @@
   <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Aspheris to darmowa gra bez reklam. Przechylaj telefon albo przeciągaj palcem i prowadź Lumen, świecącą kulę energii, przez kolorowe kosmiczne światy. Zbieraj fragmenty Serca, uciekaj przed Driftem i przeleć przez portal – na stop60.no.</p>
   <button id="go">START</button>
   <div id="langs"><button data-l="pl">PL</button><button data-l="en">EN</button><button data-l="no">NO</button></div>
+  <p style="margin:12px 0 0;font-size:12px;opacity:.75">© 2026 Stop60</p>
 </div>
 <div id="splash" aria-label="Aspheris">
   <div id="splashOrb"><img src="/aspheris/media/orb_poster.jpg?v=4" alt="" width="400" height="400"><video id="splashVid" muted playsinline webkit-playsinline autoplay loop preload="auto" disablepictureinpicture disableremoteplayback poster="/aspheris/media/orb_poster.jpg?v=4"><source src="/aspheris/media/orb_anim.mp4?v=4" type="video/mp4"><source src="/aspheris/media/orb_anim.webm?v=4" type="video/webm"></video></div>
@@ -111,17 +115,17 @@ window.goatcounter={path:location.pathname.replace(/index\.html$/,'')};
 const sc=document.getElementById('sc');
 // Story (GDD: Lumen vs Drift). PL default, EN/NO from GDD dialogues.
 const TX={
- pl:{hint:'Przeciągaj palcem',tap:'Dotknij, aby kontynuować',start:'START',next:'Dalej',go:'Leć!',frag:'Fragmenty',zone:'STREFA',again:'Jeszcze raz',time:'Czas',shareScore:'Udostępnij wynik',gyroOff:'Żyroskop: wył.',gyroOn:'Żyroskop: wł.',
+ pl:{noAccess:'Brak dostępu',hint:'Przeciągaj palcem',tap:'Dotknij, aby kontynuować',start:'START',next:'Dalej',go:'Leć!',frag:'Fragmenty',zone:'STREFA',again:'Jeszcze raz',time:'Czas',shareScore:'Udostępnij wynik',gyroOff:'Żyroskop: wył.',gyroOn:'Żyroskop: wł.',
   pk:'PROLOG',pt:'Lumen. Obudź się. Stacja spada.',pb:['Serce Równowagi stacji Aspheris pękło. Załoga zniknęła.','Drift — chaotyczna anomalia z rozbitego Serca — rozrywa sektory i pożera fragmenty równowagi.','Jesteś Lumen, ostatnią działającą sferą energii. Zbierz fragmenty Serca w trzech strefach, zanim Drift pochłonie wszystko.'],
   m:['Laguna chłodzenia wciąż świeci. Zbierz 7 fragmentów Serca.','Drift rozgrzał rdzeń do czerwoności. Zbierz 7 fragmentów, zanim lawa je pochłonie.','Ogród hydroponiczny zdziczał i zatruł powietrze. Ostatnie 7 fragmentów — potem Serce.'],
   ev:['„Lumen, jeśli to słyszysz…”','Drift się zbliża.','Rośliny otwierają ci drogę…'],got:'Fragment odzyskany.',
   wh:'Serce bije. Aspheris żyje.',wb:'Lumen złożył Serce Równowagi. Drift cofa się w ciemność — na razie.'},
- en:{hint:'Drag with your finger',tap:'Tap to continue',start:'START',next:'Next',go:'Fly!',frag:'Fragments',zone:'ZONE',again:'Play again',time:'Time',shareScore:'Share result',gyroOff:'Gyro: off',gyroOn:'Gyro: on',
+ en:{noAccess:'No access',hint:'Drag with your finger',tap:'Tap to continue',start:'START',next:'Next',go:'Fly!',frag:'Fragments',zone:'ZONE',again:'Play again',time:'Time',shareScore:'Share result',gyroOff:'Gyro: off',gyroOn:'Gyro: on',
   pk:'PROLOGUE',pt:'Lumen. Wake up. The station is falling.',pb:['The Heart of Balance of station Aspheris has cracked. The crew is gone.','The Drift — a chaotic anomaly born from the broken Heart — tears the sectors apart and devours the fragments.','You are Lumen, the last working energy sphere. Collect the Heart fragments in three zones before the Drift consumes everything.'],
   m:['The cooling lagoon still glows. Collect 7 Heart fragments.','The Drift has heated the core red-hot. Collect 7 fragments before the lava takes them.','The hydroponic garden has gone wild and toxic. The last 7 fragments — then the Heart.'],
   ev:['“Lumen, if you can hear this…”','The Drift is approaching.','The plants open a path for you…'],got:'Fragment recovered.',
   wh:'The Heart beats. Aspheris lives.',wb:'Lumen has rebuilt the Heart of Balance. The Drift retreats into the dark — for now.'},
- no:{hint:'Dra med fingeren',tap:'Trykk for å fortsette',start:'START',next:'Videre',go:'Fly!',frag:'Fragmenter',zone:'SONE',again:'Spill igjen',time:'Tid',shareScore:'Del resultatet',gyroOff:'Gyro: av',gyroOn:'Gyro: på',
+ no:{noAccess:'Ingen tilgang',hint:'Dra med fingeren',tap:'Trykk for å fortsette',start:'START',next:'Videre',go:'Fly!',frag:'Fragmenter',zone:'SONE',again:'Spill igjen',time:'Tid',shareScore:'Del resultatet',gyroOff:'Gyro: av',gyroOn:'Gyro: på',
   pk:'PROLOG',pt:'Lumen. Våkn opp. Stasjonen faller.',pb:['Balansens hjerte på stasjonen Aspheris har sprukket. Mannskapet er borte.','Driften — en kaotisk anomali fra det knuste hjertet — river sektorene i stykker og sluker fragmentene.','Du er Lumen, den siste fungerende energisfæren. Samle hjertefragmentene i tre soner før Driften sluker alt.'],
   m:['Kjølelagunen lyser fortsatt. Samle 7 hjertefragmenter.','Driften har varmet kjernen rødglødende. Samle 7 fragmenter før lavaen tar dem.','Den hydroponiske hagen er blitt vill og giftig. De siste 7 fragmentene — så hjertet.'],
   ev:['«Lumen, hvis du hører dette…»','Driften nærmer seg.','Plantene åpner veien for deg…'],got:'Fragment gjenopprettet.',
@@ -152,7 +156,7 @@ addEventListener('deviceorientation',e=>{if(e.beta==null)return;tilt.b=e.beta;ti
 const tb=document.getElementById('tiltBtn');
 if(window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches)tb.style.display='block';
 tb.onclick=async()=>{if(tilt.on){tilt.on=false;tb.textContent=L().gyroOff;return;}
-  const D=window.DeviceOrientationEvent;if(typeof D.requestPermission==='function'){try{if(await D.requestPermission()!=='granted'){toast('Brak dostępu');return;}}catch(e){toast('Brak dostępu');return;}}
+  const D=window.DeviceOrientationEvent;if(typeof D.requestPermission==='function'){try{if(await D.requestPermission()!=='granted'){toast(L().noAccess);return;}}catch(e){toast(L().noAccess);return;}}
   tilt.on=true;tilt.b0=null;tb.textContent=L().gyroOn;toast('✓');};
 applyLang();
 function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.className=m.length>8?'long':'';t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,ms||700);}
@@ -267,7 +271,7 @@ function emit(p,col,n,spd){const pa=spark.geometry.attributes.position,ca=spark.
     o.v.set((Math.random()-.5),(Math.random()-.2),(Math.random()-.5)).normalize().multiplyScalar(spd*(0.4+Math.random()));o.life=1;}
   ca.needsUpdate=true;}
 function pickup(c){
-  const p=c.position;if(score===3)toast(L().ev[zone],2200);else toast(score>=7?L().got:'+1',score>=7?1200:700);if(navigator.vibrate)navigator.vibrate(30);
+  const p=c.position;if(score===3)toast(L().ev[zone],1800);else toast(score>=7?L().got:'+1',score>=7?1200:700);if(navigator.vibrate)navigator.vibrate(30);
   try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.setValueAtTime(660+score*80,A.currentTime);o.frequency.exponentialRampToValueAtTime(1320+score*80,A.currentTime+0.15);g.gain.setValueAtTime(0.15,A.currentTime);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+0.3);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+0.3);}catch(e){}
   emit(p,c.userData.col,40,0.22);emit(p,null,30,0.14);
   shell.position.copy(p);shell.material.color.copy(c.userData.col);shell.material.opacity=0.8;shell.scale.setScalar(0.3);
@@ -547,7 +551,7 @@ function playAgain(){
 <script>S60ScoreShare.bind(document.getElementById('scoreShare'),{game:'aspheris',links:document.getElementById('scoreLinks'),lang:function(){return document.documentElement.lang},gameName:function(){return 'Aspheris'},score:function(){return document.getElementById('wscore').textContent||'0'},text:function(){ var g = $("overGrid"); return (g && g.textContent) || ""; }});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=2" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({after:document.getElementById("go")})});</script>
-<script src="/assets/s60-back.js?v=3" data-game="aspheris" data-pos="tl" data-dx="228" data-compact="1" data-end="after:#again" defer></script>
+<script src="/assets/s60-back.js?v=3" data-game="aspheris" data-pos="tl" data-dy="70" data-compact="1" data-end="after:#again" defer></script>
 <script src="/assets/s60-cameo.js?v=2" data-game="aspheris" data-need="#hud" data-block="#overlay,#splash,#win,#story" data-snd="1" data-top="60" defer></script>
 </body>
 </html>

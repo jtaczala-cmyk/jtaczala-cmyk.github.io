@@ -54,10 +54,11 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;}
 #crosshair.lock{transform:scale(.82) rotate(45deg);}
 #crosshair.kick{transform:scale(1.25);}
 
-.banner{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:clamp(30px,9vw,54px);font-weight:900;letter-spacing:.06em;
-  color:#fff;text-shadow:0 0 18px var(--red),0 0 40px rgba(155,92,255,.8);opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s;}
-.banner small{display:block;font-size:.34em;letter-spacing:.2em;color:var(--dim);font-weight:600;text-transform:uppercase;margin-top:4px;}
-.banner.on{opacity:1;transform:scale(1);}
+/* wave callouts: small line at the top edge, just below the score panels and radar, never over the crosshair */
+.banner{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 184px);text-align:center;font-size:clamp(18px,5.2vw,24px);font-weight:900;letter-spacing:.06em;
+  color:#fff;text-shadow:0 0 10px var(--red),0 0 20px rgba(155,92,255,.6);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none;}
+.banner small{display:block;font-size:11px;letter-spacing:.2em;color:var(--dim);font-weight:600;text-transform:uppercase;margin-top:4px;}
+.banner.on{opacity:.9;transform:none;}
 .toast{position:absolute;left:50%;top:calc(var(--sat) + 70%);transform:translateX(-50%);background:rgba(10,4,20,.75);
   border:1px solid rgba(255,45,74,.5);padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .3s;max-width:86vw;text-align:center;}
 .toast.on{opacity:1;}

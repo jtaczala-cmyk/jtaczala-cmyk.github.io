@@ -135,7 +135,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
     <p data-t="local">Your best score is saved on this device only.</p>
     <div id="sxMenu"></div>
   </details>
-  <p class="foot"><span class="love" data-t="love">Made with passion</span> · <a href="/pepperkaketarn/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a></p>
+  <p class="foot"><span class="love" data-t="love">Made with passion</span> · <a href="/pepperkaketarn/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 
 <section id="pause" class="card" hidden>
@@ -163,7 +163,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
   <p id="oCd" class="cd" hidden></p>
   <p id="oGran" class="gran"></p>
   <p id="oKody" class="small" hidden></p><div id="sxOver"></div><div id="sxOverD" hidden></div>
-  <p class="foot"><span class="love" id="overLove" data-t="love">Made with passion</span> · <a href="/pepperkaketarn/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a></p>
+  <p class="foot"><span class="love" id="overLove" data-t="love">Made with passion</span> · <a href="/pepperkaketarn/en/privacy/" data-t="privacy">Privacy</a> · <a href="/en/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </section>
 <div id="toast"></div>
 
@@ -526,7 +526,7 @@ function moveSlab(dt){
   s.x = s.px + (wobbling() ? Math.sin(s.t*5.2)*7 : 0);
 }
 function canDrop(){ return mode === "play" && !finished && !!slab; }
-function say(s, d){ banner = {s: s, t: d || 1.6}; }
+function say(s, d){ var bd = Math.min(d || 1.6, 1.8); banner = {s: s, t: bd, d: bd}; }
 function addPts(p, x, h){ score += p; texts.push({s: "+" + p, x: x, h: h, l: 1}); }
 function crumbs(x, h, n, col){ for (var i = 0; i < n; i++) parts.push({x: x + rnd(-2, 2), h: h + rnd(0, LH), vx: rnd(-18, 18), vh: rnd(0, 26), l: rnd(.5, 1), c: col || (Math.random() < .3 ? "#FFF6EA" : "#B8682C"), r: rnd(1.4, 3)}); }
 function sparkle(x, w, h){ for (var i = 0; i < 14; i++) parts.push({x: x + Math.random()*w, h: h + LH, vx: rnd(-10, 10), vh: rnd(10, 40), l: rnd(.4, .9), c: ["#FFF2B0", "#FFFFFF", "#FF9FB2"][i % 3], r: rnd(1.2, 2.4), star: 1}); }
@@ -766,10 +766,10 @@ function render(){
   // texts
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (i = 0; i < texts.length; i++){ var tx = texts[i]; ctx.font = "800 " + Math.round(clamp(S*(tx.big ? 5.2 : 4.4), 14, tx.big ? 26 : 22)) + "px system-ui, sans-serif"; ctx.globalAlpha = Math.min(1, tx.l*2); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,252,246,.95)"; var X = clamp(sx(tx.x), 70, W - 70); ctx.strokeText(tx.s, X, sy(tx.h)); ctx.fillStyle = tx.big ? "#B8361E" : "#C2702B"; ctx.fillText(tx.s, X, sy(tx.h)); } ctx.globalAlpha = 1;
-  if (banner && mode === "play"){ var fs = Math.round(clamp(W*.05, 16, 26)), by = HUDH + 70; ctx.font = "800 " + fs + "px system-ui, sans-serif";
-    while (fs > 12 && ctx.measureText(banner.s).width + 32 > W - 16){ fs--; ctx.font = "800 " + fs + "px system-ui, sans-serif"; }
-    ctx.globalAlpha = Math.min(1, banner.t*2);
-    var tw = ctx.measureText(banner.s).width + 32; ctx.fillStyle = "rgba(255,251,246,.96)"; ctx.strokeStyle = "#EAD3BD"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(W/2 - tw/2, by - 20, tw, 40, 20); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#8A3F17"; ctx.fillText(banner.s, W/2, by); ctx.globalAlpha = 1; }
+  /* in-play callout: small pill at the top edge just under the HUD, semi-transparent, fades in/out, never over the board */
+  if (banner && mode === "play"){ ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; var bfs = Math.round(clamp(W*.036, 13, 16)); ctx.font = "700 " + bfs + "px system-ui, sans-serif";
+    var bmw = Math.min(W - 112, 440), btw = Math.min(bmw, ctx.measureText(banner.s).width + 24), bh = bfs + 12, by = HUDH + 6 + bh/2; ctx.globalAlpha = Math.max(0, Math.min(1, banner.t*4, ((banner.d || banner.t) - banner.t)*6 + .15));
+    ctx.fillStyle = "rgba(255,251,246,.78)"; ctx.beginPath(); ctx.roundRect(W/2 - btw/2, by - bh/2, btw, bh, bh/2); ctx.fill(); ctx.strokeStyle = "#EAD3BD"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = "#8A3F17"; ctx.fillText(banner.s, W/2, by + 1, btw - 18); ctx.restore(); }
   // first-game hint until two pieces are on the tower
   if (mode === "play" && !P.tut && !finished && slab){ var hy2 = sy(topH() + LH*2.6) - 34 - Math.abs(Math.sin(tm*4))*6, ts = clamp(W*.042, 14, 19); ctx.font = "700 " + ts + "px system-ui, sans-serif";
     var hs = "👇 " + t("tut"), hw = ctx.measureText(hs).width + 28; ctx.fillStyle = "rgba(74,42,30,.9)"; ctx.beginPath(); ctx.roundRect(W/2 - hw/2, hy2 - 17, hw, 34, 17); ctx.fill(); ctx.fillStyle = "#FFF6EA"; ctx.fillText(hs, W/2, hy2); }

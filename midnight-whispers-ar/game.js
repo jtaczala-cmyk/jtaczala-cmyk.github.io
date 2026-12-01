@@ -305,7 +305,7 @@
   function showBanner(txt, sub) {
     ui.banner.innerHTML = `${txt}${sub ? `<small>${sub}</small>` : ''}`;
     ui.banner.classList.add('on'); clearTimeout(bannerTO);
-    bannerTO = setTimeout(() => ui.banner.classList.remove('on'), 1800);
+    bannerTO = setTimeout(() => ui.banner.classList.remove('on'), 1600);
   }
   function toast(txt, ms = 3500) {
     ui.toast.textContent = txt; ui.toast.classList.add('on'); clearTimeout(toastTO);

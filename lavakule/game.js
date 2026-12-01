@@ -986,9 +986,9 @@ function update(dtReal) {
     }
   }
   // achievements
-  if (state === 'play') for (const [k, fn] of ACH) if (!ach[k] && fn(S)) { ach[k] = 1; SV('lavakule_ach_v1', ach); bank += 100; SV('lavakule_bank_v1', bank); setTimeout(() => toast('🏆 ' + T.achDone + '\n' + T[k], 2200), 400); sfx.power(); }
+  if (state === 'play') for (const [k, fn] of ACH) if (!ach[k] && fn(S)) { ach[k] = 1; SV('lavakule_ach_v1', ach); bank += 100; SV('lavakule_bank_v1', bank); setTimeout(() => toast('🏆 ' + T.achDone + '\n' + T[k], 2000), 400); sfx.power(); }
   // onboarding tips (first 3 runs)
-  if (runs <= 3 && state === 'play') { const tips = [[1.5, 't1'], [9, 't2'], [17, 't3']]; if (S.tip < 3 && S.t > tips[S.tip][0]) { toast(T[tips[S.tip][1]], 2600); S.tip++; } }
+  if (runs <= 3 && state === 'play') { const tips = [[1.5, 't1'], [9, 't2'], [17, 't3']]; if (S.tip < 3 && S.t > tips[S.tip][0]) { toast(T[tips[S.tip][1]], 2000); S.tip++; } }
   // chunks
   const si = S.s / DS;
   while (chunkNext * CH < si + 260) buildChunk(chunkNext++ * CH);
