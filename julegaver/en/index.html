@@ -2,25 +2,25 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Free Christmas browser game: steer Santa's sleigh with Rudolph in front, drop presents down the chimneys and watch the wind.">
 <meta name="theme-color" content="#0B1640">
 <title>Santa's Gift Run – drop presents down the chimneys | Stop60</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/julegaver/game.css?v=3">
+<link rel="stylesheet" href="/julegaver/game.css?v=4">
 </head>
 <body>
 <canvas id="c" aria-label="Santa's Gift Run"></canvas>
 <div id="hud" hidden><div class="v"><small>Score</small><span id="scoreV">0</span></div><div class="v"><small>Gifts</small><span id="giftV">12</span></div><div class="v"><small>Hearts</small><span id="heartV">❤️❤️❤️</span></div><div class="v"><small>Streak</small><span id="multV">×1</span></div></div>
 <div class="tb"><button id="pauseBtn" type="button" aria-label="Paused" hidden>⏸</button></div>
-<div id="ctl" hidden><button id="musicBtn" class="snd" type="button">♫</button><div class="spv" id="spd"><span class="spt"><span id="spdL">Speed</span> <span id="spdV">100%</span> <em aria-hidden="true">⇆</em></span><i><b id="spdBar"></b></i></div><button id="sfxBtn" class="snd" type="button">🔊</button></div>
+<div id="ctl" hidden><button id="musicBtn" class="snd" type="button">♫</button><div class="spv" id="spd"><span class="spt"><span id="spdL">Speed</span> <span id="spdV">100%</span> <em aria-hidden="true">⇆ ⇅</em></span><i><b id="spdBar"></b></i></div><button id="sfxBtn" class="snd" type="button">🔊</button></div>
 <div class="ov" id="menu"><div class="card">
   <p class="brand"><img src="/assets/logo-round.svg" alt="" width="30" height="30">STOP60</p>
   <canvas class="hero" id="hero" width="440" height="240" aria-hidden="true"></canvas>
   <h1 class="logo">Santa's Gift Run</h1>
   <p class="tag">Play Santa and do a good deed – deliver the presents!</p>
-  <ul class="how"><li><b>Tap</b>, click or <b>Space</b> = drop a present.</li><li><b>Swipe</b> right/left or <b>← →</b> = faster/slower sleigh – faster scores more.</li><li>Presents keep flying forward – drop <b>early</b> and watch the <b>wind</b>.</li><li>🏠 Dark houses: <b>nobody home</b> – don't drop there!</li><li>👵👴 Grandparents' chimney ×3 · 🐍 Hefau's golden chimney = big bonus.</li><li>🐞 Sneaky Bugs and 😠 Grumpkin want the presents – hit them! Gloppo happily catches one.</li><li>5 stages + bonus rounds. Hit ⭐🧲⏳❤️ with a present!</li></ul>
+  <ul class="how"><li><b>Tap</b>, click or <b>Space</b> = drop a present.</li><li><b>Drag your finger</b> sideways = speed (right is faster), up/down = height. Computer: <b>← →</b> and <b>↑ ↓</b>. Faster and higher score more.</li><li>Presents keep flying forward – drop <b>early</b> and watch the <b>wind</b>.</li><li>🏠 Dark houses: <b>nobody home</b> – don't drop there!</li><li>👵👴 Grandparents' chimney ×3 · 🐍 Hefau's golden chimney = big bonus.</li><li>🐞 Sneaky Bugs and 😠 Grumpkin want the presents – hit them! Gloppo happily catches one.</li><li>5 stages + bonus rounds. Hit ⭐🧲⏳❤️ with a present!</li></ul>
   <button class="btn" id="playBtn" type="button">START</button><div class="sndRow"><button class="tg tgMusic" type="button">♫</button><button class="tg tgSfx" type="button">🔊</button></div>
   <p class="best">🏆 Best: <span id="bestM">0</span></p>
   <nav class="langs" aria-label="Language"><a href="/julegaver/" hreflang="nb">Norsk</a><a href="/julegaver/pl/" hreflang="pl">Polski</a><a href="/julegaver/en/" hreflang="en" class="cur" aria-current="page">English</a></nav>
@@ -49,7 +49,7 @@
 <script src="/assets/s60-social.js"></script>
 <script src="/assets/score-share.js"></script>
 <script src="/assets/s60-bestefar.js"></script>
-<script src="/julegaver/game.js?v=3"></script>
+<script src="/julegaver/game.js?v=4"></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="julegaver" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
 </body>

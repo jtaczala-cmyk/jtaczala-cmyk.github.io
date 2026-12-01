@@ -29,6 +29,7 @@ var TX2 = {
     pw: {magnet: "🧲 Magnet!", slow: "⏳ Sakte tid!", heart: "❤️ Ekstra hjerte!", star: "⭐ Nordstjerna: dobbel poeng!"},
     combo: ["Fin serie! ×2", "Super! ×3", "Fantastisk! ×4", "Julemagi! ×5"],
     gnurre: "😠 Gnurre vil stjele gaver!", gnHit: "Gnurre stakk av!", gnSnatch: "Gnurre snappet den!",
+    hintT: "Dra fingeren: til siden – fart, opp/ned – høyde • Trykk – gave", hintK: "← → fart · ↑ ↓ høyde · Mellomrom – gave",
     speed: "Fart", music: "Musikk", sfx: "Lyder", on: "på", off: "av"},
   pl: {stageW: "Etap {n}/5", bonusW: "Runda bonusowa", clear: "Etap zaliczony!", out: "Wszystkie etapy ukończone – wesołych świąt!",
     st: {village: ["Wioska", "Spokojny start – trafiaj w kominy!"], town: ["Miasteczko", "Ruchome kominy i kłęby dymu!"], bonus1: ["Deszcz prezentów!", "10 sekund darmowych prezentów!"],
@@ -38,6 +39,7 @@ var TX2 = {
     pw: {magnet: "🧲 Magnes!", slow: "⏳ Zwolniony czas!", heart: "❤️ Dodatkowe serce!", star: "⭐ Gwiazda Polarna: podwójne punkty!"},
     combo: ["Niezła seria! ×2", "Super! ×3", "Fantastycznie! ×4", "Świąteczna magia! ×5"],
     gnurre: "😠 Zrzęda chce ukraść prezenty!", gnHit: "Zrzęda uciekł!", gnSnatch: "Zrzęda go złapał!",
+    hintT: "Przesuwaj palcem: w bok – prędkość, w górę/dół – wysokość • Stuknij – prezent", hintK: "← → prędkość · ↑ ↓ wysokość · Spacja – prezent",
     speed: "Prędkość", music: "Muzyka", sfx: "Dźwięki", on: "wł.", off: "wył."},
   en: {stageW: "Stage {n}/5", bonusW: "Bonus round", clear: "Stage clear!", out: "All stages complete – merry Christmas!",
     st: {village: ["The Village", "Easy start – hit the chimneys!"], town: ["The Town", "Moving chimneys and smoke puffs!"], bonus1: ["Gift Rain!", "10 seconds of free presents!"],
@@ -47,6 +49,7 @@ var TX2 = {
     pw: {magnet: "🧲 Magnet!", slow: "⏳ Slow time!", heart: "❤️ Extra heart!", star: "⭐ North Star: double points!"},
     combo: ["Nice streak! ×2", "Super! ×3", "Fantastic! ×4", "Christmas magic! ×5"],
     gnurre: "😠 Grumpkin wants the presents!", gnHit: "Grumpkin ran off!", gnSnatch: "Grumpkin snatched it!",
+    hintT: "Drag your finger: sideways – speed, up/down – height • Tap – present", hintK: "← → speed · ↑ ↓ height · Space – present",
     speed: "Speed", music: "Music", sfx: "Sounds", on: "on", off: "off"}
 };
 for (var lk in TX2) for (var kk in TX2[lk]) TX[lk][kk] = TX2[lk][kk];
@@ -63,8 +66,11 @@ function resize(){
   K = Math.min(ch / 700, cw / 380); W = cw / K; H = ch / K;
   layout();
 }
-var GY, SX, SY, SS;
-function layout(){ GY = H - Math.max(64, 62 / Math.max(.5, K)); SS = Math.max(.7, Math.min(1, W / 520)); SX = Math.min(W * .3, 300); SY = Math.max(128, H * .17); }
+var GY, SX, SY, SS, SY0 = 128, SYMAX = 128, alt = .3, altHold = 0;
+/* sleigh altitude: alt 0 = highest (just below the HUD), 1 = lowest (still above the tallest roofs) */
+function layout(){ GY = H - Math.max(64, 62 / Math.max(.5, K)); SS = Math.max(.7, Math.min(1, W / 520)); SX = Math.min(W * .3, 300);
+  SY0 = Math.max(128, H * .17); SYMAX = SY0 + Math.max(90, Math.min(240, (GY - SY0) * .36)); SY = SY0 + alt * (SYMAX - SY0); }
+function altSet(a){ alt = clamp(a, 0, 1); SY = SY0 + alt * (SYMAX - SY0); }
 window.addEventListener("resize", resize);
 
 /* ---------- storage ---------- */
@@ -493,6 +499,7 @@ function newHouse(x){
   else if (!bonus && n > 3 && (!live || sT > 2.5) && Math.random() < (s.dark || .12) + d * .08 && prev && prev.kind !== "dark") kind = "dark";
   if (kind === "grand"){ w = Math.max(w, 168); wh = clamp(Math.max(wh, 140), 140, 200); rh = Math.min(rh, w * .48); }
   if (kind === "hefau") wh = Math.min(wh, 200);
+  wh = Math.max(kind === "grand" ? 120 : 80, Math.min(wh, GY - SYMAX - 96 - rh)); // always leave room under the lowest sleigh
   var h = {x: x, w: w, top: GY - wh, rh: rh, kind: kind, sty: sty, wall: pick(P.wall), roof: pick(P.roof), seed: Math.random() * 100, gifted: false, glow: 0, ant: null, mv: null,
     stripes: sty === "pole" && Math.random() < .6};
   if (kind === "grand"){ h.wall = "#E8433A"; h.roof = "#24366E"; h.stripes = false; }
@@ -528,7 +535,7 @@ function reset(){
   houses = []; trees = []; items = []; fx = []; pops = []; birds = []; puffs = []; bugs = []; pw = []; calls = []; gloppo = null; closeup = null; flyby = null; banner = null; gn = null; gnWant = 0;
   nextGloppo = rnd(14, 20); nextBird = rnd(7, 10); wind = 0; windTo = 0; windT = 5; cool = 0; houseN = 0; hefauAt = 0; endT = 0; endWhy = ""; magicPaw = 0;
   CNT = {gnHit: 0, gnSnatch: 0, pw: 0, gust: 0, storm: 0, raid: 0, flyby: 0, gnurre: 0}; si = 0; prevSi = 0; sT = 0; stTrans = 0; evI = 0; skyFade = 0; nightK = 0; stormK = 0; raidN = 0; nextPw = 6; stageReached = 0;
-  pwT = {magnet: 0, slow: 0, star: 0}; gust = {warn: 0, on: 0, dir: 1, next: 8}; storm = {warn: 0, on: 0, t: 0}; sp = 1; spHold = 0;
+  pwT = {magnet: 0, slow: 0, star: 0}; gust = {warn: 0, on: 0, dir: 1, next: 8}; storm = {warn: 0, on: 0, t: 0}; sp = 1; spHold = 0; altHold = 0; altSet(.3); ptrs = {}; drag = null; dragged = false; hintT = 0;
   gifts = STG[0].gifts;
   lastHouseX = SX + 60; ensureHouses();
 }
@@ -576,6 +583,7 @@ function hud(){
   $("multV").textContent = "×" + mult();
 }
 
+var hintT = 0, COARSE = false; try { COARSE = matchMedia("(pointer: coarse)").matches; } catch(e){}
 /* ---------- input: tap = drop a present, ◀ ▶ / arrow keys = sleigh speed ---------- */
 function drop(){
   var bonus = !!ST().bonus;
@@ -592,48 +600,59 @@ function spUI(force){
   $("spdBar").style.width = Math.round((sp - SPMIN) / (SPMAX - SPMIN) * 100) + "%";
   $("spd").className = "spv" + (sp > 1.04 ? " fast" : sp < .96 ? " slow" : "");
 }
-/* touch: a short tap drops a present; a horizontal swipe changes the speed (right = faster, left = slower).
-   The present is dropped at once on touch-down so timing stays sharp; if the touch turns into a swipe,
-   that present goes back into the sack. */
-var sw = null, SWTH = 16;
+/* Touch / mouse: drag anywhere = steer the sleigh continuously (sideways = speed, up/down = altitude, it follows the finger);
+   a tap without movement drops a present when the finger lifts; a drag never drops. A second finger can tap while the first steers. */
+var ptrs = {}, drag = null, DRAGTH = 8, dragged = false;
 function onPress(e){
   if (mode !== "play") return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
-  var ok = drop();
-  sw = {id: e.pointerId, x0: e.clientX, y0: e.clientY, sp0: sp, t0: performance.now(), gift: ok ? items[items.length - 1] : null, swiping: false};
+  if (e.cancelable) e.preventDefault();
+  ptrs[e.pointerId] = {x0: e.clientX, y0: e.clientY, moved: false, ignore: false, sp0: sp, sy0: SY};
   try { cv.setPointerCapture(e.pointerId); } catch(x){}
 }
 function onMove(e){
-  if (!sw || e.pointerId !== sw.id || mode !== "play") return;
-  var dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
-  if (!sw.swiping && Math.abs(dx) > SWTH && Math.abs(dx) > Math.abs(dy) * 1.2){
-    sw.swiping = true; sw.x0 += dx > 0 ? SWTH : -SWTH;
-    var g = sw.gift; // the touch was a swipe, not a tap: give that present back
-    if (g && g.st === "fly" && performance.now() - sw.t0 < 600){ var i = items.indexOf(g); if (i >= 0){ items.splice(i, 1); if (!ST().bonus) gifts++; cool = 0; hud(); } }
-    sw.gift = null;
+  var p = ptrs[e.pointerId]; if (!p || mode !== "play") return;
+  if (e.cancelable) e.preventDefault();
+  var dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+  if (!p.moved && !p.ignore && Math.abs(dx) + Math.abs(dy) > DRAGTH){
+    if (drag && drag !== p) p.ignore = true;
+    else { p.moved = true; drag = p; dragged = true; p.x0 = e.clientX; p.y0 = e.clientY; p.sp0 = sp; p.sy0 = SY; dx = 0; dy = 0; }
   }
-  if (sw.swiping){
-    var span = Math.max(160, Math.min(320, window.innerWidth * .55)), o = sp;
-    sp = clamp(Math.round((sw.sp0 + (e.clientX - sw.x0) / span * (SPMAX - SPMIN)) * 20) / 20, SPMIN, SPMAX);
-    if (sp !== o){ SFX.speed(sp); spUI(); }
+  if (p.moved && drag === p){
+    var span = clamp(window.innerWidth * .6, 180, 420), o = sp;
+    sp = clamp(p.sp0 + dx / span * (SPMAX - SPMIN), SPMIN, SPMAX);
+    altSet((p.sy0 + dy / K - SY0) / Math.max(1, SYMAX - SY0));
+    if (Math.round(sp * 20) !== Math.round(o * 20)) SFX.speed(sp);
+    spUI();
   }
 }
-function onUp(e){ if (sw && e.pointerId === sw.id) sw = null; }
-cv.addEventListener("pointerdown", onPress);
-cv.addEventListener("pointermove", onMove);
-cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp);
+function onUp(e){
+  var p = ptrs[e.pointerId]; if (!p) return; delete ptrs[e.pointerId];
+  if (drag === p) drag = null;
+  if (e.type === "pointerup" && !p.moved && !p.ignore && mode === "play") drop();
+}
+cv.addEventListener("pointerdown", onPress, {passive: false});
+cv.addEventListener("pointermove", onMove, {passive: false});
+cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp); cv.addEventListener("lostpointercapture", function(e){ var p = ptrs[e.pointerId]; if (p){ delete ptrs[e.pointerId]; if (drag === p) drag = null; } });
+/* stop the page from scrolling, zooming or pull-to-refresh while playing (iOS Safari and Android Chrome) */
+["touchstart", "touchmove"].forEach(function(ev){ cv.addEventListener(ev, function(e){ if (e.cancelable) e.preventDefault(); }, {passive: false}); });
+document.addEventListener("touchmove", function(e){ if (mode === "play" && e.cancelable) e.preventDefault(); }, {passive: false});
+["gesturestart", "gesturechange", "dblclick"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.cancelable) e.preventDefault(); }, {passive: false}); });
+cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 window.addEventListener("keydown", function(e){
   var k = e.key, c = e.code;
   if (c === "Space" || k === " "){
     if (mode === "play"){ e.preventDefault(); drop(); }
     else if (mode === "menu"){ e.preventDefault(); start(); }
+  } else if ((k === "ArrowUp" || k === "ArrowDown" || c === "KeyW" || c === "KeyS") && mode === "play"){
+    e.preventDefault(); altHold = (k === "ArrowUp" || c === "KeyW") ? -1 : 1;
   } else if ((k === "ArrowLeft" || k === "ArrowRight" || c === "KeyA" || c === "KeyD" || k === "a" || k === "d") && mode === "play"){
     e.preventDefault(); var dir = (k === "ArrowLeft" || c === "KeyA" || k === "a") ? -1 : 1;
     if (!e.repeat){ spStep(dir * .1); spDelay = .35; } spHold = dir;
   } else if ((k === "p" || k === "Escape") && (mode === "play" || mode === "pause")) togglePause();
 });
-window.addEventListener("keyup", function(e){ var k = e.key, c = e.code; if (k === "ArrowLeft" || k === "ArrowRight" || c === "KeyA" || c === "KeyD" || k === "a" || k === "d") spHold = 0; });
-window.addEventListener("blur", function(){ spHold = 0; });
+window.addEventListener("keyup", function(e){ var k = e.key, c = e.code; if (k === "ArrowLeft" || k === "ArrowRight" || c === "KeyA" || c === "KeyD" || k === "a" || k === "d") spHold = 0; if (k === "ArrowUp" || k === "ArrowDown" || c === "KeyW" || c === "KeyS") altHold = 0; });
+window.addEventListener("blur", function(){ spHold = 0; altHold = 0; ptrs = {}; drag = null; });
 function togglePause(){
   if (mode === "play"){ mode = "pause"; spHold = 0; musicStop(); $("pauseOv").hidden = false; }
   else if (mode === "pause"){ mode = "play"; $("pauseOv").hidden = true; musicResume(); }
@@ -723,7 +742,7 @@ function pop(x, y, text, col, big){ pops.push({x: x, y: y, text: text, col: col 
 function sparkle(x, y, n, cols){ for (var i = 0; i < n; i++){ var a = Math.random() * 6.28, v = rnd(60, 220); fx.push({x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: rnd(.5, 1), c: pick(cols || ["#FFE36B", "#FFFFFF", "#FF6B8A", "#7CFFB2"]), r: rnd(2, 4.5)}); } }
 function showClose(kind, text){ closeup = {k: kind, t: 0, d: kind === "hefau" ? 2.2 : 1.7, text: text}; }
 function callout(text, col){ calls.push({text: text, col: col || "#FFE36B", t: 0, d: 1.5}); if (calls.length > 3) calls.shift(); }
-function spF(){ return .5 + .5 * sp; } // faster sleigh = more points (×0.8 … ×1.25)
+function spF(){ return (.5 + .5 * sp) * (1 + .2 * (1 - alt)); } // faster and higher = more points (lower = easier aim)
 
 /* ---------- gift resolution ---------- */
 function deliver(g, h){
@@ -834,6 +853,7 @@ function update(dt){
   updSnow(dt);
   if (mode !== "play") return;
   /* real-time things: speed control, power-up timers */
+  if (altHold) altSet(alt + altHold * 1.2 * dt);
   if (spHold){ spDelay -= dt; if (spDelay <= 0){ var o = sp; sp = clamp(sp + spHold * .8 * dt, SPMIN, SPMAX); if (sp !== o) spUI(); } }
   for (var pk in pwT) if (pwT[pk] > 0) pwT[pk] = Math.max(0, pwT[pk] - dt);
   if (pwT.slow > 0) dt *= .55;
@@ -871,7 +891,8 @@ function update(dt){
   for (i = puffs.length - 1; i >= 0; i--){ var p = puffs[i]; p.l -= dt; p.y += p.vy * dt; p.x += wind * 40 * dt; p.r = Math.min(20, p.r + 9 * dt); if (p.l <= 0) puffs.splice(i, 1); }
   nextBird -= dt;
   if (nextBird <= 0 && play > 6 && !s.bonus){ nextBird = rnd(4.5, 7.5) - d * 2.2; birds.push({x: camX + W + 30, y: rnd(SY + 70, Math.max(SY + 80, Math.min(GY - 250, H * .5))), vx: -rnd(40, 90), ph: Math.random() * 6, scared: 0}); }
-  for (i = birds.length - 1; i >= 0; i--){ var b = birds[i]; b.x += b.vx * dt; b.y += (b.scared ? -160 : Math.sin(tt * 2 + b.ph) * 14) * dt; if (b.scared) b.x -= 80 * dt; if (b.x < camX - 60 || b.y < -40) birds.splice(i, 1); }
+  for (i = birds.length - 1; i >= 0; i--){ var b = birds[i]; if (!b.scared && Math.abs(b.y - SY) < 20 && b.x - camX > SX - 80 * SS && b.x - camX < SX + 250 * SS){ b.scared = 1; streak = 0; shake = .2; cool = .5; pop(b.x, b.y - 16, T.bird, "#FFB0B0"); SFX.bonk(); hud(); }
+    b.x += b.vx * dt; b.y += (b.scared ? -160 : Math.sin(tt * 2 + b.ph) * 14) * dt; if (b.scared) b.x -= 80 * dt; if (b.x < camX - 60 || b.y < -40) birds.splice(i, 1); }
   nextGloppo -= dt;
   if (!gloppo && nextGloppo <= 0 && !s.bonus && !flyby){ gloppo = {x: camX + W + 50, y0: Math.max(SY + 110, H * .34), y: 0, t: 0, got: 0}; nextGloppo = rnd(18, 26); }
   if (gloppo){ gloppo.t += dt; gloppo.x += speed * .5 * dt; if (gloppo.got){ gloppo.y0 -= 150 * dt; gloppo.x += speed * .5 * dt; } gloppo.y = gloppo.y0 + Math.sin(tt * 2.2) * 22; if (gloppo.x < camX - 80 || gloppo.y < -80) gloppo = null; }
@@ -881,7 +902,7 @@ function update(dt){
   updGnurre(dt);
   nextPw -= dt;
   if (nextPw <= 0 && !s.bonus && stTrans <= 0){ nextPw = rnd(8, 12); spawnPw(randPw(), camX + W + 40, rnd(SY + 80, Math.max(SY + 90, Math.min(GY - 230, SY + 220)))); }
-  for (i = pw.length - 1; i >= 0; i--){ var q = pw[i]; q.t += dt; if (q.got){ q.gt += dt; q.y -= 60 * dt; if (q.gt > .5) pw.splice(i, 1); continue; } q.y = q.y0 + Math.sin(q.t * 2.4) * 12; q.x -= 18 * dt; if (q.x < camX - 40) pw.splice(i, 1); }
+  for (i = pw.length - 1; i >= 0; i--){ var q = pw[i]; q.t += dt; if (q.got){ q.gt += dt; q.y -= 60 * dt; if (q.gt > .5) pw.splice(i, 1); continue; } q.y = q.y0 + Math.sin(q.t * 2.4) * 12; q.x -= 18 * dt; if (Math.abs(q.x - camX - (SX + 90 * SS)) < 150 * SS && Math.abs(q.y - SY) < 30) getPw(q); if (q.x < camX - 40) pw.splice(i, 1); }
   for (i = bugs.length - 1; i >= 0; i--){
     var bg = bugs[i], h = bg.h;
     if (h.x + h.w < camX - 100){ bugs.splice(i, 1); continue; }
@@ -1158,7 +1179,7 @@ function drawGloppo(){
 function fitFont(text, weight, size, family, maxW){ ctx.font = weight + " " + size + "px " + family; var w = ctx.measureText(text).width; if (w > maxW){ size = Math.max(9, Math.floor(size * maxW / w)); ctx.font = weight + " " + size + "px " + family; } return size; }
 function wrap(text, maxW){ var words = text.split(" "), out = [], cur = ""; words.forEach(function(w){ var t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur){ out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
 function drawWind(){
-  var s = ST(), x = W / 2, y = Math.max(70, SY - 62), a = Math.abs(wind), dir = wind >= 0 ? 1 : -1;
+  var s = ST(), x = W / 2, y = Math.max(70, SY0 - 62), a = Math.abs(wind), dir = wind >= 0 ? 1 : -1;
   var name = T.st[s.k][0];
   ctx.font = "700 12px 'IBM Plex Sans', sans-serif"; ctx.textBaseline = "middle";
   var lw = ctx.measureText(T.wind).width, nw = ctx.measureText(name).width, showName = lw + nw + 120 < W - 130, bw = lw + 84 + (showName ? nw + 22 : 0);
@@ -1244,9 +1265,19 @@ function drawCalls(){
   });
   ctx.textBaseline = "alphabetic";
 }
+function drawHint(){
+  if (mode !== "play" || si !== 0 || sT > 9 || (dragged && sT > 4)) return;
+  var k = Math.min(1, sT / .4, (9 - sT) / .6), txt = COARSE ? T.hintT : T.hintK;
+  ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.font = "700 14px 'IBM Plex Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  var lines = wrap(txt, Math.min(W - 40, 420)).slice(0, 3), lh = 19, bw = 0; lines.forEach(function(l){ bw = Math.max(bw, ctx.measureText(l).width); });
+  bw = Math.min(W - 20, bw + 28); var bh = lines.length * lh + 16, y = GY - 18 - bh;
+  rr(ctx, W / 2 - bw / 2, y, bw, bh, 14, "rgba(10,18,54,.82)"); ctx.strokeStyle = "rgba(255,211,77,.8)"; ctx.lineWidth = 2; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(W / 2 - bw / 2, y, bw, bh, 14); else ctx.rect(W / 2 - bw / 2, y, bw, bh); ctx.stroke();
+  ctx.fillStyle = "#FFF3C4"; lines.forEach(function(l, i){ ctx.fillText(l, W / 2, y + 8 + lh / 2 + i * lh); });
+  ctx.restore(); ctx.textBaseline = "alphabetic";
+}
 function drawBanner(){
   if (!banner) return;
-  var b = banner, t = b.t, k = t < .35 ? t / .35 : t > b.d - .4 ? (b.d - t) / .4 : 1, bw = Math.min(W - 24, 440), x = W / 2, y = Math.max(SY + 92, H * .34);
+  var b = banner, t = b.t, k = t < .35 ? t / .35 : t > b.d - .4 ? (b.d - t) / .4 : 1, bw = Math.min(W - 24, 440), x = W / 2, y = Math.max(SY0 + 92, H * .34);
   ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.translate(0, (1 - k) * -24);
   ctx.font = "600 15px 'IBM Plex Sans', sans-serif"; var lines = wrap(b.sub, bw - 32).slice(0, 3);
   var ph = 96 + lines.length * 20, py = y - 50;
@@ -1273,7 +1304,7 @@ function drawPops(){
 function drawCloseup(){
   if (!closeup) return;
   var t = closeup.t, d = closeup.d, k = t < .25 ? t / .25 : t > d - .25 ? (d - t) / .25 : 1, s = .6 + .4 * (1 - Math.pow(1 - k, 3));
-  var R = Math.min(92, W * .23), x = W / 2, y = Math.max(SY + R + 40, H * .38);
+  var R = Math.min(92, W * .23), x = W / 2, y = Math.max(SY0 + R + 40, H * .38);
   var closed = (t > .7 && t < .82) || (t > .95 && t < 1.07) || (t > 1.6 && t < 1.72);
   ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.translate(x, y); ctx.scale(s, s);
   var hf = closeup.k === "hefau", gg = ctx.createRadialGradient(0, 0, R * .2, 0, 0, R); gg.addColorStop(0, hf ? "#2A5AB8" : "#FFB45C"); gg.addColorStop(1, hf ? "#0B1A55" : "#C2502A");
@@ -1311,7 +1342,7 @@ function render(){
   if (stormK > .02){ ctx.fillStyle = "rgba(225,238,255," + (.26 * stormK) + ")"; ctx.fillRect(0, 0, W, H); }
   drawPops();
   if (mode === "play" || mode === "pause") drawWind();
-  drawCalls(); drawBanner();
+  drawCalls(); drawBanner(); drawHint();
   drawCloseup();
 }
 
@@ -1384,6 +1415,7 @@ window.__jg = {
   counts: function(){ return CNT; },
   goStage: function(i){ beginStage(i); }, event: startEvent, spawnPw: function(k){ spawnPw(k, camX + SX + 160, SY + 120); }, gnurre: function(){ return gn && {x: gn.x - camX, y: gn.y, st: gn.st}; },
   audio: function(){ return {ctx: AC ? AC.state : "none", music: MUS.on ? MUS.k : null, muteMusic: muteMusic, muteSfx: muteSfx, musGain: musBus ? musBus.gain.value : null, sfxGain: sfxBus ? sfxBus.gain.value : null}; },
+  alt: function(){ return {alt: alt, SY: SY, SY0: SY0, SYMAX: SYMAX}; },
   setSpeed: function(v){ sp = clamp(v, SPMIN, SPMAX); spUI(); },
   houses: function(){ return houses.map(function(h){ return {x: h.x - camX, w: h.w, kind: h.kind, gifted: h.gifted, ch: {x: h.ch.x - camX, w: h.ch.w, top: h.ch.top}}; }); },
   predict: function(){ // simulate a present dropped right now (same physics, no obstacles) and report where it lands
