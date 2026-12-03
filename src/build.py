@@ -404,7 +404,7 @@ def page(l):
 <meta property="og:url" content="{BASE}{PATH[l]}"/>
 <meta property="og:locale" content="{LOCALE[l]}"/>
 {"".join(f'<meta property="og:locale:alternate" content="{LOCALE[x]}"/>' for x in LANGS if x != l)}
-<meta property="og:image" content="{BASE}assets/og-home-{l}.jpg?v=5"/>
+<meta property="og:image" content="{BASE}assets/og-home-{l}.jpg?v=6"/>
 <meta property="og:image:type" content="image/jpeg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
@@ -412,7 +412,7 @@ def page(l):
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="{e(t["title"])}"/>
 <meta name="twitter:description" content="{e(t["desc"])}"/>
-<meta name="twitter:image" content="{BASE}assets/og-home-{l}.jpg?v=5"/>
+<meta name="twitter:image" content="{BASE}assets/og-home-{l}.jpg?v=6"/>
 <script type="application/ld+json">{jsonld(l, t)}</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="{rel}count.js"></script>
 <script defer src="{rel}assets/contact.js?v=2"></script>
