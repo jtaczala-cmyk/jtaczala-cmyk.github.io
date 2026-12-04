@@ -1,8 +1,8 @@
 {
- "name": "Musehopp \u2013 Stop60",
- "short_name": "Musehopp",
- "start_url": "/test-musehopp/",
- "scope": "/test-musehopp/",
+ "name": "Musepote \u2013 Stop60",
+ "short_name": "Musepote",
+ "start_url": "/test-musepote/",
+ "scope": "/test-musepote/",
  "display": "standalone",
  "background_color": "#FFB52E",
  "theme_color": "#FFB52E",

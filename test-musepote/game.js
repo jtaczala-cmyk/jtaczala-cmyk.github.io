@@ -1,12 +1,12 @@
-/* Copyright (c) 2026 Stop60. All rights reserved. Musehopp / Mysi Skok / Mouse Pounce – 60-second one-finger mouse catching with Magic. */
+/* Copyright (c) 2026 Stop60. All rights reserved. Musepote / Mysie Łapki / Mouse Paws – 60-second one-finger mouse catching with Magic. */
 (function () {
 'use strict';
 var MH = window.MH || {}, A = window.MHArt, LANG = MH.lang || 'no', BASE = MH.base || '/', PLUM = A.PLUM, TAU = Math.PI * 2;
-var BKEY = 's60_musehopp_best', MKEY = 's60_musehopp_mute';
+var BKEY = 's60_musepote_best', MKEY = 's60_musepote_mute';
 var T = {
-  no: {gold: 'Gullmus! +50', cheese: 'Ost! +4 s', trap: 'Felle! −10', thief: 'Nøstetyv! −15', fast: 'Raskere!', share: 'Jeg fikk {n} poeng i Musehopp – klarer du mer? stop60.no'},
-  pl: {gold: 'Złota mysz! +50', cheese: 'Ser! +4 s', trap: 'Pułapka! −10', thief: 'Złodziej włóczki! −15', fast: 'Szybciej!', share: 'Mam {n} punktów w Mysim Skoku – pobijesz mnie? stop60.no'},
-  en: {gold: 'Golden mouse! +50', cheese: 'Cheese! +4 s', trap: 'Trap! −10', thief: 'Yarn thief! −15', fast: 'Faster!', share: 'I scored {n} points in Mouse Pounce – can you beat me? stop60.no'}
+  no: {gold: 'Gullmus! +50', cheese: 'Ost! +4 s', trap: 'Felle! −10', thief: 'Nøstetyv! −15', fast: 'Raskere!', share: 'Jeg fikk {n} poeng i Musepote – klarer du mer? stop60.no'},
+  pl: {gold: 'Złota mysz! +50', cheese: 'Ser! +4 s', trap: 'Pułapka! −10', thief: 'Złodziej włóczki! −15', fast: 'Szybciej!', share: 'Mam {n} punktów w Mysich Łapkach – pobijesz mnie? stop60.no'},
+  en: {gold: 'Golden mouse! +50', cheese: 'Cheese! +4 s', trap: 'Trap! −10', thief: 'Yarn thief! −15', fast: 'Faster!', share: 'I scored {n} points in Mouse Paws – can you beat me? stop60.no'}
 };
 var TX = T[LANG] || T.en;
 function $(id) { return document.getElementById(id); }
@@ -315,12 +315,12 @@ function startRound() {
   ac(); items = []; fx = []; ps = []; fl = []; pw = []; pend = null;
   G = {t: 0, left: 60, score: 0, combo: 0, maxCombo: 0, lastCatch: -9, caught: 0, lastMult: 1, spawn: .5, sinceGold: 0, sinceCheese: 0, speedMark: 0, tickAt: 99, yarnGone: 0, yarnHop: 0, shake: 0, lastVar: -1, over: false};
   mg.state = 'home'; mg.x = home.x; mg.y = home.y; st_.state = 'play'; st_.running = true; st_.paused = false;
-  show('menu', false); show('over', false); show('pauseOv', false); show('hud', true); $('pauseBtn').hidden = false; updHud(); SFX.start(); count('musehopp-start-' + LANG, 'musehopp start');
+  show('menu', false); show('over', false); show('pauseOv', false); show('hud', true); $('pauseBtn').hidden = false; updHud(); SFX.start(); count('musepote-start-' + LANG, 'musepote start');
 }
 function endRound() {
   st_.state = 'over'; G.over = true; SFX.end(); items.forEach(function (it) { it.locked = false; it.life = Math.min(it.life, it.age + .2); });
   var rec = G.score > best && G.score > 0; if (rec) { best = G.score; ls(BKEY, String(best)); }
-  count('musehopp-over-' + LANG, 'musehopp over');
+  count('musepote-over-' + LANG, 'musepote over');
   setTimeout(function () {
     if (st_.state !== 'over') return; $('finalV').textContent = G.score; $('bestO').textContent = best; $('caughtV').textContent = G.caught; $('comboV').textContent = G.maxCombo; show('recB', rec); if (rec) SFX.rec();
     show('hud', false); $('pauseBtn').hidden = true; show('over', true); $('bestM').textContent = best;

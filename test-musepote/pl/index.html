@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Stop60. All rights reserved. -->
+<html lang="pl" data-lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Darmowa gra z myszami bez reklam w przeglądarce: pomóż kotu Magic złapać myszy w 60 sekund. Stukaj lub przesuwaj palcem, zbieraj kombo, szukaj złotej myszy i uważaj na pułapki i złodzieja włóczki!">
+<link rel="canonical" href="https://stop60.no/test-musepote/pl/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/test-musepote/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/test-musepote/pl/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/test-musepote/en/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/test-musepote/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Mysie Łapki – gra z kotem Magic i myszami | za darmo, bez reklam">
+<meta property="og:description" content="Darmowa gra z myszami bez reklam w przeglądarce: pomóż kotu Magic złapać myszy w 60 sekund. Stukaj lub przesuwaj palcem, zbieraj kombo, szukaj złotej myszy i uważaj na pułapki i złodzieja włóczki!">
+<meta property="og:url" content="https://stop60.no/test-musepote/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://stop60.no/test-musepote/og-pl.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mysie Łapki: kot Magic z kropkowaną kokardką skacze na myszy wyglądające z norek w kuchennej podłodze">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mysie Łapki – gra z kotem Magic i myszami | za darmo, bez reklam">
+<meta name="twitter:description" content="Darmowa gra z myszami bez reklam w przeglądarce: pomóż kotu Magic złapać myszy w 60 sekund. Stukaj lub przesuwaj palcem, zbieraj kombo, szukaj złotej myszy i uważaj na pułapki i złodzieja włóczki!">
+<meta name="twitter:image" content="https://stop60.no/test-musepote/og-pl.jpg?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mysie Łapki", "alternateName": ["Musepote", "Mouse Paws"], "url": "https://stop60.no/test-musepote/pl/", "description": "Darmowa gra z myszami bez reklam w przeglądarce: pomóż kotu Magic złapać myszy w 60 sekund. Stukaj lub przesuwaj palcem, zbieraj kombo, szukaj złotej myszy i uważaj na pułapki i złodzieja włóczki!", "inLanguage": "pl", "genre": "Arcade", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "image": "https://stop60.no/test-musepote/og-pl.jpg?v=2", "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}}</script>
+<meta name="theme-color" content="#FFB52E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mysie Łapki – gra z kotem Magic i myszami | za darmo, bez reklam</title>
+<link rel="icon" href="/test-musepote/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/test-musepote/icon-32.png?v=2"><link rel="apple-touch-icon" href="/test-musepote/apple-touch-icon.png?v=2"><link rel="manifest" href="/test-musepote/manifest.webmanifest">
+<link rel="stylesheet" href="/test-musepote/game.css?v=2">
+</head>
+<body>
+<div id="sat" aria-hidden="true"></div><div id="sab" aria-hidden="true"></div>
+<canvas id="c" aria-label="Mysie Łapki"></canvas>
+<div id="hud" hidden><div class="sc" id="scoreV">0</div><div class="tm"><div class="tbar"><i id="tfill"></i></div><b id="timeV">60</b></div></div>
+<div id="bar" aria-live="polite"></div>
+<div class="tb" id="tb"><button id="pauseBtn" type="button" aria-label="Pauza" hidden>⏸</button><button id="muteBtn" type="button" aria-label="Dźwięk wł./wył.">🔊</button></div>
+<div class="ov" id="menu"><div class="card">
+  <img class="logo" src="/assets/logo-round.svg" alt="STOP60" width="52" height="52">
+  <canvas class="hero" id="hero" width="420" height="240" aria-hidden="true"></canvas>
+  <h1 class="ttl">Mysie Łapki</h1>
+  <p class="sub">Łap myszy – omijaj pułapki!</p>
+  <canvas id="legend" width="560" height="124" aria-hidden="true"></canvas>
+  <button class="btn" id="playBtn" type="button">START</button>
+  <p class="best">★ Rekord: <span id="bestM">0</span></p>
+  <nav class="langs" aria-label="Language"><a href="/test-musepote/" hreflang="nb" lang="nb" aria-label="Norsk"><svg viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect width="22" height="16" fill="#ba0c2f"/><path d="M0,8H22M8,0V16" stroke="#fff" stroke-width="4"/><path d="M0,8H22M8,0V16" stroke="#00205b" stroke-width="2"/></svg></a><a href="/test-musepote/pl/" hreflang="pl" lang="pl" aria-label="Polski" class="cur" aria-current="page"><svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><rect width="16" height="10" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg></a><a href="/test-musepote/en/" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" stroke="#c8102e" stroke-width="2.4"/><path d="M30,0V30M0,15H60" stroke="#fff" stroke-width="10"/><path d="M30,0V30M0,15H60" stroke="#c8102e" stroke-width="6"/></svg></a></nav>
+  <p class="love">Gry stworzone z pasji</p>
+  <p class="small"><a href="/test-musepote/prywatnosc/">Prywatność</a> · <a href="/pl/">stop60.no</a> · © 2026 Stop60</p>
+</div></div>
+<div class="ov" id="pauseOv" hidden><div class="card"><h2 class="h2">Pauza</h2><div class="row"><button class="btn" id="resumeBtn" type="button">▶ Wznów</button></div></div></div>
+<div class="ov" id="over" hidden><div class="card">
+  <img class="logo" src="/assets/logo-round.svg" alt="STOP60" width="52" height="52">
+  <h2 class="h2">Czas minął!</h2>
+  <div class="big" id="finalV">0</div>
+  <div class="rec" id="recB" hidden>Nowy rekord!</div>
+  <div class="stats"><span>★ Rekord: <span id="bestO">0</span></span><span>Złapane: <span id="caughtV">0</span></span><span>Najlepsze combo: <span id="comboV">0</span></span></div>
+  <div class="row"><button class="btn" id="againBtn" type="button">Zagraj jeszcze raz</button></div>
+  <div class="row"><button class="btn alt" id="scoreShare" type="button">Udostępnij wynik</button></div>
+  <div id="scoreLinks" hidden></div>
+  <nav class="langs" aria-label="Language"><a href="/test-musepote/" hreflang="nb" lang="nb" aria-label="Norsk"><svg viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect width="22" height="16" fill="#ba0c2f"/><path d="M0,8H22M8,0V16" stroke="#fff" stroke-width="4"/><path d="M0,8H22M8,0V16" stroke="#00205b" stroke-width="2"/></svg></a><a href="/test-musepote/pl/" hreflang="pl" lang="pl" aria-label="Polski" class="cur" aria-current="page"><svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><rect width="16" height="10" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg></a><a href="/test-musepote/en/" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" stroke="#c8102e" stroke-width="2.4"/><path d="M30,0V30M0,15H60" stroke="#fff" stroke-width="10"/><path d="M30,0V30M0,15H60" stroke="#c8102e" stroke-width="6"/></svg></a></nav>
+  <p class="love">Gry stworzone z pasji</p>
+  <p class="small"><a href="/test-musepote/prywatnosc/">Prywatność</a> · <a href="/pl/">stop60.no</a> · © 2026 Stop60</p>
+</div></div>
+<script>window.MH={lang:"pl",base:"/test-musepote/"};</script>
+<script src="/test-musepote/art.js?v=2"></script>
+<script src="/test-musepote/game.js?v=2"></script>
+<script src="/assets/score-share.js"></script>
+<script>if (window.S60ScoreShare) S60ScoreShare.bind(document.getElementById("scoreShare"), {game: "musepote", links: document.getElementById("scoreLinks"), lang: "pl", gameName: "Mysie Łapki", score: function(){ return window.__msScore ? __msScore() : 0; }});</script>
+<script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
+<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"pl",after:document.getElementById("playBtn")})});</script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+<script src="/assets/s60-back.js?v=3" data-game="musepote" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
+<script src="/assets/s60-cameo.js?v=3" data-game="musepote" data-play="window.__mh&&__mh.state.state==='play'&&!__mh.state.paused" data-sound="window.__msSound&&__msSound()" data-top="70" defer></script>
+</body>
+</html>
