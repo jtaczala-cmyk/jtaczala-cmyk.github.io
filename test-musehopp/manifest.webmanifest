@@ -1,0 +1,27 @@
+{
+ "name": "Musehopp \u2013 Stop60",
+ "short_name": "Musehopp",
+ "start_url": "/test-musehopp/",
+ "scope": "/test-musehopp/",
+ "display": "standalone",
+ "background_color": "#FFB52E",
+ "theme_color": "#FFB52E",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
