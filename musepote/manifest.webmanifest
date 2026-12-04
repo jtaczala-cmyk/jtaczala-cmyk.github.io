@@ -1,8 +1,8 @@
 {
  "name": "Musepote \u2013 Stop60",
  "short_name": "Musepote",
- "start_url": "/test-musepote/",
- "scope": "/test-musepote/",
+ "start_url": "/musepote/",
+ "scope": "/musepote/",
  "display": "standalone",
  "background_color": "#FFB52E",
  "theme_color": "#FFB52E",

@@ -54,7 +54,7 @@ var SFX = {
 /* ---------- canvas + layout ---------- */
 var cv = $('c'), ctx = cv.getContext('2d'), bg = document.createElement('canvas'), bgc = bg.getContext('2d');
 var W = 0, H = 0, DPR = 1, cell = 100, holes = [], home = {x: 0, y: 0}, mH = 120, mW = 85, yarnPos = {x: 0, y: 0}, wallH = 90, safeB = 0;
-var img = new Image(); img.src = BASE + 'art/magic.webp?v=1'; var imgOk = false; img.onload = function () { imgOk = true; };
+var img = new Image(); img.src = BASE + (window.MH && MH.bow === 'black' ? 'art/magic_black.webp?v=1' : 'art/magic.webp?v=1'); var imgOk = false; img.onload = function () { imgOk = true; };
 function safeTop() { var p = $('sat'); return p ? p.getBoundingClientRect().height : 0; }
 function layout() {
   W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2.5);
