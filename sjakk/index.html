@@ -46,8 +46,13 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
 .langs{display:flex;gap:4px}
 .langs button{padding:3px 6px;font-size:1.15rem;border-radius:9px;background:rgba(42,22,38,.6);opacity:.5}
 .langs button.cur{opacity:1;border-color:var(--gold)}
-#bar{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);z-index:40;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 14px;border-radius:999px;background:rgba(20,8,24,.62);font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
-#bar.on{opacity:1}
+#bar{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%) translateY(-8px);z-index:40;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#FFF1D6;color:#3A1630;padding:8px 16px;border-radius:20px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bar.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;background:#FFF1D6;color:#3A1630;padding:8px 16px;border-radius:20px;font-weight:700;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.logo{display:block;margin:0 auto 4px;width:56px;height:56px}.brand{font-weight:900;letter-spacing:.18em;font-size:12px;color:var(--gold);margin:0 0 6px}
+.love{color:var(--gold);font-style:italic;margin:8px 0 0;font-size:14px}
+.share{display:block;width:100%;margin:6px 0;padding:10px;border-radius:14px;background:rgba(255,255,255,.12)}
 .who{width:var(--sz);display:flex;align-items:center;gap:8px;height:46px;flex:none;padding:0 6px;border-radius:14px;transition:background .3s,box-shadow .3s}
 .who.turn{background:rgba(255,255,255,.12);box-shadow:0 0 0 2px var(--gold) inset}
 .who.turn.b{box-shadow:0 0 0 2px var(--violet) inset}
@@ -117,10 +122,10 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
 #promo .card{width:auto}
 #promo .row button{width:64px;height:64px;flex:none;padding:2px}
 #promo .row button svg{width:56px;height:56px}
-#endc svg{width:110px;height:110px;animation:hop 1s ease-in-out infinite}
+#endAv svg{width:110px;height:110px;animation:hop 1s ease-in-out infinite}
 #endc .res{font-size:20px;margin:4px 0 2px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
-@media (prefers-reduced-motion:reduce){.pc.sel .bob,.pc.chk .bob,.flame,.lt,.duel .l,.duel .r,#endc svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.pc.sel .bob,.pc.chk .bob,.flame,.lt,.duel .l,.duel .r,#endAv svg{animation:none}}
 </style>
 </head>
 <body>
@@ -194,8 +199,8 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
 
 <div id="app">
 <header>
-  <a class="home" href="/" data-home aria-label="stop60.no">⌂</a>
-  <div class="ttl" data-t="title"></div>
+  <span class="home" aria-hidden="true" style="background:none"></span>
+  <div class="ttl" data-t="title">Rampesjakk</div>
   <nav class="langs" id="langs"><button data-l="no" aria-label="Norsk">🇳🇴</button><button data-l="pl" aria-label="Polski">🇵🇱</button><button data-l="en" aria-label="English">🇬🇧</button></nav>
 </header>
 <div id="bar"></div>
@@ -211,8 +216,10 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
 </div>
 
 <div class="ov" id="menu" hidden><div class="card">
+  <img class="logo" src="/assets/logo-round.svg" alt="STOP60" width="56" height="56">
+  <div class="brand">STOP60</div>
   <div class="duel"><svg class="l" viewBox="0 0 100 100"><use href="#pN"/></svg><span class="vs">VS</span><svg class="r" viewBox="0 0 100 100"><use href="#qN"/></svg></div>
-  <h1 data-t="title"></h1>
+  <h1 data-t="title">Rampesjakk</h1>
   <div class="row" id="mMode"><button data-v="cpu" data-t="cpu"></button><button data-v="duo" data-t="duo"></button></div>
   <div id="cpuOpts">
     <div class="row" id="mLvl"><button data-v="1" data-t="easy"></button><button data-v="2" data-t="med"></button><button data-v="3" data-t="hard"></button></div>
@@ -221,6 +228,8 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
   </div>
   <button class="go" id="mGo" data-t="play"></button>
   <button class="go2" id="mResume" data-t="resume" hidden></button>
+  <button class="share shareB" type="button" data-t="share"></button>
+  <p class="love" data-t="love"></p>
   <p class="small"><a href="/sjakk/personvern/" class="privA" data-t="privacy"></a> · <a href="/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </div></div>
 
@@ -232,10 +241,13 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
   <div class="res" id="endR"></div>
   <button class="go" id="eAgain" data-t="again"></button>
   <button class="go2" id="eMenu" data-t="menu"></button>
+  <button class="share shareB" type="button" data-t="share"></button>
+  <p class="love" data-t="love"></p>
   <p class="small"><a href="/sjakk/personvern/" class="privA" data-t="privacy"></a> · <a href="/" data-home>stop60.no</a> · © 2026 Stop60</p>
 </div></div>
 <canvas id="confetti" hidden></canvas>
 </div>
+<div id="toast"></div>
 
 <script src="/sjakk/engine.js?v=2"></script>
 <script>
@@ -243,9 +255,9 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
 'use strict';
 var E = window.S60Chess, BASE = '/sjakk/', SAVE = 'rampesjakk.v1';
 var T = {
- no:{title:'Rampesjakk',cosy:'Koselig gjeng',mischief:'Rampete gjeng',cpu:'Mot maskinen',duo:'2 spillere',easy:'Lett',med:'Middels',hard:'Vanskelig',playAs:'Du spiller:',play:'Spill!',resume:'Fortsett',check:'Sjakk!',mate:'Sjakk matt!',stalemate:'Patt – uavgjort',rep:'Uavgjort – samme stilling tre ganger',fifty:'Uavgjort – 50 trekk uten slag',material:'Uavgjort – for få brikker',wins:'{x} vinner!',draw:'Uavgjort',youWin:'Du vant!',cpuWin:'Maskinen vant',again:'Ny runde',menu:'Meny',privacy:'Personvern',undo:'Angre',newg:'Nytt spill',sound:'Lyd',promo:'Velg brikke',cpuName:'Maskinen',you:'Du',castle:'Rokade!',ep:'En passant!',promoted:'Forfremmet!'},
- pl:{title:'Psotne Szachy',cosy:'Przytulna ekipa',mischief:'Psotna ekipa',cpu:'Z komputerem',duo:'2 graczy',easy:'Łatwy',med:'Średni',hard:'Trudny',playAs:'Grasz:',play:'Graj!',resume:'Wróć do gry',check:'Szach!',mate:'Szach mat!',stalemate:'Pat – remis',rep:'Remis – trzy razy ta sama pozycja',fifty:'Remis – 50 ruchów bez bicia',material:'Remis – za mało figur',wins:'{x} wygrywa!',draw:'Remis',youWin:'Wygrana!',cpuWin:'Komputer wygrał',again:'Nowa runda',menu:'Menu',privacy:'Prywatność',undo:'Cofnij',newg:'Nowa gra',sound:'Dźwięk',promo:'Wybierz figurę',cpuName:'Komputer',you:'Ty',castle:'Roszada!',ep:'Bicie w przelocie!',promoted:'Promocja!'},
- en:{title:'Mischief Chess',cosy:'Cosy crew',mischief:'Mischief crew',cpu:'Vs computer',duo:'2 players',easy:'Easy',med:'Medium',hard:'Hard',playAs:'You play:',play:'Play!',resume:'Resume',check:'Check!',mate:'Checkmate!',stalemate:'Stalemate – draw',rep:'Draw – same position three times',fifty:'Draw – 50 moves without a capture',material:'Draw – not enough pieces',wins:'{x} wins!',draw:'Draw',youWin:'You win!',cpuWin:'The computer wins',again:'New round',menu:'Menu',privacy:'Privacy',undo:'Undo',newg:'New game',sound:'Sound',promo:'Choose a piece',cpuName:'Computer',you:'You',castle:'Castling!',ep:'En passant!',promoted:'Promoted!'}
+ no:{title:'Rampesjakk',cosy:'Koselig gjeng',mischief:'Rampete gjeng',cpu:'Mot maskinen',duo:'2 spillere',easy:'Lett',med:'Middels',hard:'Vanskelig',playAs:'Du spiller:',play:'START',resume:'Fortsett',check:'Sjakk!',mate:'Sjakk matt!',stalemate:'Patt – uavgjort',rep:'Uavgjort – samme stilling tre ganger',fifty:'Uavgjort – 50 trekk uten slag',material:'Uavgjort – for få brikker',wins:'{x} vinner!',draw:'Uavgjort',youWin:'Du vant!',cpuWin:'Maskinen vant',again:'Ny runde',menu:'Meny',privacy:'Personvern',undo:'Angre',newg:'Nytt spill',sound:'Lyd',promo:'Velg brikke',cpuName:'Maskinen',you:'Du',castle:'Rokade!',ep:'En passant!',promoted:'Forfremmet!',share:'🔗 Del',copied:'Kopiert',love:'Laget med lidenskap',shareTxt:'Rampesjakk – sjakk med Stop60-gjengen, gratis og uten reklame'},
+ pl:{title:'Psotne Szachy',cosy:'Przytulna ekipa',mischief:'Psotna ekipa',cpu:'Z komputerem',duo:'2 graczy',easy:'Łatwy',med:'Średni',hard:'Trudny',playAs:'Grasz:',play:'START',resume:'Wróć do gry',check:'Szach!',mate:'Szach mat!',stalemate:'Pat – remis',rep:'Remis – trzy razy ta sama pozycja',fifty:'Remis – 50 ruchów bez bicia',material:'Remis – za mało figur',wins:'{x} wygrywa!',draw:'Remis',youWin:'Wygrana!',cpuWin:'Komputer wygrał',again:'Nowa runda',menu:'Menu',privacy:'Prywatność',undo:'Cofnij',newg:'Nowa gra',sound:'Dźwięk',promo:'Wybierz figurę',cpuName:'Komputer',you:'Ty',castle:'Roszada!',ep:'Bicie w przelocie!',promoted:'Promocja!',share:'🔗 Udostępnij',copied:'Skopiowano',love:'Gry stworzone z pasji',shareTxt:'Psotne Szachy – szachy z ekipą Stop60, za darmo i bez reklam'},
+ en:{title:'Mischief Chess',cosy:'Cosy crew',mischief:'Mischief crew',cpu:'Vs computer',duo:'2 players',easy:'Easy',med:'Medium',hard:'Hard',playAs:'You play:',play:'START',resume:'Resume',check:'Check!',mate:'Checkmate!',stalemate:'Stalemate – draw',rep:'Draw – same position three times',fifty:'Draw – 50 moves without a capture',material:'Draw – not enough pieces',wins:'{x} wins!',draw:'Draw',youWin:'You win!',cpuWin:'The computer wins',again:'New round',menu:'Menu',privacy:'Privacy',undo:'Undo',newg:'New game',sound:'Sound',promo:'Choose a piece',cpuName:'Computer',you:'You',castle:'Castling!',ep:'En passant!',promoted:'Promoted!',share:'🔗 Share',copied:'Copied',love:'Games made with passion',shareTxt:'Mischief Chess – chess with the Stop60 crew, free and no ads'}
 };
 var PRIV = {no:BASE+'personvern/', pl:BASE+'prywatnosc/', en:BASE+'en/privacy/'};
 var $ = function(s){return document.querySelector(s);}, $$ = function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
@@ -255,12 +267,24 @@ var L = document.documentElement.getAttribute('data-lang') || 'no';
 function save(){ try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch(e){} }
 function t(k){ return (T[L] && T[L][k]) || T.en[k] || k; }
 
-/* Magic's bow tie: black on even, red on odd Europe/Oslo days */
+/* Magic's bow tie: black on even, red on odd days */
 (function(){ var d; try { d = +new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',day:'numeric'}).format(new Date()); } catch(e){ d = new Date().getDate(); }
   document.documentElement.style.setProperty('--bow', d % 2 === 0 ? '#1C1A22' : '#D3263A'); })();
 
 var SYM = {}; ['K','Q','R','B','N','P'].forEach(function(p){ SYM[p] = document.getElementById('p'+p).innerHTML; SYM[p.toLowerCase()] = document.getElementById('q'+p).innerHTML; });
 function symId(p){ return (p === p.toUpperCase() ? 'p' : 'q') + p.toUpperCase(); }
+
+/* ---------- share (same pattern as the other Stop60 games) ---------- */
+function toast(m){ var e = $('#toast'); e.textContent = m; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('show'); }, 1700); }
+function gcEv(p, ti){ try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:ti, event:true}); } catch(e){} }
+function pageURL(){ return 'https://stop60.no' + BASE + (L === 'no' ? '' : L + '/'); }
+function doShare(){
+  gcEv('sjakk-share', 'sjakk share'); var txt = t('shareTxt'), url = pageURL();
+  if (navigator.share){ navigator.share({text: txt, url: url}).catch(function(){}); return; }
+  try { navigator.clipboard.writeText(txt + '\n' + url).then(function(){ toast(t('copied')); }, function(){ toast(t('copied')); }); } catch(e){ toast(t('copied')); }
+}
+$$('.shareB').forEach(function(b){ b.addEventListener('click', doShare); });
+window.__s60snd = function(){ return !!S.sound; };
 
 /* ---------- language ---------- */
 function applyLang(){
@@ -566,5 +590,9 @@ window.__chess = {pos: function(){ return pos; }, tap: tapSq, state: S, busy: fu
 })();
 </script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+<script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
+<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("mGo")})});</script>
+<script src="/assets/s60-back.js?v=3" data-game="sjakk" data-pos="tl" data-compact="1" data-end="after:#eMenu" defer></script>
+<script src="/assets/s60-cameo.js?v=3" data-game="sjakk" data-block=".ov:not([hidden])" data-sound="window.__s60snd&&window.__s60snd()" data-top="60" defer></script>
 </body>
 </html>
