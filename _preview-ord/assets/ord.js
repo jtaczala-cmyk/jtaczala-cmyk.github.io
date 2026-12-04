@@ -48,15 +48,14 @@ function score(guess, ans){
 /* ---------- Magic the cat (SVG) – white polka-dot bow tie: black on even, red on odd days ---------- */
 function bowColor(){
   var q = null; try { q = new URLSearchParams(location.search).get("bow"); } catch(e){}
-  if (q === "black" || q === "red") return q;
-  return tzParts().d % 2 === 0 ? "black" : "red";
+    return "red";
 }
 var BOW = bowColor() === "black" ? ["#1C1A22", "#3A3542"] : ["#D3263A", "#F04A5C"];
 function magicSVG(happy){
   var fur = "#A0703F", dark = "#5E3C1E", light = "#E2C08F";
   var eyes = happy
     ? '<path d="M33 47q5-6 10 0M57 47q5-6 10 0" stroke="#2a1a10" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    : '<ellipse cx="38" cy="47" rx="5" ry="6" fill="#5FBF4A"/><ellipse cx="62" cy="47" rx="5" ry="6" fill="#5FBF4A"/><ellipse cx="38.5" cy="47.5" rx="2" ry="4.4" fill="#1a1a1a"/><ellipse cx="62.5" cy="47.5" rx="2" ry="4.4" fill="#1a1a1a"/><circle cx="37" cy="45" r="1.4" fill="#fff"/><circle cx="61" cy="45" r="1.4" fill="#fff"/>';
+    : '<ellipse cx="38" cy="47" rx="5" ry="6" fill="#00C417"/><ellipse cx="62" cy="47" rx="5" ry="6" fill="#00C417"/><ellipse cx="38.5" cy="47.5" rx="2" ry="4.4" fill="#1a1a1a"/><ellipse cx="62.5" cy="47.5" rx="2" ry="4.4" fill="#1a1a1a"/><circle cx="37" cy="45" r="1.4" fill="#fff"/><circle cx="61" cy="45" r="1.4" fill="#fff"/>';
   var dots = [[30, 80], [24, 86], [33, 88], [26, 79], [70, 80], [76, 86], [67, 88], [74, 79]].map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.5" fill="#fff"/>'; }).join("");
   return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Magic">' +
     '<path d="M18 30 L24 4 L44 22 Z" fill="' + fur + '"/><path d="M82 30 L76 4 L56 22 Z" fill="' + fur + '"/>' +

@@ -16,15 +16,15 @@
 <meta property="og:description" content="Gratis puslespill uten reklame i nettleseren: hell frukten mellom glassene på mormors hylle til hvert glass bare har én slags frukt – jordbær, plommer, kirsebær, blåbær og mer. Dagens hylle er lik for alle. Katten Magic hjelper til.">
 <meta property="og:url" content="https://stop60.no/syltetoyhylla/">
 <meta property="og:locale" content="nb_NO">
-<meta property="og:image" content="https://stop60.no/syltetoyhylla/og-no.jpg?v=3">
+<meta property="og:image" content="https://stop60.no/syltetoyhylla/og-no.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Syltetøyhylla: mormor med et syltetøyglass, katten Magic på hylla og glass fulle av jordbær, plommer, kirsebær, blåbær, aprikoser og pærer">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syltetøyhylla – mormors spiskammer | gratis puslespill uten reklame">
 <meta name="twitter:description" content="Gratis puslespill uten reklame i nettleseren: hell frukten mellom glassene på mormors hylle til hvert glass bare har én slags frukt – jordbær, plommer, kirsebær, blåbær og mer. Dagens hylle er lik for alle. Katten Magic hjelper til.">
-<meta name="twitter:image" content="https://stop60.no/syltetoyhylla/og-no.jpg?v=3">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Syltetøyhylla", "alternateName": "Mormors spiskammer", "url": "https://stop60.no/syltetoyhylla/", "description": "Gratis puslespill uten reklame i nettleseren: hell frukten mellom glassene på mormors hylle til hvert glass bare har én slags frukt – jordbær, plommer, kirsebær, blåbær og mer. Dagens hylle er lik for alle. Katten Magic hjelper til.", "inLanguage": "nb", "genre": ["Puzzle", "Casual"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "author": {"@type": "Person", "name": "Jacek Taczala"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/syltetoyhylla/og-no.jpg"}</script>
+<meta name="twitter:image" content="https://stop60.no/syltetoyhylla/og-no.jpg?v=4">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Syltetøyhylla", "alternateName": "Mormors spiskammer", "url": "https://stop60.no/syltetoyhylla/", "description": "Gratis puslespill uten reklame i nettleseren: hell frukten mellom glassene på mormors hylle til hvert glass bare har én slags frukt – jordbær, plommer, kirsebær, blåbær og mer. Dagens hylle er lik for alle. Katten Magic hjelper til.", "inLanguage": "nb", "genre": ["Puzzle", "Casual"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "author": {"@type": "Person", "name": "Jacek Taczala"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/syltetoyhylla/og-no.jpg?v=2"}</script>
 <meta name="theme-color" content="#2A1626">
 <title>Syltetøyhylla – mormors spiskammer | gratis puslespill uten reklame</title>
 <link rel="icon" href="/syltetoyhylla/favicon.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/syltetoyhylla/icon-32.png?v=1"><link rel="apple-touch-icon" href="/syltetoyhylla/apple-touch-icon.png?v=1"><link rel="manifest" href="/syltetoyhylla/manifest.webmanifest">
@@ -481,10 +481,10 @@ function drawGrandma(x, y, s, tm){
   
 ctx.restore();
 }
-/* ---------- Magic's look (Stop60 standard): polka-dot bow tie, black on even / red on odd Europe/Oslo days ---------- */
+/* ---------- Magic's look (Stop60 standard): polka-dot bow tie, always red (black-bow alternation retired 04.12.2026) ---------- */
 function osloDay(){ try { return +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Oslo", day: "numeric"}).format(new Date()); } catch(e){ return new Date().getDate(); } }
 var BOWQ = (function(){ try { return new URLSearchParams(location.search).get("bow"); } catch(e){ return null; } })();
-var BOWK = BOWQ === "black" || BOWQ === "red" ? BOWQ : (osloDay() % 2 === 0 ? "black" : "red");
+var BOWK = "red"; /* red polka-dot bow is Magic's only bow since 04.12.2026 (black-bow alternation retired) */
 var BOWC = BOWK === "black" ? ["#1C1A22", "#34303C", "#0A090D"] : ["#D3263A", "#F04A5C", "#7E1020"];
 function drawBow(c, x, y, k){
   c.save(); c.translate(x, y); c.scale(k, k);
@@ -521,7 +521,7 @@ function drawMagic(x, y, s, look, paw, hop){
   line(ctx, [-3, -9, -2, -5], dark, 1.6); line(ctx, [0, -10, 0, -5], dark, 1.6); line(ctx, [3, -9, 2, -5], dark, 1.6);
   ell(ctx, 0, 4, 6.5, 4.5, light);
   var ex = look*1.5;
-  ell(ctx, -4.6, -1, 2.6, 3, "#5FBF4A"); ell(ctx, 4.6, -1, 2.6, 3, "#5FBF4A");
+  ell(ctx, -4.6, -1, 2.6, 3, "#00C417"); ell(ctx, 4.6, -1, 2.6, 3, "#00C417");
   ell(ctx, -4.6 + ex, -1, 1, 2.4, "#1a1a1a"); ell(ctx, 4.6 + ex, -1, 1, 2.4, "#1a1a1a");
   circ(ctx, -5.2 + ex, -2.2, .7, "#fff"); circ(ctx, 4 + ex, -2.2, .7, "#fff");
   [-4.6, 4.6].forEach(function(qx){ ctx.save(); ctx.beginPath(); ctx.ellipse(qx, -1, 2.7, 3.1, 0, 0, 6.2832); ctx.clip(); ell(ctx, qx, 3.1, 3.6, 2.2, fur); ctx.restore(); }); // smiling eyes
@@ -820,7 +820,7 @@ window.__sy = {
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("playBtn")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="syltetoyhylla" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
-<script src="/assets/s60-cameo.js?v=3" data-game="syltetoyhylla" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
+<script src="/assets/s60-cameo.js?v=4" data-game="syltetoyhylla" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 </body>
 </html>
