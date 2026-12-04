@@ -16,18 +16,18 @@
 <meta property="og:description" content="Darmowa świąteczna gra bez reklam w przeglądarce: Magic leci saniami wśród ośnieżonych komet. Obracaj, przyspieszaj i strzelaj – duże komety rozpadają się na mniejsze. Unikaj UFO, złap renifera i rozbij jak najwięcej w 60 sekund.">
 <meta property="og:url" content="https://stop60.no/kometknus/pl/">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:image" content="https://stop60.no/kometknus/og-pl.jpg?v=2">
+<meta property="og:image" content="https://stop60.no/kometknus/og-pl.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kometknus: kot Magic w świątecznych saniach wśród ośnieżonych komet i UFO">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kometknus – świąteczna gra w kosmosie | darmowa gra bez reklam">
 <meta name="twitter:description" content="Darmowa świąteczna gra bez reklam w przeglądarce: Magic leci saniami wśród ośnieżonych komet. Obracaj, przyspieszaj i strzelaj – duże komety rozpadają się na mniejsze. Unikaj UFO, złap renifera i rozbij jak najwięcej w 60 sekund.">
-<meta name="twitter:image" content="https://stop60.no/kometknus/og-pl.jpg?v=2">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Kometknus", "url": "https://stop60.no/kometknus/pl/", "description": "Darmowa świąteczna gra bez reklam w przeglądarce: Magic leci saniami wśród ośnieżonych komet. Obracaj, przyspieszaj i strzelaj – duże komety rozpadają się na mniejsze. Unikaj UFO, złap renifera i rozbij jak najwięcej w 60 sekund.", "image": "https://stop60.no/kometknus/og-pl.jpg", "inLanguage": "pl", "genre": ["Action", "Arcade"], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}}</script>
+<meta name="twitter:image" content="https://stop60.no/kometknus/og-pl.jpg?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Kometknus", "url": "https://stop60.no/kometknus/pl/", "description": "Darmowa świąteczna gra bez reklam w przeglądarce: Magic leci saniami wśród ośnieżonych komet. Obracaj, przyspieszaj i strzelaj – duże komety rozpadają się na mniejsze. Unikaj UFO, złap renifera i rozbij jak najwięcej w 60 sekund.", "image": "https://stop60.no/kometknus/og-pl.jpg?v=2", "inLanguage": "pl", "genre": ["Action", "Arcade"], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}}</script>
 <meta name="theme-color" content="#0B1030">
 <title>Kometknus – świąteczna gra w kosmosie | darmowa gra bez reklam</title>
-<link rel="icon" href="/kometknus/favicon.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/kometknus/icon-32.png?v=1"><link rel="apple-touch-icon" href="/kometknus/apple-touch-icon.png?v=1"><link rel="manifest" href="/kometknus/manifest.webmanifest">
+<link rel="icon" href="/kometknus/favicon.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/kometknus/icon-32.png?v=1"><link rel="apple-touch-icon" href="/kometknus/apple-touch-icon.png?v=2"><link rel="manifest" href="/kometknus/manifest.webmanifest">
 <style>
 :root{--bg:#0B1030;--bg2:#1A1240;--gold:#F2C14E;--red:#E23B3B;--ice:#9FD8FF;--green:#59E3A0;--cream:#F6F1E6;--muted:#A9B3D1}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -555,10 +555,10 @@ function takePickup(pk){
 }
 
 /* ---------- render ---------- */
-/* ---------- Magic's look (Stop60 standard): polka-dot bow tie, black on even / red on odd Europe/Oslo days ---------- */
+/* ---------- Magic's look (Stop60 standard): polka-dot bow tie, always red (black-bow alternation retired 04.12.2026) ---------- */
 function osloDay(){ try { return +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Oslo", day: "numeric"}).format(new Date()); } catch(e){ return new Date().getDate(); } }
 var BOWQ = (function(){ try { return new URLSearchParams(location.search).get("bow"); } catch(e){ return null; } })();
-var BOWK = BOWQ === "black" || BOWQ === "red" ? BOWQ : (osloDay() % 2 === 0 ? "black" : "red");
+var BOWK = "red"; /* red polka-dot bow is Magic's only bow since 04.12.2026 (black-bow alternation retired) */
 var BOWC = BOWK === "black" ? ["#1C1A22", "#34303C", "#0A090D"] : ["#D3263A", "#F04A5C", "#7E1020"];
 function drawBow(c, x, y, k){
   c.save(); c.translate(x, y); c.scale(k, k);
@@ -597,7 +597,7 @@ function drawShip(s){
   ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-5, -11); ctx.lineTo(-1.5, -6); ctx.fill(); ctx.beginPath(); ctx.moveTo(6, -4); ctx.lineTo(5, -11); ctx.lineTo(1.5, -6); ctx.fill();
   ctx.fillStyle = "#F0B9A0"; ctx.beginPath(); ctx.moveTo(-4.6, -5); ctx.lineTo(-4.2, -9); ctx.lineTo(-2.4, -6); ctx.fill(); ctx.beginPath(); ctx.moveTo(4.6, -5); ctx.lineTo(4.2, -9); ctx.lineTo(2.4, -6); ctx.fill();
   ctx.strokeStyle = "#4A2E16"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-2.5, 2); ctx.lineTo(-2.5, 5); ctx.moveTo(0, 1); ctx.lineTo(0, 5.5); ctx.moveTo(2.5, 2); ctx.lineTo(2.5, 5); ctx.stroke();
-  ctx.fillStyle = "#C8F28A"; ctx.beginPath(); ctx.arc(-2.4, -2.5, 1.3, 0, 6.283); ctx.arc(2.4, -2.5, 1.3, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#00C417"; ctx.beginPath(); ctx.arc(-2.4, -2.5, 1.3, 0, 6.283); ctx.arc(2.4, -2.5, 1.3, 0, 6.283); ctx.fill();
   ctx.fillStyle = "#E86A8A"; ctx.beginPath(); ctx.arc(0, -.6, .9, 0, 6.283); ctx.fill();
   // tail
   ctx.strokeStyle = "#9A6A3E"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, 6); ctx.quadraticCurveTo(5 + Math.sin(tNow*6)*2, 10, 2, 12.5); ctx.stroke();
@@ -698,7 +698,7 @@ if (DEBUG && QS.get("start") === "1") newRun();
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("playBtn")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="kometknus" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
-<script src="/assets/s60-cameo.js?v=3" data-game="kometknus" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
+<script src="/assets/s60-cameo.js?v=4" data-game="kometknus" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 </body>
 </html>

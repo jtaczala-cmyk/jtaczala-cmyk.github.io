@@ -135,10 +135,10 @@
     c.restore();
   }
 
-  /* ---------- Magic's look (Stop60 standard): polka-dot bow tie, black on even / red on odd Europe/Oslo days ---------- */
+  /* ---------- Magic's look (Stop60 standard): polka-dot bow tie, always red (black-bow alternation retired 04.12.2026) ---------- */
   function osloDay(){ try { return +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Oslo", day: "numeric"}).format(new Date()); } catch(e){ return new Date().getDate(); } }
   var BOWQ = (function(){ try { return new URLSearchParams(location.search).get("bow"); } catch(e){ return null; } })();
-  var BOWK = BOWQ === "black" || BOWQ === "red" ? BOWQ : (osloDay() % 2 === 0 ? "black" : "red");
+  var BOWK = "red"; /* red polka-dot bow is Magic's only bow since 04.12.2026 (black-bow alternation retired) */
   var BOWC = BOWK === "black" ? ["#1C1A22", "#34303C", "#0A090D"] : ["#D3263A", "#F04A5C", "#7E1020"];
   function drawBow(c, x, y, k){
     c.save(); c.translate(x, y); c.scale(k, k);
@@ -174,7 +174,7 @@
     [-1, 1].forEach(function (d) { line(c, [d * 41, -4, d * 30, -2], '#4A2E16', 3.5); line(c, [d * 40, 8, d * 30, 7], '#4A2E16', 3.5); });
     ell(c, 0, 16, 20, 14, '#c9a27a');
     // eyes
-    [-1, 1].forEach(function (d) { ell(c, d * 16, -6, 8, 9, '#C8F28A'); ell(c, d * 16, -5, 2.6, 7, '#1f2a10'); circ(c, d * 16 - 2.5, -9, 2.2, '#fff'); });
+    [-1, 1].forEach(function (d) { ell(c, d * 16, -6, 8, 9, '#00C417'); ell(c, d * 16, -5, 2.6, 7, '#1f2a10'); circ(c, d * 16 - 2.5, -9, 2.2, '#fff'); });
     circ(c, -26, 10, 5, 'rgba(255,140,150,.45)'); circ(c, 26, 10, 5, 'rgba(255,140,150,.45)');
     // nose + happy cat mouth
     c.beginPath(); c.moveTo(-5, 6); c.lineTo(5, 6); c.lineTo(0, 11); c.closePath(); c.fillStyle = '#e88a9a'; c.fill();

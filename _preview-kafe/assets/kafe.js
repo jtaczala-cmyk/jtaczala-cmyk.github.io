@@ -73,10 +73,10 @@ var SFX = {
   end: function(){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, .4, "triangle", .11, i * .12); }); }
 };
 
-/* ---------- Magic's bow tie: black on even / red on odd days (Europe/Oslo) ---------- */
+/* ---------- Magic's bow tie: always red (black-bow alternation retired 04.12.2026) ---------- */
 function tzDay(){ try { return +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Oslo", day: "numeric"}).format(new Date()); } catch(e){ return new Date().getDate(); } }
 var BOWQ = (function(){ try { return new URLSearchParams(location.search).get("bow"); } catch(e){ return null; } })();
-var BOWK = BOWQ === "black" || BOWQ === "red" ? BOWQ : (tzDay() % 2 === 0 ? "black" : "red");
+var BOWK = "red"; /* red polka-dot bow is Magic's only bow since 04.12.2026 (black-bow alternation retired) */
 var BOWC = BOWK === "black" ? ["#1C1A22", "#3A3644", "#0A090D"] : ["#D3263A", "#F55A6C", "#7E1020"];
 
 /* ---------- canvas helpers ---------- */
@@ -173,7 +173,7 @@ function drawMagic(c, x, y, s, tm){
   ell(c, 0, 4.5, 7, 5, light);
   var happy = magic.cheer > 0, bl = magic.blink > 0;
   if (happy || bl){ line(c, [-7, -1, -4.8, -3, -2.6, -1], "#2A1A10", 1.6); line(c, [2.6, -1, 4.8, -3, 7, -1], "#2A1A10", 1.6); }
-  else { ell(c, -4.8, -1.4, 2.7, 3.1, "#5FBF4A"); ell(c, 4.8, -1.4, 2.7, 3.1, "#5FBF4A"); ell(c, -4.6, -1.2, 1.1, 2.5, "#1a1a1a"); ell(c, 5, -1.2, 1.1, 2.5, "#1a1a1a"); circ(c, -5.4, -2.6, .8, "#fff"); circ(c, 4.2, -2.6, .8, "#fff"); }
+  else { ell(c, -4.8, -1.4, 2.7, 3.1, "#00C417"); ell(c, 4.8, -1.4, 2.7, 3.1, "#00C417"); ell(c, -4.6, -1.2, 1.1, 2.5, "#1a1a1a"); ell(c, 5, -1.2, 1.1, 2.5, "#1a1a1a"); circ(c, -5.4, -2.6, .8, "#fff"); circ(c, 4.2, -2.6, .8, "#fff"); }
   ell(c, -8.5, 3.5, 2.6, 1.6, "rgba(255,130,150,.45)"); ell(c, 8.5, 3.5, 2.6, 1.6, "rgba(255,130,150,.45)");
   c.fillStyle = "#E87A8A"; c.beginPath(); c.moveTo(-1.7, 2.4); c.lineTo(1.7, 2.4); c.lineTo(0, 4.1); c.fill();
   c.strokeStyle = "#5A3418"; c.lineWidth = 1.1; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 4.1); c.lineTo(0, 5.2);

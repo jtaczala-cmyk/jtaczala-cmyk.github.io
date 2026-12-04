@@ -273,8 +273,8 @@ var IMG = {};
 function ready(im){ return im && im.complete && im.naturalWidth > 0; }
 
 /* ---------- Magic (Cat Leap standard 29.11): orange tabby, white muzzle and chest, fully green eyes,
-   black bow tie with white polka dots (always black in this game), soft smile; Santa hat until 26.12 ---------- */
-var BOWC = ["#1C1A22", "#3A3542", "#0A090D"];
+   red bow tie with white polka dots (always red since 04.12.2026), soft smile; Santa hat until 26.12 ---------- */
+var BOWC = ["#D3263A", "#F04A5C", "#7E1020"];
 function drawBow(c, x, y, k){
   c.save(); c.translate(x, y); c.scale(k, k);
   var col = BOWC[0], hi = BOWC[1], ink = BOWC[2];
@@ -318,7 +318,7 @@ function drawCatHead(c, expr, look){
     if (expr === "blink"){ line(c, [-6.8, -1, -2.6, -1], "#2a1a10", 1.3); line(c, [2.6, -1, 6.8, -1], "#2a1a10", 1.3); }
     else {
       var ex = look * 1.2;
-      ell(c, -4.6, -1, 3.1, 3.3, "#2E7A22"); ell(c, 4.6, -1, 3.1, 3.3, "#2E7A22"); ell(c, -4.6, -1, 2.75, 3, "#5FCF3A"); ell(c, 4.6, -1, 2.75, 3, "#5FCF3A");
+      ell(c, -4.6, -1, 3.1, 3.3, "#146E2D"); ell(c, 4.6, -1, 3.1, 3.3, "#146E2D"); ell(c, -4.6, -1, 2.75, 3, "#00C417"); ell(c, 4.6, -1, 2.75, 3, "#00C417");
       ell(c, -4.6 + ex, -1, .75, 2, "#16300F"); ell(c, 4.6 + ex, -1, .75, 2, "#16300F");
       circ(c, -5.2 + ex, -2.2, .7, "#fff"); circ(c, 4 + ex, -2.2, .7, "#fff");
     }
