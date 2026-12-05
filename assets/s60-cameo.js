@@ -91,8 +91,10 @@
     if (!cv) {
       cv = D.createElement('canvas');
       cv.setAttribute('aria-hidden', 'true');
-      cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482000;display:none;contain:strict';
-      D.body.appendChild(cv); cx = cv.getContext('2d');
+      cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482000;display:none;contain:strict;background:transparent!important;background-color:transparent!important;border:0!important;margin:0!important;padding:0!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important;box-shadow:none!important;outline:0!important';
+      cv.className = 's60-cameo-layer'; /* a game's own global 'canvas{background:..}' rule must never paint this overlay (was an opaque black screen in Sneaky Bugs) */
+      cv.getContext && (cx = cv.getContext('2d', { alpha: true }));
+      D.body.appendChild(cv); cx = cx || cv.getContext('2d');
     }
     var w = W.innerWidth, h = W.innerHeight, r = Math.min(2, W.devicePixelRatio || 1); if (w * h * r * r > 8e6) r = Math.sqrt(8e6 / (w * h));
     if (w !== cw || h !== ch || r !== dpr) { cw = w; ch = h; dpr = r; cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
