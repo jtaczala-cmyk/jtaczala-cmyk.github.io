@@ -294,13 +294,14 @@ function hashStr(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^
 function dailySeq(day){ var r = mulberry32(hashStr("nostekurv:" + day)), out = []; for (var i = 0; i < DAILY_N + 1; i++) out.push(pickLevel(r())); return out; }
 
 /* ---------- canvas + layout ---------- */
+var MAXPX = 8e6; /* cap on canvas backing pixels: keeps memory flat on very large or hi-dpi windows */
 var cv = $("c"), ctx = cv.getContext("2d"), DPR = 1, W = 390, H = 844, S = 3.6, X0 = 14, Y0 = 300, HUDH = 56, side = false;
 var gX = 60, gY = 160, gS = .7, trX = 330, trY = 160, trS = .8;
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function rnd(a, b){ return a + Math.random()*(b-a); }
 var BG = null, SPR = [], flakes = [];
 function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2); if (W*H*DPR*DPR > MAXPX) DPR = Math.sqrt(MAXPX/(W*H));
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
   var hud = $("hud"); HUDH = 58 + (hud ? Math.max(0, parseFloat(getComputedStyle(hud).paddingTop) - 6) : 0);
   var band = clamp(H*.19, 104, 170), bottom = 18;
@@ -409,7 +410,7 @@ function spr(l){ if (!SPR[l]) SPR[l] = itemSprite(l); return SPR[l]; }
 
 /* ---------- room background (cached) ---------- */
 function mkBG(){
-  BG = document.createElement("canvas"); BG.width = cv.width; BG.height = cv.height;
+  if (BG){ BG.width = BG.height = 0; } BG = document.createElement("canvas"); BG.width = cv.width; BG.height = cv.height;
   var c = BG.getContext("2d"); c.scale(DPR, DPR);
   var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#3A1E33"); g.addColorStop(1, "#24121F"); c.fillStyle = g; c.fillRect(0, 0, W, H);
   // wallpaper dots
@@ -908,6 +909,10 @@ cv.addEventListener("pointermove", function(ev){ if (mode !== "play") return; if
 cv.addEventListener("pointerup", function(ev){ if (!dragging) return; dragging = false; aim = toWorld(ev); drop(); });
 cv.addEventListener("pointercancel", function(){ dragging = false; });
 addEventListener("keydown", function(ev){
+  if (mode === "menu" && (ev.key === " " || ev.key === "Enter" || ev.key === "z" || ev.key === "Z" || ev.key === "x" || ev.key === "X") && (!document.activeElement || document.activeElement === document.body)){
+    var pb = $("playBtn"), rc = pb && pb.getBoundingClientRect(), top = rc && rc.width && document.elementFromPoint(rc.left + rc.width/2, rc.top + rc.height/2);
+    if (top && pb.contains(top)){ ev.preventDefault(); pb.click(); return; }
+  }
   if (mode === "play"){
     if (ev.key === "ArrowLeft"){ aim -= 3; ev.preventDefault(); } else if (ev.key === "ArrowRight"){ aim += 3; ev.preventDefault(); }
     else if (ev.key === " " || ev.key === "Enter" || ev.key === "ArrowDown"){ drop(); ev.preventDefault(); }

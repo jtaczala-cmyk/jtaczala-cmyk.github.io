@@ -273,12 +273,13 @@ function hashStr(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^
 function pick(r){ var s = 0, x = r*100; for (var i = 0; i < WEIGHTS.length; i++){ s += WEIGHTS[i]; if (x < s) return i; } return 0; }
 
 /* ---------- canvas + layout ---------- */
+var MAXPX = 8e6; /* cap on canvas backing pixels: keeps memory flat on very large or hi-dpi windows */
 var cv = $("c"), ctx = cv.getContext("2d"), DPR = 1, W = 390, H = 844, CS = 56, TX = 20, TY = 400, HUDH = 58, side = false;
 var gX = 70, gY = 300, gS = .8, trX = 330, trY = 300, trS = .8, BG = null, SPR = {};
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function rnd(a, b){ return a + Math.random()*(b - a); }
 function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2); if (W*H*DPR*DPR > MAXPX) DPR = Math.sqrt(MAXPX/(W*H));
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
   var band = clamp(H*.2, 110, 190), bottom = 22;
   CS = Math.floor(Math.max(34, Math.min((Math.min(W, WCAP) - 34)/COLS, (H - HUDH - band - bottom)/ROWS)));
@@ -365,7 +366,7 @@ function spr(l){
 
 /* ---------- kitchen background (cached) ---------- */
 function mkBG(){
-  BG = document.createElement("canvas"); BG.width = cv.width; BG.height = cv.height;
+  if (BG){ BG.width = BG.height = 0; } BG = document.createElement("canvas"); BG.width = cv.width; BG.height = cv.height;
   var c = BG.getContext("2d"); c.scale(DPR, DPR);
   var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#3A1E33"); g.addColorStop(1, "#24121F"); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = "rgba(255,210,170,.05)"; for (var y = 10; y < H; y += 26) for (var x = (y/26 % 2)*13; x < W; x += 26) c.fillRect(x, y, 3, 3);
@@ -776,6 +777,10 @@ function render(){
 function cellAt(ev){ var c = Math.floor((ev.clientX - TX)/CS), r = Math.floor((ev.clientY - TY)/CS); return [c, r]; }
 cv.addEventListener("pointerdown", function(ev){ if (mode !== "play") return; cursor = null; var p = cellAt(ev); tap(p[0], p[1]); });
 addEventListener("keydown", function(ev){
+  if (mode === "menu" && (ev.key === " " || ev.key === "Enter" || ev.key === "z" || ev.key === "Z" || ev.key === "x" || ev.key === "X") && (!document.activeElement || document.activeElement === document.body)){
+    var pb = $("playBtn"), rc = pb && pb.getBoundingClientRect(), top = rc && rc.width && document.elementFromPoint(rc.left + rc.width/2, rc.top + rc.height/2);
+    if (top && pb.contains(top)){ ev.preventDefault(); pb.click(); return; }
+  }
   if (mode === "play"){
     var mv = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key];
     if (mv){ cursor = cursor || [2, 3]; cursor = [clamp(cursor[0] + mv[0], 0, COLS - 1), clamp(cursor[1] + mv[1], 0, ROWS - 1)]; ev.preventDefault(); }

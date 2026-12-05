@@ -94,7 +94,7 @@
       cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482000;display:none;contain:strict';
       D.body.appendChild(cv); cx = cv.getContext('2d');
     }
-    var w = W.innerWidth, h = W.innerHeight, r = Math.min(2, W.devicePixelRatio || 1);
+    var w = W.innerWidth, h = W.innerHeight, r = Math.min(2, W.devicePixelRatio || 1); if (w * h * r * r > 8e6) r = Math.sqrt(8e6 / (w * h));
     if (w !== cw || h !== ch || r !== dpr) { cw = w; ch = h; dpr = r; cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
     return cx;
   }
