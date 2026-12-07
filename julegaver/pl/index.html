@@ -29,6 +29,7 @@
 <title>Misja Mikołaja – wrzuć prezenty przez komin | Stop60</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/julegaver/icon-32.png?v=1"><link rel="apple-touch-icon" href="/julegaver/apple-touch-icon.png?v=2"><link rel="manifest" href="/julegaver/pl/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Misja Mikołaja">
 <link rel="stylesheet" href="/julegaver/game.css?v=7">
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <canvas id="c" aria-label="Misja Mikołaja"></canvas>
@@ -40,8 +41,9 @@
   <canvas class="hero" id="hero" width="440" height="240" aria-hidden="true"></canvas>
   <h1 class="logo">Misja Mikołaja</h1>
   <p class="tag">Zabaw się w Świętego Mikołaja i zrób dobry uczynek – rozwieź prezenty!</p>
+  <button class="btn s60-start" id="playBtn" type="button">START</button>
   <ul class="how"><li><b>Dotknij</b>, kliknij lub <b>spacja</b> = zrzuć prezent.</li><li><b>Przesuwaj palcem</b> w bok = prędkość (w prawo szybciej), w górę/dół = wysokość. Komputer: <b>← →</b> i <b>↑ ↓</b>. Szybciej i wyżej = więcej punktów.</li><li>Prezent leci dalej do przodu – zrzucaj <b>z wyprzedzeniem</b> i patrz na <b>wiatr</b>.</li><li>🏠 Ciemne domy: <b>nikogo nie ma</b> – tam nie zrzucaj!</li><li>👵👴 Komin dziadków ×3 · 🐍 złoty komin Hefau = wielka premia.</li><li>🐞 Sneaky Bugs i 😠 Zrzęda chcą ukraść prezenty – traf ich! Gloppo chętnie jakiś złapie.</li><li>5 etapów + rundy bonusowe. Traf prezentem w ⭐🧲⏳❤️!</li></ul>
-  <button class="btn" id="playBtn" type="button">START</button><div class="sndRow"><button class="tg tgMusic" type="button">♫</button><button class="tg tgSfx" type="button">🔊</button></div>
+  <span id="s60After" hidden></span><div class="sndRow"><button class="tg tgMusic" type="button">♫</button><button class="tg tgSfx" type="button">🔊</button></div>
   <p class="best">🏆 Rekord: <span id="bestM">0</span></p>
   <nav class="langs" aria-label="Language"><a href="/julegaver/" hreflang="nb">Norsk</a><a href="/julegaver/pl/" hreflang="pl" class="cur" aria-current="page">Polski</a><a href="/julegaver/en/" hreflang="en">English</a></nav>
   <p class="love">Zrobione z pasji</p>
@@ -72,5 +74,6 @@
 <script src="/julegaver/game.js?v=8"></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="julegaver" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>

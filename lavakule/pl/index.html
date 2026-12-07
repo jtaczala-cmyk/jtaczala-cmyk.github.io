@@ -36,6 +36,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/lavakule/style.css?v=6">
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <canvas id="land"></canvas>
@@ -46,11 +47,12 @@
   <div class="brand">STOP60</div>
   <h1 data-t="title">Lawowa kulka</h1>
   <p class="tag" data-t="tag">Tocz szklaną kulkę nad lawą. Nie zatrzymuj się – lawa rośnie!</p>
+  <button id="startBtn" class="big s60-start" data-t="start">START</button>
   <p class="best"><span data-t="best">Rekord</span>: <b id="bestVal">0</b></p>
   <p class="howto" data-t="howShort">Przechylaj telefon: lewo i prawo skręca, do przodu przyspiesza.</p>
   <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Lawowa kulka to darmowa gra bez reklam w przeglądarce. Przechylaj telefon i prowadź świecącą szklaną kulkę wąskim torem nad lawą. Omijaj przeszkody, zbieraj monety i zajedź jak najdalej – bez konta i bez aplikacji, od razu na stop60.no.</p>
   <ul class="how how-top"><li data-t="howTilt">Przechylaj telefon: lewo/prawo – skręt, do przodu – szybciej, do tyłu – hamowanie. Za szybko w zakręt = wypadasz z toru.</li><li data-t="howKb">PC: strzałki / WASD. Telefon bez przechyłu: przeciągaj palcem albo użyj przycisków.</li><li data-t="pu">3 życia · punkt kontrolny co 300 m · ulepszenia: 🧲 magnes, 🪨 skorupa, 🫧 tarcza, 🐢 spowolnienie, ✖2 podwójne monety, 🎈 lewitacja, 🔹 mini kulka, ✚ naprawa</li></ul>
-  <button id="startBtn" class="big" data-t="start">START</button>
+  <span id="s60After" hidden></span>
   <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Przechył: wyłącz</button>
   <div class="row"><button id="dailyBtn" data-t="daily">Bieg dnia</button><button id="shopBtn" data-t="shop">Sklep</button><button id="missBtn" data-t="missions">Misje</button></div>
   <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Monety w banku</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
@@ -87,5 +89,6 @@
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"pl",after:document.getElementById("startBtn")})});</script>
 <script src="/assets/s60-back.js?v=3" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>

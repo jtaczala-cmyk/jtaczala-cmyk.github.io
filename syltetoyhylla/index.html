@@ -90,6 +90,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
 #sxOverD[hidden],#sxOver[hidden],#oKody[hidden],#topDayBtn[hidden]{display:none}
 #oKody[hidden],#sxOver[hidden],#sxOverD[hidden]{display:none}
 </style>
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -110,12 +111,13 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
   <h1 data-t="name">Syltetøyhylla</h1>
   <p class="sub" data-t="sub"></p>
   <p class="tag" data-t="tag"></p>
+  <button id="playBtn" class="big s60-start">START</button>
+  <p id="mDone" hidden></p>
+  <p id="mCd" class="cd" hidden></p>
   <p class="seo-lead" style="margin:10px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Syltetøyhylla er et gratis sorteringsspill uten reklame i nettleseren. Trykk på et glass og så på glasset du vil helle i – du kan bare helle på samme frukt eller i et tomt glass. Dagens hylle er lik for alle, har en egen toppliste, og resultatet kan deles med venner. Spill på mobil eller PC på stop60.no.</p>
   <p id="mStreak" class="streak" hidden></p>
   <ul class="how how-top"><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li></ul>
-  <button id="playBtn" class="big">START</button>
-  <p id="mDone" hidden></p>
-  <p id="mCd" class="cd" hidden></p>
+  <span id="s60After" hidden></span>
   <div class="row"><button id="freeBtn" class="alt" data-t="free"></button></div>
   <p class="stat"><span data-t="best"></span>: <b class="bestV">0</b></p>
   <div class="row"><button id="topDayBtn" type="button" data-t="topDay"></button></div>
@@ -187,7 +189,7 @@ function fmtN(n){ n = Math.round(n || 0); return n >= 1000 ? String(n).replace(/
 function toast(s){ var e = $("toast"); e.textContent = s; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove("show"); }, 1700); }
 function applyLang(){
   document.documentElement.lang = lang === "no" ? "nb" : lang; document.documentElement.dataset.lang = lang; document.title = t("title");
-  document.querySelectorAll("[data-t]").forEach(function(e){ e.textContent = t(e.dataset.t); }); document.querySelectorAll("a.privA").forEach(function(e){ if (typeof PRIV !== "undefined") e.href = PRIV[lang]; }); if (typeof KB !== "undefined" && KB) KB.relabel(); if (typeof SX !== "undefined"){ SX.relabel(); SXD.relabel(); if (!$("menu").hidden) SX.fortune($("playBtn"), true); else if (!$("over").hidden) SX.fortune($("overLove"), true); }
+  document.querySelectorAll("[data-t]").forEach(function(e){ e.textContent = t(e.dataset.t); }); document.querySelectorAll("a.privA").forEach(function(e){ if (typeof PRIV !== "undefined") e.href = PRIV[lang]; }); if (typeof KB !== "undefined" && KB) KB.relabel(); if (typeof SX !== "undefined"){ SX.relabel(); SXD.relabel(); if (!$("menu").hidden) SX.fortune($("s60After"), true); else if (!$("over").hidden) SX.fortune($("overLove"), true); }
   document.querySelectorAll(".langs button").forEach(function(b){ b.classList.toggle("cur", b.dataset.l === lang); });
   refreshToggles(); refreshStats(); refreshMenu(); if (mode === "over") paintOver(); updHud(true);
 }
@@ -686,7 +688,7 @@ function setMode(m){
   mode = m;
   $("menu").hidden = m !== "menu"; $("pause").hidden = m !== "pause"; $("over").hidden = m !== "over";
   $("hud").hidden = !(m === "play" || m === "pause"); $("langs").hidden = m !== "menu";
-  if (m === "menu"){ refreshMenu(); SX.fortune($("playBtn")); }
+  if (m === "menu"){ refreshMenu(); SX.fortune($("s60After")); }
   if (m === "over"){ paintOver(); SX.fortune($("overLove")); }
 }
 /* START always says START; resumes today's unfinished shelf, or shows today's saved result */
@@ -817,10 +819,11 @@ window.__sy = {
 
 </script>
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
-<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("playBtn")})});</script>
+<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="syltetoyhylla" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="syltetoyhylla" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>

@@ -76,6 +76,7 @@
   #overGrid{display:block;margin:8px auto 10px;padding:10px 12px;max-width:min(16em,100%);min-width:0;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.22);border-radius:12px;font:600 18px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;text-align:center;letter-spacing:.04em;cursor:pointer;color:#fff8ee;-webkit-user-select:text;user-select:text}
   #overGrid[hidden]{display:none}
 </style>
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <div id="hud"><span id="lvl">SONE 1</span>Fragmenter: <span id="sc">0</span>/7</div>
@@ -90,8 +91,9 @@
   <div class="orb" style="width:70px;height:70px;left:12%;bottom:18%;background:radial-gradient(#fff,#ff4fd8 40%,transparent 70%);animation-delay:-1s"></div>
   <h1>Aspheris</h1>
   <p id="hint" style="opacity:.85">Dra med fingeren</p>
+  <button id="go" class="s60-start">START</button>
   <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Aspheris er et gratis spill uten reklame. Vipp mobilen eller dra med fingeren og styr Lumen, en glødende energikule, gjennom fargerike kosmiske verdener. Samle hjertefragmenter, unngå Driften og fly gjennom portalen – på stop60.no.</p>
-  <button id="go">START</button>
+  <span id="s60After" hidden></span>
   <div id="langs"><button data-l="pl">PL</button><button data-l="en">EN</button><button data-l="no">NO</button></div>
   <p style="margin:12px 0 0;font-size:12px;opacity:.75">© 2026 Stop60</p>
 </div>
@@ -553,5 +555,6 @@ function playAgain(){
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({after:document.getElementById("go")})});</script>
 <script src="/assets/s60-back.js?v=3" data-game="aspheris" data-pos="tl" data-dy="70" data-compact="1" data-end="after:#again" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="aspheris" data-need="#hud" data-block="#overlay,#splash,#win,#story" data-snd="1" data-top="60" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>
