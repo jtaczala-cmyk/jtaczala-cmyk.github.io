@@ -31,6 +31,7 @@
 <title>Musepote – musespill med katten Magic | gratis, uten reklame</title>
 <link rel="icon" href="/musepote/favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/musepote/icon-32.png?v=4"><link rel="apple-touch-icon" href="/musepote/apple-touch-icon.png?v=4"><link rel="manifest" href="/musepote/manifest.webmanifest">
 <link rel="stylesheet" href="/musepote/game.css?v=4">
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <div id="sat" aria-hidden="true"></div><div id="sab" aria-hidden="true"></div>
@@ -43,8 +44,9 @@
   <canvas class="hero" id="hero" width="420" height="240" aria-hidden="true"></canvas>
   <h1 class="ttl">Musepote</h1>
   <p class="sub">Fang musene – unngå fellene!</p>
+  <button class="btn s60-start" id="playBtn" type="button">START</button>
   <canvas id="legend" width="560" height="124" aria-hidden="true"></canvas>
-  <button class="btn" id="playBtn" type="button">START</button>
+  <span id="s60After" hidden></span>
   <p class="best">★ Rekord: <span id="bestM">0</span></p>
   <nav class="langs" aria-label="Language"><a href="/musepote/" hreflang="nb" lang="nb" aria-label="Norsk" class="cur" aria-current="page"><svg viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect width="22" height="16" fill="#ba0c2f"/><path d="M0,8H22M8,0V16" stroke="#fff" stroke-width="4"/><path d="M0,8H22M8,0V16" stroke="#00205b" stroke-width="2"/></svg></a><a href="/musepote/pl/" hreflang="pl" lang="pl" aria-label="Polski"><svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><rect width="16" height="10" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg></a><a href="/musepote/en/" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" stroke="#c8102e" stroke-width="2.4"/><path d="M30,0V30M0,15H60" stroke="#fff" stroke-width="10"/><path d="M30,0V30M0,15H60" stroke="#c8102e" stroke-width="6"/></svg></a></nav>
   <p class="love">Spill laget med lidenskap</p>
@@ -72,9 +74,10 @@ window.MH={lang:"no",base:"/musepote/",bow:"red"};</script>
 <script src="/assets/score-share.js"></script>
 <script>if (window.S60ScoreShare) S60ScoreShare.bind(document.getElementById("scoreShare"), {game: "musepote", links: document.getElementById("scoreLinks"), lang: "no", gameName: "Musepote", score: function(){ return window.__msScore ? __msScore() : 0; }});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
-<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("playBtn")})});</script>
+<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="musepote" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
 <script src="/assets/s60-cameo.js?v=3" data-game="musepote" data-play="window.__mh&&__mh.state.state==='play'&&!__mh.state.paused" data-sound="window.__msSound&&__msSound()" data-top="70" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>

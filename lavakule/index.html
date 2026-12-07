@@ -36,6 +36,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/lavakule/style.css?v=6">
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <canvas id="land"></canvas>
@@ -46,11 +47,12 @@
   <div class="brand">STOP60</div>
   <h1 data-t="title">Lavakule</h1>
   <p class="tag" data-t="tag">Rull glasskula over lavaen. Ikke stopp – lavaen stiger!</p>
+  <button id="startBtn" class="big s60-start" data-t="start">START</button>
   <p class="best"><span data-t="best">Rekord</span>: <b id="bestVal">0</b></p>
   <p class="howto" data-t="howShort">Vipp telefonen: venstre og høyre styrer, fremover gir fart.</p>
   <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Lavakule er et gratis spill uten reklame i nettleseren. Vipp telefonen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom så langt du kan – uten konto og uten app, rett på stop60.no.</p>
   <ul class="how how-top"><li data-t="howTilt">Vipp telefonen: venstre/høyre styrer, fremover gir fart, bakover bremser. Svinger du for fort, ryker du av banen.</li><li data-t="howKb">PC: piltaster / WASD. Mobil uten tilt: dra fingeren eller bruk knappene.</li><li data-t="pu">3 liv · sjekkpunkt hver 300 m · samle krafter: 🧲 magnet, 🪨 steinskall, 🫧 skjold, 🐢 sakte film, ✖2 doble mynter, 🎈 sveving, 🔹 minikule, ✚ reparasjon</li></ul>
-  <button id="startBtn" class="big" data-t="start">START</button>
+  <span id="s60After" hidden></span>
   <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
   <div class="row"><button id="dailyBtn" data-t="daily">Dagens løp</button><button id="shopBtn" data-t="shop">Butikk</button><button id="missBtn" data-t="missions">Oppdrag</button></div>
   <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Mynter i banken</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
@@ -87,5 +89,6 @@
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("startBtn")})});</script>
 <script src="/assets/s60-back.js?v=3" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>

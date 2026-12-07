@@ -36,6 +36,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/lavakule/style.css?v=6">
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <canvas id="land"></canvas>
@@ -46,11 +47,12 @@
   <div class="brand">STOP60</div>
   <h1 data-t="title">Lava Marble</h1>
   <p class="tag" data-t="tag">Roll a glass marble over the lava. Don’t stop – the lava is rising!</p>
+  <button id="startBtn" class="big s60-start" data-t="start">START</button>
   <p class="best"><span data-t="best">Best</span>: <b id="bestVal">0</b></p>
   <p class="howto" data-t="howShort">Tilt the phone: left and right steers, forward speeds up.</p>
   <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Lava Marble is a free browser game with no ads. Tilt your phone and steer a glowing glass marble along a narrow track over lava. Dodge obstacles, collect coins and go as far as you can – no account, no app, right here on stop60.no.</p>
   <ul class="how how-top"><li data-t="howTilt">Tilt the phone: left/right steers, forward speeds up, back slows down. Take a corner too fast and you fly off.</li><li data-t="howKb">Desktop: arrow keys / WASD. Phone without tilt: drag your finger or use the buttons.</li><li data-t="pu">3 lives · checkpoint every 300 m · power-ups: 🧲 magnet, 🪨 stone shell, 🫧 shield, 🐢 slow-mo, ✖2 double coins, 🎈 hover, 🔹 mini marble, ✚ repair</li></ul>
-  <button id="startBtn" class="big" data-t="start">START</button>
+  <span id="s60After" hidden></span>
   <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: off</button>
   <div class="row"><button id="dailyBtn" data-t="daily">Daily run</button><button id="shopBtn" data-t="shop">Shop</button><button id="missBtn" data-t="missions">Missions</button></div>
   <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Coins in bank</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
@@ -87,5 +89,6 @@
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"en",after:document.getElementById("startBtn")})});</script>
 <script src="/assets/s60-back.js?v=3" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>

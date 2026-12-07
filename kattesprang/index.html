@@ -29,6 +29,7 @@
 <title>Kattesprang – hoppespill med katten Magic | gratis uten reklame</title>
 <link rel="icon" href="/kattesprang/favicon.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/kattesprang/icon-32.png?v=1"><link rel="apple-touch-icon" href="/kattesprang/apple-touch-icon.png?v=1"><link rel="manifest" href="/kattesprang/manifest.webmanifest">
 <link rel="stylesheet" href="/kattesprang/game.css?v=4">
+<link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
 <body>
 <canvas id="c" aria-label="Kattesprang"></canvas>
@@ -38,9 +39,10 @@
   <canvas class="hero" id="hero" width="150" height="110" aria-hidden="true"></canvas>
   <h1 class="logo">Kattesprang</h1>
   <p class="sub">Magic hopper over solfylte hustak</p>
+  <button class="btn s60-start" id="playBtn" type="button">START</button>
   <div class="how"><b>Trykk</b>, klikk eller <b>mellomrom</b> = hopp. <b>Trykk igjen i lufta</b> = dobbelthopp. Hopp over pipene og vannpyttene – eller land oppå de søvnige duene! Pass deg for måkenes små «gaver» ovenfra 🙈</div>
   <div class="pts"><span>🧶 +10</span><span>🐟 +25</span><span>🔔 +50 magnet</span></div>
-  <button class="btn" id="playBtn" type="button">▶ START</button>
+  <span id="s60After" hidden></span>
   <p class="best">🏆 Rekord: <span id="bestM">0</span></p>
   <nav class="langs" aria-label="Language"><a href="/kattesprang/" hreflang="nb" class="cur" aria-current="page">Norsk</a><a href="/kattesprang/pl/" hreflang="pl">Polski</a><a href="/kattesprang/en/" hreflang="en">English</a></nav>
   <p class="love">Spill laget med lidenskap</p>
@@ -65,9 +67,10 @@
 <script src="/assets/score-share.js"></script>
 <script>if (window.S60ScoreShare) S60ScoreShare.bind(document.getElementById("scoreShare"), {game: "kattesprang", links: document.getElementById("scoreLinks"), lang: "no", gameName: "Kattesprang", score: function(){ return window.__ksScore ? __ksScore() : 0; }});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
-<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("playBtn")})});</script>
+<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=3" data-game="kattesprang" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseOv .card" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="kattesprang" data-play="window.__ksPlay&&__ksPlay()" data-sound="!(window.__ksMute&&__ksMute())" data-top="60" defer></script>
+<script src="/assets/s60-start.js?v=1" defer></script>
 </body>
 </html>
