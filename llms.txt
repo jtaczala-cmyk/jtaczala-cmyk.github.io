@@ -1,0 +1,59 @@
+# Stop60
+
+> Stop60 (https://stop60.no) is a collection of free browser games with no ads, no account and nothing to install. Every game opens from a link and plays on a phone, tablet or computer. The games are in Norwegian, English and Polish. Several games have a daily puzzle or daily challenge that is the same for everyone. The cat in the Stop60 games is called Magic.
+
+## Start here
+
+- [Stop60 in English](https://stop60.no/en/): all games in English
+- [Stop60 på norsk](https://stop60.no/): all games in Norwegian
+- [Stop60 po polsku](https://stop60.no/pl/): all games in Polish
+- [Today's challenge (English)](https://stop60.no/en/daily/): today's board, the same for everyone
+- [Dagens utfordring (norsk)](https://stop60.no/daily/)
+- [Dzisiejsze wyzwanie (polski)](https://stop60.no/pl/daily/)
+
+## Puzzle and logic games
+
+- [Pure Logic](https://stop60.no/logikk/en/): number puzzle, fill in 1–9 with no repeats in any row, column or 3×3 box; a daily puzzle
+- [Kitty Yarn](https://stop60.no/nostekurv/en/): Magic the cat drops yarn into Grandma's basket; two matching things join into a bigger one; today's basket is the same for everyone
+- [Cookie Tin](https://stop60.no/kakeboksen/en/): help Magic and Grandma fill the cookie tin by tapping matching things that touch
+- [Grandma's Garden](https://stop60.no/mormors-hage/en/): grow Grandma's garden with Magic; drag a plant onto an identical one and it grows
+- [Jam Shelf](https://stop60.no/syltetoyhylla/en/): pour fruit between jars on Grandma's pantry shelf until every jar holds one fruit
+- [Sock Drawer](https://stop60.no/sokkeskuffen/en/): tap two matching socks to tidy Grandma's drawers before time runs out
+- [Aximore](https://stop60.no/aximore/en/): slide until you hit a wall and find the way to the portal through seven worlds
+- [Gingerbread Tower](https://stop60.no/pepperkaketarn/en/): Christmas game, drop cookies to build a gingerbread tower; daily tower
+
+## Board games
+
+- [Hefau](https://stop60.no/hefau/en/): board game inspired by ancient Egypt; race three lions along a coiled golden cobra; against the computer, two on one phone or online
+- [Mischief Chess](https://stop60.no/sjakk/en/): chess with the Stop60 characters; against the computer at three levels or two players on one phone
+
+## Arcade games
+
+- [Star Storm](https://stop60.no/stjernestorm/en/): steer a spaceship with your finger while it shoots by itself; upgrades and a boss every fifth stage
+- [Sky Rescue](https://stop60.no/redning/en/): shoot the grabbers, catch the falling people and set them down safely
+- [Ufobang](https://stop60.no/ufobang/en/): short space-shooter rounds with one laser cannon
+- [Sneaky Bugs](https://stop60.no/robaki/en/): 60-second truck-park arcade game
+- [Comet Crusher](https://stop60.no/kometknus/en/): Christmas space game, Magic flies a sleigh through snowy comets
+- [Santa's Gift Run](https://stop60.no/julegaver/en/): Christmas game, drop presents down the chimneys
+- [Aspheris](https://stop60.no/aspheris/en/): steer Lumen, a glowing orb, through cosmic worlds
+- [Lava Marble](https://stop60.no/lavakule/en/): steer a glass marble along a narrow track over lava
+
+## Cat games
+
+- [Cat Leap](https://stop60.no/kattesprang/en/): help Magic leap across rooftops, balconies and clotheslines
+- [Mouse Paws](https://stop60.no/musepote/en/): help Magic pounce on mice in 60 seconds
+
+## Other
+
+- [Midnight Whispers AR](https://stop60.no/midnight-whispers-ar/en/): AR game using the phone's rear camera; the camera feed is processed locally only
+
+## Collections
+
+- [Free browser games, no ads](https://stop60.no/en/free-browser-games/)
+- [Cozy games](https://stop60.no/en/cozy-games/)
+- [Cat games](https://stop60.no/en/cat-games/)
+- [Brain games](https://stop60.no/en/brain-games/)
+- [Games for seniors](https://stop60.no/en/games-for-seniors/)
+- [Advent calendar game](https://stop60.no/en/advent-calendar-game/)
+
+More free games without ads at stop60.no.
