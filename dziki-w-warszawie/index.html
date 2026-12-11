@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Stop60. All rights reserved. -->
+<!-- Unlisted preview. Not linked from the homepage. -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Podgląd darmowej gry w przeglądarce: wybierz trasę po Warszawie i omiń dziki na chodniku. Bez reklam, bez konta.">
+<meta name="theme-color" content="#16382C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dziki w Warszawie – podgląd | Stop60</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="game.css?v=1">
+</head>
+<body>
+<canvas id="c" hidden aria-label="Dziki w Warszawie"></canvas>
+
+<div id="mapScreen">
+  <header class="top">
+    <img class="logo" src="/assets/logo-round.svg" alt="Stop60" width="44" height="44">
+    <div class="titles">
+      <h1>Dziki w Warszawie</h1>
+      <p>Wybierz trasę i idź chodnikiem przez miasto.</p>
+    </div>
+    <button id="muteBtn" class="icon-btn" type="button" aria-label="Wycisz dźwięk">🔊</button>
+  </header>
+
+  <div class="map-row">
+    <div id="mapWrap">
+      <canvas id="map" aria-hidden="true"></canvas>
+      <div id="pins"></div>
+    </div>
+    <aside id="side">
+      <div class="modes" role="group" aria-label="Co wskazujesz na mapie">
+        <button id="modeStart" type="button" class="mode on" aria-pressed="true">Skąd ruszasz</button>
+        <button id="modeGoal" type="button" class="mode" aria-pressed="false">Dokąd zmierzasz</button>
+      </div>
+      <p id="pickHint" class="hint">Skąd ruszasz? Wskaż start na mapie.</p>
+      <div id="routeBox" class="route-box" aria-live="polite">
+        <p class="empty">Wybierz dwa różne miejsca. Linia pokaże trasę.</p>
+      </div>
+      <details class="how">
+        <summary>Jak grać</summary>
+        <p>Chodź chodnikiem: WASD, strzałki albo przeciągnij palcem. Na telefonie jest też drążek. Dziki najpierw parskają i rysują linię szarży — zejdź z niej. Spacja albo przycisk bułki odwraca ich uwagę. Ławka, drzewo, przystanek i słupek zatrzymują także dzika.</p>
+      </details>
+    </aside>
+  </div>
+
+  <footer class="actions">
+    <button id="goBtn" class="btn" type="button" disabled>Ruszaj!</button>
+    <button id="randomBtn" class="btn alt" type="button">Losowa trasa</button>
+    <p class="fine">Gra zrobiona z pasją · podgląd · darmowa, bez reklam · <a href="/">stop60.no</a> · © 2026 Stop60</p>
+  </footer>
+</div>
+
+<div id="hud" hidden>
+  <div class="hud-row">
+    <div class="names" id="hudNames">Start → Cel</div>
+    <div class="meters"><b id="hudMeters">0</b><small>m</small></div>
+    <button id="muteBtnPlay" class="icon-btn" type="button" aria-label="Wycisz dźwięk">🔊</button>
+  </div>
+  <div class="hud-row stats">
+    <div class="hearts" id="hearts" aria-label="Życia">♥♥♥</div>
+    <div class="stat" title="Uniknięte dziki">🐗 <b id="hudDodged">0</b></div>
+    <div class="stat" title="Bułki z piekarni">🍞 <b id="hudRolls">0</b></div>
+  </div>
+  <div class="track" aria-hidden="true"><i id="trackFill"></i></div>
+</div>
+
+<p id="floatHint" hidden>Zejdź z przerywanej linii!</p>
+
+<div id="stick" hidden aria-hidden="true">
+  <div id="knob"></div>
+</div>
+<button id="rollBtn" type="button" hidden aria-label="Rzuć bułkę">
+  <span class="roll-ico" aria-hidden="true">🍞</span>
+  <small>Bułka</small>
+  <b id="rollCount">0</b>
+</button>
+
+<div id="toast" role="status"></div>
+
+<div class="ov" id="endOv" hidden>
+  <div class="card">
+    <img class="logo" src="/assets/logo-round.svg" alt="" width="48" height="48">
+    <h2 id="endTitle"></h2>
+    <p class="tag" id="endSub"></p>
+    <p class="rank" id="endRank"></p>
+    <div class="stats-end" id="endStats"></div>
+    <div class="row"><button class="btn" id="againBtn" type="button">Jeszcze raz</button></div>
+    <div class="row"><button class="btn alt" id="mapBtn" type="button">Nowa trasa na mapie</button></div>
+    <p class="love">Gra zrobiona z pasją</p>
+    <p class="fine">Darmowa, bez reklam · <a href="/">stop60.no</a> · © 2026 Stop60</p>
+  </div>
+</div>
+
+<noscript><p class="noscript">Ta gra potrzebuje włączonego JavaScriptu w przeglądarce.</p></noscript>
+<script src="game.js?v=1"></script>
+</body>
+</html>
