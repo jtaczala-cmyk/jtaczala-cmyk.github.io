@@ -240,7 +240,7 @@
   function markFor(p) {
     if (p.id === startId) return "A";
     if (p.id === goalId) return "B";
-    if (p.kind === "metro") return "M";
+    if (p.kind === "metro") return "⊓";
     if (p.kind === "forest" || p.kind === "park" || p.kind === "pond") return "🌳";
     if (p.kind === "palace") return "▣";
     if (p.kind === "stadium") return "◉";
@@ -1277,16 +1277,7 @@
       ctx.arc(0, -4 * sc, 10 * sc, 0, 6.3);
       ctx.fill();
     } else if (p.kind === "metro") {
-      ctx.fillStyle = "#8a9098";
-      ctx.fillRect(-2 * sc, -2 * sc, 4 * sc, 16 * sc);
-      ctx.fillStyle = "#d23b2e";
-      roundRect(-11 * sc, -26 * sc, 22 * sc, 22 * sc, 4);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 " + (14 * sc) + "px Oswald, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("M", 0, -15 * sc);
+      drawSubwayArch(sc);
     }
     ctx.restore();
   }
@@ -1528,23 +1519,60 @@
       ctx.font = "700 " + size + 'px "IBM Plex Sans", sans-serif';
     }
   }
+  function drawSubwayArch(sc) {
+    ctx.fillStyle = "#5c656e";
+    ctx.fillRect(-1.5 * sc, -2 * sc, 3 * sc, 16 * sc);
+    ctx.fillStyle = "#1c4a3c";
+    ctx.beginPath();
+    ctx.moveTo(-10 * sc, -6 * sc);
+    ctx.lineTo(-10 * sc, -16 * sc);
+    ctx.arc(0, -16 * sc, 10 * sc, Math.PI, 0);
+    ctx.lineTo(10 * sc, -6 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f6edd8";
+    ctx.beginPath();
+    ctx.moveTo(-6 * sc, -8 * sc);
+    ctx.lineTo(-6 * sc, -16 * sc);
+    ctx.arc(0, -16 * sc, 6 * sc, Math.PI, 0);
+    ctx.lineTo(6 * sc, -8 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#243044";
+    ctx.fillRect(-5 * sc, -12 * sc, 10 * sc, 1.5 * sc);
+    ctx.fillRect(-3.5 * sc, -9.2 * sc, 7 * sc, 1.5 * sc);
+  }
   function drawMetroSign(sc, title) {
-    ctx.fillStyle = "#8d949c";
-    ctx.fillRect(-4 * sc, -10 * sc, 8 * sc, 28 * sc);
-    ctx.fillStyle = "#d23b2e";
-    roundRect(-36 * sc, -92 * sc, 72 * sc, 72 * sc, 12 * sc);
+    ctx.fillStyle = "#cbb892";
+    roundRect(-78 * sc, -16 * sc, 156 * sc, 34 * sc, 6 * sc);
     ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 " + (48 * sc) + "px Oswald, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("M", 0, -56 * sc);
-    ctx.fillStyle = "#1c2430";
-    roundRect(-100 * sc, -16 * sc, 200 * sc, 28 * sc, 6 * sc);
+    ctx.fillStyle = "#1c4a3c";
+    ctx.beginPath();
+    ctx.moveTo(-48 * sc, -4 * sc);
+    ctx.lineTo(-48 * sc, -46 * sc);
+    ctx.arc(0, -46 * sc, 48 * sc, Math.PI, 0);
+    ctx.lineTo(48 * sc, -4 * sc);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#fff";
-    fitCenter(title, 180 * sc, 14 * sc);
-    ctx.fillText(title, 0, -2 * sc);
+    ctx.fillStyle = "#f4efe4";
+    ctx.beginPath();
+    ctx.moveTo(-34 * sc, -4 * sc);
+    ctx.lineTo(-34 * sc, -44 * sc);
+    ctx.arc(0, -44 * sc, 34 * sc, Math.PI, 0);
+    ctx.lineTo(34 * sc, -4 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#31414c";
+    for (var step = 0; step < 4; step++) {
+      var sw = (20 + step * 10) * sc;
+      ctx.fillRect(-sw / 2, (-6 - step * 9) * sc, sw, 3.4 * sc);
+    }
+    ctx.fillStyle = "#1c4a3c";
+    roundRect(-116 * sc, -118 * sc, 232 * sc, 32 * sc, 8 * sc);
+    ctx.fill();
+    ctx.fillStyle = "#fff6e4";
+    fitCenter(title, 210 * sc, 15 * sc);
+    ctx.fillText(title, 0, -102 * sc);
   }
   function drawPalace(sc) {
     ctx.fillStyle = "#e6d3a4";
