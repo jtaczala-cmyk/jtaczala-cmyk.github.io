@@ -7,7 +7,7 @@ category filter `assets/filter.js`, round STOP logo `assets/logo-round.svg` (out
 run `python3 src/build.py`, commit. The old landing generator is kept as `src/build_v1_landing.py` (legacy, do not run).
 Rollback point: tag `pre-home-redesign-2026-10-11`; revert the commits whose message starts with "Home redesign".
 
-Static site (HTML/CSS; JS only for self-hosted GoatCounter `count.js` and click-to-reveal e-mail `assets/contact.js`).
+Static site (HTML/CSS; JS only for self-hosted GoatCounter `count.js`, click-to-reveal e-mail `assets/contact.js`, and the Magic guide `assets/s60-guide.js`).
 - `/` Norwegian (default) · `/en/` English · `/pl/` Polish
 - `assets/` logo-round.svg, favicon.svg, `home/nostekurv-hero-*.webp`, og-home-{no,en,pl}.jpg (1200×630)
 - `src/build.py` regenerates the three `index.html` + sitemap/robots. After DNS is live: `STOP60_BASE=https://stop60.no/ python3 src/build.py`.

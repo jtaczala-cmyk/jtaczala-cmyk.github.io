@@ -1,0 +1,78 @@
+/* Magic, the Stop60 guide. Scoped so it doesn't restyle the page. */
+body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bottom,0px)) !important}
+#s60-guide{position:static;color:#fff6ea;font:400 16px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#s60-guide button,#s60-guide input{font:inherit;color:inherit}
+#s60-guide .s60g-launch{
+  position:fixed;z-index:40;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(var(--s60g-lift, 14px) + env(safe-area-inset-bottom,0px));
+  width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:#fff6ea;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 2px #d3263a;
+  display:grid;place-items:center;overflow:hidden;
+}
+#s60-guide .s60g-launch img,#s60-guide .s60g-mark img{
+  width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;
+}
+#s60-guide .s60g-launch:focus-visible,#s60-guide .s60g-close:focus-visible,#s60-guide .s60g-send:focus-visible,#s60-guide .s60g-card:focus-visible{
+  outline:3px solid #f2c14e;outline-offset:3px;
+}
+#s60-guide .s60g-panel{
+  position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right,0px));
+  bottom:calc(var(--s60g-lift, 14px) + 78px + env(safe-area-inset-bottom,0px));
+  width:min(400px,calc(100vw - 24px));
+  max-height:min(640px,calc(100dvh - var(--s60g-lift, 14px) - 140px));
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#24160f;border:1px solid rgba(242,193,78,.45);border-radius:22px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+}
+#s60-guide .s60g-panel[hidden]{display:none}
+#s60-guide .s60g-head{display:flex;align-items:center;gap:10px;padding:10px 10px 8px 12px}
+#s60-guide .s60g-mark{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #d3263a}
+#s60-guide .s60g-name{margin:0;font:600 22px/1 Oswald,system-ui,sans-serif;letter-spacing:.03em}
+#s60-guide .s60g-sub{margin:2px 0 0;color:#e7cdb4;font-size:13px}
+#s60-guide .s60g-close{
+  margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;
+  background:transparent;color:#fff6ea;font-size:22px;line-height:1;
+}
+#s60-guide .s60g-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#s60-guide .s60g-chip{
+  border:1px solid rgba(242,193,78,.45);background:#3a2418;color:#fff6ea;
+  border-radius:999px;padding:8px 12px;cursor:pointer;min-height:40px;
+}
+#s60-guide .s60g-chip:hover{background:#4e3222}
+#s60-guide .s60g-log{
+  flex:1 1 auto;overflow:auto;padding:4px 12px 8px;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:8px;min-height:96px;
+}
+#s60-guide .s60g-msg{max-width:92%;padding:8px 11px;border-radius:16px}
+#s60-guide .s60g-msg p{margin:0}
+#s60-guide .s60g-bot{align-self:flex-start;background:#3a2418;border-bottom-left-radius:6px}
+#s60-guide .s60g-user{align-self:flex-end;background:#6e2430;border-bottom-right-radius:6px}
+#s60-guide .s60g-card{
+  align-self:flex-start;display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;
+  width:100%;box-sizing:border-box;padding:8px;border-radius:16px;
+  background:#fff6ea;color:#2a160f;border:1px solid rgba(211,38,58,.35);
+}
+#s60-guide .s60g-thumb{width:64px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#f2c14e}
+#s60-guide .s60g-card b{display:block;font-size:15px}
+#s60-guide .s60g-card span.s60g-blurb{display:block;color:#5c4638;font-size:13px}
+#s60-guide .s60g-play{
+  margin-left:auto;flex:none;background:#d3263a;color:#fff;border-radius:999px;
+  padding:8px 12px;font-weight:700;min-height:40px;display:inline-flex;align-items:center;
+}
+#s60-guide .s60g-foot{padding:0 12px 4px;color:#cdb59a;font-size:12px;line-height:1.25}
+#s60-guide .s60g-form{display:flex;gap:8px;padding:8px 12px 12px}
+#s60-guide .s60g-form input{
+  flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,246,234,.2);
+  background:#1a100c;padding:10px 12px;font-size:16px;
+}
+#s60-guide .s60g-send{
+  border:0;border-radius:12px;background:#f2c14e;color:#24160f;font-weight:700;
+  padding:0 14px;cursor:pointer;min-height:44px;
+}
+#s60-guide .s60g-send:disabled,#s60-guide .s60g-chip:disabled{opacity:.55;cursor:default}
+@media (max-width:420px){
+  #s60-guide .s60g-card{align-items:flex-start}
+  #s60-guide .s60g-play{padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  #s60-guide .s60g-launch{transition:none}
+}

@@ -1,0 +1,6 @@
+# Public guide for stop60.no. Visitors have no accounts, so the gateway
+# must not require a user JWT. The model key stays in AI_API_KEY.
+project_id = "oqvqvpvlmmyxivqpaifl"
+
+[functions.stop60-guide]
+verify_jwt = false
