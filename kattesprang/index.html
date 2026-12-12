@@ -56,6 +56,7 @@
   <div class="rec" id="recB" hidden>🎉 Ny rekord!</div>
   <div class="stats"><span>🏆 Rekord: <b id="bestO">0</b></span><span>📏 Avstand: <b id="distV">0</b></span><span>🧶 Fanget: <b id="itemsV">0</b></span><span>✨ Beste kombo: <b id="comboV">0</b></span></div>
   <div class="row"><button class="btn" id="againBtn" type="button">↻ Spill igjen</button></div>
+  <div id="s60ScoreCard"></div>
   <div class="row"><button class="btn alt" id="scoreShare" type="button">📣 Del resultatet</button><button class="btn alt" id="shareBtn" type="button">📋 Kopier resultat</button></div>
   <div id="scoreLinks" hidden></div>
   <div class="copied" id="copied" aria-live="polite"></div>
@@ -63,7 +64,8 @@
   <p class="love">Spill laget med lidenskap</p>
   <p class="small"><a href="/kattesprang/personvern/">Personvern</a> · <a href="/">stop60.no</a> · © 2026 Stop60</p>
 </div></div>
-<script src="/kattesprang/game.js?v=6"></script>
+<script src="/assets/s60-scorecard.js?v=1"></script>
+<script src="/kattesprang/game.js?v=7"></script>
 <script src="/assets/score-share.js"></script>
 <script>if (window.S60ScoreShare) S60ScoreShare.bind(document.getElementById("scoreShare"), {game: "kattesprang", links: document.getElementById("scoreLinks"), lang: "no", gameName: "Kattesprang", score: function(){ return window.__ksScore ? __ksScore() : 0; }});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>

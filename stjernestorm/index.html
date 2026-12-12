@@ -147,6 +147,7 @@ button.big{background:linear-gradient(180deg,#FFD978,#E8B33C 55%,#C98A1E);box-sh
   <p class="stat"><span data-t="wave">Etapp</span>: <b id="oWave">1</b> · 🪙 +<b id="oCoins">0</b></p>
   <p id="oNew" class="love" hidden data-t="newbest">Ny rekord!</p>
   <button id="retryBtn" class="big" data-t="retry">Prøv igjen</button>
+  <div id="s60ScoreCard"></div>
   <pre id="overGrid" role="button" tabindex="0" hidden></pre>
   <div class="row"><button id="overShop" data-t="shop">🛠 Verksted</button><button id="scoreShare" type="button" data-t="shareScore">Del resultatet</button><button id="overMenu" data-t="menu">Meny</button></div>
   <div id="scoreLinks"></div>
@@ -159,6 +160,7 @@ button.big{background:linear-gradient(180deg,#FFD978,#E8B33C 55%,#C98A1E);box-sh
 <script src="/assets/vendor/qrcode/qrcode.min.js"></script>
 <script src="/assets/s60-social.js"></script>
 <script src="/assets/score-share.js"></script>
+<script src="/assets/s60-scorecard.js?v=1"></script>
 <script>
 "use strict";
 var T = {
@@ -191,6 +193,7 @@ function applyLang(){
   document.querySelectorAll(".langs button").forEach(function(b){ b.classList.toggle("cur", b.dataset.l === lang); });
   refreshToggles(); refreshStats(); if (!$("shop").hidden) renderShop();
   if (typeof SX !== "undefined"){ SX.relabel(); if (!$("menu").hidden) SX.fortune($("s60After"), true); else if (!$("over").hidden) SX.fortune($("overLove"), true); }
+  if (!$("over").hidden && window.S60ScoreCard) S60ScoreCard.refresh();
 }
 document.querySelectorAll(".langs button").forEach(function(b){ b.onclick = function(){ lang = P.lang = b.dataset.l; save(); applyLang(); }; });
 function refreshStats(){
@@ -516,6 +519,7 @@ function gameOver(){
   if (!DEBUG) SX.result({score: score, ko: 0, wave: wave, secs: Math.round((Date.now() - runT0) / 1000)});
   $("oScore").textContent = score; $("oWave").textContent = wave; $("oCoins").textContent = runCoins;
   paintOverGrid();
+  if (window.S60ScoreCard) S60ScoreCard.refresh();
   setTimeout(function(){ setMode("over"); }, 200);
   mode = "dying";
 }
@@ -527,6 +531,7 @@ function share(){
 }
 document.querySelectorAll(".shareB").forEach(function(b){ b.onclick = share; });
 if (window.S60ScoreShare) S60ScoreShare.bind($("scoreShare"), { game: "stjernestorm", links: $("scoreLinks"), lang: function(){ return lang; }, gameName: function(){ return t("name"); }, score: function(){ return $("oScore").textContent || 0; }, text: function(){ var g = $("overGrid"); return (g && g.textContent) || ""; } });
+if (window.S60ScoreCard) S60ScoreCard.mount({ slot: "s60ScoreCard", game: "stjernestorm", lang: function(){ return lang; }, gameName: function(){ return t("name"); }, score: function(){ return score; } });
 (function(){
   var grid = $("overGrid"), btn = $("scoreShare");
   if (!grid || !btn) return;
