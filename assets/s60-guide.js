@@ -226,23 +226,16 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     return node;
   }
 
-  var FACE = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
-    '<path d="M16 30 L20 10 L30 26 Z" fill="#9A6A3E"/><path d="M48 30 L44 10 L34 26 Z" fill="#9A6A3E"/>' +
-    '<path d="M19 26 L21 14 L28 26 Z" fill="#F0B9A0"/><path d="M45 26 L43 14 L36 26 Z" fill="#F0B9A0"/>' +
-    '<ellipse cx="32" cy="34" rx="20" ry="18" fill="#9A6A3E"/>' +
-    '<ellipse cx="32" cy="40" rx="10" ry="8" fill="#c9a27a"/>' +
-    '<ellipse cx="24" cy="32" rx="4.2" ry="5" fill="#00C417"/><ellipse cx="40" cy="32" rx="4.2" ry="5" fill="#00C417"/>' +
-    '<ellipse cx="24" cy="32.4" rx="1.5" ry="3.2" fill="#1f2a10"/><ellipse cx="40" cy="32.4" rx="1.5" ry="3.2" fill="#1f2a10"/>' +
-    '<circle cx="22.6" cy="30.2" r="1.2" fill="#fff"/><circle cx="38.6" cy="30.2" r="1.2" fill="#fff"/>' +
-    '<path d="M29.2 39.2 H34.8 L32 42.2 Z" fill="#e88a9a"/>' +
-    '<path d="M27 43.2 Q32 48 37 43.2" fill="none" stroke="#6a2430" stroke-width="1.4" stroke-linecap="round"/>' +
-    '<g transform="translate(32 50)">' +
-    '<path d="M0 -2 L-11 -7 L-10 3 Z" fill="#D3263A"/><path d="M0 -2 L11 -7 L10 3 Z" fill="#D3263A"/>' +
-    '<circle cx="-6.5" cy="-3" r="1" fill="#fff"/><circle cx="-7" cy="0.4" r="1" fill="#fff"/><circle cx="-4.2" cy="-0.6" r=".8" fill="#fff"/>' +
-    '<circle cx="6.5" cy="-3" r="1" fill="#fff"/><circle cx="7" cy="0.4" r="1" fill="#fff"/><circle cx="4.2" cy="-0.6" r=".8" fill="#fff"/>' +
-    '<rect x="-2.1" y="-3.4" width="4.2" height="5.4" rx="1.1" fill="#D3263A"/>' +
-    '<circle cx="0" cy="-1" r=".7" fill="#fff"/>' +
-    '</g></svg>';
+  /* Official Cat Leap icon: brown tabby, green eyes, red polka-dot bow. */
+  function face() {
+    var img = document.createElement("img");
+    img.src = "/assets/magic-avatar.png";
+    img.width = 256;
+    img.height = 256;
+    img.alt = "Magic";
+    img.decoding = "async";
+    return img;
+  }
 
   function boot() {
     if (!document.body || document.getElementById("s60-guide")) return;
@@ -253,7 +246,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=2";
+      css.href = "/assets/s60-guide.css?v=3";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
@@ -280,8 +273,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     panel.setAttribute("aria-labelledby", "s60g-title");
 
     var head = el("div", "s60g-head");
-    var mark = el("span");
-    mark.innerHTML = FACE;
+    var mark = el("span", "s60g-mark");
+    mark.appendChild(face());
     var who = el("div");
     var title = el("p", "s60g-name", "Magic");
     title.id = "s60g-title";
@@ -329,7 +322,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     launch.setAttribute("aria-label", t.launch);
     launch.setAttribute("aria-expanded", "false");
     launch.setAttribute("aria-controls", "s60g-title");
-    launch.innerHTML = FACE;
+    launch.appendChild(face());
 
     root.appendChild(panel);
     root.appendChild(launch);
