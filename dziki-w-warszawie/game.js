@@ -1,4 +1,4 @@
-/* Dziki w Warszawie v2.1 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
+/* Dziki w Warszawie v2.2 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
 (function () {
   "use strict";
 
@@ -221,85 +221,726 @@
   }
 
   /* ---------- audio ---------- */
-  var AC = null, master = null;
-  function audio() {
-    if (AC) {
-      if (AC.state === "suspended") {
-        var resumed = AC.resume();
-        if (resumed && resumed.catch) resumed.catch(function () {});
-      }
-      return AC;
-    }
+  var AudioCtor = window.AudioContext || window.webkitAudioContext;
+  var AC = null, master = null, boarBus = null, cityBus = null;
+  var unlocked = false, silentPlayed = false, voiceReady = false;
+  var voices = {};
+  var sfxLog = [];
+  var playQueue = [];
+  var oinkCd = 0.7, feastCd = 0, nibbleCd = 0, stepCd = 0, stepFlip = 0;
+
+  function note(name) {
+    if (mute) return;
+    sfxLog.push(name);
+    if (sfxLog.length > 48) sfxLog.shift();
+  }
+  function holdChatter(sec) {
+    if (oinkCd < sec) oinkCd = sec;
+  }
+  function resumeCtx() {
+    if (!AC || AC.state !== "suspended") return;
     try {
-      AC = new (window.AudioContext || window.webkitAudioContext)();
-      master = AC.createGain();
-      master.gain.value = 0.45;
-      master.connect(AC.destination);
-    } catch (e) { AC = null; }
+      var p = AC.resume();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+      if (p && typeof p.then === "function") p.then(flushQueue);
+    } catch (e) {}
+  }
+  function flushQueue() {
+    if (!AC || AC.state !== "running") return;
+    var batch = playQueue;
+    playQueue = [];
+    for (var i = 0; i < batch.length; i++) {
+      try { batch[i](); } catch (e) {}
+    }
+  }
+  function playSilentUnlock() {
+    if (silentPlayed || !AC) return;
+    try {
+      var n = Math.max(8, Math.floor(AC.sampleRate * 0.03));
+      var buf = AC.createBuffer(1, n, AC.sampleRate);
+      var data = buf.getChannelData(0);
+      data[0] = 0.00008;
+      var src = AC.createBufferSource();
+      src.buffer = buf;
+      src.connect(AC.destination);
+      src.start(0);
+      silentPlayed = true;
+    } catch (e) {}
+  }
+  function audio() {
+    if (!AudioCtor) return null;
+    if (!AC) {
+      try {
+        AC = new AudioCtor();
+        master = AC.createGain();
+        master.gain.value = 0.9;
+        master.connect(AC.destination);
+        boarBus = AC.createGain();
+        boarBus.gain.value = 0.92;
+        boarBus.connect(master);
+        cityBus = AC.createGain();
+        cityBus.gain.value = 0.5;
+        cityBus.connect(master);
+      } catch (e) {
+        AC = null;
+        return null;
+      }
+    }
+    resumeCtx();
+    if (!silentPlayed) playSilentUnlock();
+    if (!voiceReady) buildVoices();
+    if (!unlocked) unlocked = true;
+    if (AC.state === "running") flushQueue();
     return AC;
   }
+  function arm() {
+    if (!AC) return false;
+    if (AC.state === "suspended") resumeCtx();
+    return true;
+  }
+
+  function Biquad(type) {
+    this.type = type;
+    this.x1 = this.x2 = this.y1 = this.y2 = 0;
+    this.b0 = 1; this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0;
+    this.f = -1; this.q = -1;
+  }
+  Biquad.prototype.set = function (freq, q, sr) {
+    freq = Math.max(30, Math.min(freq, sr * 0.45));
+    q = Math.max(0.2, q);
+    if (Math.abs(freq - this.f) < 0.5 && Math.abs(q - this.q) < 0.01) return;
+    this.f = freq;
+    this.q = q;
+    var w0 = 2 * Math.PI * freq / sr;
+    var cos = Math.cos(w0);
+    var sin = Math.sin(w0);
+    var alpha = sin / (2 * q);
+    var b0, b1, b2, a0, a1, a2;
+    if (this.type === "hp") {
+      b0 = (1 + cos) / 2; b1 = -(1 + cos); b2 = (1 + cos) / 2;
+    } else if (this.type === "lp") {
+      b0 = (1 - cos) / 2; b1 = 1 - cos; b2 = (1 - cos) / 2;
+    } else {
+      b0 = alpha; b1 = 0; b2 = -alpha;
+    }
+    a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha;
+    this.b0 = b0 / a0; this.b1 = b1 / a0; this.b2 = b2 / a0;
+    this.a1 = a1 / a0; this.a2 = a2 / a0;
+  };
+  Biquad.prototype.proc = function (x) {
+    var y = this.b0 * x + this.b1 * this.x1 + this.b2 * this.x2 - this.a1 * this.y1 - this.a2 * this.y2;
+    if (!isFinite(y)) y = 0;
+    if (y > 3) y = 3; else if (y < -3) y = -3;
+    this.x2 = this.x1; this.x1 = x;
+    this.y2 = this.y1; this.y1 = y;
+    return y;
+  };
+  function fadeEnds(data, sr) {
+    var inn = Math.min(data.length, Math.floor(sr * 0.008));
+    var out = Math.min(data.length, Math.floor(sr * 0.018));
+    var i;
+    for (i = 0; i < inn; i++) data[i] *= i / inn;
+    for (i = 0; i < out; i++) data[data.length - 1 - i] *= i / out;
+  }
+  function normalize(data, peak) {
+    var max = 0, i, s;
+    for (i = 0; i < data.length; i++) {
+      s = data[i] < 0 ? -data[i] : data[i];
+      if (s > max) max = s;
+    }
+    if (max < 1e-6) return;
+    var g = peak / max;
+    for (i = 0; i < data.length; i++) data[i] = Math.tanh(data[i] * g);
+  }
+  function makeBuf(seconds) {
+    var n = Math.max(8, Math.floor(AC.sampleRate * seconds));
+    return AC.createBuffer(1, n, AC.sampleRate);
+  }
+  function writeChrum(data, sr, t0, dur, f0, spec, gain) {
+    var i0 = Math.floor(t0 * sr);
+    var n = Math.floor(dur * sr);
+    var nasal = new Biquad("bp");
+    var bright = new Biquad("bp");
+    var breathF = new Biquad("bp");
+    var low = new Biquad("lp");
+    var phase = 0;
+    for (var i = 0; i < n; i++) {
+      var u = i / Math.max(1, n - 1);
+      var arc = Math.sin(Math.PI * Math.min(1, u * 1.08));
+      var close = Math.pow(1 - u, 0.42);
+      var freq = f0 * (0.74 + 0.55 * arc) * (0.68 + 0.32 * close);
+      freq *= 1 + Math.sin(u * spec.vib + spec.vibPhase) * spec.vibAmt;
+      phase += freq / sr;
+      var frac = phase - Math.floor(phase);
+      var saw = 2 * frac - 1;
+      var tri = 2 * Math.abs(2 * frac - 1) - 1;
+      var sine = Math.sin(phase * 2 * Math.PI);
+      var voice = saw * spec.saw + tri * spec.tri + sine * spec.sine;
+      var atk = Math.min(1, u / 0.07);
+      var body = Math.sin(Math.PI * Math.pow(Math.min(1, u * 1.02), 0.72));
+      var am = atk * atk * (0.35 + 0.65 * body);
+      if (spec.chuckle) am *= 0.82 + 0.18 * Math.sin(u * 16 + spec.vibPhase);
+      var form1 = spec.f1 * (1.18 - 0.5 * u);
+      var form2 = spec.f2 * (1.22 - 0.55 * u);
+      nasal.set(form1, spec.q1, sr);
+      bright.set(form2, spec.q2, sr);
+      var v1 = nasal.proc(voice);
+      var v2 = bright.proc(voice);
+      var nz = Math.random() * 2 - 1;
+      var nEnv = Math.exp(-u * spec.nDecay) * spec.noise;
+      breathF.set(form1 * 1.35, 1.15, sr);
+      var breath = breathF.proc(nz) * nEnv;
+      var mixed = (v1 * 0.78 + v2 * 0.34 + voice * spec.chest * am + breath) * am * gain;
+      low.set(spec.lp, 0.7, sr);
+      var y = Math.tanh(low.proc(mixed) * 1.25);
+      var idx = i0 + i;
+      if (idx >= 0 && idx < data.length) data[idx] += y;
+    }
+  }
+  function specFor(kind, variant) {
+    var det = 1 + (variant - 1) * 0.065;
+    if (kind === "piglet") {
+      return {
+        f0: 620 * det, f1: 1680, f2: 2920, syl: 0.078, gap: 0.042,
+        q1: 3.6, q2: 3.1, saw: 0.18, tri: 0.42, sine: 0.4, chest: 0.05,
+        noise: 0.18, nDecay: 8, lp: 4200, vib: 18, vibAmt: 0.012, vibPhase: variant,
+        chuckle: false, second: 1.16, secondGain: 1.05
+      };
+    }
+    if (kind === "alpha") {
+      return {
+        f0: 96 * det, f1: 430, f2: 920, syl: 0.168, gap: 0.072,
+        q1: 2.6, q2: 2.3, saw: 0.34, tri: 0.52, sine: 0.14, chest: 0.2,
+        noise: 0.42, nDecay: 4.5, lp: 1600, vib: 14, vibAmt: 0.04, vibPhase: variant * 1.7,
+        chuckle: true, second: 0.9, secondGain: 0.88
+      };
+    }
+    return {
+      f0: 188 * det, f1: 860, f2: 1680, syl: 0.128, gap: 0.058,
+      q1: 3.2, q2: 2.8, saw: 0.26, tri: 0.58, sine: 0.16, chest: 0.12,
+      noise: 0.3, nDecay: 6, lp: 2400, vib: 16, vibAmt: 0.018, vibPhase: variant * 0.8,
+      chuckle: false, second: 0.94, secondGain: 0.9
+    };
+  }
+  function synthOink(kind, variant) {
+    var sr = AC.sampleRate;
+    var spec = specFor(kind, variant);
+    var total = spec.syl * 2 + spec.gap + 0.04;
+    var buf = makeBuf(total);
+    var data = buf.getChannelData(0);
+    writeChrum(data, sr, 0, spec.syl, spec.f0, spec, 1);
+    writeChrum(data, sr, spec.syl + spec.gap, spec.syl * 0.96, spec.f0 * spec.second, spec, spec.secondGain);
+    fadeEnds(data, sr);
+    normalize(data, 0.84);
+    return buf;
+  }
+  function synthKwik() {
+    var sr = AC.sampleRate;
+    var dur = 0.2;
+    var buf = makeBuf(dur);
+    var data = buf.getChannelData(0);
+    var bp = new Biquad("bp");
+    var hp = new Biquad("hp");
+    var phase = 0;
+    var n = data.length;
+    for (var i = 0; i < n; i++) {
+      var u = i / (n - 1);
+      var rise = u < 0.28 ? u / 0.28 : 1 - (u - 0.28) / 0.72;
+      var freq = 760 + 980 * Math.max(0, rise);
+      freq *= 1 + Math.sin(u * 40) * 0.02;
+      phase += freq / sr;
+      var sine = Math.sin(phase * 2 * Math.PI);
+      var tri = 2 * Math.abs(2 * (phase - Math.floor(phase)) - 1) - 1;
+      var voice = sine * 0.62 + tri * 0.38;
+      bp.set(1900 + 900 * Math.max(0, rise), 3.4, sr);
+      var y = bp.proc(voice);
+      var atk = Math.min(1, u / 0.025);
+      var env = atk * Math.pow(1 - u, 0.55);
+      var nz = Math.random() * 2 - 1;
+      hp.set(2400, 0.7, sr);
+      y = y * env + hp.proc(nz) * Math.exp(-u * 14) * 0.18;
+      data[i] = Math.tanh(y * 1.3);
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.8);
+    return buf;
+  }
+  function synthHuff(kind) {
+    var sr = AC.sampleRate;
+    var alpha = kind === "alpha";
+    var dur = alpha ? 0.22 : 0.15;
+    var buf = makeBuf(dur);
+    var data = buf.getChannelData(0);
+    var bp = new Biquad("bp");
+    var lp = new Biquad("lp");
+    var phase = 0;
+    var f0 = alpha ? 78 : 150;
+    var n = data.length;
+    for (var i = 0; i < n; i++) {
+      var u = i / (n - 1);
+      var freq = f0 * (1.15 - 0.55 * u);
+      phase += freq / sr;
+      var frac = phase - Math.floor(phase);
+      var tri = 2 * Math.abs(2 * frac - 1) - 1;
+      var nz = Math.random() * 2 - 1;
+      var puff = Math.sin(Math.PI * Math.min(1, u * 1.15)) * Math.pow(1 - u, 0.35);
+      bp.set((alpha ? 380 : 640) * (1.2 - 0.45 * u), 1.6, sr);
+      var breath = bp.proc(nz);
+      lp.set(alpha ? 700 : 1100, 0.7, sr);
+      var y = lp.proc(breath * 0.85 + tri * 0.28) * puff;
+      data[i] = Math.tanh(y * 1.6);
+    }
+    fadeEnds(data, sr);
+    normalize(data, alpha ? 0.86 : 0.78);
+    return buf;
+  }
+  function synthGrunt() {
+    var sr = AC.sampleRate;
+    var buf = makeBuf(0.34);
+    var data = buf.getChannelData(0);
+    var bp = new Biquad("bp");
+    var phase = 0;
+    var n = data.length;
+    for (var i = 0; i < n; i++) {
+      var u = i / (n - 1);
+      var freq = 118 * (1 - u * 0.48) * (1 + Math.sin(u * 11) * 0.05);
+      phase += freq / sr;
+      var tri = 2 * Math.abs(2 * (phase - Math.floor(phase)) - 1) - 1;
+      var sine = Math.sin(phase * 2 * Math.PI);
+      bp.set(420 * (1 - u * 0.35), 2.4, sr);
+      var env = Math.sin(Math.PI * Math.pow(u, 0.55)) * Math.pow(1 - u, 0.4);
+      data[i] = Math.tanh(bp.proc(tri * 0.7 + sine * 0.3) * env * 1.4);
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.75);
+    return buf;
+  }
+  function synthCrunch() {
+    var sr = AC.sampleRate;
+    var buf = makeBuf(0.16);
+    var data = buf.getChannelData(0);
+    var hp = new Biquad("hp");
+    var bp = new Biquad("bp");
+    var n = data.length;
+    for (var i = 0; i < n; i++) {
+      var u = i / (n - 1);
+      var cluster = Math.sin(u * 38 + 0.4) > -0.15 ? 1 : 0.12;
+      if (u > 0.22 && u < 0.38) cluster *= 0.25;
+      var nz = (Math.random() * 2 - 1) * cluster;
+      hp.set(1400, 0.8, sr);
+      bp.set(2400 + u * 800, 1.3, sr);
+      var env = Math.sin(Math.PI * Math.min(1, u * 1.4)) * (1 - u);
+      data[i] = Math.tanh((hp.proc(nz) * 0.7 + bp.proc(nz) * 0.5) * env * 1.8);
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.72);
+    return buf;
+  }
+  function synthPop() {
+    var sr = AC.sampleRate;
+    var buf = makeBuf(0.07);
+    var data = buf.getChannelData(0);
+    var n = data.length;
+    for (var i = 0; i < n; i++) {
+      var t = i / sr;
+      var env = Math.exp(-t * 46);
+      var click = (Math.random() * 2 - 1) * Math.exp(-t * 90);
+      data[i] = (Math.sin(2 * Math.PI * (240 - t * 1600) * t) * 0.7 + click * 0.45) * env;
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.7);
+    return buf;
+  }
+  function synthBonk() {
+    var sr = AC.sampleRate;
+    var buf = makeBuf(0.2);
+    var data = buf.getChannelData(0);
+    var n = data.length;
+    for (var i = 0; i < n; i++) {
+      var t = i / sr;
+      var click = (Math.random() * 2 - 1) * Math.exp(-t * 70);
+      var wood = Math.sin(2 * Math.PI * 178 * t) * Math.exp(-t * 14) * 0.75
+        + Math.sin(2 * Math.PI * 356 * t) * Math.exp(-t * 22) * 0.4
+        + Math.sin(2 * Math.PI * 690 * t) * Math.exp(-t * 36) * 0.18;
+      data[i] = Math.tanh((wood + click * 0.5) * 1.15);
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.88);
+    return buf;
+  }
+  function synthThud() {
+    var sr = AC.sampleRate;
+    var buf = makeBuf(0.18);
+    var data = buf.getChannelData(0);
+    var lp = new Biquad("lp");
+    var n = data.length;
+    var phase = 0;
+    for (var i = 0; i < n; i++) {
+      var t = i / sr;
+      var u = i / (n - 1);
+      var freq = 150 * Math.exp(-t * 10) + 42;
+      phase += freq / sr;
+      var body = Math.sin(phase * 2 * Math.PI);
+      lp.set(420, 0.7, sr);
+      var nz = lp.proc(Math.random() * 2 - 1) * Math.exp(-t * 28);
+      var env = Math.exp(-t * 12);
+      data[i] = Math.tanh((body * 0.85 + nz * 0.35) * env * (1 - u * 0.2));
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.86);
+    return buf;
+  }
+  function synthStep() {
+    var sr = AC.sampleRate;
+    var buf = makeBuf(0.045);
+    var data = buf.getChannelData(0);
+    var lp = new Biquad("lp");
+    for (var i = 0; i < data.length; i++) {
+      var t = i / sr;
+      lp.set(280, 0.7, sr);
+      data[i] = lp.proc(Math.random() * 2 - 1) * Math.exp(-t * 70);
+    }
+    fadeEnds(data, sr);
+    normalize(data, 0.55);
+    return buf;
+  }
+  function buildVoices() {
+    if (voiceReady || !AC) return;
+    try {
+      voices = { piglet: [], sow: [], alpha: [] };
+      for (var i = 0; i < 3; i++) {
+        voices.piglet.push(synthOink("piglet", i));
+        voices.sow.push(synthOink("sow", i));
+        voices.alpha.push(synthOink("alpha", i));
+      }
+      voices.kwik = synthKwik();
+      voices.fuk = synthHuff("sow");
+      voices.fukBig = synthHuff("alpha");
+      voices.grunt = synthGrunt();
+      voices.crunch = synthCrunch();
+      voices.pop = synthPop();
+      voices.bonk = synthBonk();
+      voices.thud = synthThud();
+      voices.step = synthStep();
+      voiceReady = true;
+    } catch (e) {
+      voiceReady = false;
+    }
+  }
+  function bufStats(buf) {
+    if (!buf) return null;
+    var a = buf.getChannelData(0);
+    var peak = 0, sum = 0, zc = 0, prev = 0, i, v, av;
+    for (i = 0; i < a.length; i++) {
+      v = a[i];
+      av = v < 0 ? -v : v;
+      if (av > peak) peak = av;
+      sum += v * v;
+      if ((v >= 0 && prev < 0) || (v < 0 && prev >= 0)) zc++;
+      prev = v;
+    }
+    return { peak: peak, rms: Math.sqrt(sum / Math.max(1, a.length)), dur: buf.duration, zcr: zc / Math.max(0.001, buf.duration) };
+  }
+
+  function playBufNow(buf, vol, rate, pan, delay, bus) {
+    if (!AC || mute || !buf) return;
+    var t = AC.currentTime + (delay > 0 ? delay : 0);
+    var src = AC.createBufferSource();
+    src.buffer = buf;
+    var r = rate || 1;
+    if (!(r > 0) || r > 4) r = 1;
+    src.playbackRate.setValueAtTime(r, t);
+    var g = AC.createGain();
+    var v = vol == null ? 0.45 : vol;
+    if (!(v > 0)) return;
+    g.gain.setValueAtTime(v, t);
+    src.connect(g);
+    var tail = g;
+    var p = pan || 0;
+    if (p && isFinite(p)) {
+      p = clamp(p, -1, 1);
+      if (typeof AC.createStereoPanner === "function") {
+        var sp = AC.createStereoPanner();
+        sp.pan.setValueAtTime(p, t);
+        g.connect(sp);
+        tail = sp;
+      } else if (typeof AC.createPanner === "function") {
+        var pn = AC.createPanner();
+        pn.panningModel = "equalpower";
+        if (pn.positionX) {
+          pn.positionX.setValueAtTime(p, t);
+          pn.positionY.setValueAtTime(0, t);
+          pn.positionZ.setValueAtTime(1 - Math.abs(p), t);
+        } else if (pn.setPosition) pn.setPosition(p, 0, 1 - Math.abs(p));
+        g.connect(pn);
+        tail = pn;
+      }
+    }
+    tail.connect(bus || boarBus || master);
+    src.start(t);
+  }
+  function playBuf(buf, vol, rate, pan, delay, bus) {
+    if (mute || !buf || !AC) return;
+    if (!arm()) return;
+    var job = function () { try { playBufNow(buf, vol, rate, pan, delay, bus); } catch (e) {} };
+    if (AC.state !== "running") {
+      if (playQueue.length < 32) playQueue.push(job);
+      return;
+    }
+    job();
+  }
   function tone(f, d, type, vol, slide, delay) {
-    if (mute || !AC) return;
-    var t = AC.currentTime + (delay || 0);
-    var o = AC.createOscillator(), g = AC.createGain();
-    o.type = type || "sine";
-    o.frequency.setValueAtTime(Math.max(40, f), t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + d);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); g.connect(master);
-    o.start(t); o.stop(t + d + 0.04);
+    if (mute || !AC || !arm()) return;
+    var job = function () {
+      try {
+        if (!AC || AC.state === "suspended") return;
+        var t = AC.currentTime + (delay || 0);
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(Math.max(40, f), t);
+        if (slide) o.frequency.linearRampToValueAtTime(Math.max(40, slide), t + d);
+        var peak = Math.max(0.0002, vol || 0.08);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + Math.min(0.02, d * 0.3));
+        g.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.03, d));
+        o.connect(g);
+        g.connect(cityBus || master);
+        o.start(t);
+        o.stop(t + d + 0.05);
+      } catch (e) {}
+    };
+    if (AC.state !== "running") {
+      if (playQueue.length < 32) playQueue.push(job);
+      return;
+    }
+    job();
   }
-  function noise(d, vol, fq) {
-    if (mute || !AC) return;
-    var n = Math.max(1, Math.floor(AC.sampleRate * d));
-    var b = AC.createBuffer(1, n, AC.sampleRate);
-    var a = b.getChannelData(0);
-    for (var i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-    s.buffer = b;
-    f.type = "lowpass";
-    f.frequency.value = fq || 800;
-    g.gain.value = vol || 0.2;
-    s.connect(f); f.connect(g); g.connect(master);
-    s.start();
+  function noise(d, vol, fq, delay) {
+    if (mute || !AC || !arm()) return;
+    var job = function () {
+      try {
+        if (!AC || AC.state === "suspended") return;
+        var n = Math.max(1, Math.floor(AC.sampleRate * d));
+        var b = AC.createBuffer(1, n, AC.sampleRate);
+        var a = b.getChannelData(0);
+        for (var i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+        var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+        s.buffer = b;
+        f.type = "lowpass";
+        f.frequency.value = fq || 800;
+        g.gain.value = vol || 0.08;
+        s.connect(f); f.connect(g); g.connect(cityBus || master);
+        s.start(AC.currentTime + (delay || 0));
+      } catch (e) {}
+    };
+    if (AC.state !== "running") {
+      if (playQueue.length < 32) playQueue.push(job);
+      return;
+    }
+    job();
   }
+  function voiceList(kind) {
+    if (!voiceReady) return null;
+    if (kind === "piglet") return voices.piglet;
+    if (kind === "alpha") return voices.alpha;
+    return voices.sow;
+  }
+  function pickVoice(kind) {
+    var list = voiceList(kind);
+    if (!list || !list.length) return null;
+    return list[(Math.random() * list.length) | 0];
+  }
+
   var SFX = {
-    snort: function () { noise(0.16, 0.18, 380); tone(96, 0.18, "sawtooth", 0.07, 58); tone(150, 0.1, "square", 0.035, 90, 0.04); },
-    snortBig: function () { noise(0.22, 0.22, 280); tone(70, 0.26, "sawtooth", 0.09, 42); tone(110, 0.14, "square", 0.04, 64, 0.05); },
-    squeal: function () { tone(720, 0.07, "square", 0.07, 980); tone(880, 0.1, "sine", 0.06, 520, 0.05); noise(0.05, 0.07, 2600); },
-    crunch: function () { noise(0.07, 0.12, 1900); tone(210, 0.06, "triangle", 0.05, 130); },
-    whoosh: function () { noise(0.2, 0.16, 1600); tone(240, 0.16, "sine", 0.05, 80); },
-    bonk: function () { tone(168, 0.12, "square", 0.14, 64); noise(0.08, 0.22, 640); tone(740, 0.09, "triangle", 0.08, 1280, 0.03); },
-    pickup: function () { tone(620, 0.08, "triangle", 0.16); tone(880, 0.12, "sine", 0.11, 0, 0.06); },
-    toss: function () { noise(0.09, 0.1, 2200); tone(520, 0.1, "sine", 0.07, 280); },
-    hit: function () { noise(0.22, 0.32, 520); tone(150, 0.28, "sawtooth", 0.12, 48); },
-    tram: function () { tone(880, 0.12, "sine", 0.13); tone(1175, 0.16, "sine", 0.1, 0, 0.14); tone(880, 0.18, "sine", 0.11, 0, 0.32); },
-    horn: function () { tone(196, 0.2, "sawtooth", 0.07, 150); tone(164, 0.24, "square", 0.045, 120, 0.06); noise(0.16, 0.08, 420); },
-    fanfare: function () {
-      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.22, "triangle", 0.16, 0, i * 0.09); });
-      tone(784, 0.35, "sine", 0.08, 0, 0.4);
-      tone(1046, 0.4, "sine", 0.07, 0, 0.48);
+    oink: function (kind, pan, vol) {
+      note("oink:" + (kind || "sow"));
+      if (!voiceReady) return;
+      var gain = vol == null ? 0.58 : 0.34 + 0.4 * vol;
+      if (kind === "piglet") gain *= 0.86;
+      else if (kind === "alpha") gain *= 1.08;
+      playBuf(pickVoice(kind), gain, 0.94 + Math.random() * 0.12, pan || 0, 0, boarBus);
     },
-    defeat: function () { [392, 349, 311, 262].forEach(function (f, i) { tone(f, 0.24, "triangle", 0.16, f * 0.85, i * 0.12); }); },
-    start: function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0.14, "triangle", 0.14, 0, i * 0.07); }); }
+    snort: function () {
+      note("snort");
+      holdChatter(0.42);
+      playBuf(voices.fuk, 0.5, 0.92 + Math.random() * 0.12, 0, 0, boarBus);
+    },
+    snortBig: function () {
+      note("snortBig");
+      holdChatter(0.48);
+      playBuf(voices.fukBig, 0.58, 0.9 + Math.random() * 0.1, 0, 0, boarBus);
+    },
+    squeal: function () { SFX.kwik(0); },
+    kwik: function (pan) {
+      note("kwik");
+      holdChatter(0.5);
+      playBuf(voices.kwik, 0.56, 0.96 + Math.random() * 0.1, pan || 0, 0, boarBus);
+    },
+    pop: function () {
+      note("pop");
+      playBuf(voices.pop, 0.38, 0.94 + Math.random() * 0.12, 0, 0.015, boarBus);
+    },
+    fuk: function () {
+      note("fuk");
+      holdChatter(0.55);
+      playBuf(voices.fuk, 0.52, 1.04, 0, 0.18, boarBus);
+    },
+    crunch: function () {
+      note("crunch");
+      playBuf(voices.crunch, 0.42, 0.92 + Math.random() * 0.2, 0, 0, boarBus);
+    },
+    nibble: function () {
+      playBuf(voices.crunch, 0.2, 0.85 + Math.random() * 0.35, 0, 0, boarBus);
+    },
+    feast: function (kind, pan) {
+      note("feast:" + (kind || "sow"));
+      holdChatter(0.95);
+      var list = voiceList(kind) || [];
+      var rate = kind === "piglet" ? 1.2 : kind === "alpha" ? 0.84 : 1;
+      var p = pan || 0;
+      if (list.length) {
+        playBuf(list[0], 0.5, rate, p, 0, boarBus);
+        playBuf(list[Math.min(1, list.length - 1)], 0.46, rate * 1.07, p, 0.09, boarBus);
+        playBuf(list[Math.min(2, list.length - 1)], 0.42, rate * (kind === "piglet" ? 1.16 : 0.95), p, 0.17, boarBus);
+      }
+      playBuf(voices.crunch, 0.4, 1.05, p, 0.03, boarBus);
+      playBuf(voices.crunch, 0.34, 0.9, p, 0.13, boarBus);
+      playBuf(voices.crunch, 0.3, 1.12, p, 0.24, boarBus);
+    },
+    whoosh: function () { note("whoosh"); noise(0.16, 0.055, 1400); tone(210, 0.12, "sine", 0.03, 80); },
+    bonk: function () {
+      note("bonk");
+      holdChatter(0.85);
+      playBuf(voices.bonk, 0.66, 0.96 + Math.random() * 0.08, 0, 0, boarBus);
+      playBuf(voices.grunt, 0.5, 0.9 + Math.random() * 0.12, 0, 0.13, boarBus);
+    },
+    bump: function (kind, pan) {
+      note("bump:" + (kind || "sow"));
+      holdChatter(0.7);
+      playBuf(voices.thud, 0.62, kind === "alpha" ? 0.82 : 1, pan || 0, 0, boarBus);
+      playBuf(kind === "alpha" ? voices.fukBig : voices.fuk, 0.5, 0.95, pan || 0, 0.05, boarBus);
+    },
+    hit: function () {
+      note("hit");
+      playBuf(voices.thud, 0.5, 1, 0, 0, boarBus);
+    },
+    pickup: function () { note("pickup"); tone(620, 0.08, "triangle", 0.1); tone(880, 0.1, "sine", 0.07, 0, 0.06); },
+    toss: function () { note("toss"); noise(0.08, 0.06, 2000); tone(460, 0.09, "sine", 0.05, 220); },
+    tram: function () {
+      note("tram");
+      tone(880, 0.1, "sine", 0.1);
+      tone(1175, 0.13, "sine", 0.075, 0, 0.12);
+      tone(880, 0.15, "sine", 0.07, 0, 0.28);
+    },
+    horn: function () {
+      note("horn");
+      tone(196, 0.16, "triangle", 0.06, 150);
+      tone(164, 0.18, "sine", 0.04, 120, 0.05);
+      noise(0.1, 0.04, 380);
+    },
+    chime: function () {
+      note("chime");
+      tone(988, 0.07, "sine", 0.055);
+      tone(1319, 0.11, "sine", 0.04, 0, 0.07);
+    },
+    fanfare: function () {
+      note("fanfare");
+      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.18, "triangle", 0.11, 0, i * 0.09); });
+      tone(784, 0.28, "sine", 0.05, 0, 0.4);
+      tone(1046, 0.32, "sine", 0.045, 0, 0.48);
+    },
+    defeat: function () {
+      note("defeat");
+      [392, 349, 311, 262].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.1, f * 0.9, i * 0.12); });
+    },
+    start: function () {
+      note("start");
+      [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0.12, "triangle", 0.1, 0, i * 0.07); });
+    },
+    step: function (flip) {
+      playBuf(voices.step, 0.11, flip ? 0.84 : 1.06, 0, 0, cityBus);
+    }
   };
 
+  function panForBoar(b) {
+    if (!player || !b) return 0;
+    return clamp((b.x - player.x) / 170, -0.9, 0.9);
+  }
+  function boarAudible(b) {
+    if (!b || !player || screen !== "play") return false;
+    if (b.state !== "warn" && b.state !== "charge" && b.state !== "orbit" && b.state !== "forage") return false;
+    var sp = viewSpan();
+    if (b.y < sp.y0 + 8 || b.y > sp.y1 - 8) return false;
+    var s = toScreen(b.x, b.y);
+    if (s[0] < -30 || s[0] > view.w + 30 || s[1] < -40 || s[1] > view.h + 40) return false;
+    if (hypot(b.x - player.x, b.y - player.y) > 540) return false;
+    return true;
+  }
+  function ambientOinks(dt) {
+    if (screen !== "play" || ended || shotHold || !boars) return;
+    oinkCd -= dt;
+    if (oinkCd > 0) return;
+    var cands = [], sum = 0, i;
+    for (i = 0; i < boars.length; i++) {
+      var b = boars[i];
+      if (!boarAudible(b)) continue;
+      var dist = hypot(b.x - player.x, b.y - player.y);
+      var w = 1.2 - clamp(dist / 540, 0, 0.85);
+      if (b.state === "forage") w *= 1.25;
+      if (b.kind === "piglet") w *= 1.12;
+      cands.push({ b: b, w: w, dist: dist });
+      sum += w;
+    }
+    if (!sum) {
+      oinkCd = 0.3;
+      return;
+    }
+    var r = Math.random() * sum;
+    var pickB = cands[0];
+    for (i = 0; i < cands.length; i++) {
+      r -= cands[i].w;
+      if (r <= 0) { pickB = cands[i]; break; }
+    }
+    var near = clamp(pickB.dist / 420, 0, 1);
+    var gain = clamp(1.08 - pickB.dist / 460, 0.28, 1);
+    SFX.oink(pickB.b.kind, panForBoar(pickB.b), gain);
+    oinkCd = 1.4 + near * 1.15 + Math.random() * 0.25;
+  }
+  function updateFootsteps(dt) {
+    if (screen !== "play" || ended || shotHold || !player || mute || !voiceReady) return;
+    var spd = hypot(player.vx, player.vy);
+    if (spd < 32) return;
+    stepCd -= dt;
+    if (stepCd > 0) return;
+    stepCd = clamp(0.46 - spd / 820, 0.17, 0.4);
+    SFX.step(stepFlip);
+    stepFlip ^= 1;
+  }
+  function tickAudio(dt) {
+    if (feastCd > 0) feastCd -= dt;
+    if (nibbleCd > 0) nibbleCd -= dt;
+    updateFootsteps(dt);
+    ambientOinks(dt);
+  }
+
   function setMute(m) {
-    mute = m;
-    try { localStorage.setItem(MKEY, m ? "1" : "0"); } catch (e) {}
-    var label = m ? "Włącz dźwięk" : "Wycisz dźwięk";
-    var glyph = m ? "🔇" : "🔊";
+    mute = !!m;
+    try { localStorage.setItem(MKEY, mute ? "1" : "0"); } catch (e) {}
+    var label = mute ? "Włącz dźwięk" : "Wycisz dźwięk";
+    var glyph = mute ? "🔇" : "🔊";
     [$("muteBtn"), $("muteBtnPlay")].forEach(function (b) {
       if (!b) return;
       b.textContent = glyph;
       b.setAttribute("aria-label", label);
+      b.setAttribute("aria-pressed", mute ? "true" : "false");
     });
   }
   setMute(mute);
   $("muteBtn").onclick = function () { audio(); setMute(!mute); };
   $("muteBtnPlay").onclick = function () { audio(); setMute(!mute); };
+  ["pointerdown", "touchstart", "mousedown", "click", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function () { audio(); }, true);
+  });
 
   function toast(msg) {
     toastT = 1.5;
@@ -1049,6 +1690,9 @@
     rollsGot = 0;
     playTime = 0;
     spawnCd = 1.35;
+    oinkCd = 0.7;
+    feastCd = 0;
+    nibbleCd = 0;
     ended = false;
     flash = 0;
     shake = 0;
@@ -1368,7 +2012,7 @@
       best.snorted = true;
       best.whooshed = true;
       boars.push(best);
-      SFX.snort();
+      SFX.fuk();
       return;
     }
     best.state = "charge";
@@ -1384,7 +2028,7 @@
     best.face = best.x1 >= best.x0 ? 1 : -1;
     best.snorted = true;
     best.whooshed = true;
-    SFX.snort();
+    SFX.fuk();
   }
   function pigletBump(b) {
     if (b.bumped) return;
@@ -1396,7 +2040,8 @@
     b.scatterDir = player.x <= b.x ? 1 : -1;
     if (Math.random() < 0.22) b.scatterDir *= -1;
     b.face = b.scatterDir;
-    SFX.squeal();
+    SFX.kwik(panForBoar(b));
+    SFX.pop();
     burst(b.x, b.y, "#ead8b4", 8);
     burst(player.x, player.y, "#d7c4a4", 5);
     player.slowT = 0.7;
@@ -1418,16 +2063,17 @@
     }
     if (dist < hitR - 0.25) {
       b.hitPlayer = true;
-      if (b.kind === "alpha") SFX.snortBig(); else SFX.snort();
+      SFX.bump(b.kind, panForBoar(b));
       if (b.state === "charge" || b.state === "orbit") b.state = "leave";
       var sepX = b.x - player.x, sepY = b.y - player.y, sepD = hypot(sepX, sepY) || 1;
       b.x += sepX / sepD * 14;
       b.y += sepY / sepD * 8;
-      hurtPlayer(b.x, b.y);
+      hurtPlayer(b.x, b.y, true);
       return;
     }
     if (b.state === "charge" && !b.nearMiss && dist < hitR + 22) {
       b.nearMiss = true;
+      SFX.chime();
       player.glanceT = Math.max(player.glanceT || 0, 0.46);
       say(player.x, player.y + 78, pick(["O włos!", "O włos! Jak w godzinach szczytu"]), 1.4);
     }
@@ -1438,13 +2084,13 @@
     player.zoneSaid[th] = true;
     say(player.x, player.y + 86, "Ursynów: dziki mają tu meldunek stały", 2.15);
   }
-  function hurtPlayer(fromX, fromY) {
+  function hurtPlayer(fromX, fromY, quiet) {
     lives--;
     player.inv = 1.45;
     player.glanceT = 0.55;
     flash = 0.28;
     shake = 8;
-    SFX.hit();
+    if (!quiet) SFX.hit();
     var kx = player.x - fromX, ky = player.y - fromY, kd = hypot(kx, ky) || 1;
     var px = player.x + kx / kd * 34, py = player.y + ky / kd * 22;
     if (!blocked(px, player.y, player.r)) player.x = px;
@@ -1561,11 +2207,16 @@
         b.warn -= dt;
         if (!b.snorted) {
           b.snorted = true;
-          if (b.kind === "alpha") SFX.snortBig(); else SFX.snort();
+          if (b.kind === "alpha") SFX.snortBig();
+          else if (b.kind === "sow") SFX.snort();
         }
         if (b.kind === "alpha" && Math.random() < dt * 8) burst(b.x - b.face * 16, b.y, "#d9c7a4", 1);
         if (b.warn <= 0) {
           b.state = "charge";
+          if (!b.chargeSnd && (b.kind === "alpha" || b.kind === "sow")) {
+            b.chargeSnd = true;
+            if (b.kind === "alpha") SFX.snortBig(); else SFX.snort();
+          }
           if (!b.whooshed && (b.kind === "alpha" || b.kind === "sow")) { b.whooshed = true; SFX.whoosh(); }
         }
       } else if (b.state === "charge") {
@@ -1604,7 +2255,8 @@
           b.startled = true;
           burst(b.x, b.y + 4, "#d9c7a4", 6);
           if (b.kind === "piglet") {
-            SFX.squeal();
+            SFX.kwik(panForBoar(b));
+            SFX.pop();
             b.state = "scatter";
             b.bumped = true;
             b.scatterT = 0.8;
@@ -1636,12 +2288,18 @@
             b.state = "eat";
             if (!b.munchSaid) {
               b.munchSaid = true;
-              SFX.crunch();
+              if (feastCd <= 0) {
+                SFX.feast(b.kind, panForBoar(b));
+                feastCd = 0.62;
+              } else SFX.crunch();
               burst(b.x + 4, b.y + 2, "#f0d39a", 6);
               if (!target.announced) {
                 target.announced = true;
                 say(b.x, b.y + b.h * 0.85, pick(["Kajzerka z piekarni — bez szans!", "Przerwa na drugie śniadanie"]), 1.9);
               }
+            } else if (nibbleCd <= 0) {
+              nibbleCd = 0.2 + Math.random() * 0.14;
+              SFX.nibble();
             }
             if (Math.random() < dt * 9) burst(b.x + (Math.random() * 12 - 6), b.y + 2, Math.random() < 0.5 ? "#f3e2b0" : "#e0a85a", 1);
           }
@@ -1696,6 +2354,7 @@
       if (floaters[i].life <= 0) floaters.splice(i, 1);
     }
     if (!ended && player.y >= routeLength - 48) finish(true);
+    tickAudio(dt);
     renderHud();
   }
 
@@ -2459,7 +3118,8 @@
   /* ---------- input ---------- */
   window.addEventListener("keydown", function (e) {
     var k = e.key.toLowerCase();
-    if (k === "m" && !e.repeat) { audio(); setMute(!mute); }
+    if (k === "arrowup" || k === "arrowdown" || k === "arrowleft" || k === "arrowright" || k === "w" || k === "a" || k === "s" || k === "d" || k === " " || k === "e" || k === "m") audio();
+    if (k === "m" && !e.repeat) setMute(!mute);
     if (screen !== "play" || ended) return;
     if (k === "arrowup" || k === "arrowdown" || k === "arrowleft" || k === "arrowright" || k === " " || k === "w" || k === "a" || k === "s" || k === "d" || k === "e") e.preventDefault();
     if ((k === " " || k === "e") && !keys[k]) toss();
@@ -2469,6 +3129,7 @@
   window.addEventListener("blur", function () { keys = {}; pointerVec.x = pointerVec.y = 0; stickVec.x = stickVec.y = 0; });
 
   cv.addEventListener("pointerdown", function (e) {
+    audio();
     if (screen !== "play" || ended) return;
     if (e.target !== cv) return;
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2504,6 +3165,7 @@
     stickVec.y = -(dy / len * k) / max;
   }
   stick.addEventListener("pointerdown", function (e) {
+    audio();
     if (screen !== "play") return;
     try { stick.setPointerCapture(e.pointerId); } catch (err) {}
     stickId = e.pointerId;
@@ -2797,6 +3459,35 @@
       return { kind: b.kind, state: b.state };
     },
     giveRoll: function () { rollCount += 1; renderHud(); },
+    audio: function () {
+      var stats = null;
+      if (voiceReady) {
+        stats = {
+          piglet: bufStats(voices.piglet[0]),
+          sow: bufStats(voices.sow[0]),
+          alpha: bufStats(voices.alpha[0]),
+          kwik: bufStats(voices.kwik),
+          crunch: bufStats(voices.crunch),
+          bonk: bufStats(voices.bonk),
+          thud: bufStats(voices.thud)
+        };
+      }
+      var ctor = "missing";
+      if (AudioCtor && AudioCtor === window.AudioContext) ctor = "standard";
+      else if (AudioCtor) ctor = "webkit";
+      return {
+        state: AC ? AC.state : "none",
+        unlocked: unlocked,
+        silentPlayed: silentPlayed,
+        mute: mute,
+        voices: voiceReady,
+        panner: !!(AC && AC.createStereoPanner),
+        ctor: ctor,
+        stats: stats,
+        log: sfxLog.slice()
+      };
+    },
+    clearLog: function () { sfxLog.length = 0; },
     toss: function () { toss(); },
     ram: function () {
       var bench = null, bd = 1e9;

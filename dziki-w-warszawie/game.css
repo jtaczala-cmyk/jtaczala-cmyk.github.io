@@ -87,6 +87,8 @@ h1 {
   color: #fff;
   font-size: 1.15rem;
   flex: 0 0 auto;
+  line-height: 1;
+  touch-action: manipulation;
 }
 .icon-btn:focus-visible, .mode:focus-visible, .btn:focus-visible, .pin:focus-visible {
   outline: 3px solid #ffe36b;
@@ -305,7 +307,7 @@ h1 {
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 #hud[hidden] { display: none !important; }
-#hud .icon-btn { pointer-events: auto; width: 40px; height: 40px; }
+#hud .icon-btn { pointer-events: auto; width: 44px; height: 44px; font-size: 1.2rem; }
 .hud-row { display: flex; align-items: center; gap: 10px; }
 .names {
   flex: 1;
