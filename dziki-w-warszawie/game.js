@@ -1,4 +1,4 @@
-/* Dziki w Warszawie v2.2 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
+/* Dziki w Warszawie v2.3 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
 (function () {
   "use strict";
 
@@ -97,7 +97,8 @@
   var route = null;
   var mapW = 1, mapH = 1, dashOff = 0;
   var mute = false;
-  try { mute = localStorage.getItem(MKEY) === "1"; } catch (e) { mute = false; }
+  // Sound stays on at every visit. A mute flag left in storage must not open the game already silent.
+  try { localStorage.setItem(MKEY, "0"); } catch (e) {}
 
   var view = { w: 800, h: 600, scale: 1, camX: 0, camY: 0 };
   var player, props, rolls, boars, lures, parts, vehicles, walkers, islands, segs, encounters, floaters;
@@ -222,27 +223,44 @@
 
   /* ---------- audio ---------- */
   var AudioCtor = window.AudioContext || window.webkitAudioContext;
-  var AC = null, master = null, boarBus = null, cityBus = null;
+  var AC = null, master = null, comp = null, warm = null, boarBus = null, cityBus = null;
   var unlocked = false, silentPlayed = false, voiceReady = false;
   var voices = {};
+  var wavBook = {};
   var sfxLog = [];
   var playQueue = [];
+  var routeLog = [];
+  var lastRoute = "";
+  var webPlays = 0, htmlPlays = 0;
+  var htmlEvents = [];
+  var audioPool = [];
+  var htmlPrimed = false;
+  var silentWavUrl = "";
+  var HTML_POOL = 6;
   var oinkCd = 0.7, feastCd = 0, nibbleCd = 0, stepCd = 0, stepFlip = 0;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
 
   function note(name) {
     if (mute) return;
     sfxLog.push(name);
     if (sfxLog.length > 48) sfxLog.shift();
   }
+  function markRoute(kind) {
+    lastRoute = kind;
+    routeLog.push(kind);
+    if (routeLog.length > 32) routeLog.shift();
+  }
   function holdChatter(sec) {
     if (oinkCd < sec) oinkCd = sec;
   }
   function resumeCtx() {
-    if (!AC || AC.state !== "suspended") return;
+    if (!AC || AC.state === "running") return;
     try {
       var p = AC.resume();
       if (p && typeof p.catch === "function") p.catch(function () {});
-      if (p && typeof p.then === "function") p.then(flushQueue);
+      if (p && typeof p.then === "function") p.then(function () {
+        if (AC && AC.state === "running") flushQueue();
+      });
     } catch (e) {}
   }
   function flushQueue() {
@@ -256,10 +274,7 @@
   function playSilentUnlock() {
     if (silentPlayed || !AC) return;
     try {
-      var n = Math.max(8, Math.floor(AC.sampleRate * 0.03));
-      var buf = AC.createBuffer(1, n, AC.sampleRate);
-      var data = buf.getChannelData(0);
-      data[0] = 0.00008;
+      var buf = AC.createBuffer(1, 1, 22050);
       var src = AC.createBufferSource();
       src.buffer = buf;
       src.connect(AC.destination);
@@ -268,19 +283,42 @@
     } catch (e) {}
   }
   function audio() {
+    if (!voiceReady) buildVoices();
     if (!AudioCtor) return null;
     if (!AC) {
       try {
         AC = new AudioCtor();
+        comp = AC.createDynamicsCompressor();
+        comp.threshold.value = -8;
+        comp.knee.value = 8;
+        comp.ratio.value = 3;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.2;
         master = AC.createGain();
-        master.gain.value = 0.9;
-        master.connect(AC.destination);
+        master.gain.value = mute ? 0 : 1;
+        master.connect(comp);
+        comp.connect(AC.destination);
         boarBus = AC.createGain();
-        boarBus.gain.value = 0.92;
-        boarBus.connect(master);
+        boarBus.gain.value = 1.32;
+        try {
+          warm = AC.createBiquadFilter();
+          warm.type = "lowshelf";
+          warm.frequency.value = 240;
+          warm.gain.value = 7;
+          boarBus.connect(warm);
+          warm.connect(master);
+        } catch (e2) {
+          warm = null;
+          boarBus.connect(master);
+        }
         cityBus = AC.createGain();
-        cityBus.gain.value = 0.5;
+        cityBus.gain.value = 0.62;
         cityBus.connect(master);
+        if (typeof AC.addEventListener === "function") {
+          AC.addEventListener("statechange", function () {
+            if (AC && AC.state === "running") flushQueue();
+          });
+        }
       } catch (e) {
         AC = null;
         return null;
@@ -288,15 +326,17 @@
     }
     resumeCtx();
     if (!silentPlayed) playSilentUnlock();
-    if (!voiceReady) buildVoices();
     if (!unlocked) unlocked = true;
     if (AC.state === "running") flushQueue();
     return AC;
   }
   function arm() {
     if (!AC) return false;
-    if (AC.state === "suspended") resumeCtx();
+    if (AC.state !== "running") resumeCtx();
     return true;
+  }
+  function webLive() {
+    return !!(AC && AC.state === "running");
   }
 
   function Biquad(type) {
@@ -352,9 +392,24 @@
     var g = peak / max;
     for (i = 0; i < data.length; i++) data[i] = Math.tanh(data[i] * g);
   }
+  function voiceRate() {
+    return (AC && AC.sampleRate) || 44100;
+  }
   function makeBuf(seconds) {
-    var n = Math.max(8, Math.floor(AC.sampleRate * seconds));
-    return AC.createBuffer(1, n, AC.sampleRate);
+    var sr = voiceRate();
+    var n = Math.max(8, Math.floor(sr * seconds));
+    var pcm = new Float32Array(n);
+    return {
+      sampleRate: sr,
+      length: n,
+      duration: n / sr,
+      numberOfChannels: 1,
+      getChannelData: function () { return pcm; },
+      _pcm: pcm,
+      _audio: null,
+      _wav: "",
+      _name: ""
+    };
   }
   function writeChrum(data, sr, t0, dur, f0, spec, gain) {
     var i0 = Math.floor(t0 * sr);
@@ -401,29 +456,29 @@
     var det = 1 + (variant - 1) * 0.065;
     if (kind === "piglet") {
       return {
-        f0: 620 * det, f1: 1680, f2: 2920, syl: 0.078, gap: 0.042,
-        q1: 3.6, q2: 3.1, saw: 0.18, tri: 0.42, sine: 0.4, chest: 0.05,
+        f0: 580 * det, f1: 1580, f2: 2740, syl: 0.078, gap: 0.042,
+        q1: 3.6, q2: 3.1, saw: 0.16, tri: 0.46, sine: 0.38, chest: 0.12,
         noise: 0.18, nDecay: 8, lp: 4200, vib: 18, vibAmt: 0.012, vibPhase: variant,
         chuckle: false, second: 1.16, secondGain: 1.05
       };
     }
     if (kind === "alpha") {
       return {
-        f0: 96 * det, f1: 430, f2: 920, syl: 0.168, gap: 0.072,
-        q1: 2.6, q2: 2.3, saw: 0.34, tri: 0.52, sine: 0.14, chest: 0.2,
-        noise: 0.42, nDecay: 4.5, lp: 1600, vib: 14, vibAmt: 0.04, vibPhase: variant * 1.7,
+        f0: 92 * det, f1: 400, f2: 860, syl: 0.168, gap: 0.072,
+        q1: 2.6, q2: 2.3, saw: 0.3, tri: 0.55, sine: 0.15, chest: 0.32,
+        noise: 0.42, nDecay: 4.5, lp: 1400, vib: 14, vibAmt: 0.04, vibPhase: variant * 1.7,
         chuckle: true, second: 0.9, secondGain: 0.88
       };
     }
     return {
-      f0: 188 * det, f1: 860, f2: 1680, syl: 0.128, gap: 0.058,
-      q1: 3.2, q2: 2.8, saw: 0.26, tri: 0.58, sine: 0.16, chest: 0.12,
-      noise: 0.3, nDecay: 6, lp: 2400, vib: 16, vibAmt: 0.018, vibPhase: variant * 0.8,
+      f0: 176 * det, f1: 780, f2: 1520, syl: 0.128, gap: 0.058,
+      q1: 3.2, q2: 2.8, saw: 0.22, tri: 0.6, sine: 0.18, chest: 0.24,
+      noise: 0.3, nDecay: 6, lp: 2000, vib: 16, vibAmt: 0.018, vibPhase: variant * 0.8,
       chuckle: false, second: 0.94, secondGain: 0.9
     };
   }
   function synthOink(kind, variant) {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var spec = specFor(kind, variant);
     var total = spec.syl * 2 + spec.gap + 0.04;
     var buf = makeBuf(total);
@@ -431,11 +486,11 @@
     writeChrum(data, sr, 0, spec.syl, spec.f0, spec, 1);
     writeChrum(data, sr, spec.syl + spec.gap, spec.syl * 0.96, spec.f0 * spec.second, spec, spec.secondGain);
     fadeEnds(data, sr);
-    normalize(data, 0.84);
+    normalize(data, 0.93);
     return buf;
   }
   function synthKwik() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var dur = 0.2;
     var buf = makeBuf(dur);
     var data = buf.getChannelData(0);
@@ -466,7 +521,7 @@
     return buf;
   }
   function synthHuff(kind) {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var alpha = kind === "alpha";
     var dur = alpha ? 0.22 : 0.15;
     var buf = makeBuf(dur);
@@ -495,7 +550,7 @@
     return buf;
   }
   function synthGrunt() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var buf = makeBuf(0.34);
     var data = buf.getChannelData(0);
     var bp = new Biquad("bp");
@@ -516,7 +571,7 @@
     return buf;
   }
   function synthCrunch() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var buf = makeBuf(0.16);
     var data = buf.getChannelData(0);
     var hp = new Biquad("hp");
@@ -537,7 +592,7 @@
     return buf;
   }
   function synthPop() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var buf = makeBuf(0.07);
     var data = buf.getChannelData(0);
     var n = data.length;
@@ -552,7 +607,7 @@
     return buf;
   }
   function synthBonk() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var buf = makeBuf(0.2);
     var data = buf.getChannelData(0);
     var n = data.length;
@@ -569,7 +624,7 @@
     return buf;
   }
   function synthThud() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var buf = makeBuf(0.18);
     var data = buf.getChannelData(0);
     var lp = new Biquad("lp");
@@ -591,7 +646,7 @@
     return buf;
   }
   function synthStep() {
-    var sr = AC.sampleRate;
+    var sr = voiceRate();
     var buf = makeBuf(0.045);
     var data = buf.getChannelData(0);
     var lp = new Biquad("lp");
@@ -604,29 +659,195 @@
     normalize(data, 0.55);
     return buf;
   }
+  function writeAscii(view, offset, text) {
+    for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  }
+  function encodeWavBytes(buf) {
+    var pcm = buf.getChannelData(0);
+    var sr = buf.sampleRate || 44100;
+    var n = pcm.length;
+    var dataBytes = n * 2;
+    var ab = new ArrayBuffer(44 + dataBytes);
+    var view = new DataView(ab);
+    writeAscii(view, 0, "RIFF");
+    view.setUint32(4, 36 + dataBytes, true);
+    writeAscii(view, 8, "WAVE");
+    writeAscii(view, 12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeAscii(view, 36, "data");
+    view.setUint32(40, dataBytes, true);
+    var o = 44;
+    for (var i = 0; i < n; i++) {
+      var s = pcm[i];
+      if (s > 1) s = 1;
+      else if (s < -1) s = -1;
+      var q = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+      if (q > 32767) q = 32767;
+      if (q < -32768) q = -32768;
+      view.setInt16(o, q, true);
+      o += 2;
+    }
+    return ab;
+  }
+  function wavUrlFromBytes(ab) {
+    return URL.createObjectURL(new Blob([ab], { type: "audio/wav" }));
+  }
+  function ensureSilentWav() {
+    if (silentWavUrl) return silentWavUrl;
+    var pcm = new Float32Array(32);
+    silentWavUrl = wavUrlFromBytes(encodeWavBytes({
+      sampleRate: 22050,
+      getChannelData: function () { return pcm; }
+    }));
+    return silentWavUrl;
+  }
+  function wavOf(buf) {
+    if (!buf) return "";
+    if (buf._wav) return buf._wav;
+    try { buf._wav = wavUrlFromBytes(encodeWavBytes(buf)); } catch (e) { buf._wav = ""; }
+    return buf._wav;
+  }
+  function stampWav(buf, name) {
+    if (!buf) return buf;
+    buf._name = name || buf._name || "";
+    try {
+      buf._wav = wavUrlFromBytes(encodeWavBytes(buf));
+      if (name) wavBook[name] = buf._wav;
+    } catch (e) {
+      buf._wav = "";
+    }
+    return buf;
+  }
+  function ensureAudioBuffer(buf) {
+    if (!buf || !AC) return null;
+    if (buf._audio) return buf._audio;
+    try {
+      var ab = AC.createBuffer(1, buf.length, buf.sampleRate || voiceRate());
+      ab.getChannelData(0).set(buf.getChannelData(0));
+      buf._audio = ab;
+      return ab;
+    } catch (e) {
+      return null;
+    }
+  }
+  function ensurePool() {
+    while (audioPool.length < HTML_POOL) {
+      var el = new Audio();
+      el.preload = "auto";
+      el.playsInline = true;
+      try { el.setAttribute("playsinline", ""); } catch (e) {}
+      audioPool.push(el);
+    }
+  }
+  function takeEl() {
+    ensurePool();
+    var i, el;
+    for (i = 0; i < audioPool.length; i++) {
+      el = audioPool[i];
+      if (el.paused || el.ended) return el;
+    }
+    el = audioPool[0];
+    audioPool.splice(0, 1);
+    audioPool.push(el);
+    try { el.pause(); } catch (e) {}
+    return el;
+  }
+  function primeHtmlPool() {
+    ensurePool();
+    if (htmlPrimed) return;
+    htmlPrimed = true;
+    var url = ensureSilentWav();
+    var failed = 0;
+    for (var i = 0; i < audioPool.length; i++) {
+      (function (el) {
+        try {
+          el.src = url;
+          el.volume = 0.02;
+          var p = el.play();
+          if (p && typeof p.then === "function") {
+            p.then(function () {}, function () {
+              failed++;
+              if (failed >= audioPool.length) htmlPrimed = false;
+            });
+          }
+        } catch (e) {
+          failed++;
+          if (failed >= audioPool.length) htmlPrimed = false;
+        }
+      })(audioPool[i]);
+    }
+  }
+  function htmlVolume(vol) {
+    var v = vol == null ? 0.9 : vol;
+    if (!(v > 0)) v = 0.5;
+    return clamp(0.62 + v * 0.42, 0.28, 1);
+  }
+  function playHtmlWav(buf, vol, rate, delay) {
+    var url = wavOf(buf);
+    if (!url) return false;
+    var fire = function () {
+      if (mute) return;
+      var el = takeEl();
+      try {
+        el.loop = false;
+        el.src = url;
+        el.volume = htmlVolume(vol);
+        var r = rate || 1;
+        if (!(r > 0) || r > 4) r = 1;
+        try { el.playbackRate = clamp(r, 0.5, 2); } catch (e2) {}
+        try { el.currentTime = 0; } catch (e3) {}
+        var p = el.play();
+        htmlPlays++;
+        var rec = { name: buf._name || "", ok: false, state: AC ? AC.state : "none" };
+        htmlEvents.push(rec);
+        if (htmlEvents.length > 32) htmlEvents.shift();
+        if (p && typeof p.then === "function") {
+          p.then(function () { rec.ok = true; }, function (err) {
+            rec.err = true;
+            rec.msg = err && err.name ? err.name : "play";
+          });
+        } else rec.ok = true;
+      } catch (e) {}
+    };
+    if (delay > 0.03) setTimeout(fire, Math.round(delay * 1000));
+    else fire();
+    return true;
+  }
+  function unlockFromGesture() {
+    audio();
+    primeHtmlPool();
+  }
   function buildVoices() {
-    if (voiceReady || !AC) return;
+    if (voiceReady) return;
     try {
       voices = { piglet: [], sow: [], alpha: [] };
       for (var i = 0; i < 3; i++) {
-        voices.piglet.push(synthOink("piglet", i));
-        voices.sow.push(synthOink("sow", i));
-        voices.alpha.push(synthOink("alpha", i));
+        voices.piglet.push(stampWav(synthOink("piglet", i), i ? "" : "piglet"));
+        voices.sow.push(stampWav(synthOink("sow", i), i ? "" : "sow"));
+        voices.alpha.push(stampWav(synthOink("alpha", i), i ? "" : "alpha"));
       }
-      voices.kwik = synthKwik();
-      voices.fuk = synthHuff("sow");
-      voices.fukBig = synthHuff("alpha");
-      voices.grunt = synthGrunt();
-      voices.crunch = synthCrunch();
-      voices.pop = synthPop();
-      voices.bonk = synthBonk();
-      voices.thud = synthThud();
-      voices.step = synthStep();
+      voices.kwik = stampWav(synthKwik(), "kwik");
+      voices.fuk = stampWav(synthHuff("sow"), "fuk");
+      voices.fukBig = stampWav(synthHuff("alpha"), "fukBig");
+      voices.grunt = stampWav(synthGrunt(), "grunt");
+      voices.crunch = stampWav(synthCrunch(), "crunch");
+      voices.pop = stampWav(synthPop(), "pop");
+      voices.bonk = stampWav(synthBonk(), "bonk");
+      voices.thud = stampWav(synthThud(), "thud");
+      voices.step = stampWav(synthStep(), "step");
+      ensureSilentWav();
       voiceReady = true;
     } catch (e) {
       voiceReady = false;
     }
   }
+  buildVoices();
   function bufStats(buf) {
     if (!buf) return null;
     var a = buf.getChannelData(0);
@@ -644,9 +865,11 @@
 
   function playBufNow(buf, vol, rate, pan, delay, bus) {
     if (!AC || mute || !buf) return;
+    var audioBuf = ensureAudioBuffer(buf);
+    if (!audioBuf) throw new Error("wav");
     var t = AC.currentTime + (delay > 0 ? delay : 0);
     var src = AC.createBufferSource();
-    src.buffer = buf;
+    src.buffer = audioBuf;
     var r = rate || 1;
     if (!(r > 0) || r > 4) r = 1;
     src.playbackRate.setValueAtTime(r, t);
@@ -678,22 +901,29 @@
     }
     tail.connect(bus || boarBus || master);
     src.start(t);
+    webPlays++;
   }
   function playBuf(buf, vol, rate, pan, delay, bus) {
-    if (mute || !buf || !AC) return;
-    if (!arm()) return;
-    var job = function () { try { playBufNow(buf, vol, rate, pan, delay, bus); } catch (e) {} };
-    if (AC.state !== "running") {
-      if (playQueue.length < 32) playQueue.push(job);
+    if (mute || !buf) return;
+    if (!voiceReady) buildVoices();
+    if (!webLive()) {
+      if (AC) resumeCtx();
+      markRoute("html");
+      playHtmlWav(buf, vol, rate, delay);
       return;
     }
-    job();
+    markRoute("web");
+    try { playBufNow(buf, vol, rate, pan, delay, bus); }
+    catch (e) {
+      markRoute("html");
+      playHtmlWav(buf, vol, rate, delay);
+    }
   }
   function tone(f, d, type, vol, slide, delay) {
     if (mute || !AC || !arm()) return;
     var job = function () {
       try {
-        if (!AC || AC.state === "suspended") return;
+        if (mute || !AC || AC.state !== "running") return;
         var t = AC.currentTime + (delay || 0);
         var o = AC.createOscillator(), g = AC.createGain();
         o.type = type || "sine";
@@ -719,7 +949,7 @@
     if (mute || !AC || !arm()) return;
     var job = function () {
       try {
-        if (!AC || AC.state === "suspended") return;
+        if (mute || !AC || AC.state !== "running") return;
         var n = Math.max(1, Math.floor(AC.sampleRate * d));
         var b = AC.createBuffer(1, n, AC.sampleRate);
         var a = b.getChannelData(0);
@@ -755,26 +985,26 @@
     oink: function (kind, pan, vol) {
       note("oink:" + (kind || "sow"));
       if (!voiceReady) return;
-      var gain = vol == null ? 0.58 : 0.34 + 0.4 * vol;
-      if (kind === "piglet") gain *= 0.86;
-      else if (kind === "alpha") gain *= 1.08;
+      var gain = vol == null ? 0.94 : 0.62 + 0.4 * vol;
+      if (kind === "piglet") gain *= 0.96;
+      else if (kind === "alpha") gain *= 1.12;
       playBuf(pickVoice(kind), gain, 0.94 + Math.random() * 0.12, pan || 0, 0, boarBus);
     },
     snort: function () {
       note("snort");
       holdChatter(0.42);
-      playBuf(voices.fuk, 0.5, 0.92 + Math.random() * 0.12, 0, 0, boarBus);
+      playBuf(voices.fuk, 0.74, 0.92 + Math.random() * 0.12, 0, 0, boarBus);
     },
     snortBig: function () {
       note("snortBig");
       holdChatter(0.48);
-      playBuf(voices.fukBig, 0.58, 0.9 + Math.random() * 0.1, 0, 0, boarBus);
+      playBuf(voices.fukBig, 0.82, 0.9 + Math.random() * 0.1, 0, 0, boarBus);
     },
     squeal: function () { SFX.kwik(0); },
     kwik: function (pan) {
       note("kwik");
       holdChatter(0.5);
-      playBuf(voices.kwik, 0.56, 0.96 + Math.random() * 0.1, pan || 0, 0, boarBus);
+      playBuf(voices.kwik, 0.8, 0.96 + Math.random() * 0.1, pan || 0, 0, boarBus);
     },
     pop: function () {
       note("pop");
@@ -783,11 +1013,11 @@
     fuk: function () {
       note("fuk");
       holdChatter(0.55);
-      playBuf(voices.fuk, 0.52, 1.04, 0, 0.18, boarBus);
+      playBuf(voices.fuk, 0.76, 1.04, 0, 0.18, boarBus);
     },
     crunch: function () {
       note("crunch");
-      playBuf(voices.crunch, 0.42, 0.92 + Math.random() * 0.2, 0, 0, boarBus);
+      playBuf(voices.crunch, 0.64, 0.92 + Math.random() * 0.2, 0, 0, boarBus);
     },
     nibble: function () {
       playBuf(voices.crunch, 0.2, 0.85 + Math.random() * 0.35, 0, 0, boarBus);
@@ -799,30 +1029,30 @@
       var rate = kind === "piglet" ? 1.2 : kind === "alpha" ? 0.84 : 1;
       var p = pan || 0;
       if (list.length) {
-        playBuf(list[0], 0.5, rate, p, 0, boarBus);
-        playBuf(list[Math.min(1, list.length - 1)], 0.46, rate * 1.07, p, 0.09, boarBus);
-        playBuf(list[Math.min(2, list.length - 1)], 0.42, rate * (kind === "piglet" ? 1.16 : 0.95), p, 0.17, boarBus);
+        playBuf(list[0], 0.78, rate, p, 0, boarBus);
+        playBuf(list[Math.min(1, list.length - 1)], 0.72, rate * 1.07, p, 0.09, boarBus);
+        playBuf(list[Math.min(2, list.length - 1)], 0.66, rate * (kind === "piglet" ? 1.16 : 0.95), p, 0.17, boarBus);
       }
-      playBuf(voices.crunch, 0.4, 1.05, p, 0.03, boarBus);
-      playBuf(voices.crunch, 0.34, 0.9, p, 0.13, boarBus);
-      playBuf(voices.crunch, 0.3, 1.12, p, 0.24, boarBus);
+      playBuf(voices.crunch, 0.62, 1.05, p, 0.03, boarBus);
+      playBuf(voices.crunch, 0.52, 0.9, p, 0.13, boarBus);
+      playBuf(voices.crunch, 0.46, 1.12, p, 0.24, boarBus);
     },
     whoosh: function () { note("whoosh"); noise(0.16, 0.055, 1400); tone(210, 0.12, "sine", 0.03, 80); },
     bonk: function () {
       note("bonk");
       holdChatter(0.85);
-      playBuf(voices.bonk, 0.66, 0.96 + Math.random() * 0.08, 0, 0, boarBus);
-      playBuf(voices.grunt, 0.5, 0.9 + Math.random() * 0.12, 0, 0.13, boarBus);
+      playBuf(voices.bonk, 0.9, 0.96 + Math.random() * 0.08, 0, 0, boarBus);
+      playBuf(voices.grunt, 0.72, 0.9 + Math.random() * 0.12, 0, 0.13, boarBus);
     },
     bump: function (kind, pan) {
       note("bump:" + (kind || "sow"));
       holdChatter(0.7);
-      playBuf(voices.thud, 0.62, kind === "alpha" ? 0.82 : 1, pan || 0, 0, boarBus);
-      playBuf(kind === "alpha" ? voices.fukBig : voices.fuk, 0.5, 0.95, pan || 0, 0.05, boarBus);
+      playBuf(voices.thud, 0.86, kind === "alpha" ? 0.82 : 1, pan || 0, 0, boarBus);
+      playBuf(kind === "alpha" ? voices.fukBig : voices.fuk, 0.72, 0.95, pan || 0, 0.05, boarBus);
     },
     hit: function () {
       note("hit");
-      playBuf(voices.thud, 0.5, 1, 0, 0, boarBus);
+      playBuf(voices.thud, 0.74, 1, 0, 0, boarBus);
     },
     pickup: function () { note("pickup"); tone(620, 0.08, "triangle", 0.1); tone(880, 0.1, "sine", 0.07, 0, 0.06); },
     toss: function () { note("toss"); noise(0.08, 0.06, 2000); tone(460, 0.09, "sine", 0.05, 220); },
@@ -862,13 +1092,23 @@
     }
   };
 
+  function welcomeChrum() {
+    note("chrum-chrum");
+    if (!voiceReady) buildVoices();
+    var sow = voices.sow && voices.sow[0];
+    var pig = voices.piglet && voices.piglet[0];
+    if (sow) playBuf(sow, 0.98, 1.02, -0.06, 0, boarBus);
+    if (pig) playBuf(pig, 0.86, 1.12, 0.12, 0.16, boarBus);
+  }
+
   function panForBoar(b) {
     if (!player || !b) return 0;
     return clamp((b.x - player.x) / 170, -0.9, 0.9);
   }
   function boarAudible(b) {
     if (!b || !player || screen !== "play") return false;
-    if (b.state !== "warn" && b.state !== "charge" && b.state !== "orbit" && b.state !== "forage") return false;
+    var st = b.state;
+    if (st !== "warn" && st !== "charge" && st !== "orbit" && st !== "forage" && st !== "lure" && st !== "eat" && st !== "leave") return false;
     var sp = viewSpan();
     if (b.y < sp.y0 + 8 || b.y > sp.y1 - 8) return false;
     var s = toScreen(b.x, b.y);
@@ -886,7 +1126,9 @@
       if (!boarAudible(b)) continue;
       var dist = hypot(b.x - player.x, b.y - player.y);
       var w = 1.2 - clamp(dist / 540, 0, 0.85);
-      if (b.state === "forage") w *= 1.25;
+      if (b.state === "forage" || b.state === "eat") w *= 1.28;
+      else if (b.state === "lure") w *= 1.16;
+      else if (b.state === "leave") w *= 1.08;
       if (b.kind === "piglet") w *= 1.12;
       cands.push({ b: b, w: w, dist: dist });
       sum += w;
@@ -904,7 +1146,7 @@
     var near = clamp(pickB.dist / 420, 0, 1);
     var gain = clamp(1.08 - pickB.dist / 460, 0.28, 1);
     SFX.oink(pickB.b.kind, panForBoar(pickB.b), gain);
-    oinkCd = 1.4 + near * 1.15 + Math.random() * 0.25;
+    oinkCd = 0.9 + near * 0.75 + Math.random() * 0.22;
   }
   function updateFootsteps(dt) {
     if (screen !== "play" || ended || shotHold || !player || mute || !voiceReady) return;
@@ -926,20 +1168,32 @@
   function setMute(m) {
     mute = !!m;
     try { localStorage.setItem(MKEY, mute ? "1" : "0"); } catch (e) {}
+    if (master && AC) {
+      try { master.gain.setTargetAtTime(mute ? 0 : 1, AC.currentTime || 0, 0.02); }
+      catch (e2) { try { master.gain.value = mute ? 0 : 1; } catch (e3) {} }
+    }
     var label = mute ? "Włącz dźwięk" : "Wycisz dźwięk";
     var glyph = mute ? "🔇" : "🔊";
     [$("muteBtn"), $("muteBtnPlay")].forEach(function (b) {
       if (!b) return;
       b.textContent = glyph;
+      b.title = label;
+      b.classList.toggle("is-muted", mute);
       b.setAttribute("aria-label", label);
       b.setAttribute("aria-pressed", mute ? "true" : "false");
     });
   }
+  function onMuteClick() {
+    unlockFromGesture();
+    var wasMuted = mute;
+    setMute(!mute);
+    if (wasMuted) welcomeChrum();
+  }
   setMute(mute);
-  $("muteBtn").onclick = function () { audio(); setMute(!mute); };
-  $("muteBtnPlay").onclick = function () { audio(); setMute(!mute); };
-  ["pointerdown", "touchstart", "mousedown", "click", "keydown"].forEach(function (ev) {
-    window.addEventListener(ev, function () { audio(); }, true);
+  $("muteBtn").onclick = onMuteClick;
+  $("muteBtnPlay").onclick = onMuteClick;
+  ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function () { unlockFromGesture(); }, { capture: true, passive: true });
   });
 
   function toast(msg) {
@@ -1070,7 +1324,11 @@
     updateModes();
     refreshRoute();
   };
-  $("goBtn").onclick = function () { startRun(); };
+  $("goBtn").onclick = function () {
+    unlockFromGesture();
+    welcomeChrum();
+    startRun();
+  };
 
   function sizeMap() {
     var r = mapWrap.getBoundingClientRect();
@@ -1690,7 +1948,7 @@
     rollsGot = 0;
     playTime = 0;
     spawnCd = 1.35;
-    oinkCd = 0.7;
+    oinkCd = 0.45;
     feastCd = 0;
     nibbleCd = 0;
     ended = false;
@@ -3118,8 +3376,12 @@
   /* ---------- input ---------- */
   window.addEventListener("keydown", function (e) {
     var k = e.key.toLowerCase();
-    if (k === "arrowup" || k === "arrowdown" || k === "arrowleft" || k === "arrowright" || k === "w" || k === "a" || k === "s" || k === "d" || k === " " || k === "e" || k === "m") audio();
-    if (k === "m" && !e.repeat) setMute(!mute);
+    if (k === "arrowup" || k === "arrowdown" || k === "arrowleft" || k === "arrowright" || k === "w" || k === "a" || k === "s" || k === "d" || k === " " || k === "e" || k === "m") unlockFromGesture();
+    if (k === "m" && !e.repeat) {
+      var wasMuted = mute;
+      setMute(!mute);
+      if (wasMuted) welcomeChrum();
+    }
     if (screen !== "play" || ended) return;
     if (k === "arrowup" || k === "arrowdown" || k === "arrowleft" || k === "arrowright" || k === " " || k === "w" || k === "a" || k === "s" || k === "d" || k === "e") e.preventDefault();
     if ((k === " " || k === "e") && !keys[k]) toss();
@@ -3459,6 +3721,7 @@
       return { kind: b.kind, state: b.state };
     },
     giveRoll: function () { rollCount += 1; renderHud(); },
+    version: "2.3",
     audio: function () {
       var stats = null;
       if (voiceReady) {
@@ -3467,6 +3730,7 @@
           sow: bufStats(voices.sow[0]),
           alpha: bufStats(voices.alpha[0]),
           kwik: bufStats(voices.kwik),
+          fuk: bufStats(voices.fuk),
           crunch: bufStats(voices.crunch),
           bonk: bufStats(voices.bonk),
           thud: bufStats(voices.thud)
@@ -3475,6 +3739,8 @@
       var ctor = "missing";
       if (AudioCtor && AudioCtor === window.AudioContext) ctor = "standard";
       else if (AudioCtor) ctor = "webkit";
+      var session = "";
+      try { session = (navigator.audioSession && navigator.audioSession.type) || ""; } catch (e) {}
       return {
         state: AC ? AC.state : "none",
         unlocked: unlocked,
@@ -3482,11 +3748,48 @@
         mute: mute,
         voices: voiceReady,
         panner: !!(AC && AC.createStereoPanner),
+        comp: !!comp,
+        warm: !!warm,
         ctor: ctor,
+        session: session,
         stats: stats,
-        log: sfxLog.slice()
+        log: sfxLog.slice(),
+        route: lastRoute,
+        routes: routeLog.slice(),
+        webPlays: webPlays,
+        htmlPlays: htmlPlays,
+        htmlPrimed: htmlPrimed,
+        pool: audioPool.length,
+        html: htmlEvents.slice(),
+        wav: {
+          piglet: wavBook.piglet || "",
+          sow: wavBook.sow || "",
+          alpha: wavBook.alpha || "",
+          kwik: wavBook.kwik || "",
+          fuk: wavBook.fuk || "",
+          bonk: wavBook.bonk || "",
+          crunch: wavBook.crunch || "",
+          thud: wavBook.thud || "",
+          silent: silentWavUrl || ""
+        }
       };
     },
+    welcome: function () { welcomeChrum(); },
+    suspend: function () {
+      if (AC && AC.suspend) return AC.suspend();
+      return Promise.resolve();
+    },
+    withoutContext: function (fn) {
+      var saved = AC;
+      AC = null;
+      try { fn(); } finally { AC = saved; }
+    },
+    sfx: function (name, a, b) {
+      var fn = SFX[name];
+      if (typeof fn === "function") fn(a, b);
+    },
+    dropBoars: function () { boars = []; },
+    pumpAudio: function (dt) { ambientOinks(dt || 0); },
     clearLog: function () { sfxLog.length = 0; },
     toss: function () { toss(); },
     ram: function () {
