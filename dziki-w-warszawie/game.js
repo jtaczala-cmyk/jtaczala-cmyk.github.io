@@ -1,4 +1,4 @@
-/* Dziki w Warszawie v2 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
+/* Dziki w Warszawie v2.1 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
 (function () {
   "use strict";
 
@@ -50,6 +50,12 @@
     warsaw_bin: { hw: 12, hh: 10 },
     warsaw_shelter: { hw: 32, hh: 14 },
     warsaw_bus: { hw: 40, hh: 16 }
+  };
+  var BACKDROP = {
+    warsaw_block_1: 1, warsaw_block_2: 1, warsaw_block_3: 1,
+    warsaw_oldtown_1: 1, warsaw_oldtown_2: 1, warsaw_oldtown_3: 1,
+    warsaw_pkin: 1, warsaw_skyscraper: 1, warsaw_pines: 1, warsaw_stairs_arch: 1,
+    warsaw_stadion: 1, warsaw_bulwary: 1, warsaw_lazienki: 1
   };
 
   var SPRITE_FILES = [
@@ -262,6 +268,8 @@
   var SFX = {
     snort: function () { noise(0.16, 0.18, 380); tone(96, 0.18, "sawtooth", 0.07, 58); tone(150, 0.1, "square", 0.035, 90, 0.04); },
     snortBig: function () { noise(0.22, 0.22, 280); tone(70, 0.26, "sawtooth", 0.09, 42); tone(110, 0.14, "square", 0.04, 64, 0.05); },
+    squeal: function () { tone(720, 0.07, "square", 0.07, 980); tone(880, 0.1, "sine", 0.06, 520, 0.05); noise(0.05, 0.07, 2600); },
+    crunch: function () { noise(0.07, 0.12, 1900); tone(210, 0.06, "triangle", 0.05, 130); },
     whoosh: function () { noise(0.2, 0.16, 1600); tone(240, 0.16, "sine", 0.05, 80); },
     bonk: function () { tone(168, 0.12, "square", 0.14, 64); noise(0.08, 0.22, 640); tone(740, 0.09, "triangle", 0.08, 1280, 0.03); },
     pickup: function () { tone(620, 0.08, "triangle", 0.16); tone(880, 0.12, "sine", 0.11, 0, 0.06); },
@@ -632,10 +640,7 @@
     if (!route) return "ursynow";
     var A = themeFor(route.a), B = themeFor(route.b);
     if (A === B) return A;
-    var t = y / Math.max(1, routeLength);
-    if (t < 0.46) return A;
-    if (t > 0.54) return B;
-    return ((y / 220) | 0) % 2 === 0 ? A : B;
+    return (y / Math.max(1, routeLength)) < 0.5 ? A : B;
   }
   function curveOffset(seg, y) {
     if (y <= seg.y0 || y >= seg.y1) return 0;
@@ -747,8 +752,8 @@
 
   function halfWOf(img, h) { return h * (ASPECT[img] || 1) * 0.5; }
   function footOut(img, y, side, h) {
-    var c = roadCenterX(y);
-    return c + side * (HALF - 28 + halfWOf(img, h));
+    // Inner edge of the sprite sits on the outer sidewalk, closer than v2's off-screen push.
+    return roadCenterX(y) + side * (HALF - 46 + halfWOf(img, h));
   }
   function addDeco(img, x, y, h, solid) {
     var box = solid ? SOLID_BOX[img] : null;
@@ -773,43 +778,72 @@
     vehicles = [];
     walkers = [];
     encounters = [];
-    var y = 200;
+    var y = 48;
     var slot = 0;
     var signature = {};
-    while (y < routeLength - 520) {
-      if (!featureNear(y, 120)) {
+    var forageN = 0;
+    var warnN = 0;
+    while (y < routeLength - 480) {
+      if (!featureNear(y, 108)) {
         var th = themeAt(y);
-        var side = slot % 2 === 0 ? -1 : 1;
-        var img = pickBuilding(th, rng, slot, signature, y);
-        var h = buildingH(img);
-        addDeco(img, footOut(img, y, side, h), y, h, false);
-        if ((th === "srodmiescie" || th === "oldtown" || th === "river") && rng() < 0.85) {
-          var lampSide = -side;
-          addDeco("warsaw_lamp", roadCenterX(y + 36) + lampSide * (ROAD_HALF + CURB + 2), y + 36, 108, false);
+        var imgL = pickBuilding(th, rng, slot, signature, y);
+        var imgR = pickBuilding(th, rng, slot + 3, signature, y + 17);
+        if (imgR === imgL && (imgL === "warsaw_pkin" || imgL === "warsaw_stadion" || imgL === "warsaw_lazienki")) {
+          imgR = imgL === "warsaw_pkin" ? "warsaw_skyscraper" : imgL === "warsaw_stadion" ? "warsaw_bulwary" : "warsaw_pines";
         }
-        if (th === "ursynow" && rng() < 0.42) {
-          var busSide = side;
-          addDeco("warsaw_bus", roadCenterX(y + 24) + busSide * (ROAD_HALF - 8), y + 18, 74, true);
-          addObstacle("warsaw_shelter", roadCenterX(y + 24) + busSide * (ROAD_HALF + CURB + 26), y + 28);
+        var hL = buildingH(imgL), hR = buildingH(imgR);
+        addDeco(imgL, footOut(imgL, y, -1, hL), y, hL, false);
+        addDeco(imgR, footOut(imgR, y + 30, 1, hR), y + 34, hR, false);
+        if ((th === "srodmiescie" || th === "oldtown" || th === "river" || th === "ursynow") && rng() < 0.72) {
+          var lampSide = rng() < 0.5 ? -1 : 1;
+          addDeco("warsaw_lamp", roadCenterX(y + 22) + lampSide * (ROAD_HALF + CURB + 4), y + 22, 112, false);
         }
-        if (rng() < 0.62) {
+        if (th === "ursynow" && rng() < 0.28) {
+          var busSide = slot % 2 === 0 ? -1 : 1;
+          addDeco("warsaw_bus", roadCenterX(y + 20) + busSide * (ROAD_HALF - 10), y + 16, 78, true);
+          addObstacle("warsaw_shelter", roadCenterX(y + 20) + busSide * (ROAD_HALF + CURB + 22), y + 26);
+        }
+        if (rng() < 0.7) {
           var obsSide = rng() < 0.5 ? -1 : 1;
-          var obsY = y + 78;
-          if (!featureNear(obsY, 80)) {
+          var obsY = y + 70;
+          if (!featureNear(obsY, 72)) {
             var choices = ["warsaw_bench", "warsaw_barrier", "warsaw_bin", "warsaw_shelter"];
             if (th === "forest" || th === "park") choices = ["warsaw_bench", "warsaw_bin", "warsaw_barrier", "warsaw_bench"];
             var obs = choices[(rng() * choices.length) | 0];
-            var ox = roadCenterX(obsY) + obsSide * (ROAD_HALF + CURB + 14 + rng() * 26);
+            var ox = roadCenterX(obsY) + obsSide * (ROAD_HALF + CURB + 12 + rng() * 18);
             addObstacle(obs, ox, obsY);
+            if (obs === "warsaw_bin" && forageN < 4 && rng() < 0.72) {
+              var fk = rng() < 0.62 ? "sow" : "piglet";
+              var forager = makeBoar(fk, ox + obsSide * 14, obsY - 6, ox + obsSide * 14, obsY - 6, {
+                state: "forage", quiet: true, pig: forageN
+              });
+              forager.forageX = ox + obsSide * 16;
+              forager.forageY = obsY - 2;
+              forager.face = -obsSide;
+              forager.noLine = true;
+              boars.push(forager);
+              forageN++;
+            }
           }
         }
-        if (th === "park" && rng() < 0.7) {
-          addDeco("warsaw_pines", footOut("warsaw_pines", y + 110, -side, 120), y + 110, 120, false);
+        if (warnN < 6 && rng() < 0.38 && !featureNear(y + 46, 64)) {
+          var ws = rng() < 0.5 ? -1 : 1;
+          var wy = y + 46;
+          props.push({
+            kind: "warn",
+            text: "Strefa dzika",
+            x: roadCenterX(wy) + ws * (ROAD_HALF + CURB + 18),
+            y: wy,
+            h: 62,
+            solid: false
+          });
+          warnN++;
         }
       }
-      y += 168 + rng() * 64;
-      slot++;
+      y += 112 + rng() * 36;
+      slot += 2;
     }
+    placeZoneSigns();
     for (var i = 0; i < segs.length; i++) {
       var s = segs[i];
       if (s.type === "intersection") {
@@ -851,46 +885,87 @@
   }
 
   function pickBuilding(th, rng, slot, signature, y) {
-    if (th === "srodmiescie" && !signature.pkin) { signature.pkin = true; return "warsaw_pkin"; }
-    if (th === "river" && !signature.stadion) { signature.stadion = true; return "warsaw_stadion"; }
-    if (th === "park" && !signature.lazienki) { signature.lazienki = true; return "warsaw_lazienki"; }
-    if (th === "oldtown" && slot % 5 === 0) return "warsaw_lamp";
-    if (th === "ursynow") {
-      var u = ["warsaw_block_1", "warsaw_block_2", "warsaw_block_3", "warsaw_stairs_arch"];
-      return u[slot % u.length];
-    }
-    if (th === "forest") return "warsaw_pines";
+    var n = Math.abs(slot);
     if (th === "srodmiescie") {
-      var d = ["warsaw_skyscraper", "warsaw_block_2", "warsaw_skyscraper", "warsaw_block_1", "warsaw_pkin"];
-      return d[slot % d.length];
-    }
-    if (th === "oldtown") {
-      var o = ["warsaw_oldtown_1", "warsaw_oldtown_2", "warsaw_oldtown_3"];
-      return o[slot % o.length];
+      if (!signature.pkin) { signature.pkin = true; return "warsaw_pkin"; }
+      var d = ["warsaw_skyscraper", "warsaw_block_2", "warsaw_pkin", "warsaw_block_1", "warsaw_skyscraper", "warsaw_block_3"];
+      return d[n % d.length];
     }
     if (th === "river") {
-      return slot % 3 === 0 ? "warsaw_stadion" : "warsaw_bulwary";
+      if (!signature.stadion) { signature.stadion = true; return "warsaw_stadion"; }
+      return n % 2 === 0 ? "warsaw_bulwary" : "warsaw_stadion";
     }
-    if (slot % 3 === 0) return "warsaw_lazienki";
-    return rng() < 0.5 ? "warsaw_pines" : "warsaw_bench";
+    if (th === "park") {
+      if (!signature.lazienki) { signature.lazienki = true; return "warsaw_lazienki"; }
+      return n % 2 === 0 ? "warsaw_lazienki" : "warsaw_pines";
+    }
+    if (th === "ursynow") {
+      var u = ["warsaw_block_1", "warsaw_block_2", "warsaw_block_3", "warsaw_stairs_arch", "warsaw_block_2", "warsaw_block_1"];
+      return u[n % u.length];
+    }
+    if (th === "forest") return n % 4 === 3 ? "warsaw_bench" : "warsaw_pines";
+    if (th === "oldtown") {
+      var o = ["warsaw_oldtown_1", "warsaw_oldtown_2", "warsaw_oldtown_3", "warsaw_oldtown_2"];
+      return o[n % o.length];
+    }
+    return rng() < 0.5 ? "warsaw_pines" : "warsaw_lazienki";
   }
   function buildingH(img) {
-    if (img === "warsaw_pkin") return 228;
-    if (img === "warsaw_skyscraper") return 206;
-    if (img === "warsaw_stadion") return 132;
-    if (img === "warsaw_lazienki") return 176;
-    if (img === "warsaw_bulwary") return 112;
-    if (img === "warsaw_pines") return 128;
-    if (img === "warsaw_stairs_arch") return 122;
-    if (img === "warsaw_lamp") return 108;
-    if (img === "warsaw_bench") return 50;
-    if (img === "warsaw_block_1") return 146;
-    if (img === "warsaw_block_2") return 154;
-    if (img === "warsaw_block_3") return 160;
-    if (img === "warsaw_oldtown_1") return 154;
-    if (img === "warsaw_oldtown_2") return 162;
-    if (img === "warsaw_oldtown_3") return 166;
-    return 140;
+    if (img === "warsaw_pkin") return 292;
+    if (img === "warsaw_skyscraper") return 258;
+    if (img === "warsaw_stadion") return 154;
+    if (img === "warsaw_lazienki") return 210;
+    if (img === "warsaw_bulwary") return 136;
+    if (img === "warsaw_pines") return 164;
+    if (img === "warsaw_stairs_arch") return 150;
+    if (img === "warsaw_lamp") return 116;
+    if (img === "warsaw_bench") return 52;
+    if (img === "warsaw_block_1") return 186;
+    if (img === "warsaw_block_2") return 196;
+    if (img === "warsaw_block_3") return 204;
+    if (img === "warsaw_oldtown_1") return 188;
+    if (img === "warsaw_oldtown_2") return 198;
+    if (img === "warsaw_oldtown_3") return 206;
+    return 172;
+  }
+  function zoneLabel(y) {
+    var th = themeAt(y);
+    var t = y / Math.max(1, routeLength);
+    var near = route ? (t < 0.5 ? route.a : route.b) : null;
+    if (th === "ursynow") return "Ursynów — osiedle";
+    if (th === "srodmiescie") return "Śródmieście — okolice PKiN";
+    if (th === "oldtown") return "Stare Miasto";
+    if (th === "forest") return "Las Kabacki";
+    if (th === "park") return near && near.id === "skaryszewski" ? "Park Skaryszewski" : "Łazienki";
+    if (th === "river") return near && near.id === "stadion" ? "Stadion Narodowy" : "Bulwary Wiślane";
+    return "Warszawa";
+  }
+  function placeZoneSigns() {
+    var last = "";
+    var y = 250;
+    var n = 0;
+    while (y < routeLength - 400 && n < 8) {
+      var th = themeAt(y);
+      if (th !== last && !featureNear(y, 64)) {
+        var c = roadCenterX(y);
+        props.push({
+          kind: "sign",
+          text: zoneLabel(y),
+          x: c - (ROAD_HALF + 6),
+          y: y,
+          h: 56,
+          solid: false,
+          post: true
+        });
+        last = th;
+        n++;
+      }
+      y += 110;
+    }
+    if (!n) {
+      var c0 = roadCenterX(280);
+      props.push({ kind: "sign", text: zoneLabel(280), x: c0 - (ROAD_HALF + 6), y: 280, h: 56, solid: false, post: true });
+    }
   }
 
   function placeDestination() {
@@ -995,7 +1070,13 @@
       face: -1,
       throwT: 0,
       glanceT: 0,
-      fast: false
+      fast: false,
+      slowT: 0,
+      hopT: 0,
+      stumbleT: 0,
+      zoneSaid: {},
+      zoneArm: 0.65,
+      theme: null
     };
     rolls = [];
     var ry = 460;
@@ -1063,6 +1144,11 @@
 
   function density() { return (1 + level * 0.28) * (hotRoute ? 1.22 : 1); }
   function maxAlive() { return 8 + level; }
+  function activeBoars() {
+    var n = 0;
+    for (var i = 0; i < boars.length; i++) if (boars[i].state !== "forage") n++;
+    return n;
+  }
 
   function boarStats(kind, pack) {
     if (kind === "alpha") return { h: SOW_H * 1.55, r: 28, speed: pack ? 236 : 268, warn: 0.78 };
@@ -1108,17 +1194,17 @@
     var x1 = c + (fromLeft ? HALF + 80 : -HALF - 80);
     return { x0: x0, y0: y + 8, x1: x1, y1: y - 18 };
   }
-  function spawnHerdOn(line, withAlpha) {
+  function spawnHerdOn(line, withAlpha, file) {
     var dx = line.x1 - line.x0, dy = line.y1 - line.y0;
     var len = hypot(dx, dy) || 1;
     var ux = dx / len, uy = dy / len;
     var px = -uy, py = ux;
-    var n = 3 + ((Math.random() * 3) | 0);
+    var n = file ? 4 : 3 + ((Math.random() * 3) | 0);
     var warn = 0.66;
     boars.push(makeBoar("sow", line.x0, line.y0, line.x1, line.y1, { pack: true, warn: warn }));
     for (var i = 0; i < n; i++) {
-      var back = 30 + i * 24;
-      var lat = (i % 2 === 0 ? -1 : 1) * (8 + (i % 3) * 5);
+      var back = file ? 26 + i * 28 : 30 + i * 24;
+      var lat = file ? 0 : (i % 2 === 0 ? -1 : 1) * (8 + (i % 3) * 5);
       var ox = -ux * back + px * lat;
       var oy = -uy * back + py * lat;
       boars.push(makeBoar("piglet", line.x0 + ox, line.y0 + oy, line.x1 + ox, line.y1 + oy, {
@@ -1181,7 +1267,8 @@
     boars.push(makeBoar("alpha", x0, y0, x1, y1, { warn: 0.7 }));
   }
   function spawnCrossHerd(crossY) {
-    spawnHerdOn(lineAcross(crossY, Math.random() < 0.5), true);
+    spawnHerdOn(lineAcross(crossY, Math.random() < 0.5), true, true);
+    say(roadCenterX(crossY), crossY + 54, pick(["Przepuść watahę na pasach!", "Kulturalnie po zebrze!"]), 2.1);
   }
 
   function countBoar(b) {
@@ -1228,25 +1315,138 @@
       parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.4 + Math.random() * 0.28, color: color, r: 2 + Math.random() * 2 });
     }
   }
-  function bonkBoar(b, x, y) {
+  function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+  function say(x, y, text, life) {
+    if (!floaters) floaters = [];
+    for (var i = 0; i < floaters.length; i++) {
+      if (floaters[i].text === text && floaters[i].life > 0.35) return;
+    }
+    var lifeT = life || 1.7;
+    floaters.push({ text: text, x: x, y: y, life: lifeT, max: lifeT, bubble: true });
+    while (floaters.length > 3) floaters.shift();
+  }
+  function nearestLure(x, y) {
+    var best = null, bd = 230;
+    if (!lures) return null;
+    for (var i = 0; i < lures.length; i++) {
+      var L = lures[i];
+      if (L.phase !== "sit" || L.life <= 0) continue;
+      var d = hypot(L.x - x, L.y - y);
+      if (d < bd) { bd = d; best = L; }
+    }
+    return best;
+  }
+  function bonkLine(prop) {
+    if (prop && prop.img === "warsaw_bench") return pick(["Ławka 1 : 0 Dzik", "BONK! Dzik też ma poniedziałek"]);
+    if (prop && prop.img === "warsaw_barrier") return pick(["BONK! Dzik też ma poniedziałek", "Ławka 1 : 0 Dzik"]);
+    return "BONK! Dzik też ma poniedziałek";
+  }
+  function bonkBoar(b, x, y, prop) {
     b.state = "stun";
     b.mode = "line";
     b.stun = 1.2;
     b.x = x;
     b.y = y;
+    b.noLine = true;
     SFX.bonk();
     burst(x, y, "#ffe36b", 8);
-    floaters.push({ text: "BONK!", x: x, y: y + b.h * 0.8, life: 0.85 });
+    say(x, y + (b.h || 40) * 0.75, bonkLine(prop), 1.6);
+  }
+  function alertMother(pig) {
+    var best = null, bd = 420;
+    for (var i = 0; i < boars.length; i++) {
+      var s = boars[i];
+      if (s.kind !== "sow" || s === pig || s.state === "stun") continue;
+      var d = hypot(s.x - pig.x, s.y - pig.y);
+      if (d < bd) { bd = d; best = s; }
+    }
+    if (!best) {
+      var c = roadCenterX(player.y);
+      var x0 = player.x < c ? c + HALF + 40 : c - HALF - 40;
+      best = makeBoar("sow", x0, player.y + 28, player.x, player.y, { state: "charge", warn: 0 });
+      best.t = 0;
+      best.snorted = true;
+      best.whooshed = true;
+      boars.push(best);
+      SFX.snort();
+      return;
+    }
+    best.state = "charge";
+    best.mode = "line";
+    best.x0 = best.x;
+    best.y0 = best.y;
+    best.x1 = player.x;
+    best.y1 = player.y;
+    best.len = hypot(best.x1 - best.x0, best.y1 - best.y0) || 1;
+    best.t = 0;
+    best.speed = Math.max(best.speed, 248);
+    best.noLine = false;
+    best.face = best.x1 >= best.x0 ? 1 : -1;
+    best.snorted = true;
+    best.whooshed = true;
+    SFX.snort();
+  }
+  function pigletBump(b) {
+    if (b.bumped) return;
+    b.bumped = true;
+    b.state = "scatter";
+    b.mode = "line";
+    b.noLine = true;
+    b.scatterT = 0.92;
+    b.scatterDir = player.x <= b.x ? 1 : -1;
+    if (Math.random() < 0.22) b.scatterDir *= -1;
+    b.face = b.scatterDir;
+    SFX.squeal();
+    burst(b.x, b.y, "#ead8b4", 8);
+    burst(player.x, player.y, "#d7c4a4", 5);
+    player.slowT = 0.7;
+    player.hopT = 0.42;
+    player.stumbleT = 0.45;
+    player.vx *= 0.12;
+    player.vy *= 0.12;
+    player.glanceT = Math.max(player.glanceT || 0, 0.38);
+    say(b.x, b.y + Math.max(32, b.h), pick(["Kwik! Mama idzie!", "Uwaga na przedszkole!"]), 1.8);
+    alertMother(b);
+  }
+  function touchPlayer(b) {
+    if (ended || !player || player.inv > 0) return;
+    var dist = hypot(b.x - player.x, b.y - player.y);
+    var hitR = b.r + player.r;
+    if (b.kind === "piglet") {
+      if (dist < hitR + 1.5) pigletBump(b);
+      return;
+    }
+    if (dist < hitR - 0.25) {
+      b.hitPlayer = true;
+      if (b.kind === "alpha") SFX.snortBig(); else SFX.snort();
+      if (b.state === "charge" || b.state === "orbit") b.state = "leave";
+      var sepX = b.x - player.x, sepY = b.y - player.y, sepD = hypot(sepX, sepY) || 1;
+      b.x += sepX / sepD * 14;
+      b.y += sepY / sepD * 8;
+      hurtPlayer(b.x, b.y);
+      return;
+    }
+    if (b.state === "charge" && !b.nearMiss && dist < hitR + 22) {
+      b.nearMiss = true;
+      player.glanceT = Math.max(player.glanceT || 0, 0.46);
+      say(player.x, player.y + 78, pick(["O włos!", "O włos! Jak w godzinach szczytu"]), 1.4);
+    }
+  }
+  function quipZone(th) {
+    if (!player.zoneSaid) player.zoneSaid = {};
+    if (player.zoneSaid[th] || th !== "ursynow") return;
+    player.zoneSaid[th] = true;
+    say(player.x, player.y + 86, "Ursynów: dziki mają tu meldunek stały", 2.15);
   }
   function hurtPlayer(fromX, fromY) {
     lives--;
     player.inv = 1.45;
     player.glanceT = 0.55;
     flash = 0.28;
-    shake = 7;
+    shake = 8;
     SFX.hit();
     var kx = player.x - fromX, ky = player.y - fromY, kd = hypot(kx, ky) || 1;
-    var px = player.x + kx / kd * 26, py = player.y + ky / kd * 18;
+    var px = player.x + kx / kd * 34, py = player.y + ky / kd * 22;
     if (!blocked(px, player.y, player.r)) player.x = px;
     if (!blocked(player.x, py, player.r)) player.y = py;
     containWalker(player, player.r);
@@ -1261,8 +1461,15 @@
     if (screen !== "play" || shotHold) return;
     var iv = inputVec();
     var acc = 1 - Math.exp(-14 * dt);
-    player.vx += (iv.x * SPEED - player.vx) * acc;
-    player.vy += (iv.y * SPEED - player.vy) * acc;
+    if (player.slowT > 0) player.slowT -= dt;
+    if (player.hopT > 0) player.hopT -= dt;
+    if (player.stumbleT > 0) {
+      player.stumbleT -= dt;
+      if (Math.random() < dt * 18) burst(player.x + (Math.random() * 10 - 5), player.y, "#e4d2b0", 1);
+    }
+    var speedCap = player.slowT > 0 ? SPEED * 0.36 : SPEED;
+    player.vx += (iv.x * speedCap - player.vx) * acc;
+    player.vy += (iv.y * speedCap - player.vy) * acc;
     var nx = player.x + player.vx * dt;
     var ny = player.y + player.vy * dt;
     if (!blocked(nx, player.y, player.r)) player.x = nx;
@@ -1285,6 +1492,20 @@
     view.camY = player.y;
     var wantX = roadCenterX(player.y);
     view.camX += (wantX - view.camX) * Math.min(1, dt * 3.2);
+    var thNow = themeAt(player.y);
+    if (player.theme == null) player.theme = thNow;
+    if (thNow !== player.theme) {
+      player.theme = thNow;
+      quipZone(thNow);
+    } else if (player.zoneArm > 0) {
+      player.zoneArm -= dt;
+      if (player.zoneArm <= 0) quipZone(thNow);
+    }
+    var rd = rondoAt(player.y);
+    if (rd && !rd.quip) {
+      rd.quip = true;
+      say(player.x, player.y + 76, "Na rondzie zawsze w prawo… albo gdzie nie ma dzików", 2.15);
+    }
 
     for (var i = rolls.length - 1; i >= 0; i--) {
       var roll = rolls[i];
@@ -1311,15 +1532,12 @@
         if (L.life <= 0) lures.splice(i, 1);
       }
     }
-    var lure = null;
-    for (i = 0; i < lures.length; i++) if (lures[i].phase === "sit") lure = lures[i];
-
     for (i = encounters.length - 1; i >= 0; i--) {
       var enc = encounters[i];
       if (enc.fired) continue;
       if (player.y > enc.y - 280 && player.y < enc.y + 30) {
         enc.fired = true;
-        if (boars.length <= maxAlive() - 3) {
+        if (activeBoars() <= maxAlive() - 3) {
           if (enc.kind === "orbit") spawnOrbit(enc.seg);
           else spawnCrossHerd(enc.crossY);
         }
@@ -1328,7 +1546,7 @@
 
     spawnCd -= dt;
     var gap = 3.6 / density();
-    if (spawnCd <= 0 && player.y < routeLength - 900 && boars.length < maxAlive() - 4) {
+    if (spawnCd <= 0 && player.y < routeLength - 900 && activeBoars() < maxAlive() - 2) {
       var rollK = Math.random();
       if (rollK < 0.62) spawnHerd();
       else if (rollK < 0.84) spawnAlpha();
@@ -1356,8 +1574,9 @@
         var bx = b.x0 + (b.x1 - b.x0) * nt;
         var by = b.y0 + (b.y1 - b.y0) * nt;
         if (b.kind === "piglet") bx += Math.sin(playTime * 9 + b.idx * 1.7) * (b.pack ? 7 : 12);
-        if (hitsProp(bx, by, b.r * 0.85) || ((b.mode === "line") && hitsIsland(bx, by, b.r * 0.7))) {
-          bonkBoar(b, bx, by);
+        var struck = hitsProp(bx, by, b.r * 0.85);
+        if (struck || (b.mode === "line" && hitsIsland(bx, by, b.r * 0.7))) {
+          bonkBoar(b, bx, by, struck || null);
         } else {
           b.t = nt; b.x = bx; b.y = by;
           if (b.t >= 1) b.state = "leave";
@@ -1366,21 +1585,66 @@
         b.ang += b.omega * dt;
         b.x = b.cx + Math.cos(b.ang) * b.radius;
         b.y = b.cy + Math.sin(b.ang) * b.radius * b.flat;
-        if (hitsProp(b.x, b.y, b.r * 0.8)) bonkBoar(b, b.x, b.y);
+        var struckO = hitsProp(b.x, b.y, b.r * 0.8);
+        if (struckO) bonkBoar(b, b.x, b.y, struckO);
         else if (player.y > b.cy + 240) b.state = "leave";
+      } else if (b.state === "scatter") {
+        b.scatterT = (b.scatterT || 0) - dt;
+        b.x += (b.scatterDir || 1) * 188 * dt;
+        b.y += Math.sin(playTime * 20 + b.idx) * 40 * dt;
+        if (b.scatterT <= 0 || hitsProp(b.x, b.y, b.r * 0.75)) b.state = "leave";
+      } else if (b.state === "forage") {
+        var fx = b.forageX != null ? b.forageX : b.x;
+        var fy = b.forageY != null ? b.forageY : b.y;
+        b.x = fx + Math.sin(playTime * 2.3 + b.idx) * 6;
+        b.y = fy + Math.sin(playTime * 3.4 + b.idx) * 1.4;
+        var pd = hypot(player.x - b.x, player.y - b.y);
+        var touchR = b.r + player.r + 2;
+        if (pd >= touchR && pd < 108 && !b.startled) {
+          b.startled = true;
+          burst(b.x, b.y + 4, "#d9c7a4", 6);
+          if (b.kind === "piglet") {
+            SFX.squeal();
+            b.state = "scatter";
+            b.bumped = true;
+            b.scatterT = 0.8;
+            b.scatterDir = player.x <= b.x ? 1 : -1;
+            b.face = b.scatterDir;
+            b.noLine = true;
+            say(b.x, b.y + 36, "Kwik!", 1.05);
+          } else {
+            SFX.snort();
+            b.state = "leave";
+            b.face = b.x >= player.x ? 1 : -1;
+          }
+        }
       } else if (b.state === "stun") {
         b.stun -= dt;
         if (b.stun <= 0) b.state = "leave";
       } else if (b.state === "lure" || b.state === "eat") {
-        if (!lure) b.state = "leave";
+        var target = b.lureRef && b.lureRef.phase === "sit" && b.lureRef.life > 0 ? b.lureRef : nearestLure(b.x, b.y);
+        if (!target) b.state = "leave";
         else {
-          var ldx = lure.x - b.x, ldy = lure.y - b.y, ld = hypot(ldx, ldy) || 1;
+          b.lureRef = target;
+          var ldx = target.x - b.x, ldy = target.y - b.y, ld = hypot(ldx, ldy) || 1;
           if (ld > b.r + 8) {
-            var pull = (b.kind === "piglet" ? 210 : 150) * dt;
+            var pull = (b.kind === "piglet" ? 255 : b.kind === "alpha" ? 205 : 180) * dt;
             b.x += ldx / ld * pull;
             b.y += ldy / ld * pull;
             b.state = "lure";
-          } else b.state = "eat";
+          } else {
+            b.state = "eat";
+            if (!b.munchSaid) {
+              b.munchSaid = true;
+              SFX.crunch();
+              burst(b.x + 4, b.y + 2, "#f0d39a", 6);
+              if (!target.announced) {
+                target.announced = true;
+                say(b.x, b.y + b.h * 0.85, pick(["Kajzerka z piekarni — bez szans!", "Przerwa na drugie śniadanie"]), 1.9);
+              }
+            }
+            if (Math.random() < dt * 9) burst(b.x + (Math.random() * 12 - 6), b.y + 2, Math.random() < 0.5 ? "#f3e2b0" : "#e0a85a", 1);
+          }
         }
       } else if (b.state === "leave") {
         var side = b.x < roadCenterX(b.y) ? -1 : 1;
@@ -1392,22 +1656,16 @@
           continue;
         }
       }
-      if (Math.abs(b.x - prevX) > 0.15) b.face = b.x >= prevX ? 1 : -1;
-      if (lure && (b.state === "warn" || b.state === "charge" || b.state === "leave" || b.state === "stun" || b.state === "orbit") && hypot(b.x - lure.x, b.y - lure.y) < 176) {
+      if (b.state !== "forage" && Math.abs(b.x - prevX) > 0.15) b.face = b.x >= prevX ? 1 : -1;
+      var lureNear = nearestLure(b.x, b.y);
+      if (lureNear && b.state !== "eat" && hypot(b.x - lureNear.x, b.y - lureNear.y) < 230) {
         b.state = "lure";
         b.mode = "line";
+        b.lureRef = lureNear;
+        b.noLine = true;
       }
-      if (!ended && player.inv <= 0 && (b.state === "charge" || b.state === "orbit" || b.state === "lure")) {
-        var dist = hypot(b.x - player.x, b.y - player.y);
-        if (dist < b.r + player.r - 1) {
-          b.hitPlayer = true;
-          if (b.state !== "lure") b.state = "leave";
-          hurtPlayer(b.x, b.y);
-          if (ended) return;
-        } else if (dist < b.r + player.r + 16 && player.glanceT <= 0 && b.state === "charge") {
-          player.glanceT = 0.38;
-        }
-      }
+      if (!ended) touchPlayer(b);
+      if (ended) return;
     }
 
     for (i = vehicles.length - 1; i >= 0; i--) updateVehicle(vehicles[i], dt);
@@ -1417,6 +1675,13 @@
       var c = roadCenterX(w.y);
       if (w.dir > 0 && w.x > c + HALF + 30) w.dir = -1;
       if (w.dir < 0 && w.x < c - HALF - 30) w.dir = 1;
+      if (!ended && player.inv <= 0 && hypot(w.x - player.x, w.y - player.y) < 32 + player.r) {
+        SFX.snort();
+        var wx = w.x;
+        w.x += w.x >= player.x ? 20 : -20;
+        hurtPlayer(wx, w.y);
+        if (ended) return;
+      }
     }
     for (i = parts.length - 1; i >= 0; i--) {
       var pt = parts[i];
@@ -1447,12 +1712,9 @@
     if (!v.warned && dist < 250 && dist > 40) {
       v.warned = true;
       if (v.kind === "tram") SFX.tram(); else SFX.horn();
-      floaters.push({
-        text: v.kind === "tram" ? "UWAGA — TRAMWAJ!" : "UWAGA — AUTOBUS!",
-        x: c,
-        y: v.y + 78,
-        life: 1.35
-      });
+      say(c, v.y + 74, v.kind === "tram"
+        ? "Tramwaj ma pierwszeństwo — dzik uważa inaczej"
+        : "Autobus ma pierwszeństwo — dzik uważa inaczej", 1.85);
     }
     if ((v.dir > 0 && v.x > c + 620) || (v.dir < 0 && v.x < c - 620)) {
       v.dir *= -1;
@@ -1469,9 +1731,9 @@
       var p = props[i];
       if (!p.solid) continue;
       if (Math.abs(p.y - y) > 70 || Math.abs(p.x - x) > 80) continue;
-      if (overlapsBox(x, y, r, p)) return true;
+      if (overlapsBox(x, y, r, p)) return p;
     }
-    return false;
+    return null;
   }
   function vehicleWarning(crossY) {
     for (var i = 0; i < vehicles.length; i++) {
@@ -1537,36 +1799,38 @@
   }
   function warsawRank() {
     var goal = route.b, start = route.a;
+    var via = start.name + " → " + goal.name;
     if (lives === 3 && dodged >= 6) {
-      if (goal.kind === "stadium") return "Zdążył przed pierwszym gwizdkiem";
-      if (goal.kind === "palace") return "Iglica widziała ten slalom";
-      if (goal.kind === "station") return "Zdążył na swój pociąg";
-      if (goal.kind === "oldtown" || start.kind === "oldtown") return "Syrenka kiwa z uznaniem";
-      if (goal.id === "bulwary" || start.id === "bulwary") return "Legenda bulwarów";
-      if (goal.id === "kabacki" || start.id === "kabacki") return "Leśnik honorowy Lasu Kabackiego";
-      if (goal.id === "stoklosy" || start.id === "stoklosy") return "Znajomy z peronu na Stokłosach";
-      if (goal.id === "bialoleka" || start.id === "bialoleka") return "Białołęka bez zadyszki";
-      return "Cały chodnik jeszcze twój";
+      if (goal.kind === "stadium") return via + " — zdążył przed gwizdkiem";
+      if (goal.kind === "palace") return via + " — iglica widziała slalom";
+      if (goal.kind === "station") return via + " — zdążył na pociąg";
+      if (goal.kind === "oldtown" || start.kind === "oldtown") return via + " — Syrenka kiwa";
+      if (goal.id === "bulwary" || start.id === "bulwary") return via + " — legenda bulwarów";
+      if (goal.id === "kabacki" || start.id === "kabacki") return via + " — Las Kabacki salutuje";
+      if (goal.id === "stoklosy" || start.id === "stoklosy") return via + " — peron na Stokłosach czeka";
+      if (goal.id === "bialoleka" || start.id === "bialoleka") return via + " — Białołęka bez zadyszki";
+      return via + " — cały chodnik twój";
     }
-    if (dodged >= 12) return "Pogromca watahy";
-    if (rollCount >= 3) return "Taktyczna bułka z piekarni";
-    if (lives === 1) return "Ostatnie serce, całe miasto";
-    if (goal.kind === "palace") return "Iglica widziała ten slalom";
-    if (goal.kind === "stadium") return "Zdążył przed pierwszym gwizdkiem";
-    if (goal.kind === "station") return "Zdążył na swój pociąg";
-    if (goal.kind === "park" || goal.kind === "pond") return "Spokój wart alejek";
-    if (goal.kind === "metro") return "Znasz rozkład lepiej niż dzik";
-    if (hotRoute) return "Przeszedł tam, gdzie dziki mają meldunek";
-    if (dodged >= 4) return "Mistrz slalomu między ławkami";
-    return "Spokojny przechodzień z fasonem";
+    if (dodged >= 12) return via + " — pogromca watahy";
+    if (rollCount >= 3) return via + " — taktyczna kajzerka";
+    if (lives === 1) return via + " — ostatnie serce";
+    if (goal.kind === "palace") return via + " — iglica widziała slalom";
+    if (goal.kind === "stadium") return via + " — przed pierwszym gwizdkiem";
+    if (goal.kind === "station") return via + " — na swój pociąg";
+    if (goal.kind === "park" || goal.kind === "pond") return via + " — spokój wart alejek";
+    if (goal.kind === "metro") return via + " — znasz rozkład lepiej niż dzik";
+    if (hotRoute) return via + " — tam, gdzie dziki mają meldunek";
+    if (dodged >= 4) return via + " — slalom między ławkami";
+    return via + " — spokojny przechodzień";
   }
   function loseQuip() {
+    var via = route.a.name + " → " + route.b.name;
     var qs = [
-      "Następnym razem rzuć bułkę, zanim odyniec ruszy.",
-      "Odyniec nie czyta regulaminu parku.",
-      "Chodnik był za wąski. Albo dzik za szeroki.",
-      "Wataha uznała, że pasy są jej.",
-      "Bułka została w plecaku. Szkoda."
+      via + " — wataha miała pierwszeństwo",
+      via + " — kajzerka została w plecaku",
+      via + " — odyniec nie czyta regulaminu",
+      via + " — chodnik był za wąski",
+      via + " — pasy należały do dzików"
     ];
     return qs[(playTime * 10 | 0) % qs.length];
   }
@@ -1587,8 +1851,8 @@
     view.w = cssW;
     view.h = cssH;
     var narrow = cssW < 760;
-    view.scale = Math.min(cssW / (narrow ? 400 : 640), cssH / (narrow ? 580 : 440));
-    if (view.scale < 0.45) view.scale = 0.45;
+    view.scale = Math.min(cssW / (narrow ? 560 : 660), cssH / (narrow ? 700 : 450));
+    if (view.scale < 0.52) view.scale = 0.52;
     updatePlayChrome();
   }
   function toScreen(wx, wy) {
@@ -1678,6 +1942,7 @@
     drawSideRoads(sp.y0, sp.y1);
     drawMainRoad(sp.y0, sp.y1);
     drawPavingAndMarks(sp.y0, sp.y1);
+    drawBackdrop(sp.y0, sp.y1);
     drawRondos(sp.y0, sp.y1);
     drawChargeLines();
     drawZebras(sp.y0, sp.y1);
@@ -1849,11 +2114,39 @@
     }
   }
 
+  function isBackdrop(p) {
+    return !!(p && p.kind === "deco" && BACKDROP[p.img]);
+  }
+  function inScenery(p) {
+    if (!p) return false;
+    if (p.kind === "sign" || p.kind === "warn" || p.kind === "signal") return false;
+    return p.kind === "solid" || p.kind === "deco";
+  }
+  function drawBackdrop(y0, y1) {
+    var list = [];
+    var i;
+    for (i = 0; i < props.length; i++) {
+      var p = props[i];
+      if (!inScenery(p)) continue;
+      if (p.y > y1 + 40 || p.y + (p.h || 0) < y0 - 30) continue;
+      list.push(p);
+    }
+    list.sort(function (a, b) { return b.y - a.y; });
+    for (i = 0; i < list.length; i++) {
+      var q = list[i];
+      if (q.kind === "solid" || q.img === "warsaw_lamp" || isBackdrop(q)) {
+        var sw = isBackdrop(q) ? Math.min(78, halfWOf(q.img, q.h || 80) * 0.42) : Math.min(40, (q.hw || 14) + 8);
+        contactShadow(q.x, q.y, sw, isBackdrop(q) ? 9 : 5, 0.18);
+      }
+      drawSprite(q.img, q.x, q.y, q.h || 80, false, 0);
+    }
+  }
   function drawSorted(y0, y1) {
     var list = [];
     var i;
     for (i = 0; i < props.length; i++) {
       var p = props[i];
+      if (inScenery(p)) continue;
       var reach = p.h || 40;
       if (p.y < y1 && p.y + reach > y0) list.push({ y: p.y, type: "prop", ref: p });
     }
@@ -1893,6 +2186,7 @@
   }
   function drawProp(p) {
     if (p.kind === "sign") { drawSign(p); return; }
+    if (p.kind === "warn") { drawWarn(p); return; }
     if (p.kind === "signal") { drawSignal(p); return; }
     var shadowW = Math.min(54, (p.hw || 16) + 10);
     if (p.kind === "solid" || p.img === "warsaw_lamp") contactShadow(p.x, p.y, p.kind === "solid" ? shadowW : 10, 6, 0.22);
@@ -1900,26 +2194,93 @@
   }
   function drawSign(p) {
     var s = toScreen(p.x, p.y);
-    var sc = view.scale;
+    var sc = Math.min(view.scale, 1.65);
+    var lines = String(p.text).split(" — ");
+    if (!p.post) lines = [p.text];
     ctx.save();
     ctx.translate(s[0], s[1]);
-    ctx.fillStyle = "rgba(30, 24, 16, 0.2)";
-    ctx.fillRect(-70 * sc, 4 * sc, 140 * sc, 8 * sc);
-    ctx.fillStyle = "#1c4a3c";
-    roundRect(-108 * sc, -36 * sc, 216 * sc, 36 * sc, 8 * sc);
-    ctx.fill();
-    ctx.fillStyle = "#fff6e4";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    var size = 15 * sc;
+    if (p.post) {
+      ctx.fillStyle = "#6a5a48";
+      ctx.fillRect(-2.4 * sc, -4 * sc, 4.8 * sc, 34 * sc);
+      ctx.fillStyle = "rgba(30,24,16,0.18)";
+      ctx.beginPath();
+      ctx.ellipse(2 * sc, 30 * sc, 12 * sc, 4 * sc, 0, 0, 6.3);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(30, 24, 16, 0.2)";
+      ctx.fillRect(-70 * sc, 4 * sc, 140 * sc, 8 * sc);
+    }
+    var size = (p.post ? 13 : 15) * sc;
     ctx.font = "700 " + size + 'px "IBM Plex Sans", sans-serif';
+    var maxText = (p.post ? 168 : 196) * sc;
     var guard = 0;
-    while (size > 9 && ctx.measureText(p.text).width > 196 * sc && guard < 12) {
+    var widest = 0;
+    for (var li = 0; li < lines.length; li++) widest = Math.max(widest, ctx.measureText(lines[li]).width);
+    while (size > 10 && widest > maxText && guard < 8) {
       size -= 1;
       guard++;
       ctx.font = "700 " + size + 'px "IBM Plex Sans", sans-serif';
+      widest = 0;
+      for (li = 0; li < lines.length; li++) widest = Math.max(widest, ctx.measureText(lines[li]).width);
     }
-    ctx.fillText(p.text, 0, -18 * sc);
+    var lh = size + 3;
+    var bw = Math.max(p.post ? 108 * sc : 180 * sc, widest + 18 * sc);
+    var bh = lines.length * lh + 12 * sc;
+    var top = p.post ? -bh - 8 * sc : -bh;
+    ctx.fillStyle = p.post ? "#f4e7c4" : "#1c4a3c";
+    roundRect(-bw / 2, top, bw, bh, 7 * sc);
+    ctx.fill();
+    ctx.strokeStyle = p.post ? "#2a2118" : "transparent";
+    ctx.lineWidth = 2;
+    if (p.post) ctx.stroke();
+    ctx.fillStyle = p.post ? "#1c140f" : "#fff6e4";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (li = 0; li < lines.length; li++) {
+      ctx.fillText(lines[li], 0, top + 6 * sc + lh * 0.5 + li * lh);
+    }
+    ctx.restore();
+  }
+  function drawWarn(p) {
+    var s = toScreen(p.x, p.y);
+    var sc = Math.min(view.scale, 1.55);
+    ctx.save();
+    ctx.translate(s[0], s[1]);
+    ctx.fillStyle = "rgba(30,24,16,0.2)";
+    ctx.beginPath();
+    ctx.ellipse(1 * sc, 18 * sc, 11 * sc, 3.4 * sc, 0, 0, 6.3);
+    ctx.fill();
+    ctx.fillStyle = "#5c5146";
+    ctx.fillRect(-2 * sc, -2 * sc, 4 * sc, 22 * sc);
+    ctx.beginPath();
+    ctx.moveTo(0, -48 * sc);
+    ctx.lineTo(20 * sc, -12 * sc);
+    ctx.lineTo(-20 * sc, -12 * sc);
+    ctx.closePath();
+    ctx.fillStyle = "#f5c518";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, 2 * sc);
+    ctx.strokeStyle = "#1c140c";
+    ctx.stroke();
+    ctx.fillStyle = "#6b442c";
+    ctx.beginPath();
+    ctx.ellipse(0.5 * sc, -27 * sc, 6.2 * sc, 3.4 * sc, 0, 0, 6.3);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(5.4 * sc, -26.2 * sc, 2.3 * sc, 1.7 * sc, 0.2, 0, 6.3);
+    ctx.fill();
+    ctx.fillStyle = "#1c140c";
+    ctx.beginPath();
+    ctx.arc(-1.6 * sc, -30 * sc, 1 * sc, 0, 6.3);
+    ctx.arc(1.5 * sc, -30.3 * sc, 1 * sc, 0, 6.3);
+    ctx.fill();
+    roundRect(-24 * sc, -11 * sc, 48 * sc, 13 * sc, 3 * sc);
+    ctx.fill();
+    ctx.fillStyle = "#fff6d8";
+    ctx.font = "700 " + Math.max(9, 9 * sc) + 'px "IBM Plex Sans", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Strefa dzika", 0, -4.5 * sc);
     ctx.restore();
   }
   function drawSignal(p) {
@@ -1966,6 +2327,8 @@
   }
   function drawHero() {
     var bob = Math.sin(player.bob) * 2.4;
+    var hop = 0;
+    if (player.hopT > 0) hop = Math.sin(clamp(1 - player.hopT / 0.42, 0, 1) * Math.PI) * 12;
     var key = "hero_walk";
     if (player.throwT > 0) key = "hero_throw";
     else if (player.glanceT > 0) key = "hero_glance";
@@ -1973,7 +2336,7 @@
     contactShadow(player.x, player.y, 16, 6, 0.3);
     ctx.save();
     if (player.inv > 0 && Math.sin(player.inv * 28) > 0) ctx.globalAlpha = 0.45;
-    drawSprite(key, player.x, player.y, HERO_H, player.face > 0, bob);
+    drawSprite(key, player.x, player.y, HERO_H, player.face > 0, bob + hop);
     ctx.restore();
   }
   function boarKey(b) {
@@ -1985,22 +2348,14 @@
     var lift = 0;
     if (b.state === "charge" || b.state === "orbit" || b.state === "lure") lift = Math.sin(playTime * 14 + b.idx) * (b.kind === "piglet" ? 1.6 : 1.1);
     if (b.state === "stun") lift = Math.sin(b.stun * 18) * 1.4;
+    if (b.state === "scatter") lift = Math.abs(Math.sin(playTime * 16 + b.idx)) * 8;
+    if (b.state === "forage") lift = Math.sin(playTime * 5 + b.idx) * 1.8;
+    if (b.state === "eat") lift = Math.abs(Math.sin(playTime * 12 + b.idx)) * 2.4;
     contactShadow(b.x, b.y, b.kind === "alpha" ? 34 : b.kind === "sow" ? 22 : 10, b.kind === "piglet" ? 4 : 7, 0.32);
     if (b.kind === "alpha" && b.state === "charge") drawDust(b);
+    if (b.state === "scatter") drawDust(b);
     drawSprite(boarKey(b), b.x, b.y, b.h, b.face < 0, lift);
-    if (b.state === "warn") drawBang(b);
-    if (b.state === "stun") {
-      var s = toScreen(b.x, b.y + b.h * 0.82);
-      ctx.save();
-      ctx.fillStyle = "#fff6e4";
-      ctx.strokeStyle = "#7a2a16";
-      ctx.lineWidth = 3;
-      ctx.font = "800 " + Math.round(16 * Math.min(view.scale, 1.8)) + "px Oswald, sans-serif";
-      ctx.textAlign = "center";
-      ctx.strokeText("BONK!", s[0], s[1]);
-      ctx.fillText("BONK!", s[0], s[1]);
-      ctx.restore();
-    }
+    if (b.state === "warn" && b.kind !== "piglet") drawBang(b);
   }
   function drawDust(b) {
     for (var i = 0; i < 3; i++) {
@@ -2029,19 +2384,64 @@
     ctx.fillText("!", 0, 1);
     ctx.restore();
   }
+  function wrapLines(text, maxW) {
+    var words = String(text).split(" ");
+    var lines = [], cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var t = cur ? cur + " " + words[i] : words[i];
+      if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = words[i]; }
+      else cur = t;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
   function drawFloaters() {
+    var placed = [];
     for (var i = 0; i < floaters.length; i++) {
       var f = floaters[i];
       var s = toScreen(f.x, f.y);
+      var alpha = 1;
+      if (f.max && f.life > f.max - 0.12) alpha = clamp((f.max - f.life) / 0.12, 0, 1);
+      if (f.life < 0.35) alpha = Math.min(alpha, clamp(f.life / 0.35, 0, 1));
       ctx.save();
-      ctx.globalAlpha = clamp(f.life, 0, 1);
-      ctx.font = "800 " + Math.round(18 * Math.min(view.scale, 1.7)) + "px Oswald, sans-serif";
+      ctx.globalAlpha = alpha;
+      var size = Math.max(12, Math.round(13 * Math.min(view.scale, 1.4)));
+      ctx.font = "700 " + size + 'px "IBM Plex Sans", sans-serif';
+      var maxW = Math.min(228, Math.max(120, view.w * 0.56));
+      var lines = wrapLines(f.text, maxW);
+      var lh = size + 3;
+      var tw = 0;
+      for (var li = 0; li < lines.length; li++) tw = Math.max(tw, ctx.measureText(lines[li]).width);
+      var bw = tw + 16;
+      var bh = lines.length * lh + 10;
+      var x = clamp(s[0] - bw / 2, 6, Math.max(6, view.w - bw - 6));
+      var y = clamp(s[1] - bh - 14, 78, Math.max(78, view.h - bh - 28));
+      for (var pi = 0; pi < placed.length; pi++) {
+        var prev = placed[pi];
+        var overlapX = x < prev.x + prev.w + 4 && x + bw > prev.x - 4;
+        var overlapY = y < prev.y + prev.h + 6 && y + bh > prev.y - 6;
+        if (overlapX && overlapY) y = Math.max(78, prev.y - bh - 8);
+      }
+      if (y + bh > view.h - 20) y = Math.max(78, view.h - bh - 24);
+      placed.push({ x: x, y: y, w: bw, h: bh });
+      ctx.fillStyle = "#fff8ea";
+      ctx.strokeStyle = "#2a2118";
+      ctx.lineWidth = 2;
+      roundRect(x, y, bw, bh, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      var tip = clamp(s[0], x + 12, x + bw - 12);
+      ctx.moveTo(tip - 6, y + bh - 0.5);
+      ctx.lineTo(tip + 6, y + bh - 0.5);
+      ctx.lineTo(tip, y + bh + 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#1c140f";
       ctx.textAlign = "center";
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#3b1000";
-      ctx.fillStyle = "#ffe36b";
-      ctx.strokeText(f.text, s[0], s[1]);
-      ctx.fillText(f.text, s[0], s[1]);
+      ctx.textBaseline = "middle";
+      for (li = 0; li < lines.length; li++) ctx.fillText(lines[li], x + bw / 2, y + 6 + lh * 0.45 + li * lh);
       ctx.restore();
     }
   }
@@ -2301,7 +2701,7 @@
       pig.face = -1;
       boars.push(pig);
     }
-    floaters.push({ text: "UWAGA — TRAMWAJ!", x: c - 96, y: seg.crossY + 58, life: 2.4 });
+    say(c - 40, seg.crossY + 58, "Tramwaj ma pierwszeństwo — dzik uważa inaczej", 3.2);
   }
 
   buildPins();
@@ -2312,12 +2712,116 @@
   preloadSprites();
   requestAnimationFrame(frame);
 
+  function rehearse(which) {
+    if (!player || screen === "map") return null;
+    shotHold = false;
+    ended = false;
+    screen = "play";
+    hud.hidden = false;
+    endOv.hidden = true;
+    mapScreen.hidden = true;
+    cv.hidden = false;
+    floatHint.hidden = true;
+    floaters = [];
+    if (which === "skyline") {
+      var y = Math.min(routeLength - 640, Math.max(480, routeLength * 0.62));
+      var guard = 0;
+      while (guard < 14 && featureNear(y, 150)) { y -= 160; guard++; }
+      player.y = y;
+      player.x = roadCenterX(y) - 28;
+      player.inv = 0;
+      player.vx = 0;
+      player.vy = 0;
+      view.camX = roadCenterX(y);
+      view.camY = y;
+      var th = themeAt(y);
+      var line = th === "ursynow"
+        ? "Ursynów: dziki mają tu meldunek stały"
+        : th === "oldtown"
+          ? "Kulturalnie po zebrze!"
+          : th === "river"
+            ? "Tramwaj ma pierwszeństwo — dzik uważa inaczej"
+            : "O włos! Jak w godzinach szczytu";
+      say(player.x, player.y + 92, line, 4.2);
+      return th;
+    }
+    if (which === "bonk") {
+      var bench = null;
+      var i;
+      for (i = 0; i < props.length; i++) {
+        if (props[i].solid && props[i].img === "warsaw_bench") { bench = props[i]; break; }
+      }
+      if (!bench) return null;
+      clearActors();
+      player.x = bench.x - 54;
+      player.y = bench.y - 8;
+      player.inv = 0;
+      player.glanceT = 0.7;
+      player.vx = 0;
+      player.vy = 0;
+      view.camX = roadCenterX(player.y);
+      view.camY = player.y;
+      var sow = makeBoar("sow", bench.x, bench.y, bench.x, bench.y, { state: "stun", quiet: true });
+      sow.stun = 1.15;
+      sow.x = bench.x;
+      sow.y = bench.y;
+      sow.noLine = true;
+      boars.push(sow);
+      var pig = makeBoar("piglet", bench.x - 34, bench.y + 30, bench.x - 80, bench.y + 18, { state: "scatter", pig: 1, quiet: true });
+      pig.scatterT = 0.85;
+      pig.scatterDir = -1;
+      pig.bumped = true;
+      pig.noLine = true;
+      pig.face = -1;
+      boars.push(pig);
+      say(bench.x, bench.y + 58, "Ławka 1 : 0 Dzik", 4.2);
+      say(pig.x, pig.y + 42, "Kwik! Mama idzie!", 4.2);
+      return "bonk";
+    }
+    return null;
+  }
+
   window.__dziki = {
     screen: function () { return screen; },
     select: function (a, b) {
       startId = a; goalId = b; pickMode = "goal"; updateModes(); refreshRoute();
     },
     pose: pose,
+    rehearse: rehearse,
+    plant: function (kind, dx, dy, state) {
+      var x = player.x + (dx || 0);
+      var y = player.y + (dy || 0);
+      var b = makeBoar(kind, x, y, x + 36, y - 8, { state: state || "warn", quiet: true, pig: 1 });
+      b.noLine = true;
+      boars.push(b);
+      return { kind: b.kind, state: b.state };
+    },
+    giveRoll: function () { rollCount += 1; renderHud(); },
+    toss: function () { toss(); },
+    ram: function () {
+      var bench = null, bd = 1e9;
+      for (var i = 0; i < props.length; i++) {
+        var p = props[i];
+        if (!p.solid || (p.img !== "warsaw_bench" && p.img !== "warsaw_barrier")) continue;
+        var d = Math.abs(p.y - (player ? player.y : 0)) + Math.abs(p.x - (player ? player.x : 0));
+        if (d < bd) { bd = d; bench = p; }
+      }
+      if (!bench || !player) return null;
+      player.x = bench.x - 72;
+      player.y = bench.y - 14;
+      player.inv = 0;
+      player.vx = 0;
+      player.vy = 0;
+      view.camY = player.y;
+      view.camX = roadCenterX(player.y);
+      var b = makeBoar("sow", bench.x, bench.y - 40, bench.x, bench.y + 6, { state: "charge", quiet: true });
+      b.x = bench.x;
+      b.y = bench.y - 30;
+      b.t = 0.15;
+      b.noLine = true;
+      boars.push(b);
+      return bench.img;
+    },
     sprites: spriteStatus,
     info: function () {
       return {
@@ -2332,8 +2836,14 @@
         dodged: dodged,
         rolls: rollCount,
         progress: player ? player.y / routeLength : 0,
-        player: player ? { x: player.x, y: player.y, r: player.r } : null,
+        player: player ? { x: player.x, y: player.y, r: player.r, inv: player.inv, glance: player.glanceT, slow: player.slowT, hop: player.hopT } : null,
         boars: (boars || []).length,
+        herd: (boars || []).map(function (b) { return { kind: b.kind, state: b.state, x: b.x, y: b.y }; }),
+        bubbles: (floaters || []).map(function (f) { return f.text; }),
+        theme: player ? themeAt(player.y) : "",
+        signs: (props || []).filter(function (p) { return p.kind === "sign" && p.post; }).map(function (p) { return p.text; }),
+        warns: (props || []).filter(function (p) { return p.kind === "warn"; }).length,
+        scale: view.scale,
         segments: (segs || []).map(function (s) { return s.type; })
       };
     }
