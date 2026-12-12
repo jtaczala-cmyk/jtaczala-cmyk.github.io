@@ -45,3 +45,5 @@ More free games without ads at <a href="https://stop60.no/">stop60.no</a> – co
 - <a href="https://joystumble.com/g/2dk8wkd4"><img src="https://joystumble.com/badge/2dk8wkd4.svg" alt="Play Gingerbread Tower on Joystumble" width="188" height="40"></a>
 - <a href="https://joystumble.com/g/st5rq4e4"><img src="https://joystumble.com/badge/st5rq4e4.svg" alt="Play Midnight Whispers AR on Joystumble" width="188" height="40"></a>
 - <a href="https://joystumble.com/g/9mcagvpr"><img src="https://joystumble.com/badge/9mcagvpr.svg" alt="Play Sneaky Bugs on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/e449smkd"><img src="https://joystumble.com/badge/e449smkd.svg" alt="Play Sock Drawer on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/ss72nvaf"><img src="https://joystumble.com/badge/ss72nvaf.svg" alt="Play Hefau on Joystumble" width="188" height="40"></a>
