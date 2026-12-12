@@ -480,12 +480,15 @@ h1 {
 .tag { font-weight: 650; margin-bottom: 6px; }
 .rank {
   display: inline-block;
+  max-width: 100%;
   margin: 2px 0 8px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 14px;
   background: linear-gradient(90deg, #ff8a3d, #ffc93c);
   color: #3b1000;
   font-weight: 800;
+  line-height: 1.3;
+  white-space: normal;
 }
 .stats-end {
   display: flex;
