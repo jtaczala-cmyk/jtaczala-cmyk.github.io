@@ -2,6 +2,7 @@ import { GAME_BY_SLUG, type Game } from "./catalog.ts";
 import {
   aiOn,
   boundaryReply,
+  budgetReply,
   capsFrom,
   cardFor,
   clampSentences,
@@ -9,6 +10,8 @@ import {
   isCrisis,
   limitReply,
   localReply,
+  microsToUsd,
+  monthlyUsdCap,
   normalizeLang,
   normalizeMessages,
   normalizeMood,
@@ -18,14 +21,22 @@ import {
   parseModel,
   pickGame,
   replyAllowed,
+  reserveMonthMemory,
   retryAfterSeconds,
+  settleMonthMemory,
   systemPrompt,
   takeMemory,
+  tokenRatesFrom,
   tooLongReply,
+  usageCostMicros,
+  usdToMicros,
+  utcMonth,
   utcParts,
+  worstCaseMicros,
   type Bucket,
   type ChatMessage,
   type Env,
+  type MonthLedger,
   type Reserve,
   MAX_TOKENS,
 } from "./logic.ts";
@@ -34,6 +45,7 @@ export interface Deps {
   env: () => Env;
   now: () => number;
   memory: Map<string, Bucket>;
+  monthLedger: MonthLedger;
   fetch: typeof fetch;
 }
 
@@ -122,7 +134,14 @@ function fallbackBody(lang: ReturnType<typeof normalizeLang>, mood: ReturnType<t
   };
 }
 
-async function callModel(deps: Deps, env: Env, lang: ReturnType<typeof normalizeLang>, messages: ChatMessage[], recent: string[]): Promise<{ reply: string; slug: string } | null> {
+interface ModelCall {
+  reply: string;
+  slug: string;
+  /** Null when the provider omitted usage. The worst-case reservation stays. */
+  actualMicros: number | null;
+}
+
+async function callModel(deps: Deps, env: Env, lang: ReturnType<typeof normalizeLang>, messages: ChatMessage[], recent: string[]): Promise<ModelCall | null> {
   const base = (env.AI_API_BASE_URL.trim() || "https://api.x.ai/v1").replace(/\/$/, "");
   const model = env.AI_MODEL.trim() || "grok-3-mini";
   const res = await deps.fetch(`${base}/chat/completions`, {
@@ -143,10 +162,79 @@ async function callModel(deps: Deps, env: Env, lang: ReturnType<typeof normalize
     signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) return null;
-  const data = await res.json() as { choices?: { message?: { content?: string } }[] };
+  const data = await res.json() as {
+    choices?: { message?: { content?: string } }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+  const actualMicros = usageCostMicros(data.usage, tokenRatesFrom(env));
   const content = data?.choices?.[0]?.message?.content;
-  if (typeof content !== "string") return null;
-  return parseModel(content);
+  const parsed = typeof content === "string" ? parseModel(content) : null;
+  return {
+    reply: parsed?.reply ?? "",
+    slug: parsed?.slug ?? "",
+    actualMicros,
+  };
+}
+
+async function reserveMonthPostgres(
+  deps: Deps,
+  env: Env,
+  reserveMicros: number,
+  maxMicros: number,
+): Promise<{ allowed: boolean; micros: number } | null> {
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  const key = env.SUPABASE_SERVICE_ROLE_KEY.trim();
+  if (!base || !key) return null;
+  try {
+    const res = await deps.fetch(`${base}/rest/v1/rpc/reserve_guide_month_budget`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        p_month: `m:${utcMonth(deps.now())}`,
+        p_reserve_micros: reserveMicros,
+        p_max_micros: maxMicros,
+      }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const data = await res.json() as { ok?: boolean; allowed?: boolean; estimated_cost_usd?: number };
+    if (!data || data.ok !== true || typeof data.allowed !== "boolean") return null;
+    const micros = typeof data.estimated_cost_usd === "number"
+      ? usdToMicros(data.estimated_cost_usd)
+      : 0;
+    return { allowed: data.allowed, micros };
+  } catch {
+    return null;
+  }
+}
+
+async function settleMonthPostgres(deps: Deps, env: Env, reservedMicros: number, actualMicros: number): Promise<boolean> {
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  const key = env.SUPABASE_SERVICE_ROLE_KEY.trim();
+  if (!base || !key) return false;
+  try {
+    const res = await deps.fetch(`${base}/rest/v1/rpc/settle_guide_month_budget`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        p_month: `m:${utcMonth(deps.now())}`,
+        p_reserved_micros: reservedMicros,
+        p_actual_micros: actualMicros,
+      }),
+      signal: AbortSignal.timeout(2500),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
@@ -217,10 +305,28 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     return applyCors(req, res);
   }
 
+  const rates = tokenRatesFrom(env);
+  const reserveMicros = worstCaseMicros(rates);
+  const maxMicros = usdToMicros(monthlyUsdCap(env.MAX_MONTHLY_USD));
+  const postgresBudget = await reserveMonthPostgres(deps, env, reserveMicros, maxMicros);
+  const budget = postgresBudget ?? reserveMonthMemory(deps.monthLedger, deps.now(), reserveMicros, maxMicros);
+  if (!budget.allowed) {
+    return applyCors(req, json({
+      ...fallbackBody(lang, mood, recent, latest, salt, false),
+      reason: "monthly_budget_reached",
+      estimatedCostUsd: microsToUsd(budget.micros),
+      reply: budgetReply(lang),
+    }, 200));
+  }
+
   let chosen: Game | undefined;
   let reply = "";
   try {
     const model = await callModel(deps, env, lang, parsed.messages, recent);
+    if (model && model.actualMicros != null) {
+      if (postgresBudget) await settleMonthPostgres(deps, env, reserveMicros, model.actualMicros);
+      else settleMonthMemory(deps.monthLedger, deps.now(), reserveMicros, model.actualMicros);
+    }
     if (model && replyAllowed(model.reply)) {
       const asked = model.slug ? GAME_BY_SLUG.get(model.slug) : undefined;
       const text = latest.toLowerCase();

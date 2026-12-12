@@ -10,6 +10,9 @@ export interface Env {
   MAX_USER_DAILY_REQUESTS: string;
   MAX_USER_HOURLY_REQUESTS: string;
   MAX_GLOBAL_DAILY_REQUESTS: string;
+  MAX_MONTHLY_USD: string;
+  AI_USD_PER_MILLION_PROMPT_TOKENS: string;
+  AI_USD_PER_MILLION_COMPLETION_TOKENS: string;
 }
 
 export interface Caps {
@@ -26,6 +29,29 @@ export interface ChatMessage {
 export const MAX_MESSAGE_CHARS = 300;
 export const MAX_HISTORY = 6;
 export const MAX_TOKENS = 180;
+
+/** Safety buffer under the $5.00 hard ceiling. Values above 5.00 are clamped. */
+export const MONTHLY_USD_DEFAULT = 4.8;
+export const MONTHLY_USD_HARD_MAX = 5;
+/**
+ * Last listed grok-3-mini rates were $0.30 / $0.50 per million tokens.
+ * These defaults are several times higher so the software cap stops early
+ * if the provider's price is higher or the model changes.
+ */
+export const DEFAULT_PROMPT_USD_PER_MILLION = 1;
+export const DEFAULT_COMPLETION_USD_PER_MILLION = 2;
+/** Worst-case prompt: full catalog plus six 300-character turns, with headroom. */
+export const WORST_PROMPT_TOKENS = 8000;
+
+export interface TokenRates {
+  promptPerMillion: number;
+  completionPerMillion: number;
+}
+
+export interface MonthLedger {
+  month: string;
+  micros: number;
+}
 
 const MOODS: readonly Mood[] = ["quick", "relax", "funny", "puzzle"];
 
@@ -56,8 +82,97 @@ export function capsFrom(env: Env): Caps {
   return {
     hourly: posInt(env.MAX_USER_HOURLY_REQUESTS, 8),
     daily: posInt(env.MAX_USER_DAILY_REQUESTS, 15),
-    global: posInt(env.MAX_GLOBAL_DAILY_REQUESTS, 300),
+    global: posInt(env.MAX_GLOBAL_DAILY_REQUESTS, 150),
   };
+}
+
+function posNumber(raw: string, fallback: number): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return fallback;
+  return n;
+}
+
+/** Never allows a software ceiling above $5.00. Blank or invalid uses $4.80. */
+export function monthlyUsdCap(raw: string): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return MONTHLY_USD_DEFAULT;
+  return Math.min(MONTHLY_USD_HARD_MAX, n);
+}
+
+export function tokenRatesFrom(env: Env): TokenRates {
+  return {
+    promptPerMillion: posNumber(env.AI_USD_PER_MILLION_PROMPT_TOKENS, DEFAULT_PROMPT_USD_PER_MILLION),
+    completionPerMillion: posNumber(env.AI_USD_PER_MILLION_COMPLETION_TOKENS, DEFAULT_COMPLETION_USD_PER_MILLION),
+  };
+}
+
+export function usdToMicros(usd: number): number {
+  return Math.round(usd * 1_000_000);
+}
+
+export function microsToUsd(micros: number): number {
+  return Math.round(micros) / 1_000_000;
+}
+
+/** Ceiling so a fractional micro-dollar still counts. */
+export function tokenCostMicros(promptTokens: number, completionTokens: number, rates: TokenRates): number {
+  const prompt = Math.max(0, promptTokens) * rates.promptPerMillion / 1_000_000;
+  const completion = Math.max(0, completionTokens) * rates.completionPerMillion / 1_000_000;
+  return Math.max(1, Math.ceil((prompt + completion) * 1_000_000));
+}
+
+export function worstCaseMicros(rates: TokenRates): number {
+  return tokenCostMicros(WORST_PROMPT_TOKENS, MAX_TOKENS, rates);
+}
+
+export function usageCostMicros(
+  usage: { prompt_tokens?: unknown; completion_tokens?: unknown } | null | undefined,
+  rates: TokenRates,
+): number | null {
+  if (!usage) return null;
+  const prompt = usage.prompt_tokens;
+  const completion = usage.completion_tokens;
+  if (typeof prompt !== "number" || typeof completion !== "number") return null;
+  if (!Number.isFinite(prompt) || !Number.isFinite(completion) || prompt < 0 || completion < 0) return null;
+  if (prompt === 0 && completion === 0) return null;
+  return tokenCostMicros(prompt, completion, rates);
+}
+
+export function utcMonth(now: number): string {
+  return new Date(now).toISOString().slice(0, 7);
+}
+
+export interface MonthReserve {
+  allowed: boolean;
+  micros: number;
+}
+
+/** In-memory month ledger used when the Postgres RPC is missing. Per isolate. */
+export function reserveMonthMemory(
+  ledger: MonthLedger,
+  now: number,
+  reserveMicros: number,
+  maxMicros: number,
+): MonthReserve {
+  const month = utcMonth(now);
+  if (ledger.month !== month) {
+    ledger.month = month;
+    ledger.micros = 0;
+  }
+  if (ledger.micros >= maxMicros) return { allowed: false, micros: ledger.micros };
+  ledger.micros += reserveMicros;
+  return { allowed: true, micros: ledger.micros };
+}
+
+export function settleMonthMemory(ledger: MonthLedger, now: number, reservedMicros: number, actualMicros: number): void {
+  if (ledger.month !== utcMonth(now)) return;
+  ledger.micros = Math.max(0, ledger.micros - reservedMicros + actualMicros);
+}
+
+export function budgetReply(lang: Lang): string {
+  if (lang === "pl") return "Magic odpoczywa do końca miesiąca. Przyciski poniżej i tak znajdą dla ciebie grę.";
+  if (lang === "en") return "Magic is resting for the rest of the month. The buttons below still find you a game.";
+  return "Magic hviler ut måneden. Knappene under finner likevel et spill.";
 }
 
 export function normalizeLang(raw: unknown): Lang {

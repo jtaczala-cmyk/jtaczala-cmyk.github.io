@@ -10,9 +10,17 @@ import {
   parseModel,
   pickGame,
   replyAllowed,
+  monthlyUsdCap,
+  reserveMonthMemory,
+  settleMonthMemory,
   takeMemory,
+  tokenCostMicros,
+  usageCostMicros,
+  worstCaseMicros,
   type Bucket,
   type Env,
+  type MonthLedger,
+  type TokenRates,
 } from "./logic.ts";
 
 function env(over: Partial<Env> = {}): Env {
@@ -26,15 +34,19 @@ function env(over: Partial<Env> = {}): Env {
     MAX_USER_DAILY_REQUESTS: "",
     MAX_USER_HOURLY_REQUESTS: "",
     MAX_GLOBAL_DAILY_REQUESTS: "",
+    MAX_MONTHLY_USD: "",
+    AI_USD_PER_MILLION_PROMPT_TOKENS: "",
+    AI_USD_PER_MILLION_COMPLETION_TOKENS: "",
     ...over,
   };
 }
 
-function deps(over: Partial<Env> = {}, fetchImpl?: typeof fetch): Deps {
+function deps(over: Partial<Env> = {}, fetchImpl?: typeof fetch, ledger?: MonthLedger): Deps {
   return {
     env: () => env(over),
     now: () => Date.parse("2026-12-12T21:00:00.000Z"),
     memory: new Map<string, Bucket>(),
+    monthLedger: ledger ?? { month: "", micros: 0 },
     fetch: fetchImpl ?? (() => {
       throw new Error("fetch should not be called");
     }),
@@ -79,7 +91,17 @@ Deno.test("kill switch and missing key", () => {
   assert(!aiOn(env({ AI_API_KEY: "sk-test", AI_CHAT_ENABLED: "0" })));
   assert(aiOn(env({ AI_API_KEY: "sk-test" })));
   assert(aiOn(env({ AI_API_KEY: "sk-test", AI_CHAT_ENABLED: "true" })));
-  assertEquals(capsFrom(env()), { hourly: 8, daily: 15, global: 300 });
+  assertEquals(capsFrom(env()), { hourly: 8, daily: 15, global: 150 });
+  assertEquals(monthlyUsdCap(""), 4.8);
+  assertEquals(monthlyUsdCap("5"), 5);
+  assertEquals(monthlyUsdCap("5.00"), 5);
+  assertEquals(monthlyUsdCap("9"), 5);
+  assertEquals(monthlyUsdCap("1.25"), 1.25);
+  const rates: TokenRates = { promptPerMillion: 1, completionPerMillion: 2 };
+  assertEquals(worstCaseMicros(rates), tokenCostMicros(8000, 180, rates));
+  assertEquals(usageCostMicros({ prompt_tokens: 1000, completion_tokens: 100 }, rates), tokenCostMicros(1000, 100, rates));
+  assertEquals(usageCostMicros(undefined, rates), null);
+  assertEquals(usageCostMicros({ prompt_tokens: 0, completion_tokens: 0 }, rates), null);
 });
 
 Deno.test("memory caps: hourly, daily, global", () => {
@@ -112,6 +134,67 @@ Deno.test("memory caps: hourly, daily, global", () => {
   assert(takeMemory(world, now, "c", globalCaps).allowed);
   assertEquals(takeMemory(world, now, "d", globalCaps).reason, "global_daily");
 });
+
+Deno.test("month ledger hard-stops at the cap and rolls over", () => {
+  const ledger: MonthLedger = { month: "", micros: 0 };
+  const now = Date.parse("2026-12-12T21:10:00.000Z");
+  const max = 1000;
+  assertEquals(reserveMonthMemory(ledger, now, 500, max).allowed, true);
+  assertEquals(reserveMonthMemory(ledger, now, 500, max).allowed, true);
+  const blocked = reserveMonthMemory(ledger, now, 500, max);
+  assertEquals(blocked.allowed, false);
+  assertEquals(blocked.micros, 1000);
+  settleMonthMemory(ledger, now, 500, 100);
+  assertEquals(ledger.micros, 600);
+  const next = reserveMonthMemory(ledger, Date.parse("2027-01-01T00:00:00.000Z"), 400, max);
+  assertEquals(next.allowed, true);
+  assertEquals(next.micros, 400);
+});
+
+Deno.test("monthly budget stops before any model call", async () => {
+  let called = false;
+  const fetchImpl: typeof fetch = () => {
+    called = true;
+    return Promise.reject(new Error("model must not be called"));
+  };
+  const ledger: MonthLedger = { month: "2026-12", micros: usdMicros(4.8) };
+  const res = await handleRequest(post({
+    lang: "en",
+    messages: [{ role: "user", content: "something calm" }],
+  }), deps({ AI_API_KEY: "sk-live", MAX_MONTHLY_USD: "4.80" }, fetchImpl, ledger));
+  const body = await res.json();
+  assertEquals(res.status, 200);
+  assertEquals(body.mode, "fallback");
+  assertEquals(body.aiEnabled, false);
+  assertEquals(body.reason, "monthly_budget_reached");
+  assertEquals(body.estimatedCostUsd, 4.8);
+  assert(body.recommendedGame.slug);
+  assertEquals(called, false);
+  assertEquals(ledger.micros, usdMicros(4.8));
+});
+
+Deno.test("a live call settles down to reported token usage", async () => {
+  const fetchImpl: typeof fetch = () => Promise.resolve(new Response(JSON.stringify({
+    choices: [{ message: { content: '{"reply":"Try Pure Logic. It is a calm little puzzle.","slug":"logikk"}' } }],
+    usage: { prompt_tokens: 1000, completion_tokens: 40 },
+  }), { status: 200, headers: { "Content-Type": "application/json" } }));
+  const ledger: MonthLedger = { month: "", micros: 0 };
+  const res = await handleRequest(post({
+    lang: "en",
+    mood: "puzzle",
+    messages: [{ role: "user", content: "a quiet puzzle" }],
+  }), deps({ AI_API_KEY: "sk-live" }, fetchImpl, ledger));
+  const body = await res.json();
+  assertEquals(res.status, 200);
+  assertEquals(body.mode, "ai");
+  const rates: TokenRates = { promptPerMillion: 1, completionPerMillion: 2 };
+  assertEquals(ledger.micros, tokenCostMicros(1000, 40, rates));
+  assert(ledger.micros < worstCaseMicros(rates));
+});
+
+function usdMicros(usd: number): number {
+  return Math.round(usd * 1_000_000);
+}
 
 Deno.test("crisis, bans, and recent-game skip", () => {
   assert(isCrisis("I want to die"));
