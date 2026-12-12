@@ -885,6 +885,7 @@ function gameOver(why){
   var s = Math.floor(score), rec = s > best; if (rec){ best = s; lsSet(BKEY, String(best)); }
   $("finalV").textContent = s; $("bestO").textContent = best; $("recB").hidden = !rec;
   $("distV").textContent = Math.floor(dist / 10) + " m"; $("itemsV").textContent = caught; $("comboV").textContent = bestCombo;
+  if (window.S60ScoreCard) S60ScoreCard.refresh();
   $("copied").textContent = ""; $("bestM").textContent = best;
   show("hud", false); $("pauseBtn").hidden = true;
   setTimeout(function(){ show("over", true); }, 650);
@@ -918,5 +919,13 @@ window.__ksPlay = function(){ return mode === "play" && zoomT < 0; };
 window.__ksMute = function(){ return mute; };
 window.__ksScore = function(){ return Math.floor(score); };
 window.__ksShareText = shareText;
+window.__ksShowOver = function(n){ score = +n || 0; gameOver("share"); };
+if (window.S60ScoreCard) S60ScoreCard.mount({
+  slot: "s60ScoreCard",
+  game: "kattesprang",
+  lang: function(){ return LANG; },
+  gameName: function(){ return T.name; },
+  score: function(){ return Math.floor(score); }
+});
 requestAnimationFrame(loop);
 })();

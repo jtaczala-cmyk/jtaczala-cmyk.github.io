@@ -56,6 +56,7 @@
   <div class="rec" id="recB" hidden>🎉 New best!</div>
   <div class="stats"><span>🏆 Best: <b id="bestO">0</b></span><span>📏 Distance: <b id="distV">0</b></span><span>🧶 Caught: <b id="itemsV">0</b></span><span>✨ Best combo: <b id="comboV">0</b></span></div>
   <div class="row"><button class="btn" id="againBtn" type="button">↻ Play again</button></div>
+  <div id="s60ScoreCard"></div>
   <div class="row"><button class="btn alt" id="scoreShare" type="button">📣 Share score</button><button class="btn alt" id="shareBtn" type="button">📋 Copy result</button></div>
   <div id="scoreLinks" hidden></div>
   <div class="copied" id="copied" aria-live="polite"></div>
@@ -63,7 +64,8 @@
   <p class="love">Games made with passion</p>
   <p class="small"><a href="/kattesprang/en/privacy/">Privacy</a> · <a href="/en/">stop60.no</a> · © 2026 Stop60</p>
 </div></div>
-<script src="/kattesprang/game.js?v=6"></script>
+<script src="/assets/s60-scorecard.js?v=1"></script>
+<script src="/kattesprang/game.js?v=7"></script>
 <script src="/assets/score-share.js"></script>
 <script>if (window.S60ScoreShare) S60ScoreShare.bind(document.getElementById("scoreShare"), {game: "kattesprang", links: document.getElementById("scoreLinks"), lang: "en", gameName: "Cat Leap", score: function(){ return window.__ksScore ? __ksScore() : 0; }});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>

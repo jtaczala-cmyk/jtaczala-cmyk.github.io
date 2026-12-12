@@ -124,6 +124,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
   <p id="oNew" class="love" hidden data-t="newbest">New best!</p>
   <p id="oGran" class="gran"></p>
   <button id="retryBtn" class="big" data-t="retry">Play again</button>
+  <div id="s60ScoreCard"></div>
   <pre id="overGrid" role="button" tabindex="0" hidden></pre>
   <div class="row"><button id="scoreShare" type="button" data-t="shareScore">Share result</button><button id="overMenu" data-t="menu">Menu</button></div>
   <div id="scoreLinks"></div>
@@ -136,6 +137,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
 <script src="/assets/vendor/qrcode/qrcode.min.js"></script>
 <script src="/assets/s60-social.js"></script>
 <script src="/assets/score-share.js"></script>
+<script src="/assets/s60-scorecard.js?v=1"></script>
 <script>
 "use strict";
 /* Comet Crusher – © 2026 Stop60. All rights reserved. Christmas space-rock arcade: Magic the cat flies the sleigh-ship. */
@@ -156,6 +158,7 @@ function applyLang(){
   document.querySelectorAll(".langs button").forEach(function(b){ b.classList.toggle("cur", b.dataset.l === lang); });
   refreshToggles(); refreshStats(); if (mode === "over") paintOver();
   if (typeof SX !== "undefined"){ SX.relabel(); if (!$("menu").hidden) SX.fortune($("s60After"), true); else if (!$("over").hidden) SX.fortune($("overLove"), true); }
+  if (mode === "over" && window.S60ScoreCard) S60ScoreCard.refresh();
 }
 document.querySelectorAll(".langs button").forEach(function(b){ b.onclick = function(){ lang = P.lang = b.dataset.l; save(); applyLang(); }; });
 function refreshStats(){ document.querySelectorAll(".bestV").forEach(function(e){ e.textContent = P.best; }); }
@@ -433,6 +436,7 @@ function paintOver(){
   $("oScore").textContent = score; $("oWave").textContent = wave; $("oKo").textContent = ko;
   var gl = t("gran"); granIdx = (score + wave) % gl.length; $("oGran").textContent = "👵 " + gl[granIdx];
   paintOverGrid();
+  if (window.S60ScoreCard) S60ScoreCard.refresh();
 }
 function emojiBar(n, ch){ n = Math.max(0, n | 0); if (n <= 0) return "⬛"; if (n <= 10) return ch.repeat(n); return ch.repeat(10) + "\u200b×" + n; }
 function paintOverGrid(){
@@ -448,6 +452,7 @@ function share(){
 }
 document.querySelectorAll(".shareB").forEach(function(b){ b.onclick = share; });
 if (window.S60ScoreShare) S60ScoreShare.bind($("scoreShare"), { game: "kometknus", links: $("scoreLinks"), lang: function(){ return lang; }, gameName: function(){ return t("name"); }, score: function(){ return $("oScore").textContent || 0; }, text: function(){ var g = $("overGrid"); return (g && g.textContent) || ""; } });
+if (window.S60ScoreCard) S60ScoreCard.mount({ slot: "s60ScoreCard", game: "kometknus", lang: function(){ return lang; }, gameName: function(){ return t("name"); }, score: function(){ return score; } });
 (function(){
   var grid = $("overGrid"), btn = $("scoreShare"); if (!grid || !btn) return;
   var go = function(){ btn.click(); };
