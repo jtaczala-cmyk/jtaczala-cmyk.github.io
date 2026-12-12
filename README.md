@@ -21,3 +21,27 @@ Static site (HTML/CSS; JS only for self-hosted GoatCounter `count.js` and click-
 - `src/make_logo.py` regenerates the SVG logo (needs fonttools), `src/og.html` is the share-image template.
 
 Local preview: `python3 -m http.server 8060` in this folder → http://127.0.0.1:8060/
+
+## Play on Joystumble
+
+More free games without ads at <a href="https://stop60.no/">stop60.no</a> – come visit!
+
+- <a href="https://joystumble.com/g/2xp39cc3"><img src="https://joystumble.com/badge/2xp39cc3.svg" alt="Play Mouse Paws on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/82652rgf"><img src="https://joystumble.com/badge/82652rgf.svg" alt="Play Aximore on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/8scgwnnc"><img src="https://joystumble.com/badge/8scgwnnc.svg" alt="Play Pure Logic on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/bkjjj97u"><img src="https://joystumble.com/badge/bkjjj97u.svg" alt="Play Jam Shelf on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/btecnsyq"><img src="https://joystumble.com/badge/btecnsyq.svg" alt="Play Mischief Chess on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/bxt3y2at"><img src="https://joystumble.com/badge/bxt3y2at.svg" alt="Play Cookie Tin on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/c7varxyn"><img src="https://joystumble.com/badge/c7varxyn.svg" alt="Play Cat Leap on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/fnkyt8ft"><img src="https://joystumble.com/badge/fnkyt8ft.svg" alt="Play Sky Rescue on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/g59axqte"><img src="https://joystumble.com/badge/g59axqte.svg" alt="Play Santa's Gift Run on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/h9tiywzv"><img src="https://joystumble.com/badge/h9tiywzv.svg" alt="Play Ufobang on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/jhkzr4gd"><img src="https://joystumble.com/badge/jhkzr4gd.svg" alt="Play Aspheris on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/kceu78d5"><img src="https://joystumble.com/badge/kceu78d5.svg" alt="Play Grandma's Garden on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/myy2fv8c"><img src="https://joystumble.com/badge/myy2fv8c.svg" alt="Play Comet Crusher on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/uc6x9cwp"><img src="https://joystumble.com/badge/uc6x9cwp.svg" alt="Play Star Storm on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/v8dgrrkm"><img src="https://joystumble.com/badge/v8dgrrkm.svg" alt="Play Lava Marble on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/zd7j5sbg"><img src="https://joystumble.com/badge/zd7j5sbg.svg" alt="Play Kitty Yarn on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/2dk8wkd4"><img src="https://joystumble.com/badge/2dk8wkd4.svg" alt="Play Gingerbread Tower on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/st5rq4e4"><img src="https://joystumble.com/badge/st5rq4e4.svg" alt="Play Midnight Whispers AR on Joystumble" width="188" height="40"></a>
+- <a href="https://joystumble.com/g/9mcagvpr"><img src="https://joystumble.com/badge/9mcagvpr.svg" alt="Play Sneaky Bugs on Joystumble" width="188" height="40"></a>
