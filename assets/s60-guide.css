@@ -5,8 +5,8 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 #s60-guide .s60g-stage{
   position:fixed;z-index:40;left:0;right:0;
   bottom:calc(var(--s60g-lift, 14px) + env(safe-area-inset-bottom,0px));
-  height:calc(var(--s60g-cat, 168px) + 148px);
-  pointer-events:none;overflow:hidden;
+  height:calc(var(--s60g-cat, 168px) + 200px);
+  pointer-events:none;overflow:visible;
 }
 #s60-guide .s60g-launch{
   position:absolute;left:0;bottom:0;z-index:1;

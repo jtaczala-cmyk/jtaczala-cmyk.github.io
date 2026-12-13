@@ -350,7 +350,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       batSide: 1,
       alive: true,
       walkI: 0,
-      walkAcc: 0
+      walkAcc: 0,
+      clear: 0
     };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
     var metrics = magicSize(S.tucked);
@@ -404,6 +405,57 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var maxX = w - metrics.w - 2;
       if (maxX < 2) maxX = 2;
       return maxX;
+    }
+
+    /* Buttons, links and tiles in the walking band. Refreshed on scroll, not every frame. */
+    function obstacleRects() {
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (S._obs && now - S._obsT < 160) return S._obs;
+      var nodes = document.querySelectorAll("a[href], button, input, select, textarea, [role='button']");
+      var guide = document.getElementById("s60-guide");
+      var out = [];
+      var vh = window.innerHeight || 800;
+      var i, n, r, st;
+      for (i = 0; i < nodes.length; i++) {
+        n = nodes[i];
+        if (guide && guide.contains(n)) continue;
+        if (n.closest && (n.closest("#s60-guide") || n.closest(".s60f"))) continue;
+        r = n.getBoundingClientRect();
+        if (r.width < 28 || r.height < 18) continue;
+        if (r.bottom < vh * 0.4 || r.top > vh - 4) continue;
+        if (r.height > 240) continue;
+        st = window.getComputedStyle(n);
+        if (st.visibility === "hidden" || st.display === "none" || st.pointerEvents === "none") continue;
+        out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      }
+      S._obs = out;
+      S._obsT = now;
+      return out;
+    }
+
+    /* How far above the fact bar Magic must sit so his box misses those controls. */
+    function clearanceAt(x) {
+      var obs = obstacleRects();
+      var feet0 = stage.getBoundingClientRect().bottom;
+      var lift = 0;
+      var guard, top, bot, i, o, hit, need;
+      for (guard = 0; guard < 6; guard++) {
+        top = feet0 - metrics.h - lift;
+        bot = feet0 - lift;
+        hit = null;
+        for (i = 0; i < obs.length; i++) {
+          o = obs[i];
+          if (o.r < x + 6 || o.l > x + metrics.w - 6) continue;
+          if (o.b < top + 4 || o.t > bot - 2) continue;
+          if (!hit || o.t < hit.t) hit = o;
+        }
+        if (!hit) return lift;
+        need = bot - (hit.t - 10);
+        if (need < 2) return lift;
+        lift += need;
+        if (lift > 200) return 200;
+      }
+      return lift > 200 ? 200 : lift;
     }
 
     function applySize() {
@@ -565,10 +617,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch.style.transform = "translate3d(" + S.x.toFixed(2) + "px," + hopY.toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
       var stageH = stage.clientHeight || (metrics.h + 96);
       var stageW = stage.clientWidth || window.innerWidth || 320;
-      var top = stageH - metrics.h + hopY + 2;
-      if (top < 2) top = 2;
-      var left = S.face >= 0 ? S.x + 6 : S.x + metrics.w - 36;
-      if (left > stageW - 40) left = stageW - 40;
+      var catTop = stageH - metrics.h + hopY;
+      var tuckW = 36;
+      var left = stageW - tuckW - 8;
+      var top = catTop - tuckW - 12;
+      if (top < 4) top = 4;
       if (left < 4) left = 4;
       tuck.style.left = Math.round(left) + "px";
       tuck.style.top = Math.round(top) + "px";
@@ -641,7 +694,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     function paint() {
       if (poseLock) applyLockedPose();
       applySize();
-      var hopY = -S.hop * (metrics.narrow ? 28 : 40);
+      if (poseLock || reduce || S.tucked || !S._cleared) {
+        S.clear = clearanceAt(S.x);
+        S._cleared = 1;
+      }
+      var hopY = -S.hop * (metrics.narrow ? 28 : 40) - (S.clear || 0);
       placeActors(hopY);
       showFrame(frameName());
     }
@@ -699,14 +756,26 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var turning = Math.abs(S.face - S.dir) > 0.5 && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop");
       var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") && !turning;
       if (moving) {
-        var sp = metrics.narrow ? 74 : 98;
-        if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 150 : 188) + S.scroll * 90;
+        var sp = metrics.narrow ? 70 : 92;
+        if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 120 : 150) + S.scroll * 70;
         if (S.mode === "hop") sp *= 0.8;
-        S.x += S.dir * sp * dt;
         var maxX = lane();
-        if (S.x <= 2) { S.x = 2; S.dir = 1; }
-        else if (S.x >= maxX) { S.x = maxX; S.dir = -1; }
+        var nextX = S.x + S.dir * sp * dt;
+        if (nextX <= 2) { nextX = 2; S.dir = 1; }
+        else if (nextX >= maxX) { nextX = maxX; S.dir = -1; }
+        var ahead = clearanceAt(nextX);
+        var here = clearanceAt(S.x);
+        if (ahead >= 190 && here < 190) {
+          var backX = S.x - S.dir * sp * dt;
+          if (backX < 2) backX = 2;
+          if (backX > maxX) backX = maxX;
+          if (clearanceAt(backX) < ahead) S.dir = -S.dir;
+          nextX = S.x;
+        }
+        S.x = nextX;
       }
+      var wantClear = clearanceAt(S.x);
+      S.clear += (wantClear - (S.clear || 0)) * Math.min(1, dt * 8);
       if (moving && (S.mode === "walk" || S.mode === "trot")) {
         var fps = (S.mode === "trot" || S.scroll > 0.22) ? 10 : 8.5;
         S.walkAcc += dt * fps;
@@ -813,7 +882,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       var dy = y - lastSY;
       lastSY = y;
-      if (dy) scrollDY += dy;
+      if (dy) {
+        scrollDY += dy;
+        S._obsT = 0;
+      }
     }, { passive: true });
 
     document.addEventListener("visibilitychange", function () {
@@ -903,7 +975,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=8";
+      css.href = "/assets/s60-guide.css?v=9";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
