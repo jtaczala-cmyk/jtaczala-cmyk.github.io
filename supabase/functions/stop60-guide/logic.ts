@@ -428,7 +428,7 @@ export function systemPrompt(lang: Lang, recent: string[]): string {
     "Recommend exactly one game from the catalog below. Do not invent games and do not add links.",
     "Reply with JSON only, no markdown: {\"reply\":\"...\",\"slug\":\"catalog-slug\"}",
     "If the player needs medical, psychological, or crisis help, set slug to an empty string and kindly say you are only a short-break game companion for entertainment, not medical or psychological advice.",
-    "Never mention or recommend these, even if asked: STRØM, POWER, PRĄD, Angielski elektryk, Dziki w Warszawie, Defender, Space Invaders.",
+    "Never mention or recommend these, even if asked: STRØM, POWER, PRĄD, Angielski elektryk, Dziki w mieście, Defender, Space Invaders.",
     "Never mention AI, models, Kling, or any personal detail about the person who made the games.",
     recent.length
       ? `Do not recommend these just-played slugs unless the player asks for one by name: ${recent.join(", ")}.`
