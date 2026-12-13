@@ -134,7 +134,7 @@ from urllib.parse import quote
 HEFAU_TILE = {
  "no": dict(k="Flere spill fra Stop60", h="Hefau – Slangespiralen", href="/hefau/",
    p="Et brettspill inspirert av oldtidens Egypt: brettet er en kveilet gullkobra, og du fører tre løver fra halen til hodet. Spill mot datamaskinen, to på én telefon eller online med en venn.",
-   p2="Laget med lidenskap og helt gratis for alle – rett i nettleseren, uten app og uten konto.", b="Spill Hefau", s="Brettspill · norsk, polsk, engelsk",
+   p2="Laget av lidenskap og helt gratis for alle – rett i nettleseren, uten app og uten konto.", b="Spill Hefau", s="Brettspill · norsk, polsk, engelsk",
    alt="Hefau – spillbrettet er en kveilet gullkobra"),
  "pl": dict(k="Więcej gier od Stop60", h="Hefau – Spirala Węża", href="/hefau/pl/",
    p="Gra planszowa inspirowana starożytnym Egiptem: plansza to zwinięta złota kobra, a Ty prowadzisz trzy lwy od ogona do głowy. Graj z komputerem, we dwoje na jednym telefonie lub online ze znajomym.",
@@ -142,7 +142,7 @@ HEFAU_TILE = {
    alt="Hefau – plansza to zwinięta złota kobra"),
  "en": dict(k="More games from Stop60", h="Hefau – The Serpent Spiral", href="/hefau/en/",
    p="A board game inspired by ancient Egypt: the board is a coiled golden cobra, and you lead three lions from its tail to its head. Play the computer, two on one phone, or online with a friend.",
-   p2="Made with passion and completely free for everyone – right in your browser, no app and no account.", b="Play Hefau", s="Board game · English, Norwegian, Polish",
+   p2="Made out of passion and completely free for everyone – right in your browser, no app and no account.", b="Play Hefau", s="Board game · English, Norwegian, Polish",
    alt="Hefau – the board is a coiled golden cobra"),
 }
 def hefau_tile(L, up):
@@ -161,7 +161,7 @@ def hefau_tile(L, up):
 LOGIKK_TILE = {
  "no": dict(k="Nytt spill fra Stop60", h="Ren logikk", href="/logikk/",
    p="Et rolig tallpuslespill: fyll inn tallene 1 til 9 slik at ingen gjentas i noen rad, kolonne eller 3×3-rute. Ingen tilfeldigheter og ikke noe tidspress – lette brett tar vanligvis 2–5 minutter. Med notater, hint og dagens brett.",
-   p2="Laget med lidenskap og helt gratis for alle – rett i nettleseren, uten app, uten reklame og uten konto.", b="Spill Ren logikk", s="Tallpuslespill · norsk, polsk, engelsk",
+   p2="Laget av lidenskap og helt gratis for alle – rett i nettleseren, uten app, uten reklame og uten konto.", b="Spill Ren logikk", s="Tallpuslespill · norsk, polsk, engelsk",
    alt="Ren logikk – et 9×9-brett med tall og notater"),
  "pl": dict(k="Nowa gra od Stop60", h="Czysta logika", href="/logikk/pl/",
    p="Spokojna łamigłówka liczbowa: wpisz cyfry od 1 do 9 tak, aby nie powtarzały się w żadnym wierszu, kolumnie ani kwadracie 3×3. Bez elementu losowego i bez presji czasu – łatwe plansze zajmują zazwyczaj 2–5 minut. Z notatkami, podpowiedziami i planszą dnia.",
@@ -169,7 +169,7 @@ LOGIKK_TILE = {
    alt="Czysta logika – plansza 9×9 z cyframi i notatkami"),
  "en": dict(k="New from Stop60", h="Pure Logic", href="/logikk/en/",
    p="A calm number puzzle: fill in the digits 1 to 9 so that none repeats in any row, column or 3×3 box. No luck and no time pressure – easy boards usually take 2–5 minutes. With pencil notes, hints and a daily puzzle.",
-   p2="Made with passion and completely free for everyone – right in your browser, no app, no ads and no account.", b="Play Pure Logic", s="Number puzzle · English, Norwegian, Polish",
+   p2="Made out of passion and completely free for everyone – right in your browser, no app, no ads and no account.", b="Play Pure Logic", s="Number puzzle · English, Norwegian, Polish",
    alt="Pure Logic – a 9×9 board with digits and pencil notes"),
 }
 def logikk_tile(L, up):

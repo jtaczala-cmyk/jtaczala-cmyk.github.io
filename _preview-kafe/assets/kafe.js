@@ -3,7 +3,7 @@
 "use strict";
 var LANG = (document.documentElement.dataset.lang || "no");
 var T = {
- no: {name:"Mormors kafé", sub:"Koselig kafé-kaos med Magic", love:"Spill laget med lidenskap",
+ no: {name:"Mormors kafé", sub:"Koselig kafé-kaos med Magic", love:"Spill laget av lidenskap",
   how1:"👵 Gjestene kommer til disken med en bestilling i snakkeboblen",
   how2:"👆 Trykk på kaffe, vaffel, bolle eller syltetøy for å legge dem på brettet – riktig brett serveres av seg selv",
   how3:"⚡ Server raskt på rad for kombo og fyll Kos-rush for dobbel poeng",
@@ -14,7 +14,7 @@ var T = {
   sndOn:"🔊 Lyd på", sndOff:"🔇 Lyd av", rush:"KOS-RUSH", rushOn:"KOS-RUSH ×2!", gold:"Gyllen godbit!", wrong:"Ups – feil vare",
   full:"Brettet er fullt", go:"Kafeen er åpen!", purr:"Mrrr!", left:"Gjesten gikk …", items:["Kaffe","Vaffel","Kanelbolle","Syltetøy"],
   thanks:["Tusen takk!","Nydelig!","Så koselig!","Mmm!","Takk, mormor!"], shareName:"Mormors kafé", title:"Mormors kafé – koselig kafé-spill"},
- pl: {name:"Kawiarnia Babci", sub:"Przytulny kawiarniany pośpiech z Magic", love:"Gry stworzone z pasji",
+ pl: {name:"Kawiarnia Babci", sub:"Przytulny kawiarniany pośpiech z Magic", love:"Gry tworzone z pasji",
   how1:"👵 Goście podchodzą do lady z zamówieniem w dymku",
   how2:"👆 Stuknij kawę, gofra, bułeczkę lub dżem, aby położyć je na tacy – pasująca taca wydaje się sama",
   how3:"⚡ Obsługuj szybko pod rząd dla combo i napełnij Przytulny szał, by zdobywać podwójne punkty",
@@ -25,7 +25,7 @@ var T = {
   sndOn:"🔊 Dźwięk wł.", sndOff:"🔇 Dźwięk wył.", rush:"PRZYTULNY SZAŁ", rushOn:"PRZYTULNY SZAŁ ×2!", gold:"Złoty smakołyk!", wrong:"Ups – nie to",
   full:"Taca jest pełna", go:"Kawiarnia otwarta!", purr:"Mrrr!", left:"Gość odszedł…", items:["Kawa","Gofr","Cynamonka","Dżem"],
   thanks:["Dziękuję!","Pyszne!","Ale przytulnie!","Mniam!","Dzięki, babciu!"], shareName:"Kawiarnia Babci", title:"Kawiarnia Babci – przytulna gra w kawiarnię"},
- en: {name:"Grandma's Café", sub:"A cozy café rush with Magic", love:"Games made with passion",
+ en: {name:"Grandma's Café", sub:"A cozy café rush with Magic", love:"Games made out of passion",
   how1:"👵 Guests come to the counter with an order in their speech bubble",
   how2:"👆 Tap coffee, waffle, bun or jam to put it on the tray – a matching tray serves itself",
   how3:"⚡ Serve fast in a row for a combo and fill the Cozy Rush bar for double points",
