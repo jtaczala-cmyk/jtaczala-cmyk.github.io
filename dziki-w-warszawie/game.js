@@ -1,4 +1,4 @@
-/* Dziki w mieście v2.4 — 2.5D chodnik przez Warszawę. Stop60, unlisted preview. */
+/* Odyniec atakuje v2.4 — 2.5D chodnik przez Warszawę. Stop60, unlisted preview. */
 (function () {
   "use strict";
 
