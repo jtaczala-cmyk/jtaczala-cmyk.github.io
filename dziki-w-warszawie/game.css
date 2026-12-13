@@ -68,7 +68,8 @@ h1 {
   font-family: Oswald, "IBM Plex Sans", sans-serif;
   font-weight: 700;
   font-size: clamp(1.45rem, 4.6vw, 2.15rem);
-  line-height: 1;
+  line-height: 1.15;
+  padding-bottom: 0.06em;
   letter-spacing: 0.01em;
   background: linear-gradient(180deg, #fff3b0 0%, #ffc93c 48%, #ff8a3d 100%);
   -webkit-background-clip: text;

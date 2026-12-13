@@ -1,4 +1,4 @@
-/* Dziki w Warszawie v2.3 — 2.5D chodnik przez miasto. Stop60, unlisted preview. */
+/* Odyniec atakuje v2.4 — 2.5D chodnik przez Warszawę. Stop60, unlisted preview. */
 (function () {
   "use strict";
 
@@ -411,163 +411,211 @@
       _name: ""
     };
   }
-  function writeChrum(data, sr, t0, dur, f0, spec, gain) {
-    var i0 = Math.floor(t0 * sr);
-    var n = Math.floor(dur * sr);
-    var nasal = new Biquad("bp");
-    var bright = new Biquad("bp");
-    var breathF = new Biquad("bp");
-    var low = new Biquad("lp");
-    var phase = 0;
-    for (var i = 0; i < n; i++) {
-      var u = i / Math.max(1, n - 1);
-      var arc = Math.sin(Math.PI * Math.min(1, u * 1.08));
-      var close = Math.pow(1 - u, 0.42);
-      var freq = f0 * (0.74 + 0.55 * arc) * (0.68 + 0.32 * close);
-      freq *= 1 + Math.sin(u * spec.vib + spec.vibPhase) * spec.vibAmt;
-      phase += freq / sr;
-      var frac = phase - Math.floor(phase);
-      var saw = 2 * frac - 1;
-      var tri = 2 * Math.abs(2 * frac - 1) - 1;
-      var sine = Math.sin(phase * 2 * Math.PI);
-      var voice = saw * spec.saw + tri * spec.tri + sine * spec.sine;
-      var atk = Math.min(1, u / 0.07);
-      var body = Math.sin(Math.PI * Math.pow(Math.min(1, u * 1.02), 0.72));
-      var am = atk * atk * (0.35 + 0.65 * body);
-      if (spec.chuckle) am *= 0.82 + 0.18 * Math.sin(u * 16 + spec.vibPhase);
-      var form1 = spec.f1 * (1.18 - 0.5 * u);
-      var form2 = spec.f2 * (1.22 - 0.55 * u);
-      nasal.set(form1, spec.q1, sr);
-      bright.set(form2, spec.q2, sr);
-      var v1 = nasal.proc(voice);
-      var v2 = bright.proc(voice);
-      var nz = Math.random() * 2 - 1;
-      var nEnv = Math.exp(-u * spec.nDecay) * spec.noise;
-      breathF.set(form1 * 1.35, 1.15, sr);
-      var breath = breathF.proc(nz) * nEnv;
-      var mixed = (v1 * 0.78 + v2 * 0.34 + voice * spec.chest * am + breath) * am * gain;
-      low.set(spec.lp, 0.7, sr);
-      var y = Math.tanh(low.proc(mixed) * 1.25);
-      var idx = i0 + i;
-      if (idx >= 0 && idx < data.length) data[idx] += y;
-    }
+  function mixAt(data, i, v) {
+    if (i < 0 || i >= data.length || !isFinite(v)) return;
+    var y = data[i] + v;
+    if (y > 2.4) y = 2.4;
+    else if (y < -2.4) y = -2.4;
+    data[i] = y;
   }
-  function specFor(kind, variant) {
-    var det = 1 + (variant - 1) * 0.065;
-    if (kind === "piglet") {
-      return {
-        f0: 580 * det, f1: 1580, f2: 2740, syl: 0.078, gap: 0.042,
-        q1: 3.6, q2: 3.1, saw: 0.16, tri: 0.46, sine: 0.38, chest: 0.12,
-        noise: 0.18, nDecay: 8, lp: 4200, vib: 18, vibAmt: 0.012, vibPhase: variant,
-        chuckle: false, second: 1.16, secondGain: 1.05
-      };
-    }
-    if (kind === "alpha") {
-      return {
-        f0: 92 * det, f1: 400, f2: 860, syl: 0.168, gap: 0.072,
-        q1: 2.6, q2: 2.3, saw: 0.3, tri: 0.55, sine: 0.15, chest: 0.32,
-        noise: 0.42, nDecay: 4.5, lp: 1400, vib: 14, vibAmt: 0.04, vibPhase: variant * 1.7,
-        chuckle: true, second: 0.9, secondGain: 0.88
-      };
-    }
+  function adultSpec(kind, variant) {
+    var alpha = kind === "alpha";
     return {
-      f0: 176 * det, f1: 780, f2: 1520, syl: 0.128, gap: 0.058,
-      q1: 3.2, q2: 2.8, saw: 0.22, tri: 0.6, sine: 0.18, chest: 0.24,
-      noise: 0.3, nDecay: 6, lp: 2000, vib: 16, vibAmt: 0.018, vibPhase: variant * 0.8,
-      chuckle: false, second: 0.94, secondGain: 0.9
+      f0: (alpha ? 74 : 142) + variant * (alpha ? 6 : 9),
+      f1: alpha ? 290 : 480,
+      f2: alpha ? 680 : 1040,
+      q1: alpha ? 2.05 : 2.4,
+      q2: alpha ? 1.7 : 2.05,
+      sub: alpha ? 0.92 : 0.58,
+      chest: alpha ? 0.62 : 0.36,
+      noise: alpha ? 0.78 : 0.5,
+      nDecay: alpha ? 2.8 : 3.8,
+      drop: alpha ? 0.46 : 0.36,
+      lp: alpha ? 920 : 1480,
+      snortF: alpha ? 240 : 380,
+      vib: 2 + variant,
+      wob: alpha ? 0.055 : 0.038,
+      phase: variant * 1.3,
+      pulses: alpha ? 5 + variant : 4,
+      gain: alpha ? 1.42 : 1.22,
+      syl: alpha ? 0.2 : 0.155,
+      gap: alpha ? 0.062 : 0.05
     };
   }
-  function synthOink(kind, variant) {
+  function writeGruntBurst(data, sr, t0, dur, f0, opts) {
+    var i0 = Math.floor(t0 * sr);
+    var n = Math.max(8, Math.floor(dur * sr));
+    var nasal = new Biquad("bp");
+    var bodyF = new Biquad("bp");
+    var snort = new Biquad("bp");
+    var low = new Biquad("lp");
+    var subP = 0, p1 = 0, p2 = 0;
+    for (var i = 0; i < n; i++) {
+      var u = i / Math.max(1, n - 1);
+      var atk = Math.min(1, u / 0.045);
+      var env = Math.sin(Math.PI * Math.pow(Math.min(1, u * 1.04), 0.5)) * Math.pow(1 - u, 0.22) * atk;
+      var wobble = 1 + Math.sin(u * (8 + opts.vib) + opts.phase) * opts.wob;
+      var freq = Math.max(36, f0 * (1.14 - opts.drop * u) * wobble);
+      var pulse = 0.68 + 0.32 * Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * opts.pulses), 1.35);
+      subP += (freq * 0.5) / sr;
+      p1 += freq / sr;
+      p2 += (freq * 1.993) / sr;
+      var frac = p1 - Math.floor(p1);
+      var saw = 2 * frac - 1;
+      var sub = Math.sin(subP * 2 * Math.PI);
+      var mid = Math.sin(p1 * 2 * Math.PI);
+      var det = Math.sin(p2 * 2 * Math.PI);
+      var nz = Math.random() * 2 - 1;
+      nasal.set(opts.f1 * (1.08 - 0.28 * u), opts.q1, sr);
+      bodyF.set(opts.f2 * (1.1 - 0.34 * u), opts.q2, sr);
+      snort.set(opts.snortF * (1.35 - 0.55 * u), 0.95, sr);
+      var voice = saw * 0.36 + mid * 0.26 + det * 0.16 + sub * opts.sub;
+      var sn = snort.proc(nz) * (0.22 + 0.78 * Math.exp(-u * opts.nDecay));
+      var mixed = nasal.proc(voice) * 0.9 + bodyF.proc(voice) * 0.4 + sn * opts.noise + sub * opts.chest;
+      low.set(opts.lp, 0.62, sr);
+      mixAt(data, i0 + i, Math.tanh(low.proc(mixed) * env * pulse * opts.gain));
+    }
+  }
+  function synthAdultOink(kind, variant) {
     var sr = voiceRate();
-    var spec = specFor(kind, variant);
-    var total = spec.syl * 2 + spec.gap + 0.04;
+    var spec = adultSpec(kind, variant);
+    var syls = [spec.syl, spec.syl * (0.9 + variant * 0.03), spec.syl * 0.78];
+    var gaps = [spec.gap * (0.85 + variant * 0.12), spec.gap * 1.2, spec.gap];
+    var pitches = [1, 0.93 + variant * 0.015, 0.86];
+    var total = 0.02;
+    var k;
+    for (k = 0; k < 3; k++) total += syls[k] + gaps[k];
     var buf = makeBuf(total);
     var data = buf.getChannelData(0);
-    writeChrum(data, sr, 0, spec.syl, spec.f0, spec, 1);
-    writeChrum(data, sr, spec.syl + spec.gap, spec.syl * 0.96, spec.f0 * spec.second, spec, spec.secondGain);
+    var t = 0.012;
+    for (k = 0; k < 3; k++) {
+      writeGruntBurst(data, sr, t, syls[k], spec.f0 * pitches[k], spec);
+      t += syls[k] + gaps[k];
+    }
     fadeEnds(data, sr);
-    normalize(data, 0.93);
+    normalize(data, kind === "alpha" ? 0.95 : 0.91);
     return buf;
   }
-  function synthKwik() {
+  function synthPigletGrunt(variant) {
     var sr = voiceRate();
-    var dur = 0.2;
-    var buf = makeBuf(dur);
+    var spec = {
+      f0: 390 + variant * 26,
+      f1: 1280, f2: 2140, q1: 3.3, q2: 2.7,
+      sub: 0.1, chest: 0.06, noise: 0.2, nDecay: 6.5,
+      drop: 0.16, lp: 4200, snortF: 1600, vib: 5, wob: 0.02, phase: variant,
+      pulses: 3, gain: 0.82
+    };
+    var syl = 0.068, gap = 0.036 + variant * 0.006;
+    var buf = makeBuf(syl * 2 + gap + 0.04);
     var data = buf.getChannelData(0);
+    writeGruntBurst(data, sr, 0.008, syl, spec.f0, spec);
+    writeGruntBurst(data, sr, 0.008 + syl + gap, syl * 0.9, spec.f0 * (1.06 + variant * 0.02), spec);
+    fadeEnds(data, sr);
+    normalize(data, 0.78);
+    return buf;
+  }
+  function synthOink(kind, variant) {
+    if (kind === "piglet") return synthPigletGrunt(variant);
+    return synthAdultOink(kind, variant);
+  }
+  function writeChirp(data, sr, t0, dur, f0, f1, bright) {
+    var i0 = Math.floor(t0 * sr);
+    var n = Math.max(8, Math.floor(dur * sr));
     var bp = new Biquad("bp");
     var hp = new Biquad("hp");
     var phase = 0;
-    var n = data.length;
     for (var i = 0; i < n; i++) {
-      var u = i / (n - 1);
-      var rise = u < 0.28 ? u / 0.28 : 1 - (u - 0.28) / 0.72;
-      var freq = 760 + 980 * Math.max(0, rise);
-      freq *= 1 + Math.sin(u * 40) * 0.02;
+      var u = i / Math.max(1, n - 1);
+      var freq = f0 + (f1 - f0) * Math.pow(u, 0.72);
+      freq *= 1 + Math.sin(u * 26 + f0) * 0.012;
       phase += freq / sr;
       var sine = Math.sin(phase * 2 * Math.PI);
-      var tri = 2 * Math.abs(2 * (phase - Math.floor(phase)) - 1) - 1;
-      var voice = sine * 0.62 + tri * 0.38;
-      bp.set(1900 + 900 * Math.max(0, rise), 3.4, sr);
-      var y = bp.proc(voice);
-      var atk = Math.min(1, u / 0.025);
-      var env = atk * Math.pow(1 - u, 0.55);
+      var harm = Math.sin(phase * 4 * Math.PI) * 0.16 + Math.sin(phase * 2 * Math.PI * 2.47) * 0.05;
       var nz = Math.random() * 2 - 1;
-      hp.set(2400, 0.7, sr);
-      y = y * env + hp.proc(nz) * Math.exp(-u * 14) * 0.18;
-      data[i] = Math.tanh(y * 1.3);
+      bp.set(Math.max(400, freq * 1.28), bright ? 3.6 : 4.4, sr);
+      hp.set(bright ? 1400 : 980, 0.7, sr);
+      var atk = Math.min(1, u / 0.1);
+      var env = atk * Math.pow(1 - u, bright ? 0.45 : 0.7);
+      var pop = nz * Math.exp(-u * (bright ? 12 : 16)) * (bright ? 0.16 : 0.28);
+      var y = bp.proc(sine * 0.74 + harm) * env + hp.proc(nz) * env * 0.07 + pop * atk;
+      mixAt(data, i0 + i, Math.tanh(y * 1.5));
+    }
+  }
+  function synthSqueal(variant) {
+    var sr = voiceRate();
+    var shapes = [
+      [860, 1280, 1040, 1620],
+      [740, 1160, 1480, 980],
+      [920, 1380, 1760, 1240]
+    ];
+    var notes = shapes[variant % 3];
+    var noteDur = 0.058;
+    var gap = 0.026 + (variant % 3) * 0.004;
+    var buf = makeBuf(0.02 + notes.length * (noteDur + gap));
+    var data = buf.getChannelData(0);
+    for (var k = 0; k < notes.length; k++) {
+      var f0 = notes[k] * 0.86;
+      var f1 = notes[k] * (k % 2 === 0 ? 1.14 : 1.05);
+      writeChirp(data, sr, 0.01 + k * (noteDur + gap), noteDur, f0, f1, false);
     }
     fadeEnds(data, sr);
     normalize(data, 0.8);
     return buf;
   }
+  function synthKwik() {
+    var sr = voiceRate();
+    var buf = makeBuf(0.24);
+    var data = buf.getChannelData(0);
+    writeChirp(data, sr, 0.008, 0.09, 980, 1680, true);
+    writeChirp(data, sr, 0.11, 0.1, 1240, 1960, true);
+    fadeEnds(data, sr);
+    normalize(data, 0.84);
+    return buf;
+  }
   function synthHuff(kind) {
     var sr = voiceRate();
     var alpha = kind === "alpha";
-    var dur = alpha ? 0.22 : 0.15;
-    var buf = makeBuf(dur);
+    var puffDur = alpha ? 0.11 : 0.08;
+    var gap = alpha ? 0.045 : 0.032;
+    var buf = makeBuf(puffDur * 2 + gap + 0.03);
     var data = buf.getChannelData(0);
     var bp = new Biquad("bp");
-    var lp = new Biquad("lp");
-    var phase = 0;
-    var f0 = alpha ? 78 : 150;
-    var n = data.length;
-    for (var i = 0; i < n; i++) {
-      var u = i / (n - 1);
-      var freq = f0 * (1.15 - 0.55 * u);
-      phase += freq / sr;
-      var frac = phase - Math.floor(phase);
-      var tri = 2 * Math.abs(2 * frac - 1) - 1;
-      var nz = Math.random() * 2 - 1;
-      var puff = Math.sin(Math.PI * Math.min(1, u * 1.15)) * Math.pow(1 - u, 0.35);
-      bp.set((alpha ? 380 : 640) * (1.2 - 0.45 * u), 1.6, sr);
-      var breath = bp.proc(nz);
-      lp.set(alpha ? 700 : 1100, 0.7, sr);
-      var y = lp.proc(breath * 0.85 + tri * 0.28) * puff;
-      data[i] = Math.tanh(y * 1.6);
+    var low = new Biquad("lp");
+    var chest = new Biquad("bp");
+    function puff(t0, gain) {
+      var i0 = Math.floor(t0 * sr);
+      var n = Math.floor(puffDur * sr);
+      var phase = 0;
+      var f0 = alpha ? 62 : 118;
+      for (var i = 0; i < n; i++) {
+        var u = i / Math.max(1, n - 1);
+        var env = Math.sin(Math.PI * Math.min(1, u * 1.2)) * Math.pow(1 - u, 0.4);
+        phase += (f0 * (1.2 - 0.5 * u)) / sr;
+        var body = Math.sin(phase * 2 * Math.PI);
+        var nz = Math.random() * 2 - 1;
+        bp.set((alpha ? 260 : 420) * (1.4 - 0.6 * u), 0.85, sr);
+        chest.set(f0 * 2.2, 1.4, sr);
+        low.set(alpha ? 640 : 980, 0.6, sr);
+        var y = low.proc(bp.proc(nz) * 0.9 + chest.proc(body) * 0.45) * env * gain;
+        mixAt(data, i0 + i, Math.tanh(y * 1.7));
+      }
     }
+    puff(0.008, 1);
+    puff(0.008 + puffDur + gap, alpha ? 0.82 : 0.7);
     fadeEnds(data, sr);
-    normalize(data, alpha ? 0.86 : 0.78);
+    normalize(data, alpha ? 0.9 : 0.82);
     return buf;
   }
   function synthGrunt() {
     var sr = voiceRate();
-    var buf = makeBuf(0.34);
+    var spec = adultSpec("sow", 1);
+    spec.syl = 0.16;
+    var buf = makeBuf(0.4);
     var data = buf.getChannelData(0);
-    var bp = new Biquad("bp");
-    var phase = 0;
-    var n = data.length;
-    for (var i = 0; i < n; i++) {
-      var u = i / (n - 1);
-      var freq = 118 * (1 - u * 0.48) * (1 + Math.sin(u * 11) * 0.05);
-      phase += freq / sr;
-      var tri = 2 * Math.abs(2 * (phase - Math.floor(phase)) - 1) - 1;
-      var sine = Math.sin(phase * 2 * Math.PI);
-      bp.set(420 * (1 - u * 0.35), 2.4, sr);
-      var env = Math.sin(Math.PI * Math.pow(u, 0.55)) * Math.pow(1 - u, 0.4);
-      data[i] = Math.tanh(bp.proc(tri * 0.7 + sine * 0.3) * env * 1.4);
-    }
+    writeGruntBurst(data, sr, 0.01, 0.17, spec.f0, spec);
+    writeGruntBurst(data, sr, 0.2, 0.14, spec.f0 * 0.9, spec);
     fadeEnds(data, sr);
-    normalize(data, 0.75);
+    normalize(data, 0.86);
     return buf;
   }
   function synthCrunch() {
@@ -826,11 +874,12 @@
   function buildVoices() {
     if (voiceReady) return;
     try {
-      voices = { piglet: [], sow: [], alpha: [] };
+      voices = { piglet: [], sow: [], alpha: [], squeal: [] };
       for (var i = 0; i < 3; i++) {
         voices.piglet.push(stampWav(synthOink("piglet", i), i ? "" : "piglet"));
         voices.sow.push(stampWav(synthOink("sow", i), i ? "" : "sow"));
         voices.alpha.push(stampWav(synthOink("alpha", i), i ? "" : "alpha"));
+        voices.squeal.push(stampWav(synthSqueal(i), i ? "" : "squeal"));
       }
       voices.kwik = stampWav(synthKwik(), "kwik");
       voices.fuk = stampWav(synthHuff("sow"), "fuk");
@@ -1000,11 +1049,17 @@
       holdChatter(0.48);
       playBuf(voices.fukBig, 0.82, 0.9 + Math.random() * 0.1, 0, 0, boarBus);
     },
-    squeal: function () { SFX.kwik(0); },
+    squeal: function (pan) {
+      note("squeal");
+      if (!voiceReady || !voices.squeal || !voices.squeal.length) return;
+      var buf = voices.squeal[(Math.random() * voices.squeal.length) | 0];
+      playBuf(buf, 0.74, 0.96 + Math.random() * 0.12, pan || 0, 0, boarBus);
+    },
     kwik: function (pan) {
       note("kwik");
       holdChatter(0.5);
       playBuf(voices.kwik, 0.8, 0.96 + Math.random() * 0.1, pan || 0, 0, boarBus);
+      if (voices.squeal && voices.squeal[1]) playBuf(voices.squeal[1], 0.42, 1.08, pan || 0, 0.11, boarBus);
     },
     pop: function () {
       note("pop");
@@ -1097,8 +1152,10 @@
     if (!voiceReady) buildVoices();
     var sow = voices.sow && voices.sow[0];
     var pig = voices.piglet && voices.piglet[0];
+    var pip = voices.squeal && voices.squeal[0];
     if (sow) playBuf(sow, 0.98, 1.02, -0.06, 0, boarBus);
-    if (pig) playBuf(pig, 0.86, 1.12, 0.12, 0.16, boarBus);
+    if (pig) playBuf(pig, 0.72, 1.08, 0.1, 0.14, boarBus);
+    if (pip) playBuf(pip, 0.8, 1.04, 0.16, 0.22, boarBus);
   }
 
   function panForBoar(b) {
@@ -1145,8 +1202,12 @@
     }
     var near = clamp(pickB.dist / 420, 0, 1);
     var gain = clamp(1.08 - pickB.dist / 460, 0.28, 1);
-    SFX.oink(pickB.b.kind, panForBoar(pickB.b), gain);
-    oinkCd = 0.9 + near * 0.75 + Math.random() * 0.22;
+    var pan = panForBoar(pickB.b);
+    SFX.oink(pickB.b.kind, pan, gain);
+    if (pickB.b.kind === "piglet") SFX.squeal(pan);
+    else if (pickB.b.kind === "alpha" && Math.random() < 0.42) SFX.snortBig();
+    else if (Math.random() < 0.28) SFX.snort();
+    oinkCd = (pickB.b.kind === "piglet" ? 0.72 : 0.95) + near * 0.7 + Math.random() * 0.24;
   }
   function updateFootsteps(dt) {
     if (screen !== "play" || ended || shotHold || !player || mute || !voiceReady) return;
@@ -1693,9 +1754,14 @@
         var hL = buildingH(imgL), hR = buildingH(imgR);
         addDeco(imgL, footOut(imgL, y, -1, hL), y, hL, false);
         addDeco(imgR, footOut(imgR, y + 30, 1, hR), y + 34, hR, false);
-        if ((th === "srodmiescie" || th === "oldtown" || th === "river" || th === "ursynow") && rng() < 0.72) {
+        var lampChance = th === "forest" ? 0.4 : th === "park" ? 0.68 : 0.94;
+        if (rng() < lampChance) {
           var lampSide = rng() < 0.5 ? -1 : 1;
           addDeco("warsaw_lamp", roadCenterX(y + 22) + lampSide * (ROAD_HALF + CURB + 4), y + 22, 112, false);
+        }
+        if ((th === "forest" || th === "park") && rng() < 0.8) {
+          var treeSide = slot % 2 === 0 ? -1 : 1;
+          addDeco("warsaw_pines", roadCenterX(y + 12) + treeSide * (HALF + 108), y + 10, th === "forest" ? 158 : 124, false);
         }
         if (th === "ursynow" && rng() < 0.28) {
           var busSide = slot % 2 === 0 ? -1 : 1;
@@ -1743,6 +1809,7 @@
       slot += 2;
     }
     placeZoneSigns();
+    placeStreetFurniture(rng);
     for (var i = 0; i < segs.length; i++) {
       var s = segs[i];
       if (s.type === "intersection") {
@@ -1838,6 +1905,76 @@
     if (th === "park") return near && near.id === "skaryszewski" ? "Park Skaryszewski" : "Łazienki";
     if (th === "river") return near && near.id === "stadion" ? "Stadion Narodowy" : "Bulwary Wiślane";
     return "Warszawa";
+  }
+  function districtName(y) {
+    var th = themeAt(y);
+    if (th === "oldtown") return "Stare Miasto";
+    if (th === "srodmiescie") return "Śródmieście";
+    if (th === "river") return "Praga";
+    if (th === "park") {
+      var t = y / Math.max(1, routeLength);
+      var end = route ? (t < 0.5 ? route.a : route.b) : null;
+      return end && end.id === "skaryszewski" ? "Praga-Południe" : "Śródmieście";
+    }
+    if (th === "forest") return "Ursynów";
+    var tU = y / Math.max(1, routeLength);
+    var endU = route ? (tU < 0.5 ? route.a : route.b) : null;
+    if (endU && endU.id === "bialoleka") return "Białołęka";
+    return "Ursynów";
+  }
+  function streetName(y) {
+    var th = themeAt(y);
+    var n = Math.floor(hash((y / 90) | 0) * 5);
+    var lists = {
+      srodmiescie: ["ul. Marszałkowska", "al. Jerozolimskie", "ul. Emilii Plater", "ul. Złota", "al. Jana Pawła II"],
+      oldtown: ["ul. Nowy Świat", "Rynek Starego Miasta", "ul. Krakowskie Przedmieście", "ul. Freta", "ul. Świętojańska"],
+      river: ["Wybrzeże Kościuszkowskie", "ul. Solec", "ul. Zieleniecka", "ul. Sokola", "al. Poniatowskiego"],
+      park: ["al. Ujazdowskie", "ul. Agrykola", "Łazienki Królewskie", "Park Skaryszewski", "ul. Myśliwiecka"],
+      forest: ["Las Kabacki", "ul. Jagielska", "Trakt leśny", "ul. Leśna", "dolina Kabacka"]
+    };
+    if (lists[th]) return lists[th][n % 5];
+    var t = y / Math.max(1, routeLength);
+    var end = route ? (t < 0.5 ? route.a : route.b) : null;
+    if (end && end.id === "bialoleka") {
+      return ["ul. Modlińska", "ul. Światowida", "ul. Marywilska", "ul. Ceramiczna", "ul. Ostródzka"][n % 5];
+    }
+    return ["al. KEN", "ul. Belgradzka", "ul. Płaskowickiej", "ul. Ciszewskiego", "al. Komisji Edukacji Narodowej"][n % 5];
+  }
+  function placeStreetFurniture(rng) {
+    var y = 200;
+    var n = 0;
+    while (y < routeLength - 420 && n < 10) {
+      if (!featureNear(y, 86)) {
+        var side = n % 2 === 0 ? -1 : 1;
+        props.push({
+          kind: "ulica",
+          text: streetName(y),
+          district: districtName(y),
+          x: roadCenterX(y) + side * (ROAD_HALF + CURB + 10),
+          y: y,
+          h: 54,
+          solid: false
+        });
+        n++;
+      }
+      y += 480 + rng() * 140;
+    }
+    var linesTram = ["7", "9", "22", "24"];
+    var linesBus = ["180", "523", "131", "E-1"];
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      if (s.type !== "intersection") continue;
+      var sideZ = s.dir > 0 ? 1 : -1;
+      props.push({
+        kind: "ztm",
+        mode: s.vehicle === "tram" ? "tram" : "bus",
+        line: s.vehicle === "tram" ? linesTram[i % 4] : linesBus[i % 4],
+        x: roadCenterX(s.crossY) + sideZ * (ROAD_HALF + CURB + 20),
+        y: s.crossY + CROSS_HALF + 16,
+        h: 72,
+        solid: false
+      });
+    }
   }
   function placeZoneSigns() {
     var last = "";
@@ -2859,6 +2996,8 @@
     drawSideRoads(sp.y0, sp.y1);
     drawMainRoad(sp.y0, sp.y1);
     drawPavingAndMarks(sp.y0, sp.y1);
+    drawDistantSkyline(sp.y0, sp.y1);
+    drawGreenery(sp.y0, sp.y1);
     drawBackdrop(sp.y0, sp.y1);
     drawRondos(sp.y0, sp.y1);
     drawChargeLines();
@@ -3036,8 +3175,200 @@
   }
   function inScenery(p) {
     if (!p) return false;
-    if (p.kind === "sign" || p.kind === "warn" || p.kind === "signal") return false;
+    if (p.kind === "sign" || p.kind === "warn" || p.kind === "signal" || p.kind === "ulica" || p.kind === "ztm") return false;
     return p.kind === "solid" || p.kind === "deco";
+  }
+  function fillUp(gx, gy, pts, color) {
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var s = toScreen(gx + pts[i][0], gy);
+      var py = s[1] - pts[i][1] * view.scale;
+      if (i) ctx.lineTo(s[0], py);
+      else ctx.moveTo(s[0], py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function rectUp(gx, gy, x, y, w, h, color) {
+    fillUp(gx, gy, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], color);
+  }
+  function drawPkinSil(x, y, haze) {
+    var stone = haze ? "#b7c4d0" : "#e4d2ae";
+    var shade = haze ? "#93a6b6" : "#c9b48c";
+    var win = haze ? "rgba(255,255,255,0.38)" : "rgba(255,236,190,0.72)";
+    rectUp(x, y, -64, 0, 128, 34, stone);
+    rectUp(x, y, -46, 34, 92, 26, shade);
+    rectUp(x, y, -30, 60, 60, 108, stone);
+    rectUp(x, y, -16, 168, 32, 26, shade);
+    fillUp(x, y, [[-7, 194], [0, 246], [7, 194]], shade);
+    rectUp(x, y, -9, 146, 18, 12, win);
+    for (var i = 0; i < 5; i++) rectUp(x, y, -22 + i * 10, 74, 4, 78, win);
+    rectUp(x, y, -58, 8, 10, 18, win);
+    rectUp(x, y, 48, 8, 10, 18, win);
+  }
+  function drawGlassTower(x, y, kind, haze) {
+    var glass = haze ? "#c5d6e4" : "#d7e7f2";
+    var band = haze ? "#8ea6ba" : "#6f8da6";
+    var lit = "rgba(255, 206, 110, 0.62)";
+    var i;
+    if (kind === "sail") {
+      fillUp(x, y, [[-26, 0], [-18, 146], [0, 186], [20, 142], [28, 0]], glass);
+      fillUp(x, y, [[-10, 36], [-4, 148], [4, 164], [10, 132], [12, 36]], "rgba(255,255,255,0.3)");
+      return;
+    }
+    if (kind === "needle") {
+      rectUp(x, y, -22, 0, 44, 164, glass);
+      rectUp(x, y, -3, 164, 6, 48, band);
+      for (i = 0; i < 8; i++) rectUp(x, y, -16, 10 + i * 18, 32, 3, i % 3 === 0 ? lit : band);
+      return;
+    }
+    rectUp(x, y, -36, 0, 72, 128, haze ? "#c8cbcf" : "#ddd8cc");
+    rectUp(x, y, -40, 128, 80, 8, "#8d9298");
+    for (i = 0; i < 6; i++) rectUp(x, y, -30, 12 + i * 18, 60, 5, "rgba(70, 96, 118, 0.28)");
+    for (i = 0; i < 4; i++) rectUp(x, y, -24 + (i % 2) * 16, 16 + i * 22, 8, 8, lit);
+  }
+  function drawCanopy(x, y, h, kind) {
+    var s = toScreen(x, y);
+    var sc = view.scale;
+    ctx.fillStyle = kind === "pine" ? "#245c30" : "#3c8a44";
+    ctx.beginPath();
+    if (kind === "pine") {
+      ctx.moveTo(s[0], s[1] - h * sc);
+      ctx.lineTo(s[0] + 16 * sc, s[1] - h * 0.42 * sc);
+      ctx.lineTo(s[0] + 11 * sc, s[1] - h * 0.4 * sc);
+      ctx.lineTo(s[0] + 20 * sc, s[1] - h * 0.16 * sc);
+      ctx.lineTo(s[0] - 20 * sc, s[1] - h * 0.16 * sc);
+      ctx.lineTo(s[0] - 11 * sc, s[1] - h * 0.4 * sc);
+      ctx.lineTo(s[0] - 16 * sc, s[1] - h * 0.42 * sc);
+      ctx.closePath();
+    } else {
+      ctx.ellipse(s[0], s[1] - h * 0.42 * sc, 20 * sc, h * 0.42 * sc, 0, 0, 6.2832);
+    }
+    ctx.fill();
+    ctx.fillStyle = kind === "pine" ? "#3e8f48" : "#7dbe62";
+    ctx.beginPath();
+    ctx.ellipse(s[0] - 4 * sc, s[1] - h * 0.62 * sc, (kind === "pine" ? 7 : 10) * sc, h * 0.16 * sc, 0, 0, 6.2832);
+    ctx.fill();
+    ctx.fillStyle = "#5c4634";
+    ctx.fillRect(s[0] - 1.6 * sc, s[1] - h * 0.2 * sc, 3.2 * sc, h * 0.2 * sc);
+  }
+  function drawOldHouse(x, y, salt) {
+    var wall = salt ? "#efe2c8" : "#f3d7b0";
+    var roof = salt ? "#8d342c" : "#a3442e";
+    rectUp(x, y, -22, 0, 44, 48, wall);
+    fillUp(x, y, [[-26, 48], [0, 78], [26, 48]], roof);
+    rectUp(x, y, -6, 10, 8, 16, "#6e88a4");
+    rectUp(x, y, 8, 28, 7, 12, "#f4e2a8");
+  }
+  function drawChurchSpire(x, y) {
+    rectUp(x, y, -10, 0, 20, 36, "#efe6d4");
+    fillUp(x, y, [[-14, 36], [0, 58], [14, 36]], "#7d2e32");
+    fillUp(x, y, [[-3, 58], [0, 96], [3, 58]], "#d9d3c6");
+  }
+  function drawStadiumBowl(x, y) {
+    fillUp(x, y, [[-70, 0], [-78, 28], [-40, 46], [0, 52], [40, 46], [78, 28], [70, 0]], "#e8e4dc");
+    fillUp(x, y, [[-52, 8], [-58, 26], [0, 40], [58, 26], [52, 8]], "#c81e1e");
+    rectUp(x, y, -4, 40, 8, 36, "#f2f2f2");
+    fillUp(x, y, [[-6, 76], [0, 92], [6, 76]], "#f2c14e");
+  }
+  function drawSkyCluster(x, y, side, th, hsh) {
+    if (th === "forest") {
+      drawCanopy(x, y, 78, "pine");
+      drawCanopy(x + side * 26, y + 14, 104, "pine");
+      drawCanopy(x - side * 22, y + 8, 62, "pine");
+      if (hsh > 0.78) drawPkinSil(x + side * 36, y + 28, true);
+      return;
+    }
+    if (th === "park") {
+      drawCanopy(x, y, 70, "leaf");
+      drawCanopy(x + side * 32, y + 12, 88, "leaf");
+      drawCanopy(x - side * 18, y + 18, 54, "pine");
+      if (hsh > 0.45) drawPkinSil(x + side * 58, y + 22, true);
+      return;
+    }
+    if (th === "oldtown") {
+      drawOldHouse(x - side * 16, y, 0);
+      drawOldHouse(x + side * 28, y + 12, 1);
+      if (hsh > 0.35) drawChurchSpire(x - side * 8, y + 4);
+      if (hsh > 0.62) drawPkinSil(x + side * 64, y + 30, true);
+      return;
+    }
+    if (th === "river") {
+      drawStadiumBowl(x, y);
+      drawGlassTower(x + side * 52, y + 16, "needle", false);
+      if (hsh > 0.4) drawPkinSil(x - side * 24, y + 36, true);
+      return;
+    }
+    if (th === "ursynow") {
+      drawGlassTower(x, y, "blok", false);
+      drawGlassTower(x + side * 48, y + 12, "blok", false);
+      drawCanopy(x - side * 18, y + 6, 48, "leaf");
+      if (hsh > 0.55) drawPkinSil(x + side * 16, y + 34, true);
+      else drawGlassTower(x - side * 36, y + 26, "needle", true);
+      return;
+    }
+    drawPkinSil(x, y, false);
+    drawGlassTower(x + side * 56, y + 6, hsh > 0.5 ? "sail" : "needle", false);
+    drawGlassTower(x - side * 48, y + 20, "needle", false);
+  }
+  function drawDistantSkyline(y0, y1) {
+    var step = 220;
+    var y = Math.floor((y0 - 30) / step) * step;
+    for (; y < y1 + 60; y += step) {
+      if (rondoAt(y) || crossAt(y, 70)) continue;
+      var th = themeAt(y);
+      var c = roadCenterX(y);
+      drawSkyCluster(c - (HALF + 78), y, -1, th, hash((y * 0.13) | 0));
+      drawSkyCluster(c + (HALF + 78), y + 96, 1, th, hash((y * 0.13 + 11) | 0));
+    }
+  }
+  function drawHedge(x, y, w, th) {
+    var s = toScreen(x, y);
+    var sc = view.scale;
+    var leaf = th === "forest" ? "#1b5c2e" : th === "park" ? "#2a7340" : "#3a7344";
+    var tip = th === "forest" ? "#3f8f46" : "#6eae58";
+    var blobs = [[0, 1, 1], [-0.62, 0.72, 0.62], [0.58, 0.64, 0.55]];
+    var i;
+    ctx.fillStyle = leaf;
+    for (i = 0; i < blobs.length; i++) {
+      ctx.beginPath();
+      ctx.ellipse(
+        s[0] + blobs[i][0] * w * sc,
+        s[1] - (5 + blobs[i][1] * 4) * sc,
+        w * blobs[i][2] * sc,
+        (th === "oldtown" ? 4 : 6) * blobs[i][2] * sc,
+        0, 0, 6.2832
+      );
+      ctx.fill();
+    }
+    ctx.fillStyle = tip;
+    ctx.beginPath();
+    ctx.ellipse(s[0] - w * 0.2 * sc, s[1] - 9 * sc, w * 0.38 * sc, 2.4 * sc, 0, 0, 6.2832);
+    ctx.fill();
+  }
+  function drawGreenery(y0, y1) {
+    var step = 18;
+    var y = Math.floor(y0 / step) * step;
+    for (; y < y1; y += step) {
+      if (rondoAt(y + 8) || crossAt(y + 8, CROSS_HALF + 6)) continue;
+      var th = themeAt(y);
+      var c0 = roadCenterX(y);
+      var c1 = roadCenterX(y + step);
+      var lush = th === "forest" || th === "park";
+      var verge = th === "forest" ? 110 : th === "park" ? 96 : th === "river" ? 120 : th === "oldtown" ? 34 : 72;
+      var gA = lush ? "#3c8a44" : th === "river" ? "#6ea25a" : "#6d9a56";
+      var gB = lush ? "#32783c" : "#5f8a4c";
+      var col = hash(y | 0) > 0.5 ? gA : gB;
+      var edge = HALF + 1;
+      quad(c0 - edge - verge, y, c0 - edge, y, c1 - edge, y + step, c1 - edge - verge, y + step, col);
+      quad(c0 + edge, y, c0 + edge + verge, y, c1 + edge + verge, y + step, c1 + edge, y + step, col);
+      if (((y / step) | 0) % 3 === 0) {
+        var hw = lush ? 12 : 9;
+        drawHedge(c0 - edge - (lush ? 16 : 8), y + 4, hw, th);
+        drawHedge(c0 + edge + (lush ? 16 : 8), y + 8, hw - 1, th);
+      }
+    }
   }
   function drawBackdrop(y0, y1) {
     var list = [];
@@ -3105,6 +3436,8 @@
     if (p.kind === "sign") { drawSign(p); return; }
     if (p.kind === "warn") { drawWarn(p); return; }
     if (p.kind === "signal") { drawSignal(p); return; }
+    if (p.kind === "ulica") { drawUlica(p); return; }
+    if (p.kind === "ztm") { drawZtm(p); return; }
     var shadowW = Math.min(54, (p.hw || 16) + 10);
     if (p.kind === "solid" || p.img === "warsaw_lamp") contactShadow(p.x, p.y, p.kind === "solid" ? shadowW : 10, 6, 0.22);
     drawSprite(p.img, p.x, p.y, p.h || 80, false, 0);
@@ -3156,6 +3489,75 @@
     for (li = 0; li < lines.length; li++) {
       ctx.fillText(lines[li], 0, top + 6 * sc + lh * 0.5 + li * lh);
     }
+    ctx.restore();
+  }
+  function drawUlica(p) {
+    var s = toScreen(p.x, p.y);
+    var sc = Math.min(view.scale, 1.6);
+    ctx.save();
+    ctx.translate(s[0], s[1]);
+    ctx.fillStyle = "#6a5a48";
+    ctx.fillRect(-2 * sc, -6 * sc, 4 * sc, 28 * sc);
+    ctx.font = "700 " + Math.max(10, 11 * sc) + 'px "IBM Plex Sans", sans-serif';
+    var name = p.text || "";
+    var dist = p.district || "Warszawa";
+    var nameW = ctx.measureText(name).width;
+    ctx.font = "600 " + Math.max(8, 8.5 * sc) + 'px "IBM Plex Sans", sans-serif';
+    var distW = ctx.measureText(dist).width;
+    var bw = Math.max(nameW, distW) + 16 * sc;
+    var bh = 28 * sc;
+    var top = -bh - 8 * sc;
+    ctx.fillStyle = "#0b3f86";
+    roundRect(-bw / 2, top, bw, bh, 3 * sc);
+    ctx.fill();
+    ctx.strokeStyle = "#f4f7fb";
+    ctx.lineWidth = Math.max(1, 1.4 * sc);
+    ctx.stroke();
+    ctx.fillStyle = "#d6e4f7";
+    ctx.font = "600 " + Math.max(8, 8.5 * sc) + 'px "IBM Plex Sans", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(dist, 0, top + 8 * sc);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 " + Math.max(10, 11 * sc) + 'px "IBM Plex Sans", sans-serif';
+    ctx.fillText(name, 0, top + 19 * sc);
+    ctx.restore();
+  }
+  function drawZtm(p) {
+    var s = toScreen(p.x, p.y);
+    var sc = Math.min(view.scale, 1.55);
+    var tram = p.mode === "tram";
+    ctx.save();
+    ctx.translate(s[0], s[1]);
+    ctx.fillStyle = "rgba(20,16,10,0.2)";
+    ctx.beginPath();
+    ctx.ellipse(1 * sc, 4 * sc, 8 * sc, 3 * sc, 0, 0, 6.3);
+    ctx.fill();
+    ctx.fillStyle = "#f2c200";
+    ctx.fillRect(-2.2 * sc, -46 * sc, 4.4 * sc, 50 * sc);
+    ctx.fillStyle = "#d01212";
+    ctx.fillRect(-2.2 * sc, -18 * sc, 4.4 * sc, 8 * sc);
+    ctx.font = "800 " + Math.max(11, 13 * sc) + "px Oswald, sans-serif";
+    var line = String(p.line || "");
+    var bw = Math.max(44 * sc, ctx.measureText(line).width + 16 * sc);
+    var bh = 30 * sc;
+    var top = -76 * sc;
+    ctx.fillStyle = "#f5c400";
+    roundRect(-bw / 2, top, bw, bh, 3 * sc);
+    ctx.fill();
+    ctx.fillStyle = "#c8102e";
+    ctx.fillRect(-bw / 2, top + bh - 12 * sc, bw, 12 * sc);
+    ctx.strokeStyle = "#1c140c";
+    ctx.lineWidth = 1.25 * sc;
+    ctx.strokeRect(-bw / 2, top, bw, bh);
+    ctx.fillStyle = "#1c140c";
+    ctx.font = "800 " + Math.max(8, 9 * sc) + 'px "IBM Plex Sans", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tram ? "TRAM" : "BUS", 0, top + 8 * sc);
+    ctx.font = "800 " + Math.max(11, 13 * sc) + "px Oswald, sans-serif";
+    ctx.fillStyle = "#fff8e8";
+    ctx.fillText(line, 0, top + bh - 6 * sc);
     ctx.restore();
   }
   function drawWarn(p) {
@@ -3721,7 +4123,7 @@
       return { kind: b.kind, state: b.state };
     },
     giveRoll: function () { rollCount += 1; renderHud(); },
-    version: "2.3",
+    version: "2.4",
     audio: function () {
       var stats = null;
       if (voiceReady) {
@@ -3729,6 +4131,7 @@
           piglet: bufStats(voices.piglet[0]),
           sow: bufStats(voices.sow[0]),
           alpha: bufStats(voices.alpha[0]),
+          squeal: bufStats(voices.squeal && voices.squeal[0]),
           kwik: bufStats(voices.kwik),
           fuk: bufStats(voices.fuk),
           crunch: bufStats(voices.crunch),

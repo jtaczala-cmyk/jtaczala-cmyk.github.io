@@ -1,6 +1,6 @@
 // Public Stop60 games Magic may recommend.
 // Kept in sync with the live homepages (/, /en/, /pl/).
-// Never add STRØM / POWER / PRĄD, Angielski elektryk, or Dziki w Warszawie.
+// Never add STRØM / POWER / PRĄD, Angielski elektryk, or Odyniec atakuje.
 
 export type Lang = "no" | "en" | "pl";
 export type Mood = "quick" | "relax" | "funny" | "puzzle";
