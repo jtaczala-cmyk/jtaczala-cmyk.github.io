@@ -251,9 +251,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     else if (query.addListener) query.addListener(fn);
   }
 
-  /* Full-body Magic, a 3/4 quadruped in a 400×248 box. Feet sit on the ground line.
-     Coat, stripes, cream, eyes and bow match musepote/art/magic.webp and Cat Leap. */
-  var VW = 400, VH = 248;
+  /* Full-body Magic, a 3/4 quadruped in a 400×284 box. Extra space above the skull
+     keeps both ears on the canvas. Feet sit on the ground line. */
+  var VW = 400, VH = 284;
   var FUR = "#F48C1F", FURD = "#E07410", FAR = "#C85C0C";
   var INK = "#2A1508", STR = "#2C1608";
   var CREAM = "#FFE2B0", EARIN = "#F7A8B8", EARIN2 = "#E8889C", EYE = "#00C417";
@@ -265,10 +265,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var tiny = (window.innerWidth || 800) < 380;
     var short = (window.innerHeight || 800) < 540;
     var h;
-    if (tucked) h = narrow ? 96 : 108;
-    else if (tiny || short) h = 118;
-    else if (narrow) h = 136;
-    else h = 158;
+    if (tucked) h = narrow ? 108 : 120;
+    else if (tiny || short) h = 132;
+    else if (narrow) h = 152;
+    else h = 176;
     return { h: h, w: Math.round(h * VW / VH), narrow: !!narrow };
   }
 
@@ -356,132 +356,123 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     };
   }
 
-  function taperedLimb(c, hip, knee, foot, r0, r1) {
-    var n = 10;
-    var left = [];
-    var right = [];
-    var i, t, t0, t1, pa, pb, dx, dy, L, r, p;
-    for (i = 0; i <= n; i++) {
-      t = i / n;
-      t0 = t > 0.08 ? t - 0.08 : 0;
-      t1 = t < 0.92 ? t + 0.08 : 1;
-      pa = qAt(hip, knee, foot, t0);
-      pb = qAt(hip, knee, foot, t1);
-      p = qAt(hip, knee, foot, t);
-      dx = pb.x - pa.x;
-      dy = pb.y - pa.y;
-      L = Math.sqrt(dx * dx + dy * dy) || 1;
-      r = r0 + (r1 - r0) * t;
-      left.push({ x: p.x + -dy / L * r, y: p.y + dx / L * r });
-      right.push({ x: p.x - -dy / L * r, y: p.y - dx / L * r });
-    }
-    c.beginPath();
-    c.moveTo(left[0].x, left[0].y);
-    for (i = 1; i <= n; i++) c.lineTo(left[i].x, left[i].y);
-    for (i = n; i >= 0; i--) c.lineTo(right[i].x, right[i].y);
-    c.closePath();
-  }
-
+  /* Smooth limb: a round-capped curve whose shoulder is buried in the body,
+     so there is no hard line across the top of the leg. */
   function drawLimb(c, hip, knee, foot, rad, col, showPad) {
-    var r0 = rad * 1.35;
-    var r1 = rad * 0.72;
-    taperedLimb(c, hip, knee, foot, r0, r1);
+    c.beginPath();
+    c.moveTo(hip.x, hip.y);
+    c.quadraticCurveTo(knee.x, knee.y, foot.x, foot.y);
+    c.lineCap = "round";
     c.lineJoin = "round";
-    c.lineWidth = 7;
     c.strokeStyle = INK;
+    c.lineWidth = rad * 2.15 + 6;
     c.stroke();
-    c.fillStyle = col;
-    c.fill();
+    c.strokeStyle = col;
+    c.lineWidth = rad * 2.15;
+    c.stroke();
     c.strokeStyle = STR;
-    c.lineWidth = 3.6;
+    c.lineWidth = 3.2;
     c.lineCap = "round";
     var i, t, mid, p0, p1, dx, dy, L, half;
     for (i = 0; i < 2; i++) {
-      t = i === 0 ? 0.62 : 0.82;
+      t = 0.72 + i * 0.14;
       mid = qAt(hip, knee, foot, t);
       p0 = qAt(hip, knee, foot, t - 0.05);
       p1 = qAt(hip, knee, foot, t + 0.05);
       dx = p1.x - p0.x;
       dy = p1.y - p0.y;
       L = Math.sqrt(dx * dx + dy * dy) || 1;
-      half = (r0 + (r1 - r0) * t) * 0.82;
+      half = rad * 0.55;
       c.beginPath();
       c.moveTo(mid.x + -dy / L * half, mid.y + dx / L * half);
       c.lineTo(mid.x - -dy / L * half, mid.y - dx / L * half);
       c.stroke();
     }
-    drawPaw(c, knee, foot, rad * 1.08, col, showPad);
+    drawPaw(c, knee, foot, rad * 1.12, col, showPad);
+  }
+
+  /* Fur disc over the shoulder so the leg outline does not cut across the chest. */
+  function buryHip(c, hip, rad, col) {
+    c.beginPath();
+    c.ellipse(hip.x, hip.y + rad * 0.15, rad * 1.55, rad * 1.2, 0, 0, TAU);
+    c.fillStyle = col;
+    c.fill();
   }
 
   function drawHaunch(c, hip, rx, ry, rot, col) {
-    var hx = hip.x + rx * 0.08;
-    var hy = hip.y + ry * 0.22;
+    var hx = hip.x - rx * 0.05;
+    var hy = hip.y + ry * 0.15;
     c.beginPath();
     c.ellipse(hx, hy, rx, ry, rot || 0, 0, TAU);
     c.fillStyle = col;
     c.fill();
-    c.beginPath();
-    c.ellipse(hx, hy, rx, ry, rot || 0, 0.6, 2.6);
-    c.strokeStyle = INK;
-    c.lineWidth = 5;
-    c.lineCap = "round";
-    c.stroke();
     c.save();
     c.beginPath();
-    c.ellipse(hx, hy, rx * 0.92, ry * 0.92, rot || 0, 0, TAU);
+    c.ellipse(hx, hy, rx * 0.82, ry * 0.82, rot || 0, 0, TAU);
     c.clip();
     c.strokeStyle = STR;
-    c.lineWidth = 5.5;
+    c.lineWidth = 4;
+    c.lineCap = "round";
     c.beginPath();
-    c.moveTo(hx - rx * 0.15, hy - ry * 0.2);
-    c.quadraticCurveTo(hx + rx * 0.35, hy + ry * 0.05, hx + rx * 0.05, hy + ry * 0.7);
+    c.moveTo(hx - rx * 0.2, hy - ry * 0.05);
+    c.quadraticCurveTo(hx + rx * 0.05, hy + ry * 0.2, hx - rx * 0.05, hy + ry * 0.5);
     c.stroke();
     c.restore();
   }
 
-  function earPath(c, a, tip, b) {
-    c.beginPath();
-    c.moveTo(a.x, a.y);
-    c.quadraticCurveTo(a.x + (tip.x - a.x) * 0.2 - 8, a.y + (tip.y - a.y) * 0.55, tip.x - 12, tip.y + 14);
-    c.quadraticCurveTo(tip.x, tip.y + 2, tip.x + 12, tip.y + 14);
-    c.quadraticCurveTo(b.x + (tip.x - b.x) * 0.25 + 7, b.y + (tip.y - b.y) * 0.62, b.x, b.y);
-    c.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + 8, a.x, a.y);
-    c.closePath();
-  }
-
-  function drawEar(c, a, tip, b, rot) {
-    var pivx = (a.x + b.x) * 0.5;
-    var pivy = Math.max(a.y, b.y);
+  /* Rounded triangle. tipY must sit well above the skull; the head fill covers the base. */
+  function drawEar(c, tipX, tipY, ax, ay, bx, by, rot) {
+    var pivx = (ax + bx) * 0.5;
+    var pivy = Math.max(ay, by);
     c.save();
     c.translate(pivx, pivy);
     c.rotate(rot || 0);
     c.translate(-pivx, -pivy);
-    earPath(c, a, tip, b);
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.quadraticCurveTo(ax + (tipX - ax) * 0.35, ay + (tipY - ay) * 0.72, tipX - 12, tipY + 16);
+    c.quadraticCurveTo(tipX, tipY, tipX + 12, tipY + 16);
+    c.quadraticCurveTo(bx + (tipX - bx) * 0.35, by + (tipY - by) * 0.72, bx, by);
+    c.quadraticCurveTo((ax + bx) * 0.5, pivy + 4, ax, ay);
+    c.closePath();
     c.fillStyle = FUR;
     c.fill();
-    c.lineWidth = 5;
     c.lineJoin = "round";
+    c.lineWidth = 5;
     c.strokeStyle = INK;
     c.stroke();
-    var ia = { x: mix(a.x, tip.x, 0.28), y: mix(a.y, tip.y, 0.28) };
-    var ib = { x: mix(b.x, tip.x, 0.28), y: mix(b.y, tip.y, 0.28) };
-    var it = { x: tip.x, y: tip.y + 16 };
-    earPath(c, ia, it, ib);
-    c.fillStyle = EARIN;
-    c.fill();
-    c.fillStyle = EARIN2;
+    var iax = mix(ax, tipX, 0.42);
+    var iay = mix(ay, tipY, 0.46);
+    var ibx = mix(bx, tipX, 0.42);
+    var iby = mix(by, tipY, 0.46);
+    var ity = tipY + 20;
     c.beginPath();
-    c.ellipse(tip.x, tip.y + 22, 6, 9, 0, 0, TAU);
+    c.moveTo(iax, iay);
+    c.quadraticCurveTo(mix(iax, tipX, 0.5), mix(iay, ity, 0.4), tipX - 6, ity + 8);
+    c.quadraticCurveTo(tipX, ity - 2, tipX + 6, ity + 8);
+    c.quadraticCurveTo(mix(ibx, tipX, 0.5), mix(iby, ity, 0.4), ibx, iby);
+    c.closePath();
+    c.fillStyle = "#F8B8A8";
     c.fill();
-    c.fillStyle = CREAM;
+    c.fillStyle = "#E89890";
     c.beginPath();
-    c.moveTo(mix(ia.x, ib.x, 0.35), mix(ia.y, ib.y, 0.35));
-    c.lineTo(mix(ia.x, ib.x, 0.35) - 3, mix(ia.y, ib.y, 0.35) - 9);
-    c.lineTo(mix(ia.x, ib.x, 0.55), mix(ia.y, ib.y, 0.55) - 2);
-    c.lineTo(mix(ia.x, ib.x, 0.7) + 2, mix(ia.y, ib.y, 0.7) - 8);
-    c.lineTo(mix(ia.x, ib.x, 0.7), mix(ia.y, ib.y, 0.7));
+    c.ellipse(tipX, ity + 6, 5, 7, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = FUR;
+    c.beginPath();
+    c.moveTo(mix(iax, ibx, 0.32), mix(iay, iby, 0.32));
+    c.lineTo(mix(iax, ibx, 0.32) - 2, mix(iay, iby, 0.32) - 8);
+    c.lineTo(mix(iax, ibx, 0.55), mix(iay, iby, 0.55) - 1);
+    c.lineTo(mix(iax, ibx, 0.72) + 2, mix(iay, iby, 0.72) - 7);
+    c.lineTo(mix(iax, ibx, 0.7), mix(iay, iby, 0.7));
     c.fill();
     c.restore();
+  }
+
+  function drawEars(c, head, perk) {
+    var top = head.y - head.ry;
+    drawEar(c, head.x - 8, top - 44, head.x - 36, top + 18, head.x + 2, top + 8, -0.06 - perk * 0.1);
+    drawEar(c, head.x + 22, top - 52, head.x - 6, top + 6, head.x + 48, top + 16, 0.1 + perk * 0.22);
   }
 
   function drawEye(c, x, y, rx, ry, rot, shut, gx, gy, winkStyle) {
@@ -713,16 +704,16 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var w = {
       body: { x: 168, y: 142, rx: 108, ry: 30, rot: 0 },
       head: { x: 296, y: 90, rx: 56, ry: 48 },
-      bow: { x: 248, y: 124 },
-      nearHind: { x: 72, y: 156 + rock },
-      farHind: { x: 118, y: 148 - rock },
-      farFront: { x: 228, y: 174 - rock },
-      nearFront: { x: 252, y: 178 + rock * 0.35 }
+      bow: { x: 236, y: 168 },
+      nearHind: { x: 78, y: 150 + rock },
+      farHind: { x: 118, y: 144 - rock },
+      farFront: { x: 214, y: 150 - rock },
+      nearFront: { x: 246, y: 154 + rock * 0.25 }
     };
     var s = {
       body: { x: 178, y: 148, rx: 66, ry: 34, rot: -0.62 },
       head: { x: 252, y: 86, rx: 56, ry: 48 },
-      bow: { x: 220, y: 126 },
+      bow: { x: 214, y: 168 },
       nearHind: { x: 158, y: 190 },
       farHind: { x: 136, y: 180 },
       farFront: { x: 208, y: 158 },
@@ -731,7 +722,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var l = {
       body: { x: 186, y: 122, rx: 108, ry: 32, rot: -0.08 },
       head: { x: 304, y: 86, rx: 56, ry: 48 },
-      bow: { x: 258, y: 118 },
+      bow: { x: 248, y: 162 },
       nearHind: { x: 98, y: 140 },
       farHind: { x: 124, y: 132 },
       farFront: { x: 236, y: 138 },
@@ -873,9 +864,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     c.fill();
     c.restore();
 
-    c.translate(0, bob);
+    c.translate(0, 22 + bob);
     c.translate(200, 150);
-    c.rotate(-0.1 * hop + smirk * -0.03);
+    c.rotate(-0.04 * hop + smirk * -0.02);
     c.translate(-200, -150);
 
     drawHaunch(c, sk.farHind, 24, 18, -0.35, FAR);
@@ -924,16 +915,13 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     drawHaunch(c, sk.nearHind, 32 + sit * 10, 24 + sit * 12, -0.55, FUR);
     drawLimb(c, sk.nearHind, sk.nhKnee, sk.nhFoot, 13, FUR, false);
-    if (!raised) drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, false);
+    buryHip(c, sk.nearHind, 16, FUR);
+    if (!raised) {
+      drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, false);
+      buryHip(c, sk.nearFront, 15, FUR);
+    }
 
-    var farA = { x: head.x - 36, y: head.y - 16 };
-    var farTip = { x: head.x - 14, y: head.y - 44 };
-    var farB = { x: head.x + 4, y: head.y - 28 };
-    var nearA = { x: head.x - 4, y: head.y - 24 };
-    var nearTip = { x: head.x + 24, y: head.y - 48 };
-    var nearB = { x: head.x + 50, y: head.y - 10 };
-    drawEar(c, farA, farTip, farB, -0.06 - perk * 0.1 + (sideTw < 0 ? twitch : 0));
-    drawEar(c, nearA, nearTip, nearB, 0.1 + perk * 0.32 + (sideTw > 0 ? twitch : 0));
+    drawEars(c, head, perk + (sideTw < 0 ? twitch : twitch * 0.4));
 
     ell(c, head.x, head.y, head.rx, head.ry, FUR, 0);
     c.save();
@@ -1006,6 +994,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     c.lineCap = "round";
     c.stroke();
 
+    drawNeckBow(c, sk.bow.x, sk.bow.y, 1.12 + sit * 0.06, Math.sin(t * 3.1) * 0.04 + smirk * 0.05);
+
     var flex = Math.sin(t * 2.2) * 1.6;
     var whisk = [
       [head.x - 8, head.y + 20, head.x - 58, head.y + 8 + flex],
@@ -1016,25 +1006,21 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       [head.x + 16, head.y + 32, head.x + 66, head.y + 40 + flex]
     ];
     var w;
+    c.strokeStyle = INK;
+    c.lineWidth = 1.55;
+    c.lineCap = "round";
     for (i = 0; i < whisk.length; i++) {
       w = whisk[i];
       c.beginPath();
       c.moveTo(w[0], w[1]);
       c.quadraticCurveTo((w[0] + w[2]) * 0.5, (w[1] + w[3]) * 0.5, w[2], w[3]);
-      c.strokeStyle = INK;
-      c.lineWidth = 2.8;
-      c.stroke();
-      c.beginPath();
-      c.moveTo(w[0], w[1]);
-      c.quadraticCurveTo((w[0] + w[2]) * 0.5, (w[1] + w[3]) * 0.5, w[2], w[3]);
-      c.strokeStyle = "#FFF8F2";
-      c.lineWidth = 1.5;
       c.stroke();
     }
 
-    drawNeckBow(c, sk.bow.x, sk.bow.y, 1.48 + sit * 0.12, Math.sin(t * 3.1) * 0.05 + smirk * 0.08);
-
-    if (raised) drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, sk.beckon > 0.45);
+    if (raised) {
+      drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, sk.beckon > 0.45);
+      buryHip(c, sk.nearFront, 15, FUR);
+    }
     c.restore();
   }
 
@@ -1656,7 +1642,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=6";
+      css.href = "/assets/s60-guide.css?v=7";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
