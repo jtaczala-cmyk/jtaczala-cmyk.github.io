@@ -450,7 +450,7 @@ def page(l):
 </div></section>
 </main>
 {footer(t)}
-<script defer src="/assets/s60-guide.js?v=2"></script>
+<script defer src="/assets/s60-guide.js?v=3"></script>
 </body>
 </html>
 '''
@@ -478,7 +478,7 @@ def page404():
 </div></section></main>
 {footer(t)}
 <script defer src="/assets/contact.js?v=2"></script>
-<script defer src="/assets/s60-guide.js?v=2"></script>
+<script defer src="/assets/s60-guide.js?v=3"></script>
 </body>
 </html>
 '''

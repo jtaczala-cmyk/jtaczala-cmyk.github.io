@@ -251,11 +251,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     else if (query.addListener) query.addListener(fn);
   }
 
-  /* Full-body Magic, drawn in a 240×270 box. Feet sit on the bottom edge. */
-  var VW = 240, VH = 270;
-  var FUR = "#F08200", FURD = "#E07000", INK = "#1E0A00", STR = "#2A1004";
-  var CREAM = "#FAD282", EARIN = "#FAA06E", EYE = "#00C417";
-  var BOWRED = "#E01012", BOWINK = "#7A0810";
+  /* Full-body Magic, a 3/4 quadruped in a 400×248 box. Feet sit on the ground line.
+     Coat, stripes, cream, eyes and bow match musepote/art/magic.webp and Cat Leap. */
+  var VW = 400, VH = 248;
+  var FUR = "#F48C1F", FURD = "#E07410", FAR = "#C85C0C";
+  var INK = "#2A1508", STR = "#2C1608";
+  var CREAM = "#FFE2B0", EARIN = "#F7A8B8", EARIN2 = "#E8889C", EYE = "#00C417";
+  var BOWRED = "#D91E2A", BOWFOLD = "#A1141C", BOWLIT = "#F04450";
+  var TAU = 6.283185;
 
   function magicSize(tucked) {
     var narrow = (window.innerWidth || 800) < 700;
@@ -263,9 +266,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var short = (window.innerHeight || 800) < 540;
     var h;
     if (tucked) h = narrow ? 96 : 108;
-    else if (tiny || short) h = 122;
-    else if (narrow) h = 140;
-    else h = 176;
+    else if (tiny || short) h = 118;
+    else if (narrow) h = 136;
+    else h = 158;
     return { h: h, w: Math.round(h * VW / VH), narrow: !!narrow };
   }
 
@@ -288,9 +291,13 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
-  function ell(c, x, y, rx, ry, fill, sw) {
+  function mix(a, b, t) { return a + (b - a) * t; }
+
+  function mixP(a, b, t) { return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) }; }
+
+  function ell(c, x, y, rx, ry, fill, sw, rot) {
     c.beginPath();
-    c.ellipse(x, y, Math.max(0.2, rx), Math.max(0.2, ry), 0, 0, 6.283185);
+    c.ellipse(x, y, Math.max(0.2, rx), Math.max(0.2, ry), rot || 0, 0, TAU);
     c.fillStyle = fill;
     c.fill();
     if (sw) {
@@ -300,384 +307,734 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     }
   }
 
-  function strokeCurve(c, pts, width, color) {
+  function drawPaw(c, knee, foot, rad, col, showPad) {
+    var dx = foot.x - knee.x;
+    var dy = foot.y - knee.y;
+    var ang = Math.atan2(dy, dx) - 1.570796;
+    if (ang > 0.7) ang = 0.7;
+    if (ang < -0.7) ang = -0.7;
+    c.save();
+    c.translate(foot.x, foot.y);
+    c.rotate(ang);
+    ell(c, 2, 1, rad * 1.45, rad * 0.92, col, 4.2);
+    c.save();
     c.beginPath();
-    c.moveTo(pts[0], pts[1]);
-    var i;
-    for (i = 2; i < pts.length; i += 6) {
-      c.bezierCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pts[i + 4], pts[i + 5]);
-    }
+    c.ellipse(2, 1, rad * 1.45, rad * 0.92, 0, 0, TAU);
+    c.clip();
+    c.fillStyle = CREAM;
+    c.beginPath();
+    c.ellipse(rad * 0.55, 1, rad * 0.85, rad * 0.62, 0, 0, TAU);
+    c.fill();
+    c.restore();
+    c.strokeStyle = STR;
+    c.lineWidth = 2.2;
     c.lineCap = "round";
-    c.lineJoin = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = width + 6;
-    c.stroke();
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    c.stroke();
+    var i;
+    for (i = -1; i <= 1; i++) {
+      c.beginPath();
+      c.moveTo(rad * 0.15, i * rad * 0.32);
+      c.lineTo(rad * 1.05, i * rad * 0.42);
+      c.stroke();
+    }
+    if (showPad) {
+      ell(c, 1, 2, rad * 0.7, rad * 0.55, "#F6C9A8", 2.4);
+      c.fillStyle = "#E7A888";
+      c.beginPath();
+      c.arc(-rad * 0.15, rad * 0.15, rad * 0.16, 0, TAU);
+      c.arc(rad * 0.22, -rad * 0.05, rad * 0.14, 0, TAU);
+      c.arc(rad * 0.28, rad * 0.28, rad * 0.13, 0, TAU);
+      c.fill();
+    }
+    c.restore();
   }
 
-  function drawBowAt(c, x, y, sc, wobble) {
-    c.save();
-    c.translate(x, y);
-    c.scale(sc, sc * 0.96);
-    c.rotate(wobble || 0);
-    var d, i, dots, q;
-    for (d = -1; d <= 1; d += 2) {
-      c.beginPath();
-      c.moveTo(d * 3.2, -2);
-      c.quadraticCurveTo(d * 16, -16.5, d * 26, -7.4);
-      c.quadraticCurveTo(d * 30, 0.4, d * 26, 8);
-      c.quadraticCurveTo(d * 15, 15.5, d * 3.2, 2.2);
-      c.closePath();
-      c.fillStyle = BOWRED;
-      c.fill();
-      c.lineWidth = 1.7;
-      c.strokeStyle = BOWINK;
-      c.lineJoin = "round";
-      c.stroke();
-      c.save();
-      c.clip();
-      c.fillStyle = "#FFFFFF";
-      dots = [[8.4, -3.6], [16.2, -0.6], [12.2, 4.4], [21.2, 4.8], [7.2, 2.4], [20.4, -6.2]];
-      for (i = 0; i < dots.length; i++) {
-        q = dots[i];
-        c.beginPath();
-        c.arc(d * q[0], q[1], 1.85, 0, 6.283185);
-        c.fill();
-      }
-      c.restore();
+  function qAt(a, ctrl, b, t) {
+    var u = 1 - t;
+    return {
+      x: u * u * a.x + 2 * u * t * ctrl.x + t * t * b.x,
+      y: u * u * a.y + 2 * u * t * ctrl.y + t * t * b.y
+    };
+  }
+
+  function taperedLimb(c, hip, knee, foot, r0, r1) {
+    var n = 10;
+    var left = [];
+    var right = [];
+    var i, t, t0, t1, pa, pb, dx, dy, L, r, p;
+    for (i = 0; i <= n; i++) {
+      t = i / n;
+      t0 = t > 0.08 ? t - 0.08 : 0;
+      t1 = t < 0.92 ? t + 0.08 : 1;
+      pa = qAt(hip, knee, foot, t0);
+      pb = qAt(hip, knee, foot, t1);
+      p = qAt(hip, knee, foot, t);
+      dx = pb.x - pa.x;
+      dy = pb.y - pa.y;
+      L = Math.sqrt(dx * dx + dy * dy) || 1;
+      r = r0 + (r1 - r0) * t;
+      left.push({ x: p.x + -dy / L * r, y: p.y + dx / L * r });
+      right.push({ x: p.x - -dy / L * r, y: p.y - dx / L * r });
     }
-    ell(c, 0, 0, 4.6, 6.4, BOWRED, 1.7);
-    c.lineWidth = 1.7;
-    c.strokeStyle = BOWINK;
-    c.stroke();
-    c.fillStyle = "#FFFFFF";
     c.beginPath();
-    c.arc(-1.1, -1.2, 1.3, 0, 6.283185);
+    c.moveTo(left[0].x, left[0].y);
+    for (i = 1; i <= n; i++) c.lineTo(left[i].x, left[i].y);
+    for (i = n; i >= 0; i--) c.lineTo(right[i].x, right[i].y);
+    c.closePath();
+  }
+
+  function drawLimb(c, hip, knee, foot, rad, col, showPad) {
+    var r0 = rad * 1.35;
+    var r1 = rad * 0.72;
+    taperedLimb(c, hip, knee, foot, r0, r1);
+    c.lineJoin = "round";
+    c.lineWidth = 7;
+    c.strokeStyle = INK;
+    c.stroke();
+    c.fillStyle = col;
+    c.fill();
+    c.strokeStyle = STR;
+    c.lineWidth = 3.6;
+    c.lineCap = "round";
+    var i, t, mid, p0, p1, dx, dy, L, half;
+    for (i = 0; i < 2; i++) {
+      t = i === 0 ? 0.62 : 0.82;
+      mid = qAt(hip, knee, foot, t);
+      p0 = qAt(hip, knee, foot, t - 0.05);
+      p1 = qAt(hip, knee, foot, t + 0.05);
+      dx = p1.x - p0.x;
+      dy = p1.y - p0.y;
+      L = Math.sqrt(dx * dx + dy * dy) || 1;
+      half = (r0 + (r1 - r0) * t) * 0.82;
+      c.beginPath();
+      c.moveTo(mid.x + -dy / L * half, mid.y + dx / L * half);
+      c.lineTo(mid.x - -dy / L * half, mid.y - dx / L * half);
+      c.stroke();
+    }
+    drawPaw(c, knee, foot, rad * 1.08, col, showPad);
+  }
+
+  function drawHaunch(c, hip, rx, ry, rot, col) {
+    var hx = hip.x + rx * 0.08;
+    var hy = hip.y + ry * 0.22;
+    c.beginPath();
+    c.ellipse(hx, hy, rx, ry, rot || 0, 0, TAU);
+    c.fillStyle = col;
+    c.fill();
+    c.beginPath();
+    c.ellipse(hx, hy, rx, ry, rot || 0, 0.6, 2.6);
+    c.strokeStyle = INK;
+    c.lineWidth = 5;
+    c.lineCap = "round";
+    c.stroke();
+    c.save();
+    c.beginPath();
+    c.ellipse(hx, hy, rx * 0.92, ry * 0.92, rot || 0, 0, TAU);
+    c.clip();
+    c.strokeStyle = STR;
+    c.lineWidth = 5.5;
+    c.beginPath();
+    c.moveTo(hx - rx * 0.15, hy - ry * 0.2);
+    c.quadraticCurveTo(hx + rx * 0.35, hy + ry * 0.05, hx + rx * 0.05, hy + ry * 0.7);
+    c.stroke();
+    c.restore();
+  }
+
+  function earPath(c, a, tip, b) {
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.quadraticCurveTo(a.x + (tip.x - a.x) * 0.2 - 8, a.y + (tip.y - a.y) * 0.55, tip.x - 12, tip.y + 14);
+    c.quadraticCurveTo(tip.x, tip.y + 2, tip.x + 12, tip.y + 14);
+    c.quadraticCurveTo(b.x + (tip.x - b.x) * 0.25 + 7, b.y + (tip.y - b.y) * 0.62, b.x, b.y);
+    c.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + 8, a.x, a.y);
+    c.closePath();
+  }
+
+  function drawEar(c, a, tip, b, rot) {
+    var pivx = (a.x + b.x) * 0.5;
+    var pivy = Math.max(a.y, b.y);
+    c.save();
+    c.translate(pivx, pivy);
+    c.rotate(rot || 0);
+    c.translate(-pivx, -pivy);
+    earPath(c, a, tip, b);
+    c.fillStyle = FUR;
+    c.fill();
+    c.lineWidth = 5;
+    c.lineJoin = "round";
+    c.strokeStyle = INK;
+    c.stroke();
+    var ia = { x: mix(a.x, tip.x, 0.28), y: mix(a.y, tip.y, 0.28) };
+    var ib = { x: mix(b.x, tip.x, 0.28), y: mix(b.y, tip.y, 0.28) };
+    var it = { x: tip.x, y: tip.y + 16 };
+    earPath(c, ia, it, ib);
+    c.fillStyle = EARIN;
+    c.fill();
+    c.fillStyle = EARIN2;
+    c.beginPath();
+    c.ellipse(tip.x, tip.y + 22, 6, 9, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = CREAM;
+    c.beginPath();
+    c.moveTo(mix(ia.x, ib.x, 0.35), mix(ia.y, ib.y, 0.35));
+    c.lineTo(mix(ia.x, ib.x, 0.35) - 3, mix(ia.y, ib.y, 0.35) - 9);
+    c.lineTo(mix(ia.x, ib.x, 0.55), mix(ia.y, ib.y, 0.55) - 2);
+    c.lineTo(mix(ia.x, ib.x, 0.7) + 2, mix(ia.y, ib.y, 0.7) - 8);
+    c.lineTo(mix(ia.x, ib.x, 0.7), mix(ia.y, ib.y, 0.7));
     c.fill();
     c.restore();
   }
 
-  function drawEye(c, x, y, shut, gx, gy, winkStyle) {
-    var s = shut;
+  function drawEye(c, x, y, rx, ry, rot, shut, gx, gy, winkStyle) {
+    var s = shut || 0;
     if (s < 0) s = 0;
     if (s > 1) s = 1;
-    if (winkStyle && s > 0.62) {
-      var k = (s - 0.62) / 0.38;
+    if (winkStyle && s > 0.55) {
+      var k = (s - 0.55) / 0.45;
       c.beginPath();
-      c.moveTo(x - 15, y + 1);
-      c.quadraticCurveTo(x - 2, y - 10 * k, x + 14, y + 3);
+      c.moveTo(x - rx, y + 1);
+      c.quadraticCurveTo(x, y - ry * 0.62 * k, x + rx * 0.92, y + 2);
       c.strokeStyle = INK;
-      c.lineWidth = 4;
+      c.lineWidth = 5;
       c.lineCap = "round";
       c.stroke();
       return;
     }
     var sy = 1 - s * 0.9;
-    if (sy < 0.08) sy = 0.08;
+    if (sy < 0.07) sy = 0.07;
     c.save();
     c.translate(x, y);
+    c.rotate(rot || 0);
     c.scale(1, sy);
     c.beginPath();
-    c.ellipse(0, 0, 15, 17, 0, 0, 6.283185);
+    c.ellipse(0, 0, rx, ry, 0, 0, TAU);
     c.fillStyle = EYE;
     c.fill();
-    c.lineWidth = 3.4;
+    c.lineWidth = 3.6;
     c.strokeStyle = INK;
     c.stroke();
     c.beginPath();
-    c.ellipse(gx, 1.5 + gy, 5.6, 8.2, 0, 0, 6.283185);
-    c.fillStyle = "#120C08";
+    c.ellipse(gx, gy * 0.3, Math.max(2.4, rx * 0.2), ry * 0.58, 0, 0, TAU);
+    c.fillStyle = "#140C08";
     c.fill();
     c.fillStyle = "#FFFFFF";
     c.beginPath();
-    c.arc(-4.2 + gx * 0.15, -6.2, 3.3, 0, 6.283185);
+    c.arc(-rx * 0.34, -ry * 0.36, Math.max(2.4, rx * 0.24), 0, TAU);
     c.fill();
     c.beginPath();
-    c.arc(3.1, 2.4, 1.45, 0, 6.283185);
+    c.arc(rx * 0.22, ry * 0.28, Math.max(1.3, rx * 0.11), 0, TAU);
     c.fill();
     c.restore();
   }
 
-  function drawEar(c, side, perk, twitch) {
-    var ax = 120 + side * 34;
-    var ay = 78;
+  function drawNeckBow(c, x, y, sc, wobble) {
     c.save();
-    c.translate(ax, ay);
-    c.rotate(side * (0.08 + perk * 0.42) + side * twitch);
-    c.translate(-ax, -ay);
-    c.beginPath();
-    if (side < 0) {
-      c.moveTo(78, 102);
-      c.lineTo(54, 22);
-      c.lineTo(114, 74);
-    } else {
-      c.moveTo(162, 102);
-      c.lineTo(186, 22);
-      c.lineTo(126, 74);
+    c.translate(x, y);
+    c.scale(sc, sc * 0.94);
+    c.rotate(wobble || 0);
+    ell(c, 0, 7, 24, 9.5, BOWRED, 2.4);
+    c.fillStyle = "#FFFFFF";
+    var dots = [-16, -8, 0, 8, 16];
+    var i;
+    for (i = 0; i < dots.length; i++) {
+      c.beginPath();
+      c.arc(dots[i], 8.5, 2.3, 0, TAU);
+      c.fill();
     }
-    c.closePath();
-    c.fillStyle = FUR;
+    var d;
+    for (d = -1; d <= 1; d += 2) {
+      c.beginPath();
+      c.moveTo(d * 3.4, -2.2);
+      c.quadraticCurveTo(d * 16, -18, d * 28, -8);
+      c.quadraticCurveTo(d * 33, 0.6, d * 27, 9);
+      c.quadraticCurveTo(d * 15, 17, d * 3.4, 2.4);
+      c.closePath();
+      c.fillStyle = BOWRED;
+      c.fill();
+      c.lineWidth = 2.2;
+      c.lineJoin = "round";
+      c.strokeStyle = INK;
+      c.stroke();
+      c.save();
+      c.clip();
+      c.fillStyle = BOWFOLD;
+      c.beginPath();
+      c.moveTo(d * 5, 1);
+      c.quadraticCurveTo(d * 16, 8, d * 26, 2);
+      c.quadraticCurveTo(d * 16, 6, d * 6, 3.5);
+      c.fill();
+      c.fillStyle = BOWLIT;
+      c.globalAlpha = 0.55;
+      c.beginPath();
+      c.ellipse(d * 15, -7.5, 8, 3.2, d * 0.35, 0, TAU);
+      c.fill();
+      c.globalAlpha = 1;
+      c.fillStyle = "#FFFFFF";
+      var spots = [[8.2, -4.2], [16.4, -1.2], [12.2, 3.6], [22.4, 3.2], [7.4, 1.6], [21.2, -6.4]];
+      for (i = 0; i < spots.length; i++) {
+        c.beginPath();
+        c.arc(d * spots[i][0], spots[i][1], 2.45, 0, TAU);
+        c.fill();
+      }
+      c.restore();
+    }
+    ell(c, 0, 0, 5.2, 7.2, BOWRED, 2.2);
+    c.fillStyle = "#FFFFFF";
+    c.beginPath();
+    c.arc(-1.3, -1.5, 1.6, 0, TAU);
     c.fill();
-    c.lineWidth = 4;
+    c.restore();
+  }
+
+  function tailPoints(body, sit, hop, wag) {
+    var root = { x: body.x - body.rx * 0.22, y: body.y - body.ry * 0.7 };
+    var walk = [
+      root,
+      { x: root.x - 18, y: root.y + 10 + wag * 0.2 },
+      { x: root.x - 46, y: root.y - 6 + wag },
+      { x: root.x - 40, y: root.y - 36 + wag * 0.35 },
+      { x: root.x - 14, y: root.y - 46 + wag * 0.15 },
+      { x: root.x + 8, y: root.y - 28 + wag * 0.08 }
+    ];
+    var seated = [
+      { x: root.x + 6, y: root.y + 8 },
+      { x: root.x - 8, y: root.y + 36 },
+      { x: root.x - 40, y: root.y + 46 + wag * 0.2 },
+      { x: root.x - 66, y: root.y + 22 + wag * 0.3 },
+      { x: root.x - 58, y: root.y - 2 },
+      { x: root.x - 34, y: root.y + 10 }
+    ];
+    var leap = [
+      root,
+      { x: root.x - 16, y: root.y + 4 },
+      { x: root.x - 40, y: root.y - 2 + wag * 0.2 },
+      { x: root.x - 62, y: root.y - 18 },
+      { x: root.x - 74, y: root.y - 36 },
+      { x: root.x - 70, y: root.y - 52 }
+    ];
+    var pts = [];
+    var i, p;
+    for (i = 0; i < 6; i++) {
+      p = mixP(walk[i], seated[i], sit);
+      p = mixP(p, leap[i], hop);
+      if (p.x < 14) p.x = 14;
+      if (p.y < 16) p.y = 16;
+      if (p.y > 236) p.y = 236;
+      pts.push(p);
+    }
+    return pts;
+  }
+
+  function traceTail(c, pts) {
+    c.beginPath();
+    c.moveTo(pts[0].x, pts[0].y);
+    var i, mx, my;
+    for (i = 1; i < pts.length - 1; i++) {
+      mx = (pts[i].x + pts[i + 1].x) * 0.5;
+      my = (pts[i].y + pts[i + 1].y) * 0.5;
+      c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    c.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+  }
+
+  function drawTail(c, body, sit, hop, wag) {
+    var pts = tailPoints(body, sit, hop, wag);
+    traceTail(c, pts);
+    c.lineCap = "round";
     c.lineJoin = "round";
     c.strokeStyle = INK;
+    c.lineWidth = 30;
     c.stroke();
-    c.beginPath();
-    if (side < 0) {
-      c.moveTo(84, 94);
-      c.lineTo(68, 40);
-      c.lineTo(106, 76);
-    } else {
-      c.moveTo(156, 94);
-      c.lineTo(172, 40);
-      c.lineTo(134, 76);
+    traceTail(c, pts);
+    c.strokeStyle = FUR;
+    c.lineWidth = 22;
+    c.stroke();
+    c.strokeStyle = STR;
+    c.lineWidth = 5.5;
+    c.lineCap = "round";
+    var i, a, b, ang, cx, cy, nx, ny;
+    for (i = 1; i < pts.length - 1; i++) {
+      a = pts[i - 1];
+      b = pts[i + 1];
+      ang = Math.atan2(b.y - a.y, b.x - a.x);
+      cx = pts[i].x;
+      cy = pts[i].y;
+      nx = Math.cos(ang + 1.570796) * 12;
+      ny = Math.sin(ang + 1.570796) * 12;
+      c.beginPath();
+      c.moveTo(cx - nx, cy - ny);
+      c.lineTo(cx + nx, cy + ny);
+      c.stroke();
     }
-    c.closePath();
-    c.fillStyle = EARIN;
-    c.fill();
-    c.restore();
+    a = pts[pts.length - 2];
+    b = pts[pts.length - 1];
+    c.strokeStyle = STR;
+    c.lineWidth = 16;
+    c.beginPath();
+    c.moveTo(mix(a.x, b.x, 0.35), mix(a.y, b.y, 0.35));
+    c.lineTo(b.x, b.y);
+    c.stroke();
+    ell(c, b.x, b.y, 8, 8, STR, 0);
   }
 
-  function drawReach(c, x0, y0, x1, y1) {
+  function strokeMark(c, x0, y0, cx, cy, x1, y1, w) {
     c.beginPath();
     c.moveTo(x0, y0);
-    c.quadraticCurveTo((x0 + x1) * 0.5, y0 - 6, x1, y1);
-    c.lineCap = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = 18;
-    c.stroke();
-    c.strokeStyle = FUR;
-    c.lineWidth = 12;
-    c.stroke();
-    c.save();
-    c.translate(x1, y1);
-    c.rotate(-0.7);
-    c.beginPath();
-    c.ellipse(0, 0, 13, 9, 0, 0, 6.283185);
-    c.fillStyle = FUR;
-    c.fill();
-    c.lineWidth = 3.4;
-    c.strokeStyle = INK;
-    c.stroke();
+    c.quadraticCurveTo(cx, cy, x1, y1);
     c.strokeStyle = STR;
-    c.lineWidth = 2.2;
-    var i;
-    for (i = -1; i <= 1; i++) {
-      c.beginPath();
-      c.moveTo(i * 4.5, -1);
-      c.lineTo(i * 5 - 4, 7);
-      c.stroke();
-    }
-    c.restore();
+    c.lineWidth = w;
+    c.lineCap = "round";
+    c.stroke();
   }
 
-  function drawLeg(c, hipX, hipY, footX, footY) {
-    c.beginPath();
-    c.moveTo(hipX, hipY);
-    c.quadraticCurveTo((hipX + footX) * 0.5, (hipY + footY) * 0.5 + 6, footX, footY - 8);
-    c.lineCap = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = 20;
-    c.stroke();
-    c.strokeStyle = FUR;
-    c.lineWidth = 14;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 4.5;
-    c.beginPath();
-    c.moveTo(footX - 7, footY - 22);
-    c.lineTo(footX + 8, footY - 20);
-    c.stroke();
-    c.beginPath();
-    c.ellipse(footX, footY, 15, 9, 0, 0, 6.283185);
-    c.fillStyle = FUR;
-    c.fill();
-    c.lineWidth = 3.4;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 2;
-    var i;
-    for (i = -1; i <= 1; i++) {
-      c.beginPath();
-      c.moveTo(footX + i * 5.5, footY - 1);
-      c.lineTo(footX + i * 6.5, footY + 6);
-      c.stroke();
+  function skeleton(p) {
+    var phase = p.phase || 0;
+    var sit = p.sit || 0;
+    var hop = p.hop || 0;
+    var plant = p.plant || 0;
+    var stride = p.stride || 1;
+    var gait = (1 - sit) * (1 - plant) * (1 - hop);
+    var ground = 226;
+    var rock = Math.sin(phase) * 2.6 * gait;
+
+    function swing(offset, dist, liftH) {
+      var a = phase + offset;
+      var s = Math.sin(a);
+      var lift = Math.max(0, Math.sin(a));
+      lift = Math.pow(lift, 0.82);
+      return { x: s * dist * stride * gait, y: -lift * liftH * gait };
     }
+
+    /* Diagonal 4-beat: near-front with far-hind, then far-front with near-hind, a little apart. */
+    var nfS = swing(0, 34, 26);
+    var fhS = swing(0.62, 26, 24);
+    var ffS = swing(3.141593, 30, 18);
+    var nhS = swing(3.141593 + 0.62, 26, 18);
+
+    var w = {
+      body: { x: 168, y: 142, rx: 108, ry: 30, rot: 0 },
+      head: { x: 296, y: 90, rx: 56, ry: 48 },
+      bow: { x: 248, y: 124 },
+      nearHind: { x: 72, y: 156 + rock },
+      farHind: { x: 118, y: 148 - rock },
+      farFront: { x: 228, y: 174 - rock },
+      nearFront: { x: 252, y: 178 + rock * 0.35 }
+    };
+    var s = {
+      body: { x: 178, y: 148, rx: 66, ry: 34, rot: -0.62 },
+      head: { x: 252, y: 86, rx: 56, ry: 48 },
+      bow: { x: 220, y: 126 },
+      nearHind: { x: 158, y: 190 },
+      farHind: { x: 136, y: 180 },
+      farFront: { x: 208, y: 158 },
+      nearFront: { x: 234, y: 166 }
+    };
+    var l = {
+      body: { x: 186, y: 122, rx: 108, ry: 32, rot: -0.08 },
+      head: { x: 304, y: 86, rx: 56, ry: 48 },
+      bow: { x: 258, y: 118 },
+      nearHind: { x: 98, y: 140 },
+      farHind: { x: 124, y: 132 },
+      farFront: { x: 236, y: 138 },
+      nearFront: { x: 262, y: 146 }
+    };
+
+    function blend(key) {
+      return mixP(mixP(w[key], s[key], sit), l[key], hop);
+    }
+    function blendB(key) {
+      var a = w[key], b = s[key], d = l[key];
+      var m = {
+        x: mix(a.x, b.x, sit), y: mix(a.y, b.y, sit),
+        rx: mix(a.rx, b.rx, sit), ry: mix(a.ry, b.ry, sit),
+        rot: mix(a.rot || 0, b.rot || 0, sit)
+      };
+      return {
+        x: mix(m.x, d.x, hop), y: mix(m.y, d.y, hop),
+        rx: mix(m.rx, d.rx, hop), ry: mix(m.ry, d.ry, hop),
+        rot: mix(m.rot, d.rot || 0, hop)
+      };
+    }
+
+    function kneeOf(hip, foot, bend) {
+      return {
+        x: (hip.x + foot.x) * 0.5 + bend,
+        y: (hip.y + foot.y) * 0.5 + 2
+      };
+    }
+    function walkFoot(hip, swng, bias) {
+      return { x: hip.x + bias * (1 - gait) + swng.x, y: ground + swng.y };
+    }
+
+    var nhW = walkFoot(w.nearHind, nhS, 12);
+    var fhW = walkFoot(w.farHind, fhS, 8);
+    var ffW = walkFoot(w.farFront, ffS, 4);
+    var nfW = walkFoot(w.nearFront, nfS, 6);
+
+    var nhF = { x: 198, y: ground };
+    var fhF = { x: 158, y: ground - 2 };
+    var ffF = { x: 226, y: ground };
+    var nfF = { x: 268, y: ground };
+
+    var nhL = { x: 34, y: 200 };
+    var fhL = { x: 72, y: 210 };
+    var ffL = { x: 328, y: 206 };
+    var nfL = { x: 366, y: 194 };
+
+    function blendFoot(a, b, d) { return mixP(mixP(a, b, sit), d, hop); }
+
+    var nhFoot = blendFoot(nhW, nhF, nhL);
+    var fhFoot = blendFoot(fhW, fhF, fhL);
+    var ffFoot = blendFoot(ffW, ffF, ffL);
+    var nfFoot = blendFoot(nfW, nfF, nfL);
+
+    var nhKnee = blendFoot(
+      kneeOf(w.nearHind, nhW, -12 - Math.max(0, -nhS.y) * 0.1),
+      { x: 186, y: 210 },
+      { x: 60, y: 174 }
+    );
+    var fhKnee = blendFoot(
+      kneeOf(w.farHind, fhW, -10),
+      { x: 152, y: 204 },
+      { x: 94, y: 170 }
+    );
+    var ffKnee = blendFoot(
+      kneeOf(w.farFront, ffW, 8 + Math.max(0, -ffS.y) * 0.15),
+      { x: 220, y: 192 },
+      { x: 286, y: 170 }
+    );
+    var nfKnee = blendFoot(
+      kneeOf(w.nearFront, nfW, 9 + Math.max(0, -nfS.y) * 0.15),
+      { x: 256, y: 196 },
+      { x: 320, y: 164 }
+    );
+
+    var beckon = p.beckon || 0;
+    var bat = p.bat || 0;
+    var head = blendB("head");
+    if (beckon > 0.02) {
+      var wave = Math.sin((p.t || 0) * 7.6) * 8;
+      nfFoot = mixP(nfFoot, { x: head.x + 62, y: head.y + 54 + wave }, beckon);
+      nfKnee = mixP(nfKnee, { x: head.x + 24, y: head.y + 72 }, beckon);
+    } else if (bat > 0.02) {
+      var sw = Math.sin(Math.min(1, bat) * 3.141593);
+      nfFoot = mixP(nfFoot, { x: nfFoot.x + 52, y: ground - 4 }, sw);
+      nfKnee = mixP(nfKnee, { x: nfKnee.x + 26, y: nfKnee.y + 6 }, sw);
+    }
+
+    return {
+      body: blendB("body"),
+      head: head,
+      bow: blend("bow"),
+      nearHind: blend("nearHind"),
+      farHind: blend("farHind"),
+      farFront: blend("farFront"),
+      nearFront: blend("nearFront"),
+      nhFoot: nhFoot, fhFoot: fhFoot, ffFoot: ffFoot, nfFoot: nfFoot,
+      nhKnee: nhKnee, fhKnee: fhKnee, ffKnee: ffKnee, nfKnee: nfKnee,
+      ground: ground,
+      sit: sit,
+      hop: hop,
+      beckon: beckon
+    };
   }
 
   function drawMagic(c, p) {
     var t = p.t || 0;
-    var visitor = p.visitor || 0;
-    var phase = p.phase || 0;
-    var hop = p.hop || 0;
+    var sk = skeleton(p);
+    var body = sk.body;
+    var head = sk.head;
+    var sit = sk.sit;
+    var hop = sk.hop;
     var smirk = p.smirk || 0;
-    var perk = (p.perk || 0) + (p.warm || 0) * 0.25;
+    var perk = (p.perk || 0) + (p.warm || 0) * 0.2;
     var twitch = 0;
     var tu = t % 5.4;
-    if (tu > 4.15 && tu < 4.5) twitch = Math.sin((tu - 4.15) / 0.35 * 3.141593);
+    if (tu > 4.15 && tu < 4.5) twitch = Math.sin((tu - 4.15) / 0.35 * 3.141593) * 0.2;
     var sideTw = (Math.floor(t / 5.4) % 2 === 0) ? -1 : 1;
-    var bob = visitor > 0.6 ? Math.sin(t * 3.2) * (p.tease ? 1.6 : 0.8) : -Math.abs(Math.sin(phase)) * 6.5;
-    var lean = (1 - visitor) * 0.06;
-    var tilt = -smirk * 0.16 - (p.look || 0) * 0.1;
+    var gait = (1 - sit) * (1 - (p.plant || 0)) * (1 - hop);
+    var bob = -Math.abs(Math.sin((p.phase || 0) * 2)) * 3.4 * gait;
+    bob += Math.sin(t * 2.6) * (sit > 0.5 ? 1.3 : 0.4);
+    var wag = Math.sin(t * (p.tease ? 8.2 : 4.6)) * (p.tease ? 12 : 8);
+    wag += Math.sin(t * 23) * (p.flick || 0) * 16;
     var squash = p.squash || 0;
-    var gaze = (1 - visitor) * 7;
-    var blink = p.blink || 0;
-    var wink = p.wink || 0;
-    var liftL = Math.max(0, Math.sin(phase)) * 46 * (1 - visitor) + hop * 34;
-    var liftR = Math.max(0, Math.sin(phase + 3.141593)) * 46 * (1 - visitor) + hop * 30;
-    var beckon = p.beckon || 0;
-    var bat = p.bat || 0;
-    var wag = Math.sin(t * (p.tease ? 8.5 : 5.2)) * (p.tease ? 16 : 11);
-    wag += Math.sin(t * 23) * (p.flick || 0) * 30;
+    var raised = sk.beckon > 0.08 || ((p.bat || 0) > 0.08 && sk.beckon < 0.2);
 
     c.save();
-    c.translate(120, 264);
+    c.translate(200, 236);
     c.scale(1 + squash * 0.07, 1 - squash * 0.09);
-    c.translate(-120, -264);
-    c.translate(120, 258);
-    c.rotate(lean);
-    c.translate(-120, -258);
-    c.translate(0, bob + smirk * 7);
+    c.translate(-200, -236);
 
     c.save();
-    c.translate(120, 260);
-    c.scale(1 - hop * 0.22, 1);
-    c.fillStyle = "rgba(0,0,0," + (0.2 * (1 - hop * 0.6)).toFixed(3) + ")";
+    c.translate(body.x, sk.ground + 8);
+    c.scale(1 - hop * 0.35, 1);
+    c.fillStyle = "rgba(0,0,0," + (0.22 * (1 - hop * 0.65)).toFixed(3) + ")";
     c.beginPath();
-    c.ellipse(0, 0, 54, 7.5, 0, 0, 6.283185);
+    c.ellipse(0, 0, 78 + sit * 10, 8, 0, 0, TAU);
     c.fill();
     c.restore();
 
-    strokeCurve(c, [
-      96, 196,
-      58, 168 - wag * 0.25, 34, 214, 52 + wag * 0.35, 236 + (p.flick || 0) * 8,
-      74, 256 + wag * 0.15, 98, 236, 86, 214
-    ], 13, FUR);
-    c.strokeStyle = STR;
-    c.lineWidth = 5;
-    c.lineCap = "round";
-    c.beginPath(); c.moveTo(48, 214); c.lineTo(62, 224); c.stroke();
-    c.beginPath(); c.moveTo(58, 232); c.lineTo(74, 236); c.stroke();
-    c.beginPath(); c.moveTo(78, 228); c.lineTo(90, 220); c.stroke();
+    c.translate(0, bob);
+    c.translate(200, 150);
+    c.rotate(-0.1 * hop + smirk * -0.03);
+    c.translate(-200, -150);
 
-    ell(c, 124, 178, 48, 34, FUR, 4);
-    c.strokeStyle = STR;
-    c.lineWidth = 6;
-    c.lineCap = "round";
-    c.beginPath(); c.moveTo(86, 176); c.quadraticCurveTo(100, 206, 90, 230); c.stroke();
-    c.beginPath(); c.moveTo(118, 168); c.quadraticCurveTo(128, 208, 122, 234); c.stroke();
-    c.beginPath(); c.moveTo(150, 174); c.quadraticCurveTo(158, 206, 154, 228); c.stroke();
+    drawHaunch(c, sk.farHind, 24, 18, -0.35, FAR);
+    drawLimb(c, sk.farHind, sk.fhKnee, sk.fhFoot, 10.5, FAR, false);
+    drawLimb(c, sk.farFront, sk.ffKnee, sk.ffFoot, 10, FAR, false);
 
-    if (visitor > 0.45) ell(c, 124, 236, 40, 14, FURD, 3.5);
-
-    ell(c, 124, 192, 32, 24, CREAM, 3.2);
+    drawTail(c, body, sit, hop, wag);
 
     c.save();
-    c.translate(124, 128);
-    c.rotate(tilt);
-    c.translate(-124, -128);
-
-    drawEar(c, -1, perk, sideTw < 0 ? twitch : 0);
-    drawEar(c, 1, perk + (p.brow || 0) * 0.35, sideTw > 0 ? twitch : 0);
-
-    ell(c, 124 + gaze * 0.15, 112, 60, 52, FUR, 4);
+    c.translate(body.x, body.y);
+    c.rotate(body.rot || 0);
+    c.translate(-body.x, -body.y);
+    ell(c, body.x, body.y, body.rx, body.ry, FUR, 0);
+    c.save();
+    c.beginPath();
+    c.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, TAU);
+    c.clip();
+    c.fillStyle = FURD;
+    c.beginPath();
+    c.ellipse(body.x, body.y + body.ry * 0.45, body.rx * 0.92, body.ry * 0.7, 0, 0, TAU);
+    c.fill();
     c.strokeStyle = STR;
-    c.lineWidth = 5;
+    c.lineWidth = 8;
     c.lineCap = "round";
-    c.beginPath(); c.moveTo(108, 72); c.lineTo(114, 96); c.stroke();
-    c.beginPath(); c.moveTo(124, 66); c.lineTo(124, 98); c.stroke();
-    c.beginPath(); c.moveTo(140, 72); c.lineTo(134, 96); c.stroke();
-    c.lineWidth = 3.5;
-    c.beginPath(); c.moveTo(78, 108); c.lineTo(96, 112); c.stroke();
-    c.beginPath(); c.moveTo(170, 108); c.lineTo(152, 112); c.stroke();
-
-    ell(c, 124 + gaze * 0.25, 132, 26, 18, CREAM, 3);
-
-    var blush = 0.28 + smirk * 0.4 + (p.warm || 0) * 0.1;
-    c.fillStyle = "rgba(255,122,138," + blush.toFixed(3) + ")";
-    c.beginPath(); c.ellipse(86, 128, 11, 7.5, 0, 0, 6.283185); c.fill();
-    c.beginPath(); c.ellipse(162, 128, 11, 7.5, 0, 0, 6.283185); c.fill();
-
-    var gy = -(p.look || 0) * 6.5;
-    var gx = 1.4 + gaze * 0.12;
-    drawEye(c, 98 + gaze * 0.2, 108, Math.max(blink, wink), gx, gy, wink > blink);
-    drawEye(c, 150 + gaze * 0.2, 108, blink, gx, gy, false);
-
-    if ((p.brow || 0) > 0.04) {
-      var br = p.brow;
+    var i, u, sx;
+    for (i = 0; i < 6; i++) {
+      u = -0.78 + i * 0.24;
+      sx = body.x + u * body.rx;
       c.beginPath();
-      c.moveTo(136, 84 - br * 7);
-      c.quadraticCurveTo(152, 76 - br * 12, 168, 86 - br * 3);
-      c.strokeStyle = INK;
-      c.lineWidth = 5;
-      c.lineCap = "round";
+      c.moveTo(sx - 8, body.y - body.ry + 6);
+      c.quadraticCurveTo(sx + 16, body.y - 2, sx - 4, body.y + body.ry * 0.42);
       c.stroke();
     }
+    c.fillStyle = CREAM;
+    c.beginPath();
+    c.ellipse(body.x + body.rx * 0.08, body.y + body.ry * 0.28, body.rx * 0.48, body.ry * 0.5, 0, 0, TAU);
+    c.fill();
+    c.restore();
+    ell(c, body.x + body.rx * 0.42, body.y + body.ry * 0.28, 26, 16, CREAM, 3.4);
+    c.beginPath();
+    c.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, TAU);
+    c.lineWidth = 5;
+    c.strokeStyle = INK;
+    c.stroke();
+    c.restore();
+
+    drawHaunch(c, sk.nearHind, 32 + sit * 10, 24 + sit * 12, -0.55, FUR);
+    drawLimb(c, sk.nearHind, sk.nhKnee, sk.nhFoot, 13, FUR, false);
+    if (!raised) drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, false);
+
+    var farA = { x: head.x - 36, y: head.y - 16 };
+    var farTip = { x: head.x - 14, y: head.y - 44 };
+    var farB = { x: head.x + 4, y: head.y - 28 };
+    var nearA = { x: head.x - 4, y: head.y - 24 };
+    var nearTip = { x: head.x + 24, y: head.y - 48 };
+    var nearB = { x: head.x + 50, y: head.y - 10 };
+    drawEar(c, farA, farTip, farB, -0.06 - perk * 0.1 + (sideTw < 0 ? twitch : 0));
+    drawEar(c, nearA, nearTip, nearB, 0.1 + perk * 0.32 + (sideTw > 0 ? twitch : 0));
+
+    ell(c, head.x, head.y, head.rx, head.ry, FUR, 0);
+    c.save();
+    c.beginPath();
+    c.ellipse(head.x, head.y, head.rx - 1, head.ry - 1, 0, 0, TAU);
+    c.clip();
+    strokeMark(c, head.x - 16, head.y - 40, head.x - 12, head.y - 24, head.x - 18, head.y - 12, 5.5);
+    strokeMark(c, head.x, head.y - 44, head.x + 1, head.y - 26, head.x, head.y - 10, 6);
+    strokeMark(c, head.x + 16, head.y - 40, head.x + 12, head.y - 24, head.x + 18, head.y - 12, 5.5);
+    strokeMark(c, head.x - 40, head.y + 2, head.x - 30, head.y + 8, head.x - 22, head.y + 4, 4);
+    strokeMark(c, head.x - 38, head.y + 12, head.x - 28, head.y + 16, head.x - 20, head.y + 12, 3.6);
+    strokeMark(c, head.x + 24, head.y + 4, head.x + 34, head.y + 10, head.x + 44, head.y + 6, 4);
+    strokeMark(c, head.x + 22, head.y + 14, head.x + 32, head.y + 18, head.x + 42, head.y + 14, 3.6);
+    c.restore();
+    c.beginPath();
+    c.ellipse(head.x, head.y, head.rx, head.ry, 0, 0, TAU);
+    c.lineWidth = 5.2;
+    c.strokeStyle = INK;
+    c.stroke();
+
+    ell(c, head.x + 8, head.y + 18, 28, 20, CREAM, 3.6);
+
+    c.fillStyle = "rgba(255,122,138," + (0.35 + smirk * 0.35).toFixed(3) + ")";
+    c.beginPath();
+    c.ellipse(head.x - 30, head.y + 16, 10, 7, 0, 0, TAU);
+    c.fill();
+    c.beginPath();
+    c.ellipse(head.x + 36, head.y + 14, 10, 7, 0, 0, TAU);
+    c.fill();
+
+    var blink = p.blink || 0;
+    var wink = p.wink || 0;
+    var gx = 1.6 + (1 - sit) * 1.2;
+    var gy = -((p.look || 0) * 5);
+    drawEye(c, head.x - 20, head.y - 4, 13, 16, -0.18, blink, gx * 0.7, gy, false);
+    drawEye(c, head.x + 20, head.y - 1, 16, 18.5, 0.12, Math.max(blink, wink), gx, gy, wink > blink);
+
+    var br = p.brow || 0;
+    c.strokeStyle = INK;
+    c.lineWidth = 3.6;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(head.x - 34, head.y - 24);
+    c.quadraticCurveTo(head.x - 20, head.y - 30, head.x - 8, head.y - 22);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(head.x + 6, head.y - 24 - br * 6);
+    c.quadraticCurveTo(head.x + 22, head.y - 34 - br * 10, head.x + 38, head.y - 20 - br * 2);
+    c.stroke();
 
     c.beginPath();
-    c.moveTo(116, 124);
-    c.lineTo(132, 124);
-    c.lineTo(124, 134);
+    c.moveTo(head.x + 2, head.y + 12);
+    c.lineTo(head.x + 16, head.y + 12);
+    c.lineTo(head.x + 9, head.y + 22);
     c.closePath();
-    c.fillStyle = "#F09890";
+    c.fillStyle = "#F0909C";
     c.fill();
     c.lineWidth = 2.6;
     c.strokeStyle = INK;
     c.stroke();
 
+    var my = head.y + 28 + smirk * 1;
+    var smile = 8 + smirk * 5;
     c.beginPath();
-    c.moveTo(106, 140 - smirk * 10);
-    c.quadraticCurveTo(124, 156 + smirk * 2, 144, 140 - smirk * 2);
+    c.moveTo(head.x - 12, my);
+    c.quadraticCurveTo(head.x - 6, my + smile, head.x + 2, my + 1);
+    c.quadraticCurveTo(head.x + 10, my + smile, head.x + 18, my - 1);
     c.strokeStyle = INK;
-    c.lineWidth = 3.3;
+    c.lineWidth = 3.2;
     c.lineCap = "round";
     c.stroke();
 
-    c.strokeStyle = INK;
-    c.lineWidth = 1.7;
-    var flex = Math.sin(t * 2.4) * 2;
+    var flex = Math.sin(t * 2.2) * 1.6;
     var whisk = [
-      [108, 136, 62, 124 + flex],
-      [108, 142, 58, 142 + flex * 0.4],
-      [108, 148, 64, 158 - flex],
-      [140, 136, 186, 124 - flex],
-      [140, 142, 190, 142],
-      [140, 148, 184, 158 + flex]
+      [head.x - 8, head.y + 20, head.x - 58, head.y + 8 + flex],
+      [head.x - 6, head.y + 26, head.x - 60, head.y + 26 + flex * 0.3],
+      [head.x - 4, head.y + 32, head.x - 54, head.y + 40 - flex],
+      [head.x + 18, head.y + 18, head.x + 70, head.y + 6 - flex],
+      [head.x + 20, head.y + 25, head.x + 74, head.y + 24],
+      [head.x + 16, head.y + 32, head.x + 66, head.y + 40 + flex]
     ];
-    var i, w;
+    var w;
     for (i = 0; i < whisk.length; i++) {
       w = whisk[i];
       c.beginPath();
       c.moveTo(w[0], w[1]);
       c.quadraticCurveTo((w[0] + w[2]) * 0.5, (w[1] + w[3]) * 0.5, w[2], w[3]);
+      c.strokeStyle = INK;
+      c.lineWidth = 2.8;
+      c.stroke();
+      c.beginPath();
+      c.moveTo(w[0], w[1]);
+      c.quadraticCurveTo((w[0] + w[2]) * 0.5, (w[1] + w[3]) * 0.5, w[2], w[3]);
+      c.strokeStyle = "#FFF8F2";
+      c.lineWidth = 1.5;
       c.stroke();
     }
 
-    drawBowAt(c, 124, 168, 1.42, Math.sin(t * 3.1) * 0.05 + smirk * 0.08);
-    c.restore();
+    drawNeckBow(c, sk.bow.x, sk.bow.y, 1.48 + sit * 0.12, Math.sin(t * 3.1) * 0.05 + smirk * 0.08);
 
-    var stride = 1 - visitor;
-    var batSwing = Math.sin(Math.min(1, bat) * 3.141593);
-    var leftX = 70 - liftL * 0.28 * stride - batSwing * 26;
-    var leftY = 258 - liftL - batSwing * 4;
-    var rightX = 180 + liftR * 0.28 * stride;
-    var rightY = 258 - liftR;
-    if (beckon < 0.12) {
-      if (liftL <= liftR) {
-        drawLeg(c, 98, 170, leftX, leftY);
-        drawLeg(c, 152, 170, rightX, rightY);
-      } else {
-        drawLeg(c, 152, 170, rightX, rightY);
-        drawLeg(c, 98, 170, leftX, leftY);
-      }
-    } else {
-      drawLeg(c, 98, 170, leftX, leftY);
-      var wave = Math.sin(t * 7.6);
-      drawReach(c, 148, 178, 216 + wave * -7, 202 + Math.cos(t * 7.6) * 9);
-    }
+    if (raised) drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, sk.beckon > 0.45);
     c.restore();
   }
 
@@ -773,6 +1130,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
     var metrics = magicSize(S.tucked);
+    var poseLock = "";
+    try {
+      var poseMatch = /[?&]magicpose=(walk|leap|greet)/.exec(location.search || "");
+      if (poseMatch) poseLock = poseMatch[1];
+    } catch (eLock) {}
     var scrollDY = 0;
     var lastSY = window.scrollY || document.documentElement.scrollTop || 0;
     var raf = 0;
@@ -870,7 +1232,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.showSay = true;
       S.yarnOn = true;
       S.tapLatch = 0;
-      Y.x = S.x + metrics.w * 0.18;
+      Y.x = S.x + metrics.w * 0.84;
       Y.lift = 0;
       Y.vx = 0;
       Y.vy = 0;
@@ -884,7 +1246,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.yarnOn = true;
       S.showSay = false;
       S.batLatch = 0;
-      Y.x = S.x + metrics.w * 0.62;
+      Y.x = S.x + metrics.w * 0.78;
       Y.lift = 4;
       Y.vx = 40;
       Y.vy = 160;
@@ -926,6 +1288,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var lout = S.mt < 1.35 ? 1 : clamp01((1.85 - S.mt) / 0.4);
         look = lin * lout;
       }
+      var sit = 0;
+      var plant = 0;
+      if (S.held || S.tucked || reduce || S.mode === "sit") sit = 1;
+      else if (S.mode === "tease" && facing) sit = clamp01(S.mt / 0.42);
+      else if (S.mode === "yarn" && facing) sit = 0.82;
+      else if (S.mode === "look" && facing) plant = look;
       return {
         t: S.clock,
         phase: S.phase,
@@ -942,7 +1310,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         hop: S.hop,
         squash: S.squash,
         tease: tease && facing ? 1 : 0,
-        warm: S.warm ? 1 : 0
+        warm: S.warm ? 1 : 0,
+        sit: sit,
+        plant: plant,
+        stride: (S.mode === "trot" || S.mode === "hop") ? 1.16 : 1
       };
     }
 
@@ -952,7 +1323,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var stageW = stage.clientWidth || window.innerWidth || 320;
       var top = stageH - metrics.h + hopY + 2;
       if (top < 2) top = 2;
-      var left = S.x + metrics.w - 20;
+      var left = S.face >= 0 ? S.x + 6 : S.x + metrics.w - 36;
       if (left > stageW - 40) left = stageW - 40;
       if (left < 4) left = 4;
       tuck.style.left = Math.round(left) + "px";
@@ -981,7 +1352,43 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       } else if (!yarnWrap.hidden) yarnWrap.hidden = true;
     }
 
+    function applyLockedPose() {
+      var maxX = lane();
+      S.x = Math.max(8, Math.round(maxX * 0.28));
+      S.dir = 1;
+      S.face = 1;
+      S.squash = 0;
+      if (poseLock === "leap") {
+        S.mode = "hop";
+        S.hop = 1;
+        S.phase = 1.2;
+        S.mt = 0.3;
+        S.showSay = false;
+        S.yarnOn = false;
+      } else if (poseLock === "greet") {
+        S.mode = "tease";
+        S.hop = 0;
+        S.phase = 0.4;
+        S.mt = 1.55;
+        S.showSay = true;
+        S.yarnOn = true;
+        Y.x = S.x + metrics.w * 0.84;
+        Y.lift = 0;
+        Y.vx = 0;
+        Y.vy = 0;
+        Y.front = 0.22;
+      } else {
+        S.mode = "walk";
+        S.hop = 0;
+        S.phase = 1.570796;
+        S.mt = 0;
+        S.showSay = false;
+        S.yarnOn = false;
+      }
+    }
+
     function paint() {
+      if (poseLock) applyLockedPose();
       applySize();
       var hopY = -S.hop * (metrics.narrow ? 34 : 46);
       placeActors(hopY);
@@ -1010,6 +1417,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     function tick(dt) {
       S.clock += dt;
       S.squash *= Math.exp(-dt / 0.12);
+      if (poseLock) return;
       if (reduce) {
         S.showSay = !S.tucked && !S.held && !S.dismissed;
         S.face = 1;
@@ -1093,7 +1501,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         }
         if (!tapping) S.tapLatch = 0;
         if (!tapping) Y.front += (0.26 - Y.front) * Math.min(1, dt * 2.4);
-        stepYarn(dt, S.x + metrics.w * 0.18);
+        stepYarn(dt, S.x + metrics.w * 0.84);
         if (S.mt > 4.65) finishTease();
       } else if (S.mode === "yarn") {
         var cyc = S.mt % 0.92;
@@ -1106,7 +1514,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         }
         if (cyc > 0.2) S.batLatch = 0;
         Y.front += (0.14 - Y.front) * Math.min(1, dt * 2);
-        stepYarn(dt, S.x + metrics.w * 0.58);
+        stepYarn(dt, S.x + metrics.w * 0.78);
         if (S.mt > 3.25) finishYarn();
       } else if (S.mode === "look") {
         if (S.mt > 1.9) finishLook();
@@ -1248,7 +1656,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=5";
+      css.href = "/assets/s60-guide.css?v=6";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
@@ -1262,6 +1670,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var sz = magicSize(tucked);
       document.documentElement.style.setProperty("--s60g-lift", lift + "px");
       document.documentElement.style.setProperty("--s60g-cat", sz.h + "px");
+      document.documentElement.style.setProperty("--s60g-catw", sz.w + "px");
       document.documentElement.style.setProperty("--s60g-pad", (lift + sz.h + 10) + "px");
       if (actor) actor.layout();
     }

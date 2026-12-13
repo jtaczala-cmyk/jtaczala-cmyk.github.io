@@ -10,7 +10,7 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 }
 #s60-guide .s60g-launch{
   position:absolute;left:0;bottom:0;z-index:1;
-  width:calc(var(--s60g-cat, 176px) * 240 / 270);height:var(--s60g-cat, 176px);
+  width:var(--s60g-catw, 255px);height:var(--s60g-cat, 158px);
   margin:0;padding:0;border:0;border-radius:0;cursor:pointer;background:transparent;
   pointer-events:auto;-webkit-appearance:none;appearance:none;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
