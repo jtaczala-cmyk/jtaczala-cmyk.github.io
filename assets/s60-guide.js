@@ -55,7 +55,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, finn et spill", close: "Lukk",
       disclaimer: "Spillpause. Ikke medisinsk eller psykologisk råd.",
       placeholder: "Skriv til Magic…", send: "Send", play: "Spill",
-      greeting: "Hei! Jeg er Magic. Har du et minutt?",
+      greeting: "Hei! Jeg er Magic. Har du et minutt til å gi deg selv litt avslapning? Eller vil du heller slappe av?",
       tuck: "Gjør Magic mindre", roam: "La Magic gå",
       thinking: "Magic tenker…",
       boundary: "Jeg er bare en kort spillpause for moro skyld. Dette er ikke medisinsk eller psykologisk hjelp.",
@@ -70,7 +70,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, find a game", close: "Close",
       disclaimer: "A game break, not medical or psychological advice.",
       placeholder: "Message Magic…", send: "Send", play: "Play",
-      greeting: "Hi! I'm Magic. Got a minute?",
+      greeting: "Hi! I'm Magic. Got a minute to give yourself a little relaxation? Or would you rather unwind?",
       tuck: "Tuck Magic aside", roam: "Let Magic roam",
       thinking: "Magic is thinking…",
       boundary: "I'm only a short-break game companion, here for fun. This isn't medical or psychological advice.",
@@ -85,7 +85,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, znajdź grę", close: "Zamknij",
       disclaimer: "Przerwa na grę, nie porada medyczna ani psychologiczna.",
       placeholder: "Napisz do Magica…", send: "Wyślij", play: "Zagraj",
-      greeting: "Cześć! Jestem Magic. Masz minutkę?",
+      greeting: "Cześć! Jestem Magic. Masz minutkę, by dać sobie odrobinę relaksu? Czy wolisz się wyluzować?",
       tuck: "Schowaj Magica", roam: "Niech Magic spaceruje",
       thinking: "Magic myśli…",
       boundary: "Jestem tylko towarzyszem krótkiej przerwy na grę, dla zabawy. To nie jest pomoc medyczna ani psychologiczna.",
@@ -251,25 +251,43 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     else if (query.addListener) query.addListener(fn);
   }
 
-  /* Full-body Magic, a 3/4 quadruped in a 400×284 box. Extra space above the skull
-     keeps both ears on the canvas. Feet sit on the ground line. */
-  var VW = 400, VH = 284;
-  var FUR = "#F48C1F", FURD = "#E07410", FAR = "#C85C0C";
-  var INK = "#2A1508", STR = "#2C1608";
-  var CREAM = "#FFE2B0", EARIN = "#F7A8B8", EARIN2 = "#E8889C", EYE = "#00C417";
-  var BOWRED = "#D91E2A", BOWFOLD = "#A1141C", BOWLIT = "#F04450";
-  var TAU = 6.283185;
+  /* Approved frames in assets/magic/. Same 512 box and foot line in every file. */
+  var MAGIC_NAMES = ["walk_01", "walk_02", "walk_03", "walk_04", "walk_05", "walk_06", "leap_01", "leap_02", "greet_01", "greet_02", "yarn_01"];
+
+  function magicFrame(name, ext) {
+    return "/assets/magic/magic_" + name + "." + ext;
+  }
+
+  function preloadMagic() {
+    var i, im;
+    for (i = 0; i < MAGIC_NAMES.length; i++) {
+      im = new Image();
+      im.decoding = "async";
+      im.src = magicFrame(MAGIC_NAMES[i], "webp");
+    }
+    var pngs = function () {
+      var j, pic;
+      for (j = 0; j < MAGIC_NAMES.length; j++) {
+        pic = new Image();
+        pic.decoding = "async";
+        pic.src = magicFrame(MAGIC_NAMES[j], "png");
+      }
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(pngs);
+    else window.setTimeout(pngs, 600);
+  }
+  preloadMagic();
 
   function magicSize(tucked) {
     var narrow = (window.innerWidth || 800) < 700;
     var tiny = (window.innerWidth || 800) < 380;
     var short = (window.innerHeight || 800) < 540;
     var h;
-    if (tucked) h = narrow ? 108 : 120;
-    else if (tiny || short) h = 132;
-    else if (narrow) h = 152;
-    else h = 176;
-    return { h: h, w: Math.round(h * VW / VH), narrow: !!narrow };
+    if (tucked) h = narrow ? 76 : 88;
+    else if (tiny || short) h = 92;
+    else if (narrow) h = 100;
+    else h = 168;
+    return { h: h, w: h, narrow: !!narrow };
   }
 
   function chevron(down) {
@@ -290,788 +308,6 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   }
 
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
-
-  function mix(a, b, t) { return a + (b - a) * t; }
-
-  function mixP(a, b, t) { return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) }; }
-
-  function ell(c, x, y, rx, ry, fill, sw, rot) {
-    c.beginPath();
-    c.ellipse(x, y, Math.max(0.2, rx), Math.max(0.2, ry), rot || 0, 0, TAU);
-    c.fillStyle = fill;
-    c.fill();
-    if (sw) {
-      c.lineWidth = sw;
-      c.strokeStyle = INK;
-      c.stroke();
-    }
-  }
-
-  function drawPaw(c, knee, foot, rad, col, showPad) {
-    var dx = foot.x - knee.x;
-    var dy = foot.y - knee.y;
-    var ang = Math.atan2(dy, dx) - 1.570796;
-    if (ang > 0.7) ang = 0.7;
-    if (ang < -0.7) ang = -0.7;
-    c.save();
-    c.translate(foot.x, foot.y);
-    c.rotate(ang);
-    ell(c, 2, 1, rad * 1.45, rad * 0.92, col, 4.2);
-    c.save();
-    c.beginPath();
-    c.ellipse(2, 1, rad * 1.45, rad * 0.92, 0, 0, TAU);
-    c.clip();
-    c.fillStyle = CREAM;
-    c.beginPath();
-    c.ellipse(rad * 0.55, 1, rad * 0.85, rad * 0.62, 0, 0, TAU);
-    c.fill();
-    c.restore();
-    c.strokeStyle = STR;
-    c.lineWidth = 2.2;
-    c.lineCap = "round";
-    var i;
-    for (i = -1; i <= 1; i++) {
-      c.beginPath();
-      c.moveTo(rad * 0.15, i * rad * 0.32);
-      c.lineTo(rad * 1.05, i * rad * 0.42);
-      c.stroke();
-    }
-    if (showPad) {
-      ell(c, 1, 2, rad * 0.7, rad * 0.55, "#F6C9A8", 2.4);
-      c.fillStyle = "#E7A888";
-      c.beginPath();
-      c.arc(-rad * 0.15, rad * 0.15, rad * 0.16, 0, TAU);
-      c.arc(rad * 0.22, -rad * 0.05, rad * 0.14, 0, TAU);
-      c.arc(rad * 0.28, rad * 0.28, rad * 0.13, 0, TAU);
-      c.fill();
-    }
-    c.restore();
-  }
-
-  function qAt(a, ctrl, b, t) {
-    var u = 1 - t;
-    return {
-      x: u * u * a.x + 2 * u * t * ctrl.x + t * t * b.x,
-      y: u * u * a.y + 2 * u * t * ctrl.y + t * t * b.y
-    };
-  }
-
-  /* Smooth limb: a round-capped curve whose shoulder is buried in the body,
-     so there is no hard line across the top of the leg. */
-  function drawLimb(c, hip, knee, foot, rad, col, showPad) {
-    c.beginPath();
-    c.moveTo(hip.x, hip.y);
-    c.quadraticCurveTo(knee.x, knee.y, foot.x, foot.y);
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = rad * 2.15 + 6;
-    c.stroke();
-    c.strokeStyle = col;
-    c.lineWidth = rad * 2.15;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 3.2;
-    c.lineCap = "round";
-    var i, t, mid, p0, p1, dx, dy, L, half;
-    for (i = 0; i < 2; i++) {
-      t = 0.72 + i * 0.14;
-      mid = qAt(hip, knee, foot, t);
-      p0 = qAt(hip, knee, foot, t - 0.05);
-      p1 = qAt(hip, knee, foot, t + 0.05);
-      dx = p1.x - p0.x;
-      dy = p1.y - p0.y;
-      L = Math.sqrt(dx * dx + dy * dy) || 1;
-      half = rad * 0.55;
-      c.beginPath();
-      c.moveTo(mid.x + -dy / L * half, mid.y + dx / L * half);
-      c.lineTo(mid.x - -dy / L * half, mid.y - dx / L * half);
-      c.stroke();
-    }
-    drawPaw(c, knee, foot, rad * 1.12, col, showPad);
-  }
-
-  /* Fur disc over the shoulder so the leg outline does not cut across the chest. */
-  function buryHip(c, hip, rad, col) {
-    c.beginPath();
-    c.ellipse(hip.x, hip.y + rad * 0.15, rad * 1.55, rad * 1.2, 0, 0, TAU);
-    c.fillStyle = col;
-    c.fill();
-  }
-
-  function drawHaunch(c, hip, rx, ry, rot, col) {
-    var hx = hip.x - rx * 0.05;
-    var hy = hip.y + ry * 0.15;
-    c.beginPath();
-    c.ellipse(hx, hy, rx, ry, rot || 0, 0, TAU);
-    c.fillStyle = col;
-    c.fill();
-    c.save();
-    c.beginPath();
-    c.ellipse(hx, hy, rx * 0.82, ry * 0.82, rot || 0, 0, TAU);
-    c.clip();
-    c.strokeStyle = STR;
-    c.lineWidth = 4;
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(hx - rx * 0.2, hy - ry * 0.05);
-    c.quadraticCurveTo(hx + rx * 0.05, hy + ry * 0.2, hx - rx * 0.05, hy + ry * 0.5);
-    c.stroke();
-    c.restore();
-  }
-
-  /* Rounded triangle. tipY must sit well above the skull; the head fill covers the base. */
-  function drawEar(c, tipX, tipY, ax, ay, bx, by, rot) {
-    var pivx = (ax + bx) * 0.5;
-    var pivy = Math.max(ay, by);
-    c.save();
-    c.translate(pivx, pivy);
-    c.rotate(rot || 0);
-    c.translate(-pivx, -pivy);
-    c.beginPath();
-    c.moveTo(ax, ay);
-    c.quadraticCurveTo(ax + (tipX - ax) * 0.35, ay + (tipY - ay) * 0.72, tipX - 12, tipY + 16);
-    c.quadraticCurveTo(tipX, tipY, tipX + 12, tipY + 16);
-    c.quadraticCurveTo(bx + (tipX - bx) * 0.35, by + (tipY - by) * 0.72, bx, by);
-    c.quadraticCurveTo((ax + bx) * 0.5, pivy + 4, ax, ay);
-    c.closePath();
-    c.fillStyle = FUR;
-    c.fill();
-    c.lineJoin = "round";
-    c.lineWidth = 5;
-    c.strokeStyle = INK;
-    c.stroke();
-    var iax = mix(ax, tipX, 0.42);
-    var iay = mix(ay, tipY, 0.46);
-    var ibx = mix(bx, tipX, 0.42);
-    var iby = mix(by, tipY, 0.46);
-    var ity = tipY + 20;
-    c.beginPath();
-    c.moveTo(iax, iay);
-    c.quadraticCurveTo(mix(iax, tipX, 0.5), mix(iay, ity, 0.4), tipX - 6, ity + 8);
-    c.quadraticCurveTo(tipX, ity - 2, tipX + 6, ity + 8);
-    c.quadraticCurveTo(mix(ibx, tipX, 0.5), mix(iby, ity, 0.4), ibx, iby);
-    c.closePath();
-    c.fillStyle = "#F8B8A8";
-    c.fill();
-    c.fillStyle = "#E89890";
-    c.beginPath();
-    c.ellipse(tipX, ity + 6, 5, 7, 0, 0, TAU);
-    c.fill();
-    c.fillStyle = FUR;
-    c.beginPath();
-    c.moveTo(mix(iax, ibx, 0.32), mix(iay, iby, 0.32));
-    c.lineTo(mix(iax, ibx, 0.32) - 2, mix(iay, iby, 0.32) - 8);
-    c.lineTo(mix(iax, ibx, 0.55), mix(iay, iby, 0.55) - 1);
-    c.lineTo(mix(iax, ibx, 0.72) + 2, mix(iay, iby, 0.72) - 7);
-    c.lineTo(mix(iax, ibx, 0.7), mix(iay, iby, 0.7));
-    c.fill();
-    c.restore();
-  }
-
-  function drawEars(c, head, perk) {
-    var top = head.y - head.ry;
-    drawEar(c, head.x - 8, top - 44, head.x - 36, top + 18, head.x + 2, top + 8, -0.06 - perk * 0.1);
-    drawEar(c, head.x + 22, top - 52, head.x - 6, top + 6, head.x + 48, top + 16, 0.1 + perk * 0.22);
-  }
-
-  function drawEye(c, x, y, rx, ry, rot, shut, gx, gy, winkStyle) {
-    var s = shut || 0;
-    if (s < 0) s = 0;
-    if (s > 1) s = 1;
-    if (winkStyle && s > 0.55) {
-      var k = (s - 0.55) / 0.45;
-      c.beginPath();
-      c.moveTo(x - rx, y + 1);
-      c.quadraticCurveTo(x, y - ry * 0.62 * k, x + rx * 0.92, y + 2);
-      c.strokeStyle = INK;
-      c.lineWidth = 5;
-      c.lineCap = "round";
-      c.stroke();
-      return;
-    }
-    var sy = 1 - s * 0.9;
-    if (sy < 0.07) sy = 0.07;
-    c.save();
-    c.translate(x, y);
-    c.rotate(rot || 0);
-    c.scale(1, sy);
-    c.beginPath();
-    c.ellipse(0, 0, rx, ry, 0, 0, TAU);
-    c.fillStyle = EYE;
-    c.fill();
-    c.lineWidth = 3.6;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.beginPath();
-    c.ellipse(gx, gy * 0.3, Math.max(2.4, rx * 0.2), ry * 0.58, 0, 0, TAU);
-    c.fillStyle = "#140C08";
-    c.fill();
-    c.fillStyle = "#FFFFFF";
-    c.beginPath();
-    c.arc(-rx * 0.34, -ry * 0.36, Math.max(2.4, rx * 0.24), 0, TAU);
-    c.fill();
-    c.beginPath();
-    c.arc(rx * 0.22, ry * 0.28, Math.max(1.3, rx * 0.11), 0, TAU);
-    c.fill();
-    c.restore();
-  }
-
-  function drawNeckBow(c, x, y, sc, wobble) {
-    c.save();
-    c.translate(x, y);
-    c.scale(sc, sc * 0.94);
-    c.rotate(wobble || 0);
-    ell(c, 0, 7, 24, 9.5, BOWRED, 2.4);
-    c.fillStyle = "#FFFFFF";
-    var dots = [-16, -8, 0, 8, 16];
-    var i;
-    for (i = 0; i < dots.length; i++) {
-      c.beginPath();
-      c.arc(dots[i], 8.5, 2.3, 0, TAU);
-      c.fill();
-    }
-    var d;
-    for (d = -1; d <= 1; d += 2) {
-      c.beginPath();
-      c.moveTo(d * 3.4, -2.2);
-      c.quadraticCurveTo(d * 16, -18, d * 28, -8);
-      c.quadraticCurveTo(d * 33, 0.6, d * 27, 9);
-      c.quadraticCurveTo(d * 15, 17, d * 3.4, 2.4);
-      c.closePath();
-      c.fillStyle = BOWRED;
-      c.fill();
-      c.lineWidth = 2.2;
-      c.lineJoin = "round";
-      c.strokeStyle = INK;
-      c.stroke();
-      c.save();
-      c.clip();
-      c.fillStyle = BOWFOLD;
-      c.beginPath();
-      c.moveTo(d * 5, 1);
-      c.quadraticCurveTo(d * 16, 8, d * 26, 2);
-      c.quadraticCurveTo(d * 16, 6, d * 6, 3.5);
-      c.fill();
-      c.fillStyle = BOWLIT;
-      c.globalAlpha = 0.55;
-      c.beginPath();
-      c.ellipse(d * 15, -7.5, 8, 3.2, d * 0.35, 0, TAU);
-      c.fill();
-      c.globalAlpha = 1;
-      c.fillStyle = "#FFFFFF";
-      var spots = [[8.2, -4.2], [16.4, -1.2], [12.2, 3.6], [22.4, 3.2], [7.4, 1.6], [21.2, -6.4]];
-      for (i = 0; i < spots.length; i++) {
-        c.beginPath();
-        c.arc(d * spots[i][0], spots[i][1], 2.45, 0, TAU);
-        c.fill();
-      }
-      c.restore();
-    }
-    ell(c, 0, 0, 5.2, 7.2, BOWRED, 2.2);
-    c.fillStyle = "#FFFFFF";
-    c.beginPath();
-    c.arc(-1.3, -1.5, 1.6, 0, TAU);
-    c.fill();
-    c.restore();
-  }
-
-  function tailPoints(body, sit, hop, wag) {
-    var root = { x: body.x - body.rx * 0.22, y: body.y - body.ry * 0.7 };
-    var walk = [
-      root,
-      { x: root.x - 18, y: root.y + 10 + wag * 0.2 },
-      { x: root.x - 46, y: root.y - 6 + wag },
-      { x: root.x - 40, y: root.y - 36 + wag * 0.35 },
-      { x: root.x - 14, y: root.y - 46 + wag * 0.15 },
-      { x: root.x + 8, y: root.y - 28 + wag * 0.08 }
-    ];
-    var seated = [
-      { x: root.x + 6, y: root.y + 8 },
-      { x: root.x - 8, y: root.y + 36 },
-      { x: root.x - 40, y: root.y + 46 + wag * 0.2 },
-      { x: root.x - 66, y: root.y + 22 + wag * 0.3 },
-      { x: root.x - 58, y: root.y - 2 },
-      { x: root.x - 34, y: root.y + 10 }
-    ];
-    var leap = [
-      root,
-      { x: root.x - 16, y: root.y + 4 },
-      { x: root.x - 40, y: root.y - 2 + wag * 0.2 },
-      { x: root.x - 62, y: root.y - 18 },
-      { x: root.x - 74, y: root.y - 36 },
-      { x: root.x - 70, y: root.y - 52 }
-    ];
-    var pts = [];
-    var i, p;
-    for (i = 0; i < 6; i++) {
-      p = mixP(walk[i], seated[i], sit);
-      p = mixP(p, leap[i], hop);
-      if (p.x < 14) p.x = 14;
-      if (p.y < 16) p.y = 16;
-      if (p.y > 236) p.y = 236;
-      pts.push(p);
-    }
-    return pts;
-  }
-
-  function traceTail(c, pts) {
-    c.beginPath();
-    c.moveTo(pts[0].x, pts[0].y);
-    var i, mx, my;
-    for (i = 1; i < pts.length - 1; i++) {
-      mx = (pts[i].x + pts[i + 1].x) * 0.5;
-      my = (pts[i].y + pts[i + 1].y) * 0.5;
-      c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-    }
-    c.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-  }
-
-  function drawTail(c, body, sit, hop, wag) {
-    var pts = tailPoints(body, sit, hop, wag);
-    traceTail(c, pts);
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = 30;
-    c.stroke();
-    traceTail(c, pts);
-    c.strokeStyle = FUR;
-    c.lineWidth = 22;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 5.5;
-    c.lineCap = "round";
-    var i, a, b, ang, cx, cy, nx, ny;
-    for (i = 1; i < pts.length - 1; i++) {
-      a = pts[i - 1];
-      b = pts[i + 1];
-      ang = Math.atan2(b.y - a.y, b.x - a.x);
-      cx = pts[i].x;
-      cy = pts[i].y;
-      nx = Math.cos(ang + 1.570796) * 12;
-      ny = Math.sin(ang + 1.570796) * 12;
-      c.beginPath();
-      c.moveTo(cx - nx, cy - ny);
-      c.lineTo(cx + nx, cy + ny);
-      c.stroke();
-    }
-    a = pts[pts.length - 2];
-    b = pts[pts.length - 1];
-    c.strokeStyle = STR;
-    c.lineWidth = 16;
-    c.beginPath();
-    c.moveTo(mix(a.x, b.x, 0.35), mix(a.y, b.y, 0.35));
-    c.lineTo(b.x, b.y);
-    c.stroke();
-    ell(c, b.x, b.y, 8, 8, STR, 0);
-  }
-
-  function strokeMark(c, x0, y0, cx, cy, x1, y1, w) {
-    c.beginPath();
-    c.moveTo(x0, y0);
-    c.quadraticCurveTo(cx, cy, x1, y1);
-    c.strokeStyle = STR;
-    c.lineWidth = w;
-    c.lineCap = "round";
-    c.stroke();
-  }
-
-  function skeleton(p) {
-    var phase = p.phase || 0;
-    var sit = p.sit || 0;
-    var hop = p.hop || 0;
-    var plant = p.plant || 0;
-    var stride = p.stride || 1;
-    var gait = (1 - sit) * (1 - plant) * (1 - hop);
-    var ground = 226;
-    var rock = Math.sin(phase) * 2.6 * gait;
-
-    function swing(offset, dist, liftH) {
-      var a = phase + offset;
-      var s = Math.sin(a);
-      var lift = Math.max(0, Math.sin(a));
-      lift = Math.pow(lift, 0.82);
-      return { x: s * dist * stride * gait, y: -lift * liftH * gait };
-    }
-
-    /* Diagonal 4-beat: near-front with far-hind, then far-front with near-hind, a little apart. */
-    var nfS = swing(0, 34, 26);
-    var fhS = swing(0.62, 26, 24);
-    var ffS = swing(3.141593, 30, 18);
-    var nhS = swing(3.141593 + 0.62, 26, 18);
-
-    var w = {
-      body: { x: 168, y: 142, rx: 108, ry: 30, rot: 0 },
-      head: { x: 296, y: 90, rx: 56, ry: 48 },
-      bow: { x: 236, y: 168 },
-      nearHind: { x: 78, y: 150 + rock },
-      farHind: { x: 118, y: 144 - rock },
-      farFront: { x: 214, y: 150 - rock },
-      nearFront: { x: 246, y: 154 + rock * 0.25 }
-    };
-    var s = {
-      body: { x: 178, y: 148, rx: 66, ry: 34, rot: -0.62 },
-      head: { x: 252, y: 86, rx: 56, ry: 48 },
-      bow: { x: 214, y: 168 },
-      nearHind: { x: 158, y: 190 },
-      farHind: { x: 136, y: 180 },
-      farFront: { x: 208, y: 158 },
-      nearFront: { x: 234, y: 166 }
-    };
-    var l = {
-      body: { x: 186, y: 122, rx: 108, ry: 32, rot: -0.08 },
-      head: { x: 304, y: 86, rx: 56, ry: 48 },
-      bow: { x: 248, y: 162 },
-      nearHind: { x: 98, y: 140 },
-      farHind: { x: 124, y: 132 },
-      farFront: { x: 236, y: 138 },
-      nearFront: { x: 262, y: 146 }
-    };
-
-    function blend(key) {
-      return mixP(mixP(w[key], s[key], sit), l[key], hop);
-    }
-    function blendB(key) {
-      var a = w[key], b = s[key], d = l[key];
-      var m = {
-        x: mix(a.x, b.x, sit), y: mix(a.y, b.y, sit),
-        rx: mix(a.rx, b.rx, sit), ry: mix(a.ry, b.ry, sit),
-        rot: mix(a.rot || 0, b.rot || 0, sit)
-      };
-      return {
-        x: mix(m.x, d.x, hop), y: mix(m.y, d.y, hop),
-        rx: mix(m.rx, d.rx, hop), ry: mix(m.ry, d.ry, hop),
-        rot: mix(m.rot, d.rot || 0, hop)
-      };
-    }
-
-    function kneeOf(hip, foot, bend) {
-      return {
-        x: (hip.x + foot.x) * 0.5 + bend,
-        y: (hip.y + foot.y) * 0.5 + 2
-      };
-    }
-    function walkFoot(hip, swng, bias) {
-      return { x: hip.x + bias * (1 - gait) + swng.x, y: ground + swng.y };
-    }
-
-    var nhW = walkFoot(w.nearHind, nhS, 12);
-    var fhW = walkFoot(w.farHind, fhS, 8);
-    var ffW = walkFoot(w.farFront, ffS, 4);
-    var nfW = walkFoot(w.nearFront, nfS, 6);
-
-    var nhF = { x: 198, y: ground };
-    var fhF = { x: 158, y: ground - 2 };
-    var ffF = { x: 226, y: ground };
-    var nfF = { x: 268, y: ground };
-
-    var nhL = { x: 34, y: 200 };
-    var fhL = { x: 72, y: 210 };
-    var ffL = { x: 328, y: 206 };
-    var nfL = { x: 366, y: 194 };
-
-    function blendFoot(a, b, d) { return mixP(mixP(a, b, sit), d, hop); }
-
-    var nhFoot = blendFoot(nhW, nhF, nhL);
-    var fhFoot = blendFoot(fhW, fhF, fhL);
-    var ffFoot = blendFoot(ffW, ffF, ffL);
-    var nfFoot = blendFoot(nfW, nfF, nfL);
-
-    var nhKnee = blendFoot(
-      kneeOf(w.nearHind, nhW, -12 - Math.max(0, -nhS.y) * 0.1),
-      { x: 186, y: 210 },
-      { x: 60, y: 174 }
-    );
-    var fhKnee = blendFoot(
-      kneeOf(w.farHind, fhW, -10),
-      { x: 152, y: 204 },
-      { x: 94, y: 170 }
-    );
-    var ffKnee = blendFoot(
-      kneeOf(w.farFront, ffW, 8 + Math.max(0, -ffS.y) * 0.15),
-      { x: 220, y: 192 },
-      { x: 286, y: 170 }
-    );
-    var nfKnee = blendFoot(
-      kneeOf(w.nearFront, nfW, 9 + Math.max(0, -nfS.y) * 0.15),
-      { x: 256, y: 196 },
-      { x: 320, y: 164 }
-    );
-
-    var beckon = p.beckon || 0;
-    var bat = p.bat || 0;
-    var head = blendB("head");
-    if (beckon > 0.02) {
-      var wave = Math.sin((p.t || 0) * 7.6) * 8;
-      nfFoot = mixP(nfFoot, { x: head.x + 62, y: head.y + 54 + wave }, beckon);
-      nfKnee = mixP(nfKnee, { x: head.x + 24, y: head.y + 72 }, beckon);
-    } else if (bat > 0.02) {
-      var sw = Math.sin(Math.min(1, bat) * 3.141593);
-      nfFoot = mixP(nfFoot, { x: nfFoot.x + 52, y: ground - 4 }, sw);
-      nfKnee = mixP(nfKnee, { x: nfKnee.x + 26, y: nfKnee.y + 6 }, sw);
-    }
-
-    return {
-      body: blendB("body"),
-      head: head,
-      bow: blend("bow"),
-      nearHind: blend("nearHind"),
-      farHind: blend("farHind"),
-      farFront: blend("farFront"),
-      nearFront: blend("nearFront"),
-      nhFoot: nhFoot, fhFoot: fhFoot, ffFoot: ffFoot, nfFoot: nfFoot,
-      nhKnee: nhKnee, fhKnee: fhKnee, ffKnee: ffKnee, nfKnee: nfKnee,
-      ground: ground,
-      sit: sit,
-      hop: hop,
-      beckon: beckon
-    };
-  }
-
-  function drawMagic(c, p) {
-    var t = p.t || 0;
-    var sk = skeleton(p);
-    var body = sk.body;
-    var head = sk.head;
-    var sit = sk.sit;
-    var hop = sk.hop;
-    var smirk = p.smirk || 0;
-    var perk = (p.perk || 0) + (p.warm || 0) * 0.2;
-    var twitch = 0;
-    var tu = t % 5.4;
-    if (tu > 4.15 && tu < 4.5) twitch = Math.sin((tu - 4.15) / 0.35 * 3.141593) * 0.2;
-    var sideTw = (Math.floor(t / 5.4) % 2 === 0) ? -1 : 1;
-    var gait = (1 - sit) * (1 - (p.plant || 0)) * (1 - hop);
-    var bob = -Math.abs(Math.sin((p.phase || 0) * 2)) * 3.4 * gait;
-    bob += Math.sin(t * 2.6) * (sit > 0.5 ? 1.3 : 0.4);
-    var wag = Math.sin(t * (p.tease ? 8.2 : 4.6)) * (p.tease ? 12 : 8);
-    wag += Math.sin(t * 23) * (p.flick || 0) * 16;
-    var squash = p.squash || 0;
-    var raised = sk.beckon > 0.08 || ((p.bat || 0) > 0.08 && sk.beckon < 0.2);
-
-    c.save();
-    c.translate(200, 236);
-    c.scale(1 + squash * 0.07, 1 - squash * 0.09);
-    c.translate(-200, -236);
-
-    c.save();
-    c.translate(body.x, sk.ground + 8);
-    c.scale(1 - hop * 0.35, 1);
-    c.fillStyle = "rgba(0,0,0," + (0.22 * (1 - hop * 0.65)).toFixed(3) + ")";
-    c.beginPath();
-    c.ellipse(0, 0, 78 + sit * 10, 8, 0, 0, TAU);
-    c.fill();
-    c.restore();
-
-    c.translate(0, 22 + bob);
-    c.translate(200, 150);
-    c.rotate(-0.04 * hop + smirk * -0.02);
-    c.translate(-200, -150);
-
-    drawHaunch(c, sk.farHind, 24, 18, -0.35, FAR);
-    drawLimb(c, sk.farHind, sk.fhKnee, sk.fhFoot, 10.5, FAR, false);
-    drawLimb(c, sk.farFront, sk.ffKnee, sk.ffFoot, 10, FAR, false);
-
-    drawTail(c, body, sit, hop, wag);
-
-    c.save();
-    c.translate(body.x, body.y);
-    c.rotate(body.rot || 0);
-    c.translate(-body.x, -body.y);
-    ell(c, body.x, body.y, body.rx, body.ry, FUR, 0);
-    c.save();
-    c.beginPath();
-    c.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, TAU);
-    c.clip();
-    c.fillStyle = FURD;
-    c.beginPath();
-    c.ellipse(body.x, body.y + body.ry * 0.45, body.rx * 0.92, body.ry * 0.7, 0, 0, TAU);
-    c.fill();
-    c.strokeStyle = STR;
-    c.lineWidth = 8;
-    c.lineCap = "round";
-    var i, u, sx;
-    for (i = 0; i < 6; i++) {
-      u = -0.78 + i * 0.24;
-      sx = body.x + u * body.rx;
-      c.beginPath();
-      c.moveTo(sx - 8, body.y - body.ry + 6);
-      c.quadraticCurveTo(sx + 16, body.y - 2, sx - 4, body.y + body.ry * 0.42);
-      c.stroke();
-    }
-    c.fillStyle = CREAM;
-    c.beginPath();
-    c.ellipse(body.x + body.rx * 0.08, body.y + body.ry * 0.28, body.rx * 0.48, body.ry * 0.5, 0, 0, TAU);
-    c.fill();
-    c.restore();
-    ell(c, body.x + body.rx * 0.42, body.y + body.ry * 0.28, 26, 16, CREAM, 3.4);
-    c.beginPath();
-    c.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, TAU);
-    c.lineWidth = 5;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.restore();
-
-    drawHaunch(c, sk.nearHind, 32 + sit * 10, 24 + sit * 12, -0.55, FUR);
-    drawLimb(c, sk.nearHind, sk.nhKnee, sk.nhFoot, 13, FUR, false);
-    buryHip(c, sk.nearHind, 16, FUR);
-    if (!raised) {
-      drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, false);
-      buryHip(c, sk.nearFront, 15, FUR);
-    }
-
-    drawEars(c, head, perk + (sideTw < 0 ? twitch : twitch * 0.4));
-
-    ell(c, head.x, head.y, head.rx, head.ry, FUR, 0);
-    c.save();
-    c.beginPath();
-    c.ellipse(head.x, head.y, head.rx - 1, head.ry - 1, 0, 0, TAU);
-    c.clip();
-    strokeMark(c, head.x - 16, head.y - 40, head.x - 12, head.y - 24, head.x - 18, head.y - 12, 5.5);
-    strokeMark(c, head.x, head.y - 44, head.x + 1, head.y - 26, head.x, head.y - 10, 6);
-    strokeMark(c, head.x + 16, head.y - 40, head.x + 12, head.y - 24, head.x + 18, head.y - 12, 5.5);
-    strokeMark(c, head.x - 40, head.y + 2, head.x - 30, head.y + 8, head.x - 22, head.y + 4, 4);
-    strokeMark(c, head.x - 38, head.y + 12, head.x - 28, head.y + 16, head.x - 20, head.y + 12, 3.6);
-    strokeMark(c, head.x + 24, head.y + 4, head.x + 34, head.y + 10, head.x + 44, head.y + 6, 4);
-    strokeMark(c, head.x + 22, head.y + 14, head.x + 32, head.y + 18, head.x + 42, head.y + 14, 3.6);
-    c.restore();
-    c.beginPath();
-    c.ellipse(head.x, head.y, head.rx, head.ry, 0, 0, TAU);
-    c.lineWidth = 5.2;
-    c.strokeStyle = INK;
-    c.stroke();
-
-    ell(c, head.x + 8, head.y + 18, 28, 20, CREAM, 3.6);
-
-    c.fillStyle = "rgba(255,122,138," + (0.35 + smirk * 0.35).toFixed(3) + ")";
-    c.beginPath();
-    c.ellipse(head.x - 30, head.y + 16, 10, 7, 0, 0, TAU);
-    c.fill();
-    c.beginPath();
-    c.ellipse(head.x + 36, head.y + 14, 10, 7, 0, 0, TAU);
-    c.fill();
-
-    var blink = p.blink || 0;
-    var wink = p.wink || 0;
-    var gx = 1.6 + (1 - sit) * 1.2;
-    var gy = -((p.look || 0) * 5);
-    drawEye(c, head.x - 20, head.y - 4, 13, 16, -0.18, blink, gx * 0.7, gy, false);
-    drawEye(c, head.x + 20, head.y - 1, 16, 18.5, 0.12, Math.max(blink, wink), gx, gy, wink > blink);
-
-    var br = p.brow || 0;
-    c.strokeStyle = INK;
-    c.lineWidth = 3.6;
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(head.x - 34, head.y - 24);
-    c.quadraticCurveTo(head.x - 20, head.y - 30, head.x - 8, head.y - 22);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(head.x + 6, head.y - 24 - br * 6);
-    c.quadraticCurveTo(head.x + 22, head.y - 34 - br * 10, head.x + 38, head.y - 20 - br * 2);
-    c.stroke();
-
-    c.beginPath();
-    c.moveTo(head.x + 2, head.y + 12);
-    c.lineTo(head.x + 16, head.y + 12);
-    c.lineTo(head.x + 9, head.y + 22);
-    c.closePath();
-    c.fillStyle = "#F0909C";
-    c.fill();
-    c.lineWidth = 2.6;
-    c.strokeStyle = INK;
-    c.stroke();
-
-    var my = head.y + 28 + smirk * 1;
-    var smile = 8 + smirk * 5;
-    c.beginPath();
-    c.moveTo(head.x - 12, my);
-    c.quadraticCurveTo(head.x - 6, my + smile, head.x + 2, my + 1);
-    c.quadraticCurveTo(head.x + 10, my + smile, head.x + 18, my - 1);
-    c.strokeStyle = INK;
-    c.lineWidth = 3.2;
-    c.lineCap = "round";
-    c.stroke();
-
-    drawNeckBow(c, sk.bow.x, sk.bow.y, 1.12 + sit * 0.06, Math.sin(t * 3.1) * 0.04 + smirk * 0.05);
-
-    var flex = Math.sin(t * 2.2) * 1.6;
-    var whisk = [
-      [head.x - 8, head.y + 20, head.x - 58, head.y + 8 + flex],
-      [head.x - 6, head.y + 26, head.x - 60, head.y + 26 + flex * 0.3],
-      [head.x - 4, head.y + 32, head.x - 54, head.y + 40 - flex],
-      [head.x + 18, head.y + 18, head.x + 70, head.y + 6 - flex],
-      [head.x + 20, head.y + 25, head.x + 74, head.y + 24],
-      [head.x + 16, head.y + 32, head.x + 66, head.y + 40 + flex]
-    ];
-    var w;
-    c.strokeStyle = INK;
-    c.lineWidth = 1.55;
-    c.lineCap = "round";
-    for (i = 0; i < whisk.length; i++) {
-      w = whisk[i];
-      c.beginPath();
-      c.moveTo(w[0], w[1]);
-      c.quadraticCurveTo((w[0] + w[2]) * 0.5, (w[1] + w[3]) * 0.5, w[2], w[3]);
-      c.stroke();
-    }
-
-    if (raised) {
-      drawLimb(c, sk.nearFront, sk.nfKnee, sk.nfFoot, 12.5, FUR, sk.beckon > 0.45);
-      buryHip(c, sk.nearFront, 15, FUR);
-    }
-    c.restore();
-  }
-
-  function drawYarnBall(c, rot) {
-    var unit = 64;
-    var s = c.canvas.width / unit;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    c.setTransform(s, 0, 0, s, 0, 0);
-    c.save();
-    c.translate(32, 34);
-    c.rotate(rot);
-    c.fillStyle = "rgba(0,0,0,.2)";
-    c.beginPath();
-    c.ellipse(0, 18, 15, 4.5, 0, 0, 6.283185);
-    c.fill();
-    var g = c.createRadialGradient(-6, -7, 2, 0, 0, 20);
-    g.addColorStop(0, "#FF7078");
-    g.addColorStop(0.5, "#E3182C");
-    g.addColorStop(1, "#9E1020");
-    c.beginPath();
-    c.arc(0, 0, 17, 0, 6.283185);
-    c.fillStyle = g;
-    c.fill();
-    c.lineWidth = 2.5;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.lineCap = "round";
-    c.save();
-    c.clip();
-    c.strokeStyle = "#FFF1D4";
-    c.lineWidth = 2.4;
-    c.beginPath();
-    c.moveTo(-16, -8); c.bezierCurveTo(-4, -16, 8, 2, 16, -4); c.stroke();
-    c.beginPath();
-    c.moveTo(-14, 2); c.bezierCurveTo(-2, -6, 10, 10, 16, 4); c.stroke();
-    c.beginPath();
-    c.moveTo(-12, 10); c.bezierCurveTo(0, 2, 8, 14, 14, 10); c.stroke();
-    c.strokeStyle = "rgba(120,16,28,.65)";
-    c.lineWidth = 2.6;
-    c.beginPath();
-    c.moveTo(-16, 0); c.bezierCurveTo(-6, 8, 6, -8, 16, 2); c.stroke();
-    c.restore();
-    c.strokeStyle = "#F3D7A4";
-    c.lineWidth = 2.8;
-    c.beginPath();
-    c.moveTo(8, 10);
-    c.quadraticCurveTo(24, 16, 18, 26);
-    c.stroke();
-    c.restore();
-  }
 
   function holdWave(t, start, dur) {
     if (t < start || t > start + dur) return 0;
@@ -1112,13 +348,15 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tapLatch: 0,
       batLatch: 0,
       batSide: 1,
-      alive: true
+      alive: true,
+      walkI: 0,
+      walkAcc: 0
     };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
     var metrics = magicSize(S.tucked);
     var poseLock = "";
     try {
-      var poseMatch = /[?&]magicpose=(walk|leap|greet)/.exec(location.search || "");
+      var poseMatch = /[?&]magicpose=(walk|leap|greet|yarn)/.exec(location.search || "");
       if (poseMatch) poseLock = poseMatch[1];
     } catch (eLock) {}
     var scrollDY = 0;
@@ -1126,13 +364,33 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var raf = 0;
     var last = 0;
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    var canvas = document.createElement("canvas");
-    canvas.className = "s60g-body";
-    canvas.setAttribute("aria-hidden", "true");
-    var ctx = canvas.getContext("2d");
-    var yctx = yarnCanvas.getContext("2d");
-    if (ctx) launch.appendChild(canvas);
-    else launch.appendChild(face());
+    var picture = document.createElement("picture");
+    picture.className = "s60g-sprite";
+    var source = document.createElement("source");
+    source.type = "image/webp";
+    var img = document.createElement("img");
+    img.alt = "";
+    img.width = 512;
+    img.height = 512;
+    img.decoding = "async";
+    img.setAttribute("draggable", "false");
+    picture.appendChild(source);
+    picture.appendChild(img);
+    launch.appendChild(picture);
+    var shown = "";
+    function showFrame(name) {
+      if (!name || name === shown) return;
+      shown = name;
+      source.srcset = magicFrame(name, "webp");
+      img.src = magicFrame(name, "png");
+    }
+    img.addEventListener("error", function () {
+      if (img.getAttribute("data-fallback") === "1") return;
+      img.setAttribute("data-fallback", "1");
+      source.removeAttribute("srcset");
+      img.src = "/assets/magic-avatar.png";
+    });
+    showFrame("walk_01");
 
     function setTuckIcon() {
       while (tuck.firstChild) tuck.removeChild(tuck.firstChild);
@@ -1331,11 +589,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         if (tail > 84) tail = 84;
         say.style.setProperty("--s60g-tail", tail.toFixed(1) + "%");
       } else if (!say.hidden) say.hidden = true;
-      if (S.yarnOn) {
-        if (yarnWrap.hidden) yarnWrap.hidden = false;
-        var sc = 0.84 + Y.front * 0.62;
-        yarnWrap.style.transform = "translate3d(" + (Y.x - 36).toFixed(1) + "px," + (-Y.lift).toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
-      } else if (!yarnWrap.hidden) yarnWrap.hidden = true;
+      if (!yarnWrap.hidden) yarnWrap.hidden = true;
     }
 
     function applyLockedPose() {
@@ -1354,50 +608,42 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       } else if (poseLock === "greet") {
         S.mode = "tease";
         S.hop = 0;
-        S.phase = 0.4;
-        S.mt = 1.55;
+        S.mt = 0.5;
         S.showSay = true;
-        S.yarnOn = true;
-        Y.x = S.x + metrics.w * 0.84;
-        Y.lift = 0;
-        Y.vx = 0;
-        Y.vy = 0;
-        Y.front = 0.22;
+        S.yarnOn = false;
+      } else if (poseLock === "yarn") {
+        S.mode = "yarn";
+        S.hop = 0;
+        S.mt = 0.4;
+        S.showSay = false;
+        S.yarnOn = false;
       } else {
         S.mode = "walk";
         S.hop = 0;
-        S.phase = 1.570796;
         S.mt = 0;
+        S.walkI = 2;
         S.showSay = false;
         S.yarnOn = false;
       }
     }
 
+    function frameName() {
+      if (reduce && !poseLock) return "greet_01";
+      if ((S.tucked || S.held) && !poseLock) return "greet_01";
+      if (S.mode === "hop" || poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
+      if (S.mode === "yarn" || poseLock === "yarn") return "yarn_01";
+      if (S.mode === "tease" || S.mode === "look" || S.mode === "sit" || poseLock === "greet") {
+        return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
+      }
+      return "walk_0" + ((S.walkI % 6) + 1);
+    }
+
     function paint() {
       if (poseLock) applyLockedPose();
       applySize();
-      var hopY = -S.hop * (metrics.narrow ? 34 : 46);
+      var hopY = -S.hop * (metrics.narrow ? 28 : 40);
       placeActors(hopY);
-      if (!ctx) return;
-      var dpr = Math.min(3, window.devicePixelRatio || 1);
-      var pw = Math.max(1, Math.round(metrics.w * dpr));
-      var ph = Math.max(1, Math.round(metrics.h * dpr));
-      if (canvas.width !== pw || canvas.height !== ph) {
-        canvas.width = pw;
-        canvas.height = ph;
-      }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0);
-      drawMagic(ctx, pose());
-      if (S.yarnOn && yctx) {
-        var yw = Math.max(1, Math.round(72 * dpr));
-        if (yarnCanvas.width !== yw || yarnCanvas.height !== yw) {
-          yarnCanvas.width = yw;
-          yarnCanvas.height = yw;
-        }
-        drawYarnBall(yctx, Y.rot);
-      }
+      showFrame(frameName());
     }
 
     function tick(dt) {
@@ -1460,6 +706,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var maxX = lane();
         if (S.x <= 2) { S.x = 2; S.dir = 1; }
         else if (S.x >= maxX) { S.x = maxX; S.dir = -1; }
+      }
+      if (moving && (S.mode === "walk" || S.mode === "trot")) {
+        var fps = (S.mode === "trot" || S.scroll > 0.22) ? 10 : 8.5;
+        S.walkAcc += dt * fps;
+        while (S.walkAcc >= 1) {
+          S.walkAcc -= 1;
+          S.walkI = (S.walkI + 1) % 6;
+        }
       }
       if (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") {
         var rate = (S.mode === "trot" || S.mode === "hop" || S.scroll > 0.25) ? 12.2 : 7.5;
@@ -1588,6 +842,13 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     return {
       layout: function () { applySize(); paint(); },
+      tap: function () {
+        if (S.tucked || reduce || S.held) return false;
+        if (S.showSay && (S.mode === "tease" || S.mode === "look")) return false;
+        beginTease();
+        paint();
+        return true;
+      },
       hold: function () {
         S.held = true;
         S.dismissed = true;
@@ -1642,7 +903,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=7";
+      css.href = "/assets/s60-guide.css?v=8";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
@@ -1916,6 +1177,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     launch.addEventListener("click", function () {
       if (open) closePanel();
+      else if (actor && actor.tap()) return;
       else openPanel();
     });
     say.addEventListener("click", function (e) {
