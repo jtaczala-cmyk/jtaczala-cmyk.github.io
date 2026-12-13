@@ -226,7 +226,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     return node;
   }
 
-  /* Official Cat Leap icon: brown tabby, green eyes, red polka-dot bow. */
+  /* Official Cat Leap icon: brown tabby, green eyes, red polka-dot bow.
+     The still image stays in the panel header, and on the launcher when
+     motion is reduced or a canvas 2D context is unavailable. */
   function face() {
     var img = document.createElement("img");
     img.src = "/assets/magic-avatar.png";
@@ -235,6 +237,514 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     img.alt = "Magic";
     img.decoding = "async";
     return img;
+  }
+
+  function prefersStill() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function watchMotion(query, fn) {
+    if (!query) return;
+    if (query.addEventListener) query.addEventListener("change", fn);
+    else if (query.addListener) query.addListener(fn);
+  }
+
+  /* Rounded rect that does not depend on ctx.roundRect (older Safari). */
+  function fillRoundRect(c, x, y, w, h, r, fill, stroke) {
+    var rad = r;
+    if (rad < 0) rad = 0;
+    var cap = Math.min(w, h) / 2;
+    if (rad > cap) rad = cap;
+    c.beginPath();
+    if (typeof c.roundRect === "function") {
+      c.roundRect(x, y, w, h, rad);
+    } else {
+      c.moveTo(x + rad, y);
+      c.arcTo(x + w, y, x + w, y + h, rad);
+      c.arcTo(x + w, y + h, x, y + h, rad);
+      c.arcTo(x, y + h, x, y, rad);
+      c.arcTo(x, y, x + w, y, rad);
+      c.closePath();
+    }
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.lineWidth = 1.45; c.strokeStyle = stroke; c.stroke(); }
+  }
+
+  function bump(p, rise, hold) {
+    if (p <= 0 || p >= 1) return 0;
+    if (p < rise) return Math.sin((p / rise) * 1.570796);
+    if (p > 1 - hold) return Math.cos(((p - (1 - hold)) / hold) * 1.570796);
+    return 1;
+  }
+
+  /* Two-eye blink once per 6.2s charm cycle. */
+  function blinkAt(t) {
+    var u = t % 6.2;
+    var start = 1.08;
+    var dur = 0.16;
+    if (u < start || u > start + dur) return 0;
+    var p = (u - start) / dur;
+    if (p < 0.4) return Math.sin((p / 0.4) * 1.570796);
+    return Math.cos(((p - 0.4) / 0.6) * 1.570796);
+  }
+
+  /* One charming wink later in the same cycle. */
+  function cycleWink(t) {
+    var u = t % 6.2;
+    var start = 3.95;
+    var dur = 0.62;
+    if (u < start || u > start + dur) return 0;
+    return bump((u - start) / dur, 0.26, 0.3);
+  }
+
+  function earTwitch(t) {
+    var n = Math.floor(t / 6.2);
+    var u = t % 6.2;
+    var start = 2.32;
+    var dur = 0.26;
+    if (u < start || u > start + dur) return { side: 0, k: 0 };
+    var p = (u - start) / dur;
+    var k = Math.sin(p * 3.141593);
+    k *= 0.72 + 0.28 * Math.sin(p * 6.283185);
+    return { side: (n % 2 === 0) ? -1 : 1, k: k < 0 ? 0 : k };
+  }
+
+  function star4(c, x, y, r, color) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = color;
+    c.beginPath();
+    var i, a, b;
+    for (i = 0; i < 4; i++) {
+      a = (i / 4) * 6.283185 - 1.570796;
+      b = a + 0.785398;
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      c.lineTo(Math.cos(b) * r * 0.34, Math.sin(b) * r * 0.34);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawEar(c, side, twitch) {
+    var baseX = 64 + side * 16;
+    var baseY = 44;
+    c.save();
+    if (twitch.side === side && twitch.k) {
+      c.translate(baseX, baseY);
+      c.rotate(side * twitch.k * 0.18);
+      c.translate(-baseX, -baseY);
+    }
+    c.beginPath();
+    if (side < 0) {
+      c.moveTo(35, 11);
+      c.lineTo(29, 44);
+      c.lineTo(58, 36);
+    } else {
+      c.moveTo(93, 11);
+      c.lineTo(99, 44);
+      c.lineTo(70, 36);
+    }
+    c.closePath();
+    c.fillStyle = "#A3713E";
+    c.fill();
+    c.beginPath();
+    if (side < 0) {
+      c.moveTo(36, 20);
+      c.lineTo(33, 40);
+      c.lineTo(52, 34);
+    } else {
+      c.moveTo(92, 20);
+      c.lineTo(95, 40);
+      c.lineTo(76, 34);
+    }
+    c.closePath();
+    c.fillStyle = "#F29DA8";
+    c.fill();
+    c.restore();
+  }
+
+  function drawEye(c, ex, ey, blink, wink, gx, gy) {
+    var shut = blink;
+    if (wink > 0) shut = Math.max(shut, Math.min(1, wink / 0.32));
+    var sy = 1 - shut * 0.94;
+    if (wink < 0.46 && sy > 0.16) {
+      c.save();
+      c.translate(ex, ey);
+      c.scale(8.15, 8.9 * sy);
+      var iris = c.createRadialGradient(-0.28, -0.32, 0.06, 0.05, 0.08, 1);
+      iris.addColorStop(0, "#5DF25D");
+      iris.addColorStop(0.5, "#00C417");
+      iris.addColorStop(1, "#009412");
+      c.fillStyle = iris;
+      c.beginPath();
+      c.arc(0, 0, 1, 0, 6.283185);
+      c.fill();
+      c.restore();
+
+      c.save();
+      c.translate(ex + gx, ey + gy * sy + 0.15 * sy);
+      c.scale(3.25, 4.85 * sy);
+      c.fillStyle = "#1A120C";
+      c.beginPath();
+      c.arc(0, 0, 1, 0, 6.283185);
+      c.fill();
+      c.restore();
+
+      c.save();
+      c.translate(ex, ey);
+      c.scale(1, sy);
+      c.fillStyle = "#FFFFFF";
+      c.beginPath();
+      c.arc(-1.85 + gx * 0.22, -3.45, 1.72, 0, 6.283185);
+      c.fill();
+      c.beginPath();
+      c.arc(1.55 + gx * 0.12, -0.85, 0.68, 0, 6.283185);
+      c.fill();
+      c.restore();
+    } else if (wink < 0.28 && blink > 0.62) {
+      c.save();
+      c.strokeStyle = "#4E2C1E";
+      c.lineWidth = 1.55;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(ex - 7.1, ey + 0.3);
+      c.quadraticCurveTo(ex, ey + 1.15, ex + 7.1, ey + 0.3);
+      c.stroke();
+      c.restore();
+    }
+    if (wink > 0.28) drawWinkArc(c, ex, ey, wink);
+  }
+
+  function drawWinkArc(c, ex, ey, wink) {
+    var k = Math.min(1, (wink - 0.28) / 0.34);
+    if (k <= 0) return;
+    var flick = Math.sin(Math.min(1, k) * 3.141593);
+    c.save();
+    c.strokeStyle = "#4E2C1E";
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.globalAlpha = 0.4 + 0.6 * k;
+    c.lineWidth = 1.9;
+    c.beginPath();
+    c.moveTo(ex - 7.3, ey + 1.35);
+    c.quadraticCurveTo(ex - 0.2, ey + 1.35 - 7.6 * k, ex + 6.7, ey + 1.9);
+    c.stroke();
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(ex - 7.1, ey + 0.35);
+    c.quadraticCurveTo(ex - 10.6, ey - 1.2 - 3.2 * flick, ex - 7.5, ey - 4.8 * k - 1.1 * flick);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawBow(c, t) {
+    var red = "#D61F3C";
+    var ink = "#780F1E";
+    c.save();
+    c.translate(64, 105.5);
+    c.scale(1.12, 1.1);
+    c.rotate(Math.sin(t * 3.15) * 0.055);
+    c.translate(Math.sin(t * 2.05) * 0.7, Math.sin(t * 2.6) * 0.35);
+    var d, q, dots, i;
+    for (d = -1; d <= 1; d += 2) {
+      c.beginPath();
+      c.moveTo(d * 3.4, -2.2);
+      c.quadraticCurveTo(d * 16, -17.2, d * 27.2, -8.2);
+      c.quadraticCurveTo(d * 31.4, 0.2, d * 27.2, 8.6);
+      c.quadraticCurveTo(d * 16.4, 16.4, d * 3.4, 2.4);
+      c.closePath();
+      c.fillStyle = red;
+      c.fill();
+      c.lineWidth = 1.45;
+      c.strokeStyle = ink;
+      c.lineJoin = "round";
+      c.stroke();
+      c.save();
+      c.clip();
+      c.fillStyle = "rgba(255,255,255,0.16)";
+      c.beginPath();
+      c.save();
+      c.translate(d * 15, -6.2);
+      c.rotate(d * 0.35);
+      c.scale(8.2, 2.5);
+      c.arc(0, 0, 1, 0, 6.283185);
+      c.fill();
+      c.restore();
+      c.fillStyle = "#FFFFFF";
+      dots = [[9.2, -4.2], [17.4, -1.1], [13.2, 4.6], [22.2, 5.4], [7.4, 2.2], [21.6, -6.6]];
+      for (i = 0; i < dots.length; i++) {
+        q = dots[i];
+        c.beginPath();
+        c.arc(d * q[0], q[1], 1.85, 0, 6.283185);
+        c.fill();
+      }
+      c.restore();
+    }
+    fillRoundRect(c, -4.6, -6.6, 9.2, 13.2, 2.6, red, ink);
+    c.fillStyle = "#FFFFFF";
+    c.beginPath();
+    c.arc(-1.15, -1.5, 1.25, 0, 6.283185);
+    c.fill();
+    c.restore();
+  }
+
+  function drawSparkles(c, t, amount) {
+    if (amount < 0.04) return;
+    var spots = [[24, 26, 2.15], [102, 22, 1.75], [16, 58, 1.55], [112, 52, 1.9], [34, 16, 1.35], [108, 86, 1.45]];
+    var i, s, tw, a;
+    for (i = 0; i < spots.length; i++) {
+      s = spots[i];
+      tw = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(t * 6.2 + i * 1.35));
+      a = tw * amount;
+      star4(c, s[0] + Math.sin(t * 1.35 + i) * 1.15, s[1] + Math.cos(t * 1.05 + i) * 0.9, s[2] * (0.72 + 0.32 * tw), "rgba(255,214,96," + a.toFixed(3) + ")");
+    }
+  }
+
+  /* Faithful Cat Leap face, drawn in a 128-unit circle. */
+  function drawMagicBadge(c, t, wink, warm) {
+    var bob = Math.sin(t * 6.283185 / 2.75) * 2.45;
+    var tilt = Math.sin(t * 6.283185 / 4.7) * 0.05;
+    var twitch = earTwitch(t);
+    var blink = blinkAt(t);
+    var breath = 0.5 + 0.5 * Math.sin(t * 6.283185 / 2.75);
+    var blush = 0.65 + breath * 0.16;
+    if (wink > 0.05 || warm) blush = Math.min(0.9, blush + 0.14 * Math.max(wink, warm ? 0.75 : 0));
+    if (blush < 0.65) blush = 0.65;
+    if (blush > 0.9) blush = 0.9;
+    var wide = 1 + 0.2 * Math.max(wink, warm ? 0.8 : 0);
+    var flex = Math.sin(t * 2.2) * 1.35;
+    var flex2 = Math.sin(t * 2.2 + 0.9) * 1.05;
+    var gx = Math.sin(t * 0.86) * 1.02 + Math.sin(t * 0.31) * 0.28;
+    var gy = Math.cos(t * 0.58) * 0.42;
+    if (wink > 0.2) { gx -= 0.55 * wink; gy -= 0.12 * wink; }
+    var rim = 0.26 + 0.1 * Math.sin(t * 2.05) + (warm ? 0.16 : 0) + wink * 0.12;
+
+    c.save();
+    c.beginPath();
+    c.arc(64, 64, 64, 0, 6.283185);
+    c.clip();
+
+    var sky = c.createRadialGradient(64, 6, 4, 64, 40, 102);
+    sky.addColorStop(0, "#4CB5FF");
+    sky.addColorStop(0.3, "#CBE7E8");
+    sky.addColorStop(0.58, "#FFE0A3");
+    sky.addColorStop(1, "#F79B5C");
+    c.fillStyle = sky;
+    c.fillRect(0, 0, 128, 128);
+
+    c.save();
+    c.translate(64, 70 + bob);
+    c.rotate(tilt);
+    c.translate(-64, -70);
+
+    drawEar(c, -1, twitch);
+    drawEar(c, 1, twitch);
+
+    c.save();
+    c.translate(64, 63);
+    c.scale(39, 36.5);
+    c.fillStyle = "#A3713E";
+    c.beginPath();
+    c.arc(0, 0, 1, 0, 6.283185);
+    c.fill();
+    c.restore();
+
+    c.save();
+    c.strokeStyle = "#5A3214";
+    c.lineCap = "round";
+    c.lineWidth = 3.15;
+    c.beginPath(); c.moveTo(54, 38); c.lineTo(59, 48); c.stroke();
+    c.beginPath(); c.moveTo(64, 34); c.lineTo(64, 48); c.stroke();
+    c.beginPath(); c.moveTo(74, 38); c.lineTo(69, 48); c.stroke();
+    c.lineWidth = 2.35;
+    c.beginPath(); c.moveTo(27, 62); c.lineTo(38, 60.5); c.stroke();
+    c.beginPath(); c.moveTo(26, 69); c.lineTo(38, 68); c.stroke();
+    c.beginPath(); c.moveTo(101, 62); c.lineTo(90, 60.5); c.stroke();
+    c.beginPath(); c.moveTo(102, 69); c.lineTo(90, 68); c.stroke();
+    c.restore();
+
+    c.save();
+    c.translate(64, 81.5);
+    c.scale(25.5, 15);
+    c.fillStyle = "#E8CFA6";
+    c.beginPath();
+    c.arc(0, 0, 1, 0, 6.283185);
+    c.fill();
+    c.restore();
+
+    c.fillStyle = "rgba(223,118,102," + blush.toFixed(3) + ")";
+    c.beginPath(); c.save(); c.translate(38, 78); c.scale(9.2, 7.4); c.arc(0, 0, 1, 0, 6.283185); c.fill(); c.restore();
+    c.beginPath(); c.save(); c.translate(90, 78); c.scale(9.2, 7.4); c.arc(0, 0, 1, 0, 6.283185); c.fill(); c.restore();
+
+    drawEye(c, 47.6, 58.2, blink, wink, gx, gy);
+    drawEye(c, 80.4, 58.2, blink, 0, gx, gy);
+
+    c.beginPath();
+    c.moveTo(59.2, 74.6);
+    c.lineTo(68.8, 74.6);
+    c.lineTo(64, 81.4);
+    c.closePath();
+    c.fillStyle = "#EC7496";
+    c.fill();
+
+    c.save();
+    c.strokeStyle = "#4E2C1E";
+    c.lineCap = "round";
+    c.lineWidth = 1.25;
+    c.beginPath();
+    c.moveTo(64, 81.3);
+    c.lineTo(64, 85.2);
+    c.stroke();
+    c.lineWidth = 2.55;
+    c.beginPath();
+    c.moveTo(64 - 11 * wide, 85.6);
+    c.quadraticCurveTo(64, 85.6 + 8 * wide, 64 + 11 * wide, 85.6);
+    c.stroke();
+    c.restore();
+
+    c.save();
+    c.strokeStyle = "rgba(255,255,255,0.95)";
+    c.lineCap = "round";
+    c.lineWidth = 1.2;
+    var whisk = [
+      [-12, -1.2, -38, -7.2 + flex],
+      [-13, 1.8, -40, 1.1 + flex2 * 0.35],
+      [-12, 4.6, -36, 7.6 - flex],
+      [12, -1.2, 38, -7.2 + flex2],
+      [13, 1.8, 40, 1.1 - flex * 0.35],
+      [12, 4.6, 36, 7.6 + flex]
+    ];
+    var i, w;
+    for (i = 0; i < whisk.length; i++) {
+      w = whisk[i];
+      c.beginPath();
+      c.moveTo(64 + w[0], 81 + w[1]);
+      c.quadraticCurveTo(64 + (w[0] + w[2]) * 0.5, 81 + (w[1] + w[3]) * 0.45, 64 + w[2], 81 + w[3]);
+      c.stroke();
+    }
+    c.restore();
+
+    drawBow(c, t);
+    c.restore();
+
+    drawSparkles(c, t, Math.max(wink, warm ? 1 : 0));
+
+    c.save();
+    c.strokeStyle = "rgba(255,214,120," + Math.min(0.55, rim).toFixed(3) + ")";
+    c.lineWidth = 2.1;
+    c.beginPath();
+    c.arc(64, 64, 61.4, 0, 6.283185);
+    c.stroke();
+    c.restore();
+    c.restore();
+  }
+
+  function mountLauncherFace(launch) {
+    var reduceQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    if (prefersStill()) {
+      launch.appendChild(face());
+      watchMotion(reduceQ, function () {
+        if (reduceQ.matches || launch.querySelector("canvas")) return;
+        var img = launch.querySelector("img");
+        if (img) img.parentNode.removeChild(img);
+        mountLauncherFace(launch);
+      });
+      return;
+    }
+
+    var canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.className = "s60g-face";
+    var ctx = canvas.getContext("2d");
+    if (!ctx) {
+      launch.appendChild(face());
+      return;
+    }
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    launch.appendChild(canvas);
+
+    var cssSize = 64;
+    var hovered = false;
+    var focused = false;
+    var winkKick = 0;
+    var clock = 0;
+    var last = 0;
+    var raf = 0;
+    var alive = true;
+    var fineHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    function measure() {
+      var w = launch.getBoundingClientRect().width;
+      if (w > 8) cssSize = w;
+    }
+    measure();
+
+    function paint(now) {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var px = Math.max(1, Math.round(cssSize * dpr));
+      if (canvas.width !== px || canvas.height !== px) {
+        canvas.width = px;
+        canvas.height = px;
+      }
+      var scale = px / 128;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, 128, 128);
+      if (winkKick < 0) winkKick = now;
+      var clickW = 0;
+      if (winkKick > 0) {
+        var p = (now - winkKick) / 680;
+        if (p >= 0 && p <= 1) clickW = bump(p, 0.24, 0.32);
+      }
+      var warm = hovered || focused;
+      drawMagicBadge(ctx, clock, Math.max(cycleWink(clock), clickW), warm);
+    }
+
+    function loop(ts) {
+      raf = 0;
+      if (!alive || document.hidden) return;
+      if (!last) last = ts;
+      var dt = (ts - last) / 1000;
+      last = ts;
+      if (dt < 0) dt = 0;
+      if (dt > 0.05) dt = 0.05;
+      clock += dt;
+      paint(ts);
+      raf = window.requestAnimationFrame(loop);
+    }
+    function startLoop() {
+      if (raf || !alive || document.hidden) return;
+      last = 0;
+      raf = window.requestAnimationFrame(loop);
+    }
+    function stopLoop() {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+    }
+
+    if (fineHover) {
+      launch.addEventListener("mouseenter", function () { hovered = true; });
+      launch.addEventListener("mouseleave", function () { hovered = false; });
+    }
+    launch.addEventListener("focus", function () { focused = true; });
+    launch.addEventListener("blur", function () { focused = false; });
+    launch.addEventListener("click", function () { winkKick = -1; });
+    window.addEventListener("resize", measure);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+    watchMotion(reduceQ, function () {
+      if (!reduceQ.matches) return;
+      alive = false;
+      stopLoop();
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      if (!launch.querySelector("img")) launch.appendChild(face());
+    });
+    if (document.hidden) return;
+    startLoop();
   }
 
   function boot() {
@@ -246,7 +756,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=3";
+      css.href = "/assets/s60-guide.css?v=4";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
@@ -322,7 +832,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     launch.setAttribute("aria-label", t.launch);
     launch.setAttribute("aria-expanded", "false");
     launch.setAttribute("aria-controls", "s60g-title");
-    launch.appendChild(face());
+    mountLauncherFace(launch);
 
     root.appendChild(panel);
     root.appendChild(launch);
