@@ -55,7 +55,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, finn et spill", close: "Lukk",
       disclaimer: "Spillpause. Ikke medisinsk eller psykologisk råd.",
       placeholder: "Skriv til Magic…", send: "Send", play: "Spill",
-      greeting: "Hei! Jeg er Magic. Har du et minutt?",
+      greeting: "Hei! Jeg er Magic. Har du et minutt til å gi deg selv litt avslapning? Eller vil du heller slappe av?",
       tuck: "Gjør Magic mindre", roam: "La Magic gå",
       thinking: "Magic tenker…",
       boundary: "Jeg er bare en kort spillpause for moro skyld. Dette er ikke medisinsk eller psykologisk hjelp.",
@@ -70,7 +70,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, find a game", close: "Close",
       disclaimer: "A game break, not medical or psychological advice.",
       placeholder: "Message Magic…", send: "Send", play: "Play",
-      greeting: "Hi! I'm Magic. Got a minute?",
+      greeting: "Hi! I'm Magic. Got a minute to give yourself a little relaxation? Or would you rather unwind?",
       tuck: "Tuck Magic aside", roam: "Let Magic roam",
       thinking: "Magic is thinking…",
       boundary: "I'm only a short-break game companion, here for fun. This isn't medical or psychological advice.",
@@ -85,7 +85,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, znajdź grę", close: "Zamknij",
       disclaimer: "Przerwa na grę, nie porada medyczna ani psychologiczna.",
       placeholder: "Napisz do Magica…", send: "Wyślij", play: "Zagraj",
-      greeting: "Cześć! Jestem Magic. Masz minutkę?",
+      greeting: "Cześć! Jestem Magic. Masz minutkę, by dać sobie odrobinę relaksu? Czy wolisz się wyluzować?",
       tuck: "Schowaj Magica", roam: "Niech Magic spaceruje",
       thinking: "Magic myśli…",
       boundary: "Jestem tylko towarzyszem krótkiej przerwy na grę, dla zabawy. To nie jest pomoc medyczna ani psychologiczna.",
@@ -251,22 +251,43 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     else if (query.addListener) query.addListener(fn);
   }
 
-  /* Full-body Magic, drawn in a 240×270 box. Feet sit on the bottom edge. */
-  var VW = 240, VH = 270;
-  var FUR = "#F08200", FURD = "#E07000", INK = "#1E0A00", STR = "#2A1004";
-  var CREAM = "#FAD282", EARIN = "#FAA06E", EYE = "#00C417";
-  var BOWRED = "#E01012", BOWINK = "#7A0810";
+  /* Approved frames in assets/magic/. Same 512 box and foot line in every file. */
+  var MAGIC_NAMES = ["walk_01", "walk_02", "walk_03", "walk_04", "walk_05", "walk_06", "leap_01", "leap_02", "greet_01", "greet_02", "yarn_01"];
+
+  function magicFrame(name, ext) {
+    return "/assets/magic/magic_" + name + "." + ext;
+  }
+
+  function preloadMagic() {
+    var i, im;
+    for (i = 0; i < MAGIC_NAMES.length; i++) {
+      im = new Image();
+      im.decoding = "async";
+      im.src = magicFrame(MAGIC_NAMES[i], "webp");
+    }
+    var pngs = function () {
+      var j, pic;
+      for (j = 0; j < MAGIC_NAMES.length; j++) {
+        pic = new Image();
+        pic.decoding = "async";
+        pic.src = magicFrame(MAGIC_NAMES[j], "png");
+      }
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(pngs);
+    else window.setTimeout(pngs, 600);
+  }
+  preloadMagic();
 
   function magicSize(tucked) {
     var narrow = (window.innerWidth || 800) < 700;
     var tiny = (window.innerWidth || 800) < 380;
     var short = (window.innerHeight || 800) < 540;
     var h;
-    if (tucked) h = narrow ? 96 : 108;
-    else if (tiny || short) h = 122;
-    else if (narrow) h = 140;
-    else h = 176;
-    return { h: h, w: Math.round(h * VW / VH), narrow: !!narrow };
+    if (tucked) h = narrow ? 76 : 88;
+    else if (tiny || short) h = 92;
+    else if (narrow) h = 100;
+    else h = 168;
+    return { h: h, w: h, narrow: !!narrow };
   }
 
   function chevron(down) {
@@ -287,448 +308,6 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   }
 
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
-
-  function ell(c, x, y, rx, ry, fill, sw) {
-    c.beginPath();
-    c.ellipse(x, y, Math.max(0.2, rx), Math.max(0.2, ry), 0, 0, 6.283185);
-    c.fillStyle = fill;
-    c.fill();
-    if (sw) {
-      c.lineWidth = sw;
-      c.strokeStyle = INK;
-      c.stroke();
-    }
-  }
-
-  function strokeCurve(c, pts, width, color) {
-    c.beginPath();
-    c.moveTo(pts[0], pts[1]);
-    var i;
-    for (i = 2; i < pts.length; i += 6) {
-      c.bezierCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pts[i + 4], pts[i + 5]);
-    }
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = width + 6;
-    c.stroke();
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    c.stroke();
-  }
-
-  function drawBowAt(c, x, y, sc, wobble) {
-    c.save();
-    c.translate(x, y);
-    c.scale(sc, sc * 0.96);
-    c.rotate(wobble || 0);
-    var d, i, dots, q;
-    for (d = -1; d <= 1; d += 2) {
-      c.beginPath();
-      c.moveTo(d * 3.2, -2);
-      c.quadraticCurveTo(d * 16, -16.5, d * 26, -7.4);
-      c.quadraticCurveTo(d * 30, 0.4, d * 26, 8);
-      c.quadraticCurveTo(d * 15, 15.5, d * 3.2, 2.2);
-      c.closePath();
-      c.fillStyle = BOWRED;
-      c.fill();
-      c.lineWidth = 1.7;
-      c.strokeStyle = BOWINK;
-      c.lineJoin = "round";
-      c.stroke();
-      c.save();
-      c.clip();
-      c.fillStyle = "#FFFFFF";
-      dots = [[8.4, -3.6], [16.2, -0.6], [12.2, 4.4], [21.2, 4.8], [7.2, 2.4], [20.4, -6.2]];
-      for (i = 0; i < dots.length; i++) {
-        q = dots[i];
-        c.beginPath();
-        c.arc(d * q[0], q[1], 1.85, 0, 6.283185);
-        c.fill();
-      }
-      c.restore();
-    }
-    ell(c, 0, 0, 4.6, 6.4, BOWRED, 1.7);
-    c.lineWidth = 1.7;
-    c.strokeStyle = BOWINK;
-    c.stroke();
-    c.fillStyle = "#FFFFFF";
-    c.beginPath();
-    c.arc(-1.1, -1.2, 1.3, 0, 6.283185);
-    c.fill();
-    c.restore();
-  }
-
-  function drawEye(c, x, y, shut, gx, gy, winkStyle) {
-    var s = shut;
-    if (s < 0) s = 0;
-    if (s > 1) s = 1;
-    if (winkStyle && s > 0.62) {
-      var k = (s - 0.62) / 0.38;
-      c.beginPath();
-      c.moveTo(x - 15, y + 1);
-      c.quadraticCurveTo(x - 2, y - 10 * k, x + 14, y + 3);
-      c.strokeStyle = INK;
-      c.lineWidth = 4;
-      c.lineCap = "round";
-      c.stroke();
-      return;
-    }
-    var sy = 1 - s * 0.9;
-    if (sy < 0.08) sy = 0.08;
-    c.save();
-    c.translate(x, y);
-    c.scale(1, sy);
-    c.beginPath();
-    c.ellipse(0, 0, 15, 17, 0, 0, 6.283185);
-    c.fillStyle = EYE;
-    c.fill();
-    c.lineWidth = 3.4;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.beginPath();
-    c.ellipse(gx, 1.5 + gy, 5.6, 8.2, 0, 0, 6.283185);
-    c.fillStyle = "#120C08";
-    c.fill();
-    c.fillStyle = "#FFFFFF";
-    c.beginPath();
-    c.arc(-4.2 + gx * 0.15, -6.2, 3.3, 0, 6.283185);
-    c.fill();
-    c.beginPath();
-    c.arc(3.1, 2.4, 1.45, 0, 6.283185);
-    c.fill();
-    c.restore();
-  }
-
-  function drawEar(c, side, perk, twitch) {
-    var ax = 120 + side * 34;
-    var ay = 78;
-    c.save();
-    c.translate(ax, ay);
-    c.rotate(side * (0.08 + perk * 0.42) + side * twitch);
-    c.translate(-ax, -ay);
-    c.beginPath();
-    if (side < 0) {
-      c.moveTo(78, 102);
-      c.lineTo(54, 22);
-      c.lineTo(114, 74);
-    } else {
-      c.moveTo(162, 102);
-      c.lineTo(186, 22);
-      c.lineTo(126, 74);
-    }
-    c.closePath();
-    c.fillStyle = FUR;
-    c.fill();
-    c.lineWidth = 4;
-    c.lineJoin = "round";
-    c.strokeStyle = INK;
-    c.stroke();
-    c.beginPath();
-    if (side < 0) {
-      c.moveTo(84, 94);
-      c.lineTo(68, 40);
-      c.lineTo(106, 76);
-    } else {
-      c.moveTo(156, 94);
-      c.lineTo(172, 40);
-      c.lineTo(134, 76);
-    }
-    c.closePath();
-    c.fillStyle = EARIN;
-    c.fill();
-    c.restore();
-  }
-
-  function drawReach(c, x0, y0, x1, y1) {
-    c.beginPath();
-    c.moveTo(x0, y0);
-    c.quadraticCurveTo((x0 + x1) * 0.5, y0 - 6, x1, y1);
-    c.lineCap = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = 18;
-    c.stroke();
-    c.strokeStyle = FUR;
-    c.lineWidth = 12;
-    c.stroke();
-    c.save();
-    c.translate(x1, y1);
-    c.rotate(-0.7);
-    c.beginPath();
-    c.ellipse(0, 0, 13, 9, 0, 0, 6.283185);
-    c.fillStyle = FUR;
-    c.fill();
-    c.lineWidth = 3.4;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 2.2;
-    var i;
-    for (i = -1; i <= 1; i++) {
-      c.beginPath();
-      c.moveTo(i * 4.5, -1);
-      c.lineTo(i * 5 - 4, 7);
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  function drawLeg(c, hipX, hipY, footX, footY) {
-    c.beginPath();
-    c.moveTo(hipX, hipY);
-    c.quadraticCurveTo((hipX + footX) * 0.5, (hipY + footY) * 0.5 + 6, footX, footY - 8);
-    c.lineCap = "round";
-    c.strokeStyle = INK;
-    c.lineWidth = 20;
-    c.stroke();
-    c.strokeStyle = FUR;
-    c.lineWidth = 14;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 4.5;
-    c.beginPath();
-    c.moveTo(footX - 7, footY - 22);
-    c.lineTo(footX + 8, footY - 20);
-    c.stroke();
-    c.beginPath();
-    c.ellipse(footX, footY, 15, 9, 0, 0, 6.283185);
-    c.fillStyle = FUR;
-    c.fill();
-    c.lineWidth = 3.4;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.strokeStyle = STR;
-    c.lineWidth = 2;
-    var i;
-    for (i = -1; i <= 1; i++) {
-      c.beginPath();
-      c.moveTo(footX + i * 5.5, footY - 1);
-      c.lineTo(footX + i * 6.5, footY + 6);
-      c.stroke();
-    }
-  }
-
-  function drawMagic(c, p) {
-    var t = p.t || 0;
-    var visitor = p.visitor || 0;
-    var phase = p.phase || 0;
-    var hop = p.hop || 0;
-    var smirk = p.smirk || 0;
-    var perk = (p.perk || 0) + (p.warm || 0) * 0.25;
-    var twitch = 0;
-    var tu = t % 5.4;
-    if (tu > 4.15 && tu < 4.5) twitch = Math.sin((tu - 4.15) / 0.35 * 3.141593);
-    var sideTw = (Math.floor(t / 5.4) % 2 === 0) ? -1 : 1;
-    var bob = visitor > 0.6 ? Math.sin(t * 3.2) * (p.tease ? 1.6 : 0.8) : -Math.abs(Math.sin(phase)) * 6.5;
-    var lean = (1 - visitor) * 0.06;
-    var tilt = -smirk * 0.16 - (p.look || 0) * 0.1;
-    var squash = p.squash || 0;
-    var gaze = (1 - visitor) * 7;
-    var blink = p.blink || 0;
-    var wink = p.wink || 0;
-    var liftL = Math.max(0, Math.sin(phase)) * 46 * (1 - visitor) + hop * 34;
-    var liftR = Math.max(0, Math.sin(phase + 3.141593)) * 46 * (1 - visitor) + hop * 30;
-    var beckon = p.beckon || 0;
-    var bat = p.bat || 0;
-    var wag = Math.sin(t * (p.tease ? 8.5 : 5.2)) * (p.tease ? 16 : 11);
-    wag += Math.sin(t * 23) * (p.flick || 0) * 30;
-
-    c.save();
-    c.translate(120, 264);
-    c.scale(1 + squash * 0.07, 1 - squash * 0.09);
-    c.translate(-120, -264);
-    c.translate(120, 258);
-    c.rotate(lean);
-    c.translate(-120, -258);
-    c.translate(0, bob + smirk * 7);
-
-    c.save();
-    c.translate(120, 260);
-    c.scale(1 - hop * 0.22, 1);
-    c.fillStyle = "rgba(0,0,0," + (0.2 * (1 - hop * 0.6)).toFixed(3) + ")";
-    c.beginPath();
-    c.ellipse(0, 0, 54, 7.5, 0, 0, 6.283185);
-    c.fill();
-    c.restore();
-
-    strokeCurve(c, [
-      96, 196,
-      58, 168 - wag * 0.25, 34, 214, 52 + wag * 0.35, 236 + (p.flick || 0) * 8,
-      74, 256 + wag * 0.15, 98, 236, 86, 214
-    ], 13, FUR);
-    c.strokeStyle = STR;
-    c.lineWidth = 5;
-    c.lineCap = "round";
-    c.beginPath(); c.moveTo(48, 214); c.lineTo(62, 224); c.stroke();
-    c.beginPath(); c.moveTo(58, 232); c.lineTo(74, 236); c.stroke();
-    c.beginPath(); c.moveTo(78, 228); c.lineTo(90, 220); c.stroke();
-
-    ell(c, 124, 178, 48, 34, FUR, 4);
-    c.strokeStyle = STR;
-    c.lineWidth = 6;
-    c.lineCap = "round";
-    c.beginPath(); c.moveTo(86, 176); c.quadraticCurveTo(100, 206, 90, 230); c.stroke();
-    c.beginPath(); c.moveTo(118, 168); c.quadraticCurveTo(128, 208, 122, 234); c.stroke();
-    c.beginPath(); c.moveTo(150, 174); c.quadraticCurveTo(158, 206, 154, 228); c.stroke();
-
-    if (visitor > 0.45) ell(c, 124, 236, 40, 14, FURD, 3.5);
-
-    ell(c, 124, 192, 32, 24, CREAM, 3.2);
-
-    c.save();
-    c.translate(124, 128);
-    c.rotate(tilt);
-    c.translate(-124, -128);
-
-    drawEar(c, -1, perk, sideTw < 0 ? twitch : 0);
-    drawEar(c, 1, perk + (p.brow || 0) * 0.35, sideTw > 0 ? twitch : 0);
-
-    ell(c, 124 + gaze * 0.15, 112, 60, 52, FUR, 4);
-    c.strokeStyle = STR;
-    c.lineWidth = 5;
-    c.lineCap = "round";
-    c.beginPath(); c.moveTo(108, 72); c.lineTo(114, 96); c.stroke();
-    c.beginPath(); c.moveTo(124, 66); c.lineTo(124, 98); c.stroke();
-    c.beginPath(); c.moveTo(140, 72); c.lineTo(134, 96); c.stroke();
-    c.lineWidth = 3.5;
-    c.beginPath(); c.moveTo(78, 108); c.lineTo(96, 112); c.stroke();
-    c.beginPath(); c.moveTo(170, 108); c.lineTo(152, 112); c.stroke();
-
-    ell(c, 124 + gaze * 0.25, 132, 26, 18, CREAM, 3);
-
-    var blush = 0.28 + smirk * 0.4 + (p.warm || 0) * 0.1;
-    c.fillStyle = "rgba(255,122,138," + blush.toFixed(3) + ")";
-    c.beginPath(); c.ellipse(86, 128, 11, 7.5, 0, 0, 6.283185); c.fill();
-    c.beginPath(); c.ellipse(162, 128, 11, 7.5, 0, 0, 6.283185); c.fill();
-
-    var gy = -(p.look || 0) * 6.5;
-    var gx = 1.4 + gaze * 0.12;
-    drawEye(c, 98 + gaze * 0.2, 108, Math.max(blink, wink), gx, gy, wink > blink);
-    drawEye(c, 150 + gaze * 0.2, 108, blink, gx, gy, false);
-
-    if ((p.brow || 0) > 0.04) {
-      var br = p.brow;
-      c.beginPath();
-      c.moveTo(136, 84 - br * 7);
-      c.quadraticCurveTo(152, 76 - br * 12, 168, 86 - br * 3);
-      c.strokeStyle = INK;
-      c.lineWidth = 5;
-      c.lineCap = "round";
-      c.stroke();
-    }
-
-    c.beginPath();
-    c.moveTo(116, 124);
-    c.lineTo(132, 124);
-    c.lineTo(124, 134);
-    c.closePath();
-    c.fillStyle = "#F09890";
-    c.fill();
-    c.lineWidth = 2.6;
-    c.strokeStyle = INK;
-    c.stroke();
-
-    c.beginPath();
-    c.moveTo(106, 140 - smirk * 10);
-    c.quadraticCurveTo(124, 156 + smirk * 2, 144, 140 - smirk * 2);
-    c.strokeStyle = INK;
-    c.lineWidth = 3.3;
-    c.lineCap = "round";
-    c.stroke();
-
-    c.strokeStyle = INK;
-    c.lineWidth = 1.7;
-    var flex = Math.sin(t * 2.4) * 2;
-    var whisk = [
-      [108, 136, 62, 124 + flex],
-      [108, 142, 58, 142 + flex * 0.4],
-      [108, 148, 64, 158 - flex],
-      [140, 136, 186, 124 - flex],
-      [140, 142, 190, 142],
-      [140, 148, 184, 158 + flex]
-    ];
-    var i, w;
-    for (i = 0; i < whisk.length; i++) {
-      w = whisk[i];
-      c.beginPath();
-      c.moveTo(w[0], w[1]);
-      c.quadraticCurveTo((w[0] + w[2]) * 0.5, (w[1] + w[3]) * 0.5, w[2], w[3]);
-      c.stroke();
-    }
-
-    drawBowAt(c, 124, 168, 1.42, Math.sin(t * 3.1) * 0.05 + smirk * 0.08);
-    c.restore();
-
-    var stride = 1 - visitor;
-    var batSwing = Math.sin(Math.min(1, bat) * 3.141593);
-    var leftX = 70 - liftL * 0.28 * stride - batSwing * 26;
-    var leftY = 258 - liftL - batSwing * 4;
-    var rightX = 180 + liftR * 0.28 * stride;
-    var rightY = 258 - liftR;
-    if (beckon < 0.12) {
-      if (liftL <= liftR) {
-        drawLeg(c, 98, 170, leftX, leftY);
-        drawLeg(c, 152, 170, rightX, rightY);
-      } else {
-        drawLeg(c, 152, 170, rightX, rightY);
-        drawLeg(c, 98, 170, leftX, leftY);
-      }
-    } else {
-      drawLeg(c, 98, 170, leftX, leftY);
-      var wave = Math.sin(t * 7.6);
-      drawReach(c, 148, 178, 216 + wave * -7, 202 + Math.cos(t * 7.6) * 9);
-    }
-    c.restore();
-  }
-
-  function drawYarnBall(c, rot) {
-    var unit = 64;
-    var s = c.canvas.width / unit;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    c.setTransform(s, 0, 0, s, 0, 0);
-    c.save();
-    c.translate(32, 34);
-    c.rotate(rot);
-    c.fillStyle = "rgba(0,0,0,.2)";
-    c.beginPath();
-    c.ellipse(0, 18, 15, 4.5, 0, 0, 6.283185);
-    c.fill();
-    var g = c.createRadialGradient(-6, -7, 2, 0, 0, 20);
-    g.addColorStop(0, "#FF7078");
-    g.addColorStop(0.5, "#E3182C");
-    g.addColorStop(1, "#9E1020");
-    c.beginPath();
-    c.arc(0, 0, 17, 0, 6.283185);
-    c.fillStyle = g;
-    c.fill();
-    c.lineWidth = 2.5;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.lineCap = "round";
-    c.save();
-    c.clip();
-    c.strokeStyle = "#FFF1D4";
-    c.lineWidth = 2.4;
-    c.beginPath();
-    c.moveTo(-16, -8); c.bezierCurveTo(-4, -16, 8, 2, 16, -4); c.stroke();
-    c.beginPath();
-    c.moveTo(-14, 2); c.bezierCurveTo(-2, -6, 10, 10, 16, 4); c.stroke();
-    c.beginPath();
-    c.moveTo(-12, 10); c.bezierCurveTo(0, 2, 8, 14, 14, 10); c.stroke();
-    c.strokeStyle = "rgba(120,16,28,.65)";
-    c.lineWidth = 2.6;
-    c.beginPath();
-    c.moveTo(-16, 0); c.bezierCurveTo(-6, 8, 6, -8, 16, 2); c.stroke();
-    c.restore();
-    c.strokeStyle = "#F3D7A4";
-    c.lineWidth = 2.8;
-    c.beginPath();
-    c.moveTo(8, 10);
-    c.quadraticCurveTo(24, 16, 18, 26);
-    c.stroke();
-    c.restore();
-  }
 
   function holdWave(t, start, dur) {
     if (t < start || t > start + dur) return 0;
@@ -769,22 +348,50 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tapLatch: 0,
       batLatch: 0,
       batSide: 1,
-      alive: true
+      alive: true,
+      walkI: 0,
+      walkAcc: 0,
+      clear: 0
     };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
     var metrics = magicSize(S.tucked);
+    var poseLock = "";
+    try {
+      var poseMatch = /[?&]magicpose=(walk|leap|greet|yarn)/.exec(location.search || "");
+      if (poseMatch) poseLock = poseMatch[1];
+    } catch (eLock) {}
     var scrollDY = 0;
     var lastSY = window.scrollY || document.documentElement.scrollTop || 0;
     var raf = 0;
     var last = 0;
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    var canvas = document.createElement("canvas");
-    canvas.className = "s60g-body";
-    canvas.setAttribute("aria-hidden", "true");
-    var ctx = canvas.getContext("2d");
-    var yctx = yarnCanvas.getContext("2d");
-    if (ctx) launch.appendChild(canvas);
-    else launch.appendChild(face());
+    var picture = document.createElement("picture");
+    picture.className = "s60g-sprite";
+    var source = document.createElement("source");
+    source.type = "image/webp";
+    var img = document.createElement("img");
+    img.alt = "";
+    img.width = 512;
+    img.height = 512;
+    img.decoding = "async";
+    img.setAttribute("draggable", "false");
+    picture.appendChild(source);
+    picture.appendChild(img);
+    launch.appendChild(picture);
+    var shown = "";
+    function showFrame(name) {
+      if (!name || name === shown) return;
+      shown = name;
+      source.srcset = magicFrame(name, "webp");
+      img.src = magicFrame(name, "png");
+    }
+    img.addEventListener("error", function () {
+      if (img.getAttribute("data-fallback") === "1") return;
+      img.setAttribute("data-fallback", "1");
+      source.removeAttribute("srcset");
+      img.src = "/assets/magic-avatar.png";
+    });
+    showFrame("walk_01");
 
     function setTuckIcon() {
       while (tuck.firstChild) tuck.removeChild(tuck.firstChild);
@@ -798,6 +405,57 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var maxX = w - metrics.w - 2;
       if (maxX < 2) maxX = 2;
       return maxX;
+    }
+
+    /* Buttons, links and tiles in the walking band. Refreshed on scroll, not every frame. */
+    function obstacleRects() {
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (S._obs && now - S._obsT < 160) return S._obs;
+      var nodes = document.querySelectorAll("a[href], button, input, select, textarea, [role='button']");
+      var guide = document.getElementById("s60-guide");
+      var out = [];
+      var vh = window.innerHeight || 800;
+      var i, n, r, st;
+      for (i = 0; i < nodes.length; i++) {
+        n = nodes[i];
+        if (guide && guide.contains(n)) continue;
+        if (n.closest && (n.closest("#s60-guide") || n.closest(".s60f"))) continue;
+        r = n.getBoundingClientRect();
+        if (r.width < 28 || r.height < 18) continue;
+        if (r.bottom < vh * 0.4 || r.top > vh - 4) continue;
+        if (r.height > 240) continue;
+        st = window.getComputedStyle(n);
+        if (st.visibility === "hidden" || st.display === "none" || st.pointerEvents === "none") continue;
+        out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      }
+      S._obs = out;
+      S._obsT = now;
+      return out;
+    }
+
+    /* How far above the fact bar Magic must sit so his box misses those controls. */
+    function clearanceAt(x) {
+      var obs = obstacleRects();
+      var feet0 = stage.getBoundingClientRect().bottom;
+      var lift = 0;
+      var guard, top, bot, i, o, hit, need;
+      for (guard = 0; guard < 6; guard++) {
+        top = feet0 - metrics.h - lift;
+        bot = feet0 - lift;
+        hit = null;
+        for (i = 0; i < obs.length; i++) {
+          o = obs[i];
+          if (o.r < x + 6 || o.l > x + metrics.w - 6) continue;
+          if (o.b < top + 4 || o.t > bot - 2) continue;
+          if (!hit || o.t < hit.t) hit = o;
+        }
+        if (!hit) return lift;
+        need = bot - (hit.t - 10);
+        if (need < 2) return lift;
+        lift += need;
+        if (lift > 200) return 200;
+      }
+      return lift > 200 ? 200 : lift;
     }
 
     function applySize() {
@@ -870,7 +528,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.showSay = true;
       S.yarnOn = true;
       S.tapLatch = 0;
-      Y.x = S.x + metrics.w * 0.18;
+      Y.x = S.x + metrics.w * 0.84;
       Y.lift = 0;
       Y.vx = 0;
       Y.vy = 0;
@@ -884,7 +542,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.yarnOn = true;
       S.showSay = false;
       S.batLatch = 0;
-      Y.x = S.x + metrics.w * 0.62;
+      Y.x = S.x + metrics.w * 0.78;
       Y.lift = 4;
       Y.vx = 40;
       Y.vy = 160;
@@ -926,6 +584,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var lout = S.mt < 1.35 ? 1 : clamp01((1.85 - S.mt) / 0.4);
         look = lin * lout;
       }
+      var sit = 0;
+      var plant = 0;
+      if (S.held || S.tucked || reduce || S.mode === "sit") sit = 1;
+      else if (S.mode === "tease" && facing) sit = clamp01(S.mt / 0.42);
+      else if (S.mode === "yarn" && facing) sit = 0.82;
+      else if (S.mode === "look" && facing) plant = look;
       return {
         t: S.clock,
         phase: S.phase,
@@ -942,7 +606,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         hop: S.hop,
         squash: S.squash,
         tease: tease && facing ? 1 : 0,
-        warm: S.warm ? 1 : 0
+        warm: S.warm ? 1 : 0,
+        sit: sit,
+        plant: plant,
+        stride: (S.mode === "trot" || S.mode === "hop") ? 1.16 : 1
       };
     }
 
@@ -950,10 +617,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch.style.transform = "translate3d(" + S.x.toFixed(2) + "px," + hopY.toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
       var stageH = stage.clientHeight || (metrics.h + 96);
       var stageW = stage.clientWidth || window.innerWidth || 320;
-      var top = stageH - metrics.h + hopY + 2;
-      if (top < 2) top = 2;
-      var left = S.x + metrics.w - 20;
-      if (left > stageW - 40) left = stageW - 40;
+      var catTop = stageH - metrics.h + hopY;
+      var tuckW = 36;
+      var left = stageW - tuckW - 8;
+      var top = catTop - tuckW - 12;
+      if (top < 4) top = 4;
       if (left < 4) left = 4;
       tuck.style.left = Math.round(left) + "px";
       tuck.style.top = Math.round(top) + "px";
@@ -974,42 +642,71 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         if (tail > 84) tail = 84;
         say.style.setProperty("--s60g-tail", tail.toFixed(1) + "%");
       } else if (!say.hidden) say.hidden = true;
-      if (S.yarnOn) {
-        if (yarnWrap.hidden) yarnWrap.hidden = false;
-        var sc = 0.84 + Y.front * 0.62;
-        yarnWrap.style.transform = "translate3d(" + (Y.x - 36).toFixed(1) + "px," + (-Y.lift).toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
-      } else if (!yarnWrap.hidden) yarnWrap.hidden = true;
+      if (!yarnWrap.hidden) yarnWrap.hidden = true;
+    }
+
+    function applyLockedPose() {
+      var maxX = lane();
+      S.x = Math.max(8, Math.round(maxX * 0.28));
+      S.dir = 1;
+      S.face = 1;
+      S.squash = 0;
+      if (poseLock === "leap") {
+        S.mode = "hop";
+        S.hop = 1;
+        S.phase = 1.2;
+        S.mt = 0.3;
+        S.showSay = false;
+        S.yarnOn = false;
+      } else if (poseLock === "greet") {
+        S.mode = "tease";
+        S.hop = 0;
+        S.mt = 0.5;
+        S.showSay = true;
+        S.yarnOn = false;
+      } else if (poseLock === "yarn") {
+        S.mode = "yarn";
+        S.hop = 0;
+        S.mt = 0.4;
+        S.showSay = false;
+        S.yarnOn = false;
+      } else {
+        S.mode = "walk";
+        S.hop = 0;
+        S.mt = 0;
+        S.walkI = 2;
+        S.showSay = false;
+        S.yarnOn = false;
+      }
+    }
+
+    function frameName() {
+      if (reduce && !poseLock) return "greet_01";
+      if ((S.tucked || S.held) && !poseLock) return "greet_01";
+      if (S.mode === "hop" || poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
+      if (S.mode === "yarn" || poseLock === "yarn") return "yarn_01";
+      if (S.mode === "tease" || S.mode === "look" || S.mode === "sit" || poseLock === "greet") {
+        return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
+      }
+      return "walk_0" + ((S.walkI % 6) + 1);
     }
 
     function paint() {
+      if (poseLock) applyLockedPose();
       applySize();
-      var hopY = -S.hop * (metrics.narrow ? 34 : 46);
+      if (poseLock || reduce || S.tucked || !S._cleared) {
+        S.clear = clearanceAt(S.x);
+        S._cleared = 1;
+      }
+      var hopY = -S.hop * (metrics.narrow ? 28 : 40) - (S.clear || 0);
       placeActors(hopY);
-      if (!ctx) return;
-      var dpr = Math.min(3, window.devicePixelRatio || 1);
-      var pw = Math.max(1, Math.round(metrics.w * dpr));
-      var ph = Math.max(1, Math.round(metrics.h * dpr));
-      if (canvas.width !== pw || canvas.height !== ph) {
-        canvas.width = pw;
-        canvas.height = ph;
-      }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0);
-      drawMagic(ctx, pose());
-      if (S.yarnOn && yctx) {
-        var yw = Math.max(1, Math.round(72 * dpr));
-        if (yarnCanvas.width !== yw || yarnCanvas.height !== yw) {
-          yarnCanvas.width = yw;
-          yarnCanvas.height = yw;
-        }
-        drawYarnBall(yctx, Y.rot);
-      }
+      showFrame(frameName());
     }
 
     function tick(dt) {
       S.clock += dt;
       S.squash *= Math.exp(-dt / 0.12);
+      if (poseLock) return;
       if (reduce) {
         S.showSay = !S.tucked && !S.held && !S.dismissed;
         S.face = 1;
@@ -1059,13 +756,33 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var turning = Math.abs(S.face - S.dir) > 0.5 && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop");
       var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") && !turning;
       if (moving) {
-        var sp = metrics.narrow ? 74 : 98;
-        if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 150 : 188) + S.scroll * 90;
+        var sp = metrics.narrow ? 70 : 92;
+        if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 120 : 150) + S.scroll * 70;
         if (S.mode === "hop") sp *= 0.8;
-        S.x += S.dir * sp * dt;
         var maxX = lane();
-        if (S.x <= 2) { S.x = 2; S.dir = 1; }
-        else if (S.x >= maxX) { S.x = maxX; S.dir = -1; }
+        var nextX = S.x + S.dir * sp * dt;
+        if (nextX <= 2) { nextX = 2; S.dir = 1; }
+        else if (nextX >= maxX) { nextX = maxX; S.dir = -1; }
+        var ahead = clearanceAt(nextX);
+        var here = clearanceAt(S.x);
+        if (ahead >= 190 && here < 190) {
+          var backX = S.x - S.dir * sp * dt;
+          if (backX < 2) backX = 2;
+          if (backX > maxX) backX = maxX;
+          if (clearanceAt(backX) < ahead) S.dir = -S.dir;
+          nextX = S.x;
+        }
+        S.x = nextX;
+      }
+      var wantClear = clearanceAt(S.x);
+      S.clear += (wantClear - (S.clear || 0)) * Math.min(1, dt * 8);
+      if (moving && (S.mode === "walk" || S.mode === "trot")) {
+        var fps = (S.mode === "trot" || S.scroll > 0.22) ? 10 : 8.5;
+        S.walkAcc += dt * fps;
+        while (S.walkAcc >= 1) {
+          S.walkAcc -= 1;
+          S.walkI = (S.walkI + 1) % 6;
+        }
       }
       if (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") {
         var rate = (S.mode === "trot" || S.mode === "hop" || S.scroll > 0.25) ? 12.2 : 7.5;
@@ -1093,7 +810,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         }
         if (!tapping) S.tapLatch = 0;
         if (!tapping) Y.front += (0.26 - Y.front) * Math.min(1, dt * 2.4);
-        stepYarn(dt, S.x + metrics.w * 0.18);
+        stepYarn(dt, S.x + metrics.w * 0.84);
         if (S.mt > 4.65) finishTease();
       } else if (S.mode === "yarn") {
         var cyc = S.mt % 0.92;
@@ -1106,7 +823,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         }
         if (cyc > 0.2) S.batLatch = 0;
         Y.front += (0.14 - Y.front) * Math.min(1, dt * 2);
-        stepYarn(dt, S.x + metrics.w * 0.58);
+        stepYarn(dt, S.x + metrics.w * 0.78);
         if (S.mt > 3.25) finishYarn();
       } else if (S.mode === "look") {
         if (S.mt > 1.9) finishLook();
@@ -1165,7 +882,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       var dy = y - lastSY;
       lastSY = y;
-      if (dy) scrollDY += dy;
+      if (dy) {
+        scrollDY += dy;
+        S._obsT = 0;
+      }
     }, { passive: true });
 
     document.addEventListener("visibilitychange", function () {
@@ -1194,6 +914,13 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     return {
       layout: function () { applySize(); paint(); },
+      tap: function () {
+        if (S.tucked || reduce || S.held) return false;
+        if (S.showSay && (S.mode === "tease" || S.mode === "look")) return false;
+        beginTease();
+        paint();
+        return true;
+      },
       hold: function () {
         S.held = true;
         S.dismissed = true;
@@ -1248,7 +975,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=5";
+      css.href = "/assets/s60-guide.css?v=9";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
@@ -1262,6 +989,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var sz = magicSize(tucked);
       document.documentElement.style.setProperty("--s60g-lift", lift + "px");
       document.documentElement.style.setProperty("--s60g-cat", sz.h + "px");
+      document.documentElement.style.setProperty("--s60g-catw", sz.w + "px");
       document.documentElement.style.setProperty("--s60g-pad", (lift + sz.h + 10) + "px");
       if (actor) actor.layout();
     }
@@ -1521,6 +1249,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     launch.addEventListener("click", function () {
       if (open) closePanel();
+      else if (actor && actor.tap()) return;
       else openPanel();
     });
     say.addEventListener("click", function (e) {
