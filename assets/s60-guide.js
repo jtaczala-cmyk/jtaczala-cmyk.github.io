@@ -60,6 +60,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       placeholder: "Skriv til Magic…", send: "Send", play: "Spill",
       greeting: "Hei! Jeg er Magic. Har du et minutt til å gi deg selv litt avslapning? Eller vil du heller slappe av?",
       tuck: "Gjør Magic mindre", roam: "La Magic gå",
+      hint: "Dra Magic ut av skjermen for å skjule ham",
       thinking: "Magic tenker…",
       boundary: "Jeg er bare en kort spillpause for moro skyld. Dette er ikke medisinsk eller psykologisk hjelp.",
       chips: [["quick", "60 sek pause"], ["relax", "Slappe av"], ["funny", "Noe gøy"], ["puzzle", "Rask gåte"]],
@@ -75,6 +76,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       placeholder: "Message Magic…", send: "Send", play: "Play",
       greeting: "Hi! I'm Magic. Got a minute to give yourself a little relaxation? Or would you rather unwind?",
       tuck: "Tuck Magic aside", roam: "Let Magic roam",
+      hint: "Drag Magic off the screen to hide him",
       thinking: "Magic is thinking…",
       boundary: "I'm only a short-break game companion, here for fun. This isn't medical or psychological advice.",
       chips: [["quick", "60s break"], ["relax", "Relax"], ["funny", "Something funny"], ["puzzle", "Quick puzzle"]],
@@ -90,6 +92,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       placeholder: "Napisz do Magica…", send: "Wyślij", play: "Zagraj",
       greeting: "Cześć! Jestem Magic. Masz minutkę, by dać sobie odrobinę relaksu? Czy wolisz się wyluzować?",
       tuck: "Schowaj Magica", roam: "Niech Magic spaceruje",
+      hint: "Przeciągnij Magica poza ekran, aby go ukryć",
       thinking: "Magic myśli…",
       boundary: "Jestem tylko towarzyszem krótkiej przerwy na grę, dla zabawy. To nie jest pomoc medyczna ani psychologiczna.",
       chips: [["quick", "Przerwa 60 s"], ["relax", "Relaks"], ["funny", "Coś śmiesznego"], ["puzzle", "Szybka zagadka"]],
@@ -275,6 +278,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       im = new Image();
       im.decoding = "async";
       im.src = magicFrame(MAGIC_NAMES[i], "webp");
+      if (im.decode) im.decode().catch(function () {});
     }
     var pngs = function () {
       var j, pic;
@@ -362,8 +366,16 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       alive: true,
       walkI: 0,
       walkAcc: 0,
-      clear: 0
+      walkDist: 0,
+      vx: 0,
+      bob: 0,
+      clear: 0,
+      dragX: 0,
+      dragY: 0,
+      dragging: false,
+      gone: false
     };
+    var P = { on: false, phase: "idle", pt: 0, x: 0, vx: 0, rot: 0, dir: 1, alpha: 0, bats: 0, next: 5.5, lift: 0, thread: 0 };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
     var metrics = magicSize(S.tucked);
     var poseLock = "";
@@ -444,6 +456,81 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       return out;
     }
 
+    /* Visible text lines (tile titles, descriptions, paragraphs) in the lower part of the screen. */
+    function textRects() {
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (S._txt && now - S._txtT < 220) return S._txt;
+      var out = [];
+      var vh = window.innerHeight || 800;
+      try {
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        var n, p, rg, rects, i, r, st;
+        while ((n = walker.nextNode())) {
+          if (!n.nodeValue || !n.nodeValue.trim()) continue;
+          p = n.parentElement;
+          if (!p || (p.closest && (p.closest("#s60-guide") || p.closest(".s60f")))) continue;
+          if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(p.tagName)) continue;
+          rg = document.createRange();
+          rg.selectNodeContents(n);
+          rects = rg.getClientRects();
+          if (!rects.length) continue;
+          st = null;
+          for (i = 0; i < rects.length; i++) {
+            r = rects[i];
+            if (r.width < 4 || r.height < 4) continue;
+            if (r.bottom < vh * 0.35 || r.top > vh) continue;
+            if (st === null) {
+              var cs = window.getComputedStyle(p);
+              st = (cs.visibility === "hidden" || cs.display === "none") ? 0 : 1;
+            }
+            if (!st) break;
+            out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+          }
+        }
+      } catch (e) {}
+      S._txt = out;
+      S._txtT = now;
+      return out;
+    }
+
+    function overlapsText(l, t, r, b) {
+      var txt = textRects();
+      for (var i = 0; i < txt.length; i++) {
+        var o = txt[i];
+        if (o.r < l + 4 || o.l > r - 4) continue;
+        if (o.b < t + 3 || o.t > b - 3) continue;
+        return true;
+      }
+      return false;
+    }
+
+    function textBlocked(x) {
+      var feet0 = stage.getBoundingClientRect().bottom;
+      var lift = catLift(x);
+      return overlapsText(x, feet0 - metrics.h - lift, x + metrics.w, feet0 - lift);
+    }
+
+    /* Lift for Magic at x: avoid controls, but never climb onto text; if the floor itself is under text, pick the lift that covers the least text. */
+    function catLift(x) {
+      var want = clearanceAt(x);
+      var feet0 = stage.getBoundingClientRect().bottom;
+      var w = metrics.w;
+      function bad(lift) { return overlapsText(x, feet0 - w - lift, x + w, feet0 - lift); }
+      if (!bad(want)) return want;
+      var l;
+      for (l = want - 4; l >= 0; l -= 4) if (!bad(l)) return l;
+      return 0;
+    }
+
+    /* Ball lift: stay on the floor when possible; otherwise the smallest lift that clears text. */
+    function ballLift(cx, R) {
+      var feet0 = stage.getBoundingClientRect().bottom;
+      function bad(lift) { return overlapsText(cx - R, feet0 - 2 * R - lift, cx + R, feet0 - lift); }
+      if (!bad(0)) return 0;
+      for (var l = 4; l <= 200; l += 4) if (!bad(l)) return l;
+      return 0;
+    }
+
     /* How far above the fact bar Magic must sit so his box misses those controls. */
     function clearanceAt(x) {
       var obs = obstacleRects();
@@ -497,6 +584,142 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       Y.rot += dt * (2.2 + Math.abs(Y.vx) * 0.03);
       if (Y.front < 0) Y.front = 0;
       if (Y.front > 1) Y.front = 1;
+    }
+
+    function ballR() { return metrics.narrow ? 11 : 16; }
+
+    function beginPlay() {
+      var R = ballR();
+      var maxX = lane();
+      var sw = stage.clientWidth || window.innerWidth || 320;
+      P.dir = S.dir;
+      var ahead = P.dir > 0 ? maxX - S.x : S.x;
+      if (ahead < metrics.w * 1.6) P.dir = -P.dir;
+      else {
+        var other = P.dir > 0 ? S.x : maxX - S.x;
+        var probe = S.x + metrics.w * 0.5 + P.dir * metrics.w * 1.3;
+        var probe2 = S.x + metrics.w * 0.5 - P.dir * metrics.w * 1.3;
+        if (other >= metrics.w * 1.6 && overlapsText(probe - R, 0, probe + R, 1e5) && !overlapsText(probe2 - R, 0, probe2 + R, 1e5)) P.dir = -P.dir;
+      }
+      S.dir = P.dir;
+      S.mode = "yarn";
+      S.mt = 0;
+      S.hop = 0;
+      S.showSay = false;
+      S.yarnOn = true;
+      P.on = true;
+      P.phase = "drop";
+      P.pt = 0;
+      P.bats = 0;
+      P.vx = 0;
+      P.alpha = 0;
+      P.x = S.x + metrics.w * 0.5 + P.dir * metrics.w * 0.46;
+      if (P.x < R + 4) P.x = R + 4;
+      if (P.x > sw - R - 4) P.x = sw - R - 4;
+      P.next = 13;
+    }
+
+    function endPlay(quick) {
+      P.on = false;
+      P.phase = "idle";
+      P.alpha = 0;
+      S.yarnOn = false;
+      if (S.mode === "yarn") {
+        S.mode = S.scroll > 0.18 ? "trot" : "walk";
+        S.mt = 0;
+      }
+      S.nextAct = 5 + Math.random() * 2;
+      if (P.next < 4) P.next = 4;
+    }
+
+    function stepPlay(dt) {
+      var R = ballR();
+      P.pt += dt;
+      var gap = (P.x - (S.x + metrics.w * 0.5)) * P.dir;
+      if (P.phase === "drop") {
+        P.alpha = Math.min(1, P.pt / 0.35);
+        S.face += (P.dir - S.face) * Math.min(1, dt * 7);
+        if (P.pt >= 0.55) { P.phase = "bat"; P.pt = 0; }
+      } else if (P.phase === "bat") {
+        if (P.pt >= 0.2 && !P.hit) {
+          P.hit = 1;
+          P.vx = P.dir * (metrics.narrow ? 150 : 230);
+          P.bats += 1;
+        }
+        if (P.pt >= 0.42) { P.hit = 0; P.phase = "chase"; P.pt = 0; }
+      } else if (P.phase === "chase") {
+        if (Math.abs(P.vx) < 12 && gap < metrics.w * 0.5) {
+          S.vx *= 0.8;
+          if (P.bats >= 3) { P.phase = "end"; P.pt = 0; }
+          else { P.phase = "bat"; P.pt = 0; }
+        } else if (P.pt > 6) { P.phase = "end"; P.pt = 0; }
+      } else if (P.phase === "end") {
+        P.alpha = Math.max(0, 1 - P.pt / 0.45);
+        if (P.pt >= 0.45) endPlay();
+      }
+    }
+
+    function stepBall(dt) {
+      if (!P.on) return;
+      var R = ballR();
+      var sw = stage.clientWidth || window.innerWidth || 320;
+      P.x += P.vx * dt;
+      P.vx *= Math.exp(-dt * 1.9);
+      if (Math.abs(P.vx) < 2) P.vx = 0;
+      /* Stay in front of Magic's paws and inside the screen. */
+      var front = S.x + metrics.w * 0.5 + P.dir * metrics.w * 0.4;
+      if (P.phase !== "drop" && (P.x - front) * P.dir < 0 && Math.abs(P.vx) < 30) P.x = front;
+      if (P.x < R + 3) { P.x = R + 3; P.vx = Math.abs(P.vx) * 0.4; }
+      if (P.x > sw - R - 3) { P.x = sw - R - 3; P.vx = -Math.abs(P.vx) * 0.4; }
+      P.rot += (P.vx * dt) / R;
+      var wantLift = ballLift(P.x, R);
+      P.lift += (wantLift - P.lift) * Math.min(1, dt * 8);
+    }
+
+    var yarnDrawn = "";
+    function drawBall() {
+      var R = ballR();
+      var size = Math.ceil(R * 2 + 6);
+      if (yarnCanvas.width !== size * 2) {
+        yarnCanvas.width = size * 2;
+        yarnCanvas.height = size * 2;
+        yarnWrap.style.width = size + "px";
+        yarnWrap.style.height = size + "px";
+      }
+      var key = P.rot.toFixed(3) + "|" + size;
+      if (key === yarnDrawn) return;
+      yarnDrawn = key;
+      var c = yarnCanvas.getContext && yarnCanvas.getContext("2d");
+      if (!c) return;
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      c.clearRect(0, 0, size, size);
+      var cx = size / 2, cy = size / 2;
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, R, 0, Math.PI * 2);
+      c.clip();
+      c.fillStyle = "#d3263a";
+      c.fillRect(0, 0, size, size);
+      c.translate(cx, cy);
+      c.rotate(P.rot);
+      c.strokeStyle = "rgba(255,214,214,.85)";
+      c.lineWidth = Math.max(1, R * 0.11);
+      var i, o;
+      for (i = -2; i <= 2; i++) {
+        o = i * R * 0.42;
+        c.beginPath();
+        c.ellipse(0, o, R * 1.05, R * 0.42, 0.35, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.ellipse(o, 0, R * 0.42, R * 1.05, -0.3, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.restore();
+      c.beginPath();
+      c.arc(cx, cy, R - 0.8, 0, Math.PI * 2);
+      c.strokeStyle = "#1e0a00";
+      c.lineWidth = 1.6;
+      c.stroke();
     }
 
     function finishTease() {
@@ -625,7 +848,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     }
 
     function placeActors(hopY) {
-      launch.style.transform = "translate3d(" + S.x.toFixed(2) + "px," + hopY.toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
+      launch.style.transform = "translate3d(" + (S.x + S.dragX).toFixed(2) + "px," + (hopY + (S.bob || 0) + S.dragY).toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
       var stageH = stage.clientHeight || (metrics.h + 96);
       var stageW = stage.clientWidth || window.innerWidth || 320;
       var catTop = stageH - metrics.h + hopY;
@@ -653,7 +876,20 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         if (tail > 84) tail = 84;
         say.style.setProperty("--s60g-tail", tail.toFixed(1) + "%");
       } else if (!say.hidden) say.hidden = true;
-      if (!yarnWrap.hidden) yarnWrap.hidden = true;
+      var showBall = P.on && P.alpha > 0.01 && !S.gone && !S.tucked;
+      if (showBall) {
+        if (yarnWrap.hidden) yarnWrap.hidden = false;
+        drawBall();
+        var bw2 = yarnWrap.offsetWidth || 38;
+        var bh2 = yarnWrap.offsetHeight || 38;
+        yarnWrap.style.transform = "translate3d(" + (P.x - bw2 / 2 + S.dragX).toFixed(2) + "px," + (-(P.lift || 0) + S.dragY).toFixed(2) + "px,0)";
+        yarnWrap.style.opacity = P.alpha.toFixed(3);
+        placeThread(bw2, bh2, hopY);
+      } else {
+        if (!yarnWrap.hidden) yarnWrap.hidden = true;
+        if (thread && !thread.hidden) thread.hidden = true;
+      }
+      if (hint && !hint.hidden) placeHint(hopY);
     }
 
     function applyLockedPose() {
@@ -695,7 +931,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (reduce && !poseLock) return "greet_01";
       if ((S.tucked || S.held) && !poseLock) return "greet_01";
       if (S.mode === "hop" || poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
-      if (S.mode === "yarn" || poseLock === "yarn") return "yarn_01";
+      if (S.mode === "yarn" && poseLock !== "yarn") {
+        if (Math.abs(S.vx) > 6) return "walk_0" + ((S.walkI % 6) + 1);
+        return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
+      }
+      if (poseLock === "yarn") return "yarn_01";
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit" || poseLock === "greet") {
         return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
       }
@@ -706,7 +946,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (poseLock) applyLockedPose();
       applySize();
       if (poseLock || reduce || S.tucked || !S._cleared) {
-        S.clear = clearanceAt(S.x);
+        S.clear = catLift(S.x);
         S._cleared = 1;
       }
       var hopY = -S.hop * (metrics.narrow ? 28 : 40) - (S.clear || 0);
@@ -762,39 +1002,49 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       }
       S.mt += dt;
       var faceTarget = S.dir;
-      if (S.mode === "tease" || S.mode === "look" || S.mode === "yarn" || S.mode === "sit") faceTarget = 1;
+      if (S.mode === "tease" || S.mode === "look" || S.mode === "sit") faceTarget = 1;
+      if (S.mode === "yarn") faceTarget = P.dir;
       S.face += (faceTarget - S.face) * Math.min(1, dt * 7);
-      var turning = Math.abs(S.face - S.dir) > 0.5 && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop");
-      var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") && !turning;
-      if (moving) {
-        var sp = metrics.narrow ? 70 : 92;
-        if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 120 : 150) + S.scroll * 70;
-        if (S.mode === "hop") sp *= 0.8;
+      var turning = Math.abs(S.face - S.dir) > 0.5 && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || S.mode === "yarn");
+      var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || (S.mode === "yarn" && P.phase === "chase")) && !turning;
+      var sp = metrics.narrow ? 70 : 92;
+      if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 120 : 150) + S.scroll * 70;
+      if (S.mode === "hop") sp *= 0.8;
+      /* Ease in and out: velocity follows the target speed instead of jumping. */
+      var targetV = moving ? S.dir * sp : 0;
+      S.vx += (targetV - S.vx) * (1 - Math.exp(-dt * (moving ? 5.5 : 7.5)));
+      if (!moving && Math.abs(S.vx) < 0.6) S.vx = 0;
+      if (S.vx !== 0 && !S.dragging && !S.gone) {
         var maxX = lane();
-        var nextX = S.x + S.dir * sp * dt;
-        if (nextX <= 2) { nextX = 2; S.dir = 1; }
-        else if (nextX >= maxX) { nextX = maxX; S.dir = -1; }
+        var nextX = S.x + S.vx * dt;
+        if (nextX <= 2) { nextX = 2; if (S.dir < 0 && S.mode !== "yarn") S.dir = 1; S.vx = 0; }
+        else if (nextX >= maxX) { nextX = maxX; if (S.dir > 0 && S.mode !== "yarn") S.dir = -1; S.vx = 0; }
         var ahead = clearanceAt(nextX);
         var here = clearanceAt(S.x);
+        if (S.mode !== "yarn" && textBlocked(nextX) && !textBlocked(S.x)) {
+          S.dir = -S.dir;
+          nextX = S.x;
+          S.vx = 0;
+        }
         if (ahead >= 190 && here < 190) {
           var backX = S.x - S.dir * sp * dt;
           if (backX < 2) backX = 2;
           if (backX > maxX) backX = maxX;
-          if (clearanceAt(backX) < ahead) S.dir = -S.dir;
+          if (clearanceAt(backX) < ahead && S.mode !== "yarn") S.dir = -S.dir;
           nextX = S.x;
+          S.vx = 0;
         }
         S.x = nextX;
+        S.walkDist += Math.abs(S.vx) * dt;
       }
-      var wantClear = clearanceAt(S.x);
+      /* Walk frames follow the distance covered, so the paws keep pace with the ground. */
+      var strideLen = metrics.w * 0.38;
+      S.walkI = Math.floor(S.walkDist / strideLen * 6) % 6;
+      var gait = (S.walkDist / strideLen) * Math.PI * 4;
+      var bobWant = (Math.abs(S.vx) > 4 && (S.mode === "walk" || S.mode === "trot" || S.mode === "yarn")) ? -Math.abs(Math.sin(gait)) * (metrics.narrow ? 1.5 : 2.4) * Math.min(1, Math.abs(S.vx) / 50) : 0;
+      S.bob += (bobWant - S.bob) * Math.min(1, dt * 18);
+      var wantClear = catLift(S.x);
       S.clear += (wantClear - (S.clear || 0)) * Math.min(1, dt * 8);
-      if (moving && (S.mode === "walk" || S.mode === "trot")) {
-        var fps = (S.mode === "trot" || S.scroll > 0.22) ? 10 : 8.5;
-        S.walkAcc += dt * fps;
-        while (S.walkAcc >= 1) {
-          S.walkAcc -= 1;
-          S.walkI = (S.walkI + 1) % 6;
-        }
-      }
       if (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") {
         var rate = (S.mode === "trot" || S.mode === "hop" || S.scroll > 0.25) ? 12.2 : 7.5;
         S.phase += dt * rate;
@@ -824,18 +1074,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         stepYarn(dt, S.x + metrics.w * 0.84);
         if (S.mt > 4.65) finishTease();
       } else if (S.mode === "yarn") {
-        var cyc = S.mt % 0.92;
-        if (cyc < 0.07 && !S.batLatch) {
-          S.batLatch = 1;
-          Y.vx = S.batSide * (150 + Math.random() * 50);
-          S.batSide = -S.batSide;
-          Y.vy = 210;
-          Y.front = 0.45;
-        }
-        if (cyc > 0.2) S.batLatch = 0;
-        Y.front += (0.14 - Y.front) * Math.min(1, dt * 2);
-        stepYarn(dt, S.x + metrics.w * 0.78);
-        if (S.mt > 3.25) finishYarn();
+        stepPlay(dt);
       } else if (S.mode === "look") {
         if (S.mt > 1.9) finishLook();
       }
@@ -851,18 +1090,17 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       }
       if (S.mode === "walk" || S.mode === "trot") {
         S.nextAct -= dt;
-        if (S.nextAct <= 0 && S.scroll < 0.35) {
-          if (S.plan === "yarn") beginYarn();
-          else if (S.plan === "look") beginLook();
-          else {
-            S.nextAct = 5.5 + Math.random() * 3.5;
-            var roll = Math.random();
-            if (roll < 0.38) beginYarn();
-            else if (roll < 0.62) beginLook();
-            else { S.mode = "hop"; S.mt = 0; }
-          }
+        P.next -= dt;
+        if (P.next <= 0 && S.scroll < 0.35 && !S.held && !S.dragging) {
+          beginPlay();
+        } else if (S.nextAct <= 0 && S.scroll < 0.35) {
+          S.nextAct = 6 + Math.random() * 3;
+          if (Math.random() < 0.5) beginLook();
+          else { S.mode = "hop"; S.mt = 0; }
         }
       }
+      if (P.on && S.mode !== "yarn") endPlay(true);
+      stepBall(dt);
     }
 
     function loop(ts) {
@@ -917,6 +1155,226 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         paint();
       } else if (!S.tucked) startLoop();
     });
+
+    /* Drag Magic off the screen to hide him for this page view only (no stored flag). */
+    var hint = opts.hint || null;
+    var thread = opts.thread || null;
+    var rootEl = document.getElementById("s60-guide");
+    var D = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, vx: 0, vy: 0, active: false, suppress: false, anim: 0 };
+
+    function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+    function placeHint(hopY) {
+      var stageW = stage.clientWidth || window.innerWidth || 320;
+      var hw = hint.offsetWidth || 180;
+      var cx = S.x + metrics.w * 0.5;
+      var hx = cx - hw / 2;
+      if (hx < 6) hx = 6;
+      if (hx + hw > stageW - 6) hx = stageW - 6 - hw;
+      hint.style.left = Math.round(hx) + "px";
+      hint.style.bottom = Math.round(metrics.h + (S.clear || 0) + 10) + "px";
+    }
+
+    function hideHint() {
+      if (hint && !hint.hidden) hint.hidden = true;
+    }
+
+    function placeThread(bw, bh, hopY) {
+      if (!thread) return;
+      var R = ballR();
+      var stageH = stage.clientHeight || (metrics.h + 96);
+      var catCx = S.x + metrics.w * 0.5 + S.dragX;
+      var ballCx = P.x + S.dragX;
+      var away = ballCx >= catCx ? -1 : 1;
+      var len = R * 2.6;
+      var x0 = ballCx + away * R * 0.8;
+      var x1 = x0 + away * len;
+      var yBase = stageH - R + (P.lift || 0) - S.dragY;
+      var left = Math.min(x0, x1) - 4;
+      var w = Math.abs(x1 - x0) + 8;
+      var h = R * 1.6;
+      thread.hidden = false;
+      thread.style.width = Math.round(w) + "px";
+      thread.style.height = Math.round(h) + "px";
+      thread.style.transform = "translate3d(" + left.toFixed(1) + "px," + (-(P.lift || 0) + S.dragY - R * 0.2).toFixed(1) + "px,0)";
+      thread.style.opacity = P.alpha.toFixed(3);
+      var svg = thread.firstChild;
+      if (svg) {
+        svg.setAttribute("viewBox", "0 0 " + w.toFixed(1) + " " + h.toFixed(1));
+        var sx = x0 - left, ex = x1 - left;
+        var wob = Math.sin(P.rot * 1.3) * R * 0.25;
+        var path = svg.firstChild;
+        path.setAttribute("d", "M" + sx.toFixed(1) + " " + (h * 0.35).toFixed(1) + " C" + (sx + (ex - sx) * 0.35).toFixed(1) + " " + (h * 0.35 + R * 0.5 + wob).toFixed(1) + " " + (sx + (ex - sx) * 0.7).toFixed(1) + " " + (h * 0.9 - wob).toFixed(1) + " " + ex.toFixed(1) + " " + (h * 0.55).toFixed(1));
+      }
+    }
+
+    function maybeHint() {
+      if (!hint) return;
+      var seen = false;
+      try { seen = localStorage.getItem("stop60_magic_hint") === "1"; } catch (e) {}
+      if (seen) return;
+      var tries = 0;
+      function show() {
+        if (S.gone || S.dragging || !hint) return;
+        if (say && !say.hidden && tries++ < 6) { setTimeout(show, 2500); return; }
+        hint.hidden = false;
+        placeHint(0);
+        try { localStorage.setItem("stop60_magic_hint", "1"); } catch (e) {}
+        setTimeout(hideHint, 6000);
+      }
+      setTimeout(show, 4000);
+    }
+
+    function animateDrag(tx, ty, dur, done) {
+      var x0 = S.dragX, y0 = S.dragY, t0 = now();
+      if (D.anim) cancelAnimationFrame(D.anim);
+      if (reduce || dur <= 0) { S.dragX = tx; S.dragY = ty; paint(); done && done(); return; }
+      function step() {
+        var u = Math.min(1, (now() - t0) / dur);
+        var e = 1 - Math.pow(1 - u, 3);
+        S.dragX = x0 + (tx - x0) * e;
+        S.dragY = y0 + (ty - y0) * e;
+        paint();
+        if (u < 1) D.anim = requestAnimationFrame(step);
+        else { D.anim = 0; done && done(); }
+      }
+      D.anim = requestAnimationFrame(step);
+    }
+
+    function snapBack() {
+      S.dragging = true;
+      animateDrag(0, 0, 260, function () {
+        S.dragging = false;
+        S.held = false;
+        if (!reduce && !S.tucked) startLoop();
+        paint();
+      });
+    }
+
+    function flingOut(dx, dy) {
+      S.dragging = true;
+      S.gone = true;
+      hideHint();
+      var vw = window.innerWidth || 800, vh = window.innerHeight || 600;
+      var r = launch.getBoundingClientRect();
+      var tx = S.dragX, ty = S.dragY;
+      if (dx < 0) tx += -(r.right + 20);
+      else if (dx > 0) tx += vw - r.left + 20;
+      if (dy < 0) ty += -(r.bottom + 20);
+      else if (dy > 0) ty += vh - r.top + 20;
+      animateDrag(tx, ty, 320, function () {
+        if (rootEl) rootEl.style.display = "none";
+        document.body.classList.remove("s60g-pad");
+        stopLoop();
+        S.alive = false;
+      });
+    }
+
+    function decideRelease() {
+      var vw = window.innerWidth || 800, vh = window.innerHeight || 600;
+      var r = launch.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = 0, dy = 0;
+      if (r.right < r.width * 0.72) dx = -1;
+      else if (r.left > vw - r.width * 0.72) dx = 1;
+      if (r.bottom < r.height * 0.7) dy = -1;
+      else if (r.top > vh - r.height * 0.7) dy = 1;
+      if (!dx && !dy) {
+        var sp = Math.sqrt(D.vx * D.vx + D.vy * D.vy);
+        var moved = Math.abs(S.dragX) + Math.abs(S.dragY);
+        if (sp > 0.8 && moved > 40) {
+          if (Math.abs(D.vx) >= Math.abs(D.vy)) dx = D.vx < 0 ? -1 : 1;
+          else if ((D.vy < 0 && S.dragY < -40) || (D.vy > 0 && S.dragY > 40)) dy = D.vy < 0 ? -1 : 1;
+        }
+      }
+      if (dx || dy) flingOut(dx, dy);
+      else snapBack();
+    }
+
+    launch.addEventListener("pointerdown", function (e) {
+      if (S.gone || D.id !== null) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      D.id = e.pointerId;
+      D.sx = D.lx = e.clientX;
+      D.sy = D.ly = e.clientY;
+      D.lt = now();
+      D.vx = D.vy = 0;
+      D.active = false;
+      /* Capture right away so fast moves that leave the cat still reach it. */
+      try { launch.setPointerCapture(e.pointerId); } catch (err) {}
+      e.stopPropagation();
+    });
+    function onDragMove(e) {
+      if (D.id !== e.pointerId) return;
+      var mx = e.clientX - D.sx, my = e.clientY - D.sy;
+      if (!D.active) {
+        if (Math.sqrt(mx * mx + my * my) < 9) return;
+        D.active = true;
+        S.dragging = true;
+        S.held = true;
+        S.showSay = false;
+        hideHint();
+        if (D.anim) { cancelAnimationFrame(D.anim); D.anim = 0; }
+        try { launch.setPointerCapture(e.pointerId); } catch (err) {}
+        launch.classList.add("s60g-grabbing");
+      }
+      var t = now();
+      var ddt = Math.max(1, t - D.lt);
+      D.vx = D.vx * 0.3 + ((e.clientX - D.lx) / ddt) * 0.7;
+      D.vy = D.vy * 0.3 + ((e.clientY - D.ly) / ddt) * 0.7;
+      D.lx = e.clientX; D.ly = e.clientY; D.lt = t;
+      S.dragX = mx;
+      S.dragY = my;
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      paint();
+    }
+    function endDrag(e, cancelled) {
+      if (D.id !== e.pointerId) return;
+      D.id = null;
+      if (!D.active) return;
+      D.active = false;
+      D.suppress = true;
+      launch.classList.remove("s60g-grabbing");
+      try { launch.releasePointerCapture(e.pointerId); } catch (err) {}
+      e.stopPropagation();
+      if (now() - D.lt > 160) { D.vx = 0; D.vy = 0; }
+      if (cancelled) snapBack();
+      else decideRelease();
+    }
+    launch.addEventListener("pointermove", onDragMove);
+    window.addEventListener("pointermove", onDragMove);
+    launch.addEventListener("pointerup", function (e) { endDrag(e, false); });
+    window.addEventListener("pointerup", function (e) { endDrag(e, false); });
+    launch.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+    window.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+    /* Losing capture right after a normal release is expected; only a real interruption cancels. */
+    launch.addEventListener("lostpointercapture", function (e) { if (D.id === e.pointerId && D.active) endDrag(e, true); });
+    launch.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "touchend", "mousedown", "mousemove", "mouseup"].forEach(function (n) {
+      launch.addEventListener(n, function (e) { e.stopPropagation(); }, false);
+    });
+    launch.addEventListener("click", function (e) {
+      if (D.suppress) {
+        D.suppress = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted || !S.gone) return;
+      S.gone = false;
+      S.alive = true;
+      S.dragging = false;
+      S.held = false;
+      S.dragX = 0;
+      S.dragY = 0;
+      if (rootEl) rootEl.style.display = "";
+      document.body.classList.add("s60g-pad");
+      if (!reduce && !S.tucked) startLoop();
+      paint();
+    });
+    maybeHint();
 
     applySize();
     if (reduce && !S.tucked) S.showSay = true;
@@ -986,7 +1444,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=9";
+      css.href = "/assets/s60-guide.css?v=10";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
@@ -1083,10 +1541,30 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var yarnWrap = el("div", "s60g-yarn");
     yarnWrap.hidden = true;
     yarnWrap.appendChild(yarnCanvas);
+    yarnWrap.setAttribute("aria-hidden", "true");
+
+    var threadEl = el("div", "s60g-thread");
+    threadEl.hidden = true;
+    threadEl.setAttribute("aria-hidden", "true");
+    var tsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    tsvg.setAttribute("preserveAspectRatio", "none");
+    var tpath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    tpath.setAttribute("fill", "none");
+    tpath.setAttribute("stroke", "#e8485a");
+    tpath.setAttribute("stroke-width", "1.8");
+    tpath.setAttribute("stroke-linecap", "round");
+    tsvg.appendChild(tpath);
+    threadEl.appendChild(tsvg);
+
+    var hintEl = el("div", "s60g-hint", t.hint);
+    hintEl.hidden = true;
+    hintEl.setAttribute("aria-hidden", "true");
 
     var stage = el("div", "s60g-stage");
+    stage.appendChild(threadEl);
     stage.appendChild(launch);
     stage.appendChild(yarnWrap);
+    stage.appendChild(hintEl);
     stage.appendChild(say);
     stage.appendChild(tuck);
 
@@ -1249,6 +1727,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tucked: mem.tucked,
       tuckLabel: t.tuck,
       roamLabel: t.roam,
+      hint: hintEl,
+      thread: threadEl,
       onTuck: function (v) {
         mem.tucked = v;
         if (v) root.classList.add("s60g-tucked");

@@ -13,9 +13,11 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
   width:var(--s60g-catw, 168px);height:var(--s60g-cat, 168px);
   margin:0;padding:0;border:0;border-radius:0;cursor:pointer;background:transparent;
   pointer-events:auto;-webkit-appearance:none;appearance:none;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;touch-action:none;cursor:grab;
   transform-origin:center bottom;will-change:transform;
+  -webkit-user-select:none;user-select:none;
 }
+#s60-guide .s60g-launch.s60g-grabbing{cursor:grabbing}
 #s60-guide .s60g-launch img{width:70%;height:auto;margin:0 auto;object-fit:contain;display:block}
 #s60-guide .s60g-sprite,#s60-guide .s60g-sprite img{
   width:100%;height:100%;margin:0;display:block;object-fit:contain;object-position:center bottom;pointer-events:none;
@@ -119,3 +121,16 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 @media (prefers-reduced-motion:reduce){
   #s60-guide .s60g-launch,#s60-guide .s60g-yarn,#s60-guide .s60g-say{transition:none}
 }
+#s60-guide .s60g-thread{
+  position:absolute;left:0;bottom:0;z-index:1;pointer-events:none;will-change:transform;
+}
+#s60-guide .s60g-thread svg{width:100%;height:100%;display:block;overflow:visible}
+#s60-guide .s60g-thread[hidden]{display:none}
+#s60-guide .s60g-yarn{will-change:transform,opacity}
+#s60-guide .s60g-hint{
+  position:absolute;z-index:5;max-width:min(260px,calc(100% - 12px));margin:0;padding:5px 10px;
+  border:1.5px solid rgba(30,10,0,.75);border-radius:12px;background:rgba(255,248,238,.94);color:#24160f;
+  font:500 12.5px/1.3 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.22);
+}
+#s60-guide .s60g-hint[hidden]{display:none}
