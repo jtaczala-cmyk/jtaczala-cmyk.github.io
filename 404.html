@@ -9,6 +9,26 @@
 <meta name="theme-color" content="#12110f"/>
 <meta name="color-scheme" content="dark"/>
 <meta name="robots" content="noindex"/>
+<script>
+/* 14.12.2026: send visitors who hit a broken link on to the right game (GitHub Pages has no server redirects). */
+(function () {
+  var p = location.pathname || "/";
+  for (var i = 0; i < 3; i++) { try { var d = decodeURIComponent(p); if (d === p) break; p = d; } catch (e) { break; } }
+  var quotes = /[\s"'\u201C\u201D\u201E\u201F\u2018\u2019\u00AB\u00BB\u2039\u203A\u00B4\u0060]+$/;
+  var clean = p.replace(/\/+$/, "");
+  var hadQuote = false, prev;
+  do {
+    prev = clean;
+    clean = clean.replace(quotes, "").replace(/\/+$/, "");
+    if (clean !== prev) hadQuote = true;
+  } while (clean !== prev);
+  var lower = clean.toLowerCase();
+  var dest = null;
+  if (hadQuote && lower === "/dziki-w-warszawie") dest = "/dziki-w-warszawie/";
+  else if (/^\/games\/grandmasgarden(?:\/.*)?$/.test(lower)) dest = "/mormors-hage/en/";
+  if (dest) location.replace(dest);
+})();
+</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3"/>
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"/>
