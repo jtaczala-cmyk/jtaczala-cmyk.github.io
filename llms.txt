@@ -37,6 +37,7 @@
 - [Santa's Gift Run](https://stop60.no/julegaver/en/): Christmas game, drop presents down the chimneys
 - [Aspheris](https://stop60.no/aspheris/en/): steer Lumen, a glowing orb, through cosmic worlds
 - [Lava Marble](https://stop60.no/lavakule/en/): steer a glass marble along a narrow track over lava
+- [Odyniec atakuje (in Polish)](https://stop60.no/dziki-w-warszawie/): pick a route across Warsaw and dodge wild boars on the pavement
 
 ## Cat games
 

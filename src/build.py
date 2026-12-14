@@ -218,6 +218,8 @@ GAMES = [
             "pl": "Jedź ciężarówką po nocnym parkingu, rozgniataj czarne robaki o czerwonych oczach i unikaj jadu. 60 sekund na rundę."},
       modes={"no": "Én spiller · runder på 60 s", "en": "Single player · 60-second rounds", "pl": "Jeden gracz · rundy po 60 s"}),
 ]
+# NOTE 2026-12-14: the live home pages are maintained by hand (Christmas mode, newer games); this generator's output differs from them.
+# Odyniec atakuje (/dziki-w-warszawie/, Polish-only) is launched with its tile only on the Polish home page.
 # hidden=True keeps a game's entry here (easy to restore: delete the flag) but leaves it off the home pages, 404 and sitemap
 GAMES_ALL = GAMES
 GAMES = [g for g in GAMES_ALL if not g.get("hidden")]
@@ -500,6 +502,8 @@ def sitemap():
     power = [("nb", "strom/"), ("pl", "prad/"), ("en", "power/"), ("x-default", "strom/")]
     parts.append(block(["strom/", "power/", "prad/"], power, "2026-10-26"))
     robaki = [("pl", "robaki/"), ("en", "robaki/en/"), ("x-default", "robaki/")]
+    # Odyniec atakuje (Polish-only), officially launched 2026-12-14. Its tile is only on the Polish home page (pl/index.html).
+    parts.append('<url><loc>{0}dziki-w-warszawie/</loc><lastmod>2026-12-14</lastmod><xhtml:link rel="alternate" hreflang="pl" href="{0}dziki-w-warszawie/"/><xhtml:link rel="alternate" hreflang="x-default" href="{0}dziki-w-warszawie/"/></url>\n'.format(BASE))
     parts.append(block(["robaki/", "robaki/en/"], robaki, "2026-11-14"))
     for slug in ("aximore", "stjernestorm"):
         paths, day = game(slug, "2026-11-12")
