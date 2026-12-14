@@ -33,8 +33,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     ["midnight-whispers-ar", "", "Midnight Whispers AR|Midnight Whispers AR|Midnight Whispers AR", "/midnight-whispers-ar/|/midnight-whispers-ar/en/|/midnight-whispers-ar/pl/", "/midnight-whispers-ar/card.jpg", "Se deg rundt med kameraet og jag bort hviskerne. 13+.|Look around through the camera and chase off the whispers. 13+.|Rozejrzyj się kamerą i odgoń szepty. 13+.", "midnight,whispers,skummel,strasz"],
     ["julegaver", "funny,quick", "Julegaveturen|Santa's Gift Run|Misja Mikołaja", "/julegaver/|/julegaver/en/|/julegaver/pl/", "/julegaver/card.jpg", "Styr sleden og slipp gavene ned i pipene.|Steer the sleigh and drop the presents down the chimneys.|Prowadź sanie i wrzucaj prezenty do kominów.", "santa,mikołaj,mikolaj,nisse,julegave"],
     ["sjakk", "relax,puzzle", "Rampesjakk|Mischief Chess|Psotne Szachy", "/sjakk/|/sjakk/en/|/sjakk/pl/", "/sjakk/card.jpg", "Sjakk med figurene fra Stop60. Mot maskinen eller to på én telefon.|Chess with the Stop60 pieces. Versus the computer, or two on one phone.|Szachy figurami ze Stop60. Z komputerem albo we dwoje na jednym telefonie.", "chess,sjakk,szachy"],
-    ["musepote", "quick,funny", "Musepote|Mouse Paws|Mysie Łapki", "/musepote/|/musepote/en/|/musepote/pl/", "/musepote/card.jpg", "Hjelp Magic å fange mus på 60 sekunder.|Help Magic catch the mice in 60 seconds.|Pomóż Magicowi łapać myszy w 60 sekund.", "mouse,mysie,łapki,lapki"]
+    ["musepote", "quick,funny", "Musepote|Mouse Paws|Mysie Łapki", "/musepote/|/musepote/en/|/musepote/pl/", "/musepote/card.jpg", "Hjelp Magic å fange mus på 60 sekunder.|Help Magic catch the mice in 60 seconds.|Pomóż Magicowi łapać myszy w 60 sekund.", "mouse,mysie,łapki,lapki"],
+    ["dziki-w-warszawie", "quick", "Odyniec atakuje|Odyniec atakuje|Odyniec atakuje", "/dziki-w-warszawie/|/dziki-w-warszawie/|/dziki-w-warszawie/", "/dziki-w-warszawie/card.jpg", "Odyniec atakuje er bare på polsk.|Odyniec atakuje is in Polish only.|Uciekaj przed szarżującym odyńcem i watahą dzików w Warszawie. Za darmo, bez rejestracji, w przeglądarce.", "odyniec,odyńc,dziki,dzików,dzikow,dzikami,dzik"]
   ];
+  /* Polish-only games are offered only on Polish pages. */
+  var PL_ONLY = { "dziki-w-warszawie": true };
 
   var LANGS = ["no", "en", "pl"];
   var GAMES = RAW.map(function (row) {
@@ -100,8 +103,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
   var CRISIS = /suicid|selvmord|selvskad|samob[oó]j|kill myself|want to die|end my life|hurt myself|self-harm|chc[eę] umrze|nie chc[eę] [zż]y[cć]|zabi[cć] si[eę]|vil d[øo]\b|orke[rt] ikke|panic attack|atak paniki|panikkanfall|depresj|depress|anxiety|\bangst\b|psycholog|psykolog|terapi|\btherapy\b|medical advice|medisinsk|lekarsk|kryzys|\bcrisis\b/i;
 
+  function availableHere(g) {
+    return !PL_ONLY[g.slug] || lang === "pl";
+  }
+
   function bySlug(slug) {
-    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].slug === slug) return GAMES[i];
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].slug === slug && availableHere(GAMES[i])) return GAMES[i];
     return null;
   }
 
@@ -163,6 +170,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var t = text.toLowerCase();
     for (var i = 0; i < GAMES.length; i++) {
       var g = GAMES[i];
+      if (!availableHere(g)) continue;
       var names = [g.slug, g.title.no, g.title.en, g.title.pl].concat(g.alias);
       for (var n = 0; n < names.length; n++) {
         if (names[n].length >= 3 && t.indexOf(names[n].toLowerCase()) >= 0) return g;
@@ -174,8 +182,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   function pick(mood, text) {
     var hit = named(text || "");
     if (hit) return hit;
-    var pool = GAMES.filter(function (g) { return g.moods.length && (!mood || g.moods.indexOf(mood) >= 0); });
-    if (!pool.length) pool = GAMES.filter(function (g) { return g.moods.length; });
+    var pool = GAMES.filter(function (g) { return availableHere(g) && g.moods.length && (!mood || g.moods.indexOf(mood) >= 0); });
+    if (!pool.length) pool = GAMES.filter(function (g) { return availableHere(g) && g.moods.length; });
     if (mood) pool.sort(function (a, b) { return (a.moods[0] === mood ? 0 : 1) - (b.moods[0] === mood ? 0 : 1); });
     var last = mem.recent[0];
     var fresh = pool.filter(function (g) { return g.slug !== last; });
@@ -194,7 +202,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   }
 
   function replyOk(text) {
-    return !/strøm|\bstrom\b|\bpower\b|prąd|\bprad\b|angielski elektryk|\bdziki\b|odyniec|\bdefender\b|space invaders|\bkling\b|\bjacek\b|taczala|\bai\b|language model|chatgpt|openai/i.test(text);
+    if (/strøm|\bstrom\b|\bpower\b|prąd|\bprad\b|angielski elektryk|\bdefender\b|space invaders|\bkling\b|\bjacek\b|taczala|\bai\b|language model|chatgpt|openai/i.test(text)) return false;
+    /* Odyniec atakuje is Polish-only: allowed on Polish pages, hidden elsewhere. */
+    if (lang !== "pl" && /dzik|odyniec|odyńc/i.test(text)) return false;
+    return true;
   }
 
   function inferMood(text) {

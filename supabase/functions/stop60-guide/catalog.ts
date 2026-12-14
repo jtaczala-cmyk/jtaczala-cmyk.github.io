@@ -1,6 +1,7 @@
 // Public Stop60 games Magic may recommend.
 // Kept in sync with the live homepages (/, /en/, /pl/).
-// Never add STRØM / POWER / PRĄD, Angielski elektryk, or Odyniec atakuje.
+// Never add STRØM / POWER / PRĄD or Angielski elektryk.
+// Odyniec atakuje (/dziki-w-warszawie/, Polish-only) may be recommended only in Polish (plOnly).
 
 export type Lang = "no" | "en" | "pl";
 export type Mood = "quick" | "relax" | "funny" | "puzzle";
@@ -12,6 +13,8 @@ export interface Game {
   path: Record<Lang, string>;
   blurb: Record<Lang, string>;
   alias: string[];
+  /** Polish-only game: offered only when the page/conversation language is Polish. */
+  plOnly?: boolean;
 }
 
 export const GAMES: Game[] = [
@@ -267,11 +270,24 @@ export const GAMES: Game[] = [
     },
     alias: ["mouse", "mysie", "musepote", "łapki", "lapki"],
   },
+  {
+    slug: "dziki-w-warszawie",
+    moods: ["quick"],
+    plOnly: true,
+    title: { no: "Odyniec atakuje", en: "Odyniec atakuje", pl: "Odyniec atakuje" },
+    path: { no: "/dziki-w-warszawie/", en: "/dziki-w-warszawie/", pl: "/dziki-w-warszawie/" },
+    blurb: {
+      no: "Odyniec atakuje er bare på polsk.",
+      en: "Odyniec atakuje is in Polish only.",
+      pl: "Uciekaj przed szarżującym odyńcem i watahą dzików w Warszawie. Za darmo, bez rejestracji, w przeglądarce.",
+    },
+    alias: ["odyniec", "odyńc", "dziki", "dzików", "dzikow", "dzikami", "dzik", "boar", "villsvin"],
+  },
 ];
 
 export const GAME_BY_SLUG: ReadonlyMap<string, Game> = new Map(GAMES.map((g) => [g.slug, g]));
 
-const BANNED_SLUGS = ["strom", "power", "prad", "dziki-w-warszawie", "defender"];
+const BANNED_SLUGS = ["strom", "power", "prad", "defender"];
 
 export function assertCatalogSafe(): void {
   const slugs = new Set<string>();
@@ -283,9 +299,18 @@ export function assertCatalogSafe(): void {
     }
     for (const lang of ["no", "en", "pl"] as Lang[]) {
       if (!g.path[lang].startsWith("/")) throw new Error("bad path " + g.slug);
-      if (/strom|\/power\/|\/prad\/|dziki-w-warszawie/i.test(g.path[lang])) {
+      if (/strom|\/power\/|\/prad\//i.test(g.path[lang])) {
         throw new Error("banned path " + g.path[lang]);
       }
     }
   }
+}
+
+/** Games Magic may offer in this language. Polish-only games are left out for Norwegian and English. */
+export function gamesForLang(lang: Lang): Game[] {
+  return GAMES.filter((g) => !g.plOnly || lang === "pl");
+}
+
+export function gameAllowedInLang(game: Game, lang: Lang): boolean {
+  return !game.plOnly || lang === "pl";
 }

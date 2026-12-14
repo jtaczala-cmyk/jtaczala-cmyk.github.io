@@ -10,6 +10,7 @@ import {
   parseModel,
   pickGame,
   replyAllowed,
+  systemPrompt,
   monthlyUsdCap,
   reserveMonthMemory,
   settleMonthMemory,
@@ -65,7 +66,7 @@ Deno.test("catalog stays inside the public list", () => {
   assertCatalogSafe();
   assert(GAMES.length >= 15);
   const slugs = GAMES.map((g) => g.slug);
-  for (const banned of ["strom", "power", "prad", "dziki-w-warszawie"]) {
+  for (const banned of ["strom", "power", "prad"]) {
     assert(!slugs.includes(banned));
   }
   assert(slugs.includes("kattesprang"));
@@ -326,6 +327,43 @@ Deno.test("widget catalog matches the server and keeps the kill switch", async (
   assert(!js.includes("/strom/"));
   assert(!js.includes("/power/"));
   assert(!js.includes("/prad/"));
-  assert(!js.includes("dziki-w-warszawie"));
+  assert(js.includes("dziki-w-warszawie"));
   assert(!js.includes("AI_API_KEY"));
+});
+
+Deno.test("Odyniec atakuje is offered only in Polish", async () => {
+  assert(replyAllowed("Spróbuj Odyniec atakuje. Uciekaj przed szarżującym odyńcem i watahą dzików.", "pl"));
+  assert(!replyAllowed("Try Odyniec atakuje, a game about wild boars.", "en"));
+  assert(!replyAllowed("Prøv Odyniec atakuje.", "no"));
+  assert(!replyAllowed("Zagraj w PRĄD", "pl"));
+  assertEquals(pickGame({ mood: null, recent: [], text: "Czy macie grę o dzikach?", salt: 1, lang: "pl" }).slug, "dziki-w-warszawie");
+  assert(pickGame({ mood: null, recent: [], text: "Do you have a boar game?", salt: 1, lang: "en" }).slug !== "dziki-w-warszawie");
+  for (let salt = 0; salt < 60; salt++) {
+    assert(pickGame({ mood: "quick", recent: [], text: "noe raskt", salt, lang: "no" }).slug !== "dziki-w-warszawie");
+    assert(pickGame({ mood: "quick", recent: [], text: "something quick", salt, lang: "en" }).slug !== "dziki-w-warszawie");
+  }
+  assert(!systemPrompt("en", []).includes("dziki-w-warszawie"));
+  assert(!systemPrompt("no", []).includes("dziki-w-warszawie"));
+  assert(systemPrompt("pl", []).includes("dziki-w-warszawie"));
+
+  const model = (reply: string, slug: string): typeof fetch => () => Promise.resolve(new Response(JSON.stringify({
+    choices: [{ message: { content: JSON.stringify({ reply, slug }) } }],
+  }), { status: 200 }));
+  const pl = await handleRequest(post({
+    lang: "pl",
+    messages: [{ role: "user", content: "Czy macie grę o dzikach?" }],
+  }), deps({ AI_API_KEY: "sk-live" }, model("Tak! Odyniec atakuje: uciekaj przed szarżującym odyńcem i watahą dzików w Warszawie.", "dziki-w-warszawie")));
+  const plBody = await pl.json();
+  assertEquals(plBody.mode, "ai");
+  assertEquals(plBody.recommendedGame.slug, "dziki-w-warszawie");
+  assertEquals(plBody.recommendedGame.path, "/dziki-w-warszawie/");
+
+  const en = await handleRequest(post({
+    lang: "en",
+    messages: [{ role: "user", content: "Do you have a boar game?" }],
+  }), deps({ AI_API_KEY: "sk-live" }, model("Yes, try Odyniec atakuje.", "dziki-w-warszawie")));
+  const enBody = await en.json();
+  assert(enBody.mode === "fallback");
+  assert(!/odyniec/i.test(enBody.reply));
+  assert(enBody.recommendedGame.slug !== "dziki-w-warszawie");
 });

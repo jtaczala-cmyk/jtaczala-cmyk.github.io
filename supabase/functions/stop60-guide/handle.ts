@@ -1,4 +1,4 @@
-import { GAME_BY_SLUG, type Game } from "./catalog.ts";
+import { GAME_BY_SLUG, gameAllowedInLang, type Game } from "./catalog.ts";
 import {
   aiOn,
   boundaryReply,
@@ -124,7 +124,7 @@ async function reservePostgres(deps: Deps, env: Env, hash: string, now: number):
 }
 
 function fallbackBody(lang: ReturnType<typeof normalizeLang>, mood: ReturnType<typeof normalizeMood>, recent: string[], text: string, salt: number, aiEnabled: boolean, remaining?: number) {
-  const game = pickGame({ mood, recent, text, salt });
+  const game = pickGame({ mood, recent, text, salt, lang });
   return {
     reply: localReply(lang, mood, game),
     recommendedGame: cardFor(game, lang),
@@ -293,7 +293,7 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     ?? takeMemory(deps.memory, deps.now(), hash, caps);
 
   if (!reserved.allowed) {
-    const game = pickGame({ mood, recent, text: latest, salt });
+    const game = pickGame({ mood, recent, text: latest, salt, lang });
     const res = json({
       reply: limitReply(lang, reserved.reason),
       recommendedGame: cardFor(game, lang),
@@ -327,8 +327,9 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
       if (postgresBudget) await settleMonthPostgres(deps, env, reserveMicros, model.actualMicros);
       else settleMonthMemory(deps.monthLedger, deps.now(), reserveMicros, model.actualMicros);
     }
-    if (model && replyAllowed(model.reply)) {
-      const asked = model.slug ? GAME_BY_SLUG.get(model.slug) : undefined;
+    if (model && replyAllowed(model.reply, lang)) {
+      const found = model.slug ? GAME_BY_SLUG.get(model.slug) : undefined;
+      const asked = found && gameAllowedInLang(found, lang) ? found : undefined;
       const text = latest.toLowerCase();
       const namedByUser = (game: Game) =>
         text.includes(game.slug) ||
@@ -348,13 +349,13 @@ export async function handleRequest(req: Request, deps: Deps): Promise<Response>
     reply = "";
   }
 
-  if (!reply || !replyAllowed(reply)) {
+  if (!reply || !replyAllowed(reply, lang)) {
     return applyCors(req, json(fallbackBody(lang, mood, recent, latest, salt, true, reserved.remaining), 200));
   }
 
-  const game = chosen ?? pickGame({ mood, recent, text: latest, salt });
+  const game = chosen ?? pickGame({ mood, recent, text: latest, salt, lang });
   const safeReply = clampSentences(reply);
-  if (!replyAllowed(safeReply) || !replyAllowed(game.title.no + game.title.en + game.title.pl)) {
+  if (!replyAllowed(safeReply, lang) || !replyAllowed(game.title.no + game.title.en + game.title.pl, lang) || !gameAllowedInLang(game, lang)) {
     return applyCors(req, json(fallbackBody(lang, mood, recent, latest, salt, true, reserved.remaining), 200));
   }
 

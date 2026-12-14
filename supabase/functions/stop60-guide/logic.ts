@@ -1,4 +1,4 @@
-import { GAME_BY_SLUG, GAMES, type Game, type Lang, type Mood } from "./catalog.ts";
+import { GAME_BY_SLUG, GAMES, gamesForLang, type Game, type Lang, type Mood } from "./catalog.ts";
 
 export interface Env {
   AI_API_KEY: string;
@@ -342,16 +342,18 @@ export function pickGame(opts: {
   recent: string[];
   text: string;
   salt: number;
+  lang?: Lang;
 }): Game {
   const text = opts.text.toLowerCase();
-  const named = GAMES.filter((g) => {
+  const available = gamesForLang(opts.lang ?? "no");
+  const named = available.filter((g) => {
     const names = [g.slug, g.title.no, g.title.en, g.title.pl, ...g.alias];
     return names.some((n) => n.length >= 3 && text.includes(n.toLowerCase()));
   });
   if (named.length) return named[0];
 
-  let pool = GAMES.filter((g) => g.moods.length && (!opts.mood || g.moods.includes(opts.mood)));
-  if (!pool.length) pool = GAMES.filter((g) => g.moods.length);
+  let pool = available.filter((g) => g.moods.length && (!opts.mood || g.moods.includes(opts.mood)));
+  if (!pool.length) pool = available.filter((g) => g.moods.length);
   const last = opts.recent[0];
   const fresh = pool.filter((g) => g.slug !== last);
   const use = fresh.length ? fresh : pool;
@@ -372,8 +374,6 @@ const BANNED_REPLY = [
   /prąd/i,
   /\bprad\b/i,
   /angielski elektryk/i,
-  /dziki/i,
-  /odyniec/i,
   /\bdefender\b/i,
   /space invaders/i,
   /\bkling\b/i,
@@ -388,8 +388,11 @@ const BANNED_REPLY = [
   /openai/i,
 ];
 
-export function replyAllowed(text: string): boolean {
-  return !BANNED_REPLY.some((re) => re.test(text));
+export function replyAllowed(text: string, lang?: Lang): boolean {
+  if (BANNED_REPLY.some((re) => re.test(text))) return false;
+  // Odyniec atakuje is Polish-only: outside Polish, a reply that names it is replaced.
+  if (lang && lang !== "pl" && /dzik|odyniec|odyńc/i.test(text)) return false;
+  return true;
 }
 
 export function clampSentences(text: string, max = 3): string {
@@ -418,7 +421,7 @@ export function parseModel(text: string): { reply: string; slug: string } | null
 
 export function systemPrompt(lang: Lang, recent: string[]): string {
   const names: Record<Lang, string> = { no: "Norwegian Bokmål", en: "English", pl: "Polish" };
-  const lines = GAMES.map((g) => {
+  const lines = gamesForLang(lang).map((g) => {
     const moods = g.moods.length ? g.moods.join(",") : "only-if-asked";
     return `${g.slug} | ${g.title[lang]} | ${g.path[lang]} | ${moods} | ${g.blurb[lang]}`;
   }).join("\n");
@@ -429,7 +432,12 @@ export function systemPrompt(lang: Lang, recent: string[]): string {
     "Recommend exactly one game from the catalog below. Do not invent games and do not add links.",
     "Reply with JSON only, no markdown: {\"reply\":\"...\",\"slug\":\"catalog-slug\"}",
     "If the player needs medical, psychological, or crisis help, set slug to an empty string and kindly say you are only a short-break game companion for entertainment, not medical or psychological advice.",
-    "Never mention or recommend these, even if asked: STRØM, POWER, PRĄD, Angielski elektryk, Odyniec atakuje, Defender, Space Invaders.",
+    lang === "pl"
+      ? "Never mention or recommend these, even if asked: STRØM, POWER, PRĄD, Angielski elektryk, Defender, Space Invaders."
+      : "Never mention or recommend these, even if asked: STRØM, POWER, PRĄD, Angielski elektryk, Odyniec atakuje, Defender, Space Invaders.",
+    ...(lang === "pl"
+      ? ["If the player asks for an action game or for a game about wild boars (dziki, odyniec), Odyniec atakuje is a good choice."]
+      : []),
     "Never mention AI, models, Kling, or any personal detail about the person who made the games.",
     recent.length
       ? `Do not recommend these just-played slugs unless the player asks for one by name: ${recent.join(", ")}.`
