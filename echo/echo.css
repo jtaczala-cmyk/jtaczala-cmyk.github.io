@@ -189,6 +189,12 @@ h1 {
 .bar { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: .8rem; }
 .bar i { flex: 1; height: 10px; background: rgba(255, 255, 255, .08); border-radius: 99px; overflow: hidden; }
 .bar i b { display: block; height: 100%; background: var(--gold); width: 0; }
+.howto, .tips, .faq { margin: 22px 0 8px; }
+.howto h2, .tips h2, .faq h2 { font-family: Oswald, system-ui, sans-serif; color: var(--gold); font-size: 1.35rem; margin: 0 0 8px; }
+.howto ol, .tips ul { margin: 0; padding-left: 1.2rem; }
+.howto li, .tips li, .faq p { color: var(--muted); line-height: 1.45; }
+.faq details { border-top: 1px solid var(--line); padding: 8px 0; }
+.faq summary { cursor: pointer; font-weight: 700; }
 .seo, footer { color: var(--muted); font-size: .82rem; line-height: 1.45; }
 footer { margin-top: 16px; }
 footer a, .seo a, .more a { color: var(--gold); }
