@@ -176,6 +176,7 @@
   }
   function gameImage(g, lang) {
     if (g.slug === "logikk") return "/assets/logikk-tile-" + lang + "-800.webp";
+    if (g.slug === "hefau") return "/assets/hefau-tile-" + lang + "-800.webp";
     return g.image;
   }
   function suggestions() {
