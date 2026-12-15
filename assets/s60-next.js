@@ -62,7 +62,7 @@
     },
     pl: {
       title: "Jeszcze jedna, jeśli masz ochotę",
-      lead: "Te pasują do tej, którą właśnie skończyłeś. Jedno stuknięcie i grasz. Jutro czeka nowa zagadka.",
+      lead: "Te pasują do tej, która właśnie się skończyła. Jedno stuknięcie i grasz. Jutro czeka nowa zagadka.",
       today: "Dziś",
       beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
       share: "Udostępnij wynik",
