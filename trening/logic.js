@@ -101,7 +101,9 @@
     return m + ":" + pad(s);
   }
   function shareText(opts) {
-    var lines = [opts.title + " #" + opts.number];
+    var lines = [];
+    if (opts.label) lines.push(opts.label);
+    lines.push(opts.title + " #" + opts.number);
     if (opts.cheer) lines.push(opts.cheer);
     (opts.rows || []).forEach(function (row) { lines.push(row.name + " " + (row.emoji || "⬜")); });
     var meta = [];

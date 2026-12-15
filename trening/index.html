@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#241428">
+<meta name="theme-color" content="#2a1640">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="description" content="Fire av dagens oppgaver etter hverandre, omtrent fem minutter, til en god start på dagen. Det kan hjelpe deg å våkne. Samme sett for alle, uten reklame og uten konto.">
 <link rel="canonical" href="https://stop60.no/trening/">
@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="/trening/apple-touch-icon.png">
 <link rel="manifest" href="/trening/manifest.webmanifest">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/trening/trening.css?v=1">
+<link rel="stylesheet" href="/trening/trening.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -40,13 +40,15 @@
   <nav class="langs" aria-label="Språk"><a href="/trening/" hreflang="nb" lang="nb" aria-current="page">NO</a><a href="/trening/en/" hreflang="en" lang="en">EN</a><a href="/trening/pl/" hreflang="pl" lang="pl">PL</a></nav>
 </header>
 <main>
-  <h1>Morgentrening for hodet</h1>
+  <h1>Morgentrening <span class="gold">for hodet</span></h1>
+  <svg class="sunrise" viewBox="0 0 280 48" aria-hidden="true" focusable="false"><path d="M118 36 A22 22 0 0 1 162 36 Z" fill="#F6B24A"/><path d="M16 36 H264" stroke="#F2C14E" stroke-width="2" fill="none"/><g stroke="#F6C56B" stroke-width="2" stroke-linecap="round"><path d="M140 6 V14 M112 16 L118 22 M168 16 L162 22 M104 30 H114 M166 30 H176"/></g></svg>
   <p class="lead">Fire små oppgaver, omtrent fem minutter, til en god start på dagen. Det kan hjelpe deg å våkne.</p>
   <section class="card" id="teamCard" hidden>
     <p class="slogan" id="teamSlogan"></p>
     <p class="note" id="teamWait"></p>
     <p id="teamLine"></p>
     <p class="badges" id="teamBadges" hidden></p>
+    <div class="avatars" id="teamAvatars"></div>
     <ul class="team-list" id="teamList"></ul>
     <button type="button" class="ghost" id="teamLeave"></button>
   </section>
@@ -54,7 +56,8 @@
   <ol class="steps" id="steps"></ol>
   <div id="intro">
     <p class="note" id="status"></p>
-    <button type="button" class="next" id="startBtn"></button>
+    <p class="tagline">Vekker morgenkjedens klirring de små grå cellene dine?</p>
+    <button type="button" class="next go" id="startBtn"></button>
     <button type="button" class="boss" id="bossBtn"></button>
     <p class="note" id="bossSub"></p>
   </div>
@@ -81,6 +84,8 @@
   <section class="howto" id="howto"><h2>Slik spiller du</h2><ol><li>Du tar dagens fire oppgaver etter hverandre: Ren logikk, Echo, rebusen og Dagens tall.</li><li>En rad med fire steg viser hvor du er. Når en oppgave er ferdig, kommer du tilbake hit.</li><li>Til slutt får du ett kort: en emoji-rad per spill, tiden og hvor mange dager på rad.</li><li>Utfordre sjefen sender samme dags sett. Du ser om sjefen spilte, og resultatet. Svarene dine blir ikke med.</li><li>Den som tar imot lenken, kan sende den videre. Den nye lenken husker kjeden og hvem den kom fra. Alle ser hvor mange som er med, og poengene til sammen. Bare et kort navn, hvis du vil.</li></ol></section>
   <section class="tips" id="tips"><h2>Små tips</h2><ul><li>Du kan legge bort telefonen og komme tilbake. Stegene blir liggende på denne enheten.</li><li>Har du allerede løst en av dagens oppgaver, er det steget klart.</li><li>Ingenting piper i morgen. Settet venter her til du åpner det.</li></ul></section>
   <section class="faq" id="faq"><h2>Spørsmål</h2><details><summary>Når kommer et nytt sett?</summary><p>Ved midnatt, norsk tid. Alle får de samme oppgavene den dagen.</p></details><details><summary>Må jeg ha en konto?</summary><p>Nei. Settet lagres på denne enheten.</p></details><details><summary>Hva ser sjefen?</summary><p>Samme dags sett, ikke svarene dine. Du ser om sjefen spilte, og resultatet.</p></details><details><summary>Får jeg et varsel i morgen?</summary><p>Nei. I morgen venter et nytt sett her, når du selv åpner siden.</p></details><details><summary>Hvem ser lenken?</summary><p>Alle med lenken ser hvor mange som er med, og poengene til sammen. Et navn er valgfritt, høyst 16 tegn. Ingenting annet om deg lagres.</p></details><details><summary>Hva er laget?</summary><p>Når du blir med, husker denne enheten laget. Hver dag teller med, uten en ny lenke. Du ser hvem som har spilt, og kan sende en high five. Du kan forlate laget når du vil.</p></details></section>
+  <p class="pill" id="dayCheer"></p>
+  <p class="love">Spill laget av lidenskap</p>
   <footer><a href="/trening/personvern/">Personvern</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
 </main>
 <div id="play" hidden>
@@ -95,9 +100,9 @@
 </div></dialog>
 <p id="toast" hidden role="status"></p>
 <script>window.TRENING_LANG="no";</script>
-<script src="/trening/logic.js?v=1" defer></script>
+<script src="/trening/logic.js?v=2" defer></script>
 <script src="/assets/s60-next.js?v=3" defer></script>
 <script src="/assets/s60-guide.js?v=12" defer></script>
-<script src="/trening/trening.js?v=1" defer></script>
+<script src="/trening/trening.js?v=2" defer></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 </body></html>

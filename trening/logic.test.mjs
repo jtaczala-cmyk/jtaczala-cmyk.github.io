@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import L from "./logic.js";
 
 test("a team handle is the first 12 hex characters of sha256(member id + team id)", function () {
@@ -61,6 +64,17 @@ test("share text names every game, the time and tomorrow", function () {
     ]
   });
   assert.match(text, /^Morgentrening for hodet #1/);
+  var labeled = L.shareText({
+    label: "Tren hjernen",
+    title: "Morgentrening for hodet",
+    number: 1,
+    seconds: 0,
+    streakLine: "s",
+    tomorrow: "i morgen",
+    rows: [],
+    url: "https://stop60.no/trening/"
+  });
+  assert.match(labeled, /^Tren hjernen\nMorgentrening for hodet #1/);
   assert.match(text, /Ren logikk 🟩🟩🟩/);
   assert.match(text, /Echo ⬛🟩/);
   assert.match(text, /Gjett rebusen 🟩/);
@@ -124,4 +138,17 @@ test("a team streak counts days when at least half have played", function () {
   assert.equal(L.titleFor("pl", "rebus", "2026-12-15", 0), "Rebusowy ninja");
   assert.equal(L.titleFor("pl", "tall", "2026-12-15", 0), "Król ciągów");
   assert.equal(L.titleFor("no", "logikk", "2026-12-15", 0), "Morgenkaffets mester");
+});
+
+test("the morning tagline is on every language page", function () {
+  var dir = dirname(fileURLToPath(import.meta.url));
+  var pages = {
+    "index.html": "Vekker morgenkjedens klirring de små grå cellene dine?",
+    "en/index.html": "Will the morning jingle of the chain wake up your little grey cells?",
+    "pl/index.html": "Czy poranne brzęczenie łańcucha pobudzi Twoje szare komórki?"
+  };
+  Object.keys(pages).forEach(function (file) {
+    var html = readFileSync(join(dir, file), "utf8");
+    assert.ok(html.indexOf(pages[file]) !== -1, file);
+  });
 });

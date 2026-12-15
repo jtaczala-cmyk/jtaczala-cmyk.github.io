@@ -8,6 +8,7 @@
   var COPY = {
     no: {
       title: "Morgentrening for hodet", names: { logikk: "Ren logikk", echo: "Echo", rebus: "Gjett rebusen", tall: "Dagens tall" },
+      train: "Tren hjernen",
       start: "Start dagens sett", next: "Neste", back: "Tilbake til settet",
       boss: "Utfordre sjefen", bossSub: "Samme sett, samme dag", share: "Del resultatet",
       mine: "Mine utfordringer", bossName: "Sjefen", you: "Du",
@@ -31,6 +32,7 @@
     },
     en: {
       title: "Morning Brain Warm-up", names: { logikk: "Pure Logic", echo: "Echo", rebus: "Guess the Rebus", tall: "Number of the Day" },
+      train: "Train your brain",
       start: "Start today's set", next: "Next", back: "Back to the set",
       boss: "Challenge your boss", bossSub: "The same set, the same day", share: "Share your result",
       mine: "My challenges", bossName: "The boss", you: "You",
@@ -54,6 +56,7 @@
     },
     pl: {
       title: "Poranny trening mózgu", names: { logikk: "Czysta logika", echo: "Echo", rebus: "Odgadnij rebus", tall: "Liczba dnia" },
+      train: "Trenuj mózg",
       start: "Zacznij dzisiejszy zestaw", next: "Dalej", back: "Wróć do zestawu",
       boss: "Rzuć wyzwanie szefowi", bossSub: "Ten sam zestaw, tego samego dnia", share: "Udostępnij wynik",
       mine: "Moje wyzwania", bossName: "Szef", you: "Ty",
@@ -212,7 +215,7 @@
   function resultText(url) {
     var stats = state.chainStats;
     return L.shareText({
-      title: T.title, number: Math.max(1, L.puzzleNumber(today)), seconds: run.seconds || 0,
+      label: T.train, title: T.title, number: Math.max(1, L.puzzleNumber(today)), seconds: run.seconds || 0,
       streakLine: streakLine(), tomorrow: T.tomorrow, cheer: L.complimentFor(LANG, today), rows: rows(),
       chainLine: stats ? L.chainLine(LANG, stats.length, stats.total) : "",
       badges: teamBadgeLine(),
@@ -224,16 +227,30 @@
     var ul = $("steps");
     ul.innerHTML = "";
     var next = L.nextOpen(run.steps);
+    var look = [
+      { icon: "💡", tone: "tone-a" },
+      { icon: "🎨", tone: "tone-b" },
+      { icon: "🧩", tone: "tone-c" },
+      { icon: "🔢", tone: "tone-d" }
+    ];
     L.ORDER.forEach(function (id, i) {
       var li = document.createElement("li");
       var step = run.steps[id];
-      if (step) li.className = step.solved ? "ok" : "on";
-      else if (id === next) li.className = "on";
+      var face = look[i] || look[0];
+      li.className = face.tone;
+      if (step) li.className += step.solved ? " ok" : " on";
+      else if (id === next) li.className += " on";
+      var ico = document.createElement("span");
+      ico.className = "ico";
+      ico.textContent = face.icon;
       var n = document.createElement("span");
       n.className = "n";
       n.textContent = String(i + 1);
+      var name = document.createElement("span");
+      name.textContent = T.names[id];
+      li.appendChild(ico);
       li.appendChild(n);
-      li.appendChild(document.createTextNode(T.names[id]));
+      li.appendChild(name);
       ul.appendChild(li);
     });
   }
@@ -439,14 +456,23 @@
     if ($("teamSlogan")) $("teamSlogan").textContent = L.sloganFor(LANG, today);
     var badges = info ? L.teamBadges(LANG, info.streak) : [];
     if ($("teamBadges")) {
-      $("teamBadges").textContent = badges.join(" · ");
+      $("teamBadges").textContent = "";
+      badges.forEach(function (b) {
+        var chip = document.createElement("span");
+        chip.className = "medal-chip";
+        chip.textContent = "★ " + b;
+        $("teamBadges").appendChild(chip);
+      });
       $("teamBadges").hidden = !badges.length;
     }
     $("teamLine").textContent = info ? L.teamLine(LANG, info.length, info.streak) : "";
     var ul = $("teamList");
     ul.innerHTML = "";
+    var faces = $("teamAvatars");
+    if (faces) faces.innerHTML = "";
     var sent = (state.fives[today] || {});
-    (info && info.members || []).forEach(function (m) {
+    var chainSvg = '<svg viewBox="0 0 22 12" width="18" height="12" aria-hidden="true" focusable="false"><ellipse cx="6" cy="6" rx="5" ry="3.2" fill="none" stroke="#F2C14E" stroke-width="1.7"/><ellipse cx="16" cy="6" rx="5" ry="3.2" fill="none" stroke="#F2C14E" stroke-width="1.7"/></svg>';
+    (info && info.members || []).forEach(function (m, mi) {
       var li = document.createElement("li");
       var who = document.createElement("span");
       who.className = "who";
@@ -478,6 +504,28 @@
         li.appendChild(btn);
       }
       ul.appendChild(li);
+      if (faces) {
+        if (mi) {
+          var link = document.createElement("span");
+          link.className = "chain";
+          link.innerHTML = chainSvg;
+          faces.appendChild(link);
+        }
+        var person = document.createElement("div");
+        person.className = "person";
+        var avatar = document.createElement("span");
+        var nick = cleanNick(m.nickname);
+        avatar.className = "avatar c" + (mi % 4);
+        avatar.textContent = nick ? nick.charAt(0).toUpperCase() : ["☀️", "🌙", "⭐", "🍀"][mi % 4];
+        person.appendChild(avatar);
+        if (m.played) {
+          var star = document.createElement("span");
+          star.className = "medal";
+          star.textContent = "★";
+          person.appendChild(star);
+        }
+        faces.appendChild(person);
+      }
     });
   }
   function refreshTeam() {
@@ -706,7 +754,19 @@
     }, function () {});
   }
 
-  $("startBtn").textContent = T.start;
+  $("startBtn").textContent = "";
+  var paw = document.createElement("span");
+  paw.className = "paw";
+  paw.setAttribute("aria-hidden", "true");
+  paw.textContent = "🐾";
+  var train = document.createElement("span");
+  train.textContent = T.train;
+  var sub = document.createElement("small");
+  sub.textContent = T.start;
+  $("startBtn").appendChild(paw);
+  $("startBtn").appendChild(train);
+  $("startBtn").appendChild(sub);
+  if ($("dayCheer")) $("dayCheer").textContent = L.complimentFor(LANG, today);
   $("bossBtn").textContent = T.boss;
   $("bossSub").textContent = T.bossSub;
   $("backBtn").textContent = T.back;
