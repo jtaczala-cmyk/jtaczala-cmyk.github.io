@@ -13,15 +13,21 @@
       tries: "{n} forsøk igjen", try1: "1 forsøk igjen",
       check: "Sjekk", cont: "Videre til regnestykket", share: "Del resultatet", challenge: "Utfordre en venn",
       mine: "Mine utfordringer", close: "Lukk", del: "Slett", enter: "Sjekk",
-      gotSeq: "Riktig tall.", missSeq: "Tallet var {n}.",
-      gotEq: "Der satt regnestykket.", missEq: "Regnestykket var",
-      badEq: "Det ble ikke et sant regnestykke. Prøv igjen. Dette forsøket teller ikke.",
-      need: "Fyll alle rutene først.",
+      warmSeq: ["Nærme. Tallet er rett i nærheten.", "Du kjenner rekken. Et forsøk til.", "Så tett. Tallene begynner å like deg."],
+      warmEq: ["Nærme. De grønne tegnene er dine.", "Du kjenner regnestykket. En runde til.", "Så tett. Ligningen begynner å like deg."],
+      gotSeq: ["Riktig tall. Du så mønsteret.", "Der satt det. Rekken la seg for deg.", "Så fint. Tallet var ditt."],
+      missSeq: ["Nesten. Du var midt i den. Tallet var {n}.", "I morgen kjenner du denne igjen. Tallet var {n}.", "Du varmet opp hodet. Tallet var {n}."],
+      gotEq: ["Der satt regnestykket. Du så det.", "Så fint. Ligningen la seg for deg.", "Der ja. Dagen din fikk en skikkelig start."],
+      missEq: ["Nesten. Du var midt i den. Regnestykket var", "I morgen kjenner du denne igjen. Regnestykket var", "Du varmet opp hodet. Regnestykket var"],
+      badEq: ["Nesten et sant regnestykke. Prøv igjen, dette teller ikke.", "Stilen sitter. Gjør det sant, så teller det.", "Så nær. Et sant regnestykke, og forsøket er ditt."],
+      need: ["Fyll de siste rutene. Du er så nær.", "Nesten en hel linje. De siste tegnene venter.", "Åtte tegn, så stråler det."],
+      shareWin: ["Se her. Regnestykket satt pent.", "Denne kan du vise frem.", "Tallene la seg, og det var ditt verk."],
+      shareMiss: ["Nesten dagens tall. I morgen er det mitt.", "Så nær. Hodet mitt er alt i gang.", "En runde til i morgen, og det sitter."],
       copied: "Kopiert. Lim det inn hos en venn.",
       shareFail: "Delingen virker. Utfordringen ble ikke lagret akkurat nå.",
       played: "Spilt", win: "Seier", streak: "Serie", best: "Beste",
       bannerWin: "En venn utfordret deg til dagens tall. De klarte regnestykket på {s}. Klarer du det også?",
-      bannerLose: "En venn utfordret deg til dagens tall. De fant ikke regnestykket ({s}). Vil du prøve?",
+      bannerLose: "En venn prøvde dagens tall ({s}). Nå er det din tur, og du har et godt blikk for tall.",
       bannerOther: "Den utfordringen var til en annen dag. Her er dagens tall.",
       bannerMiss: "Vi fant ikke den utfordringen. Dagens tall er klare likevel.",
       bannerOff: "En venn sendte deg dagens tall. Detaljene kom ikke frem akkurat nå, men oppgaven er klar.",
@@ -30,10 +36,10 @@
       mineEmpty: "Når du deler et resultat, dukker det opp her, sammen med hvordan vennene dine gjorde det.",
       mineOff: "Utfordringene dine ligger lagret på denne telefonen. Listen er ikke tilgjengelig akkurat nå.",
       youWon1: "Du vant med 1 færre forsøk på regnestykket.", youWon: "Du vant med {n} færre forsøk på regnestykket.",
-      they1: "De var 1 forsøk raskere på regnestykket.", they: "De var {n} forsøk raskere på regnestykket.",
-      tie: "Dere brukte like mange forsøk på regnestykket.",
-      youSolved: "Du klarte regnestykket. Vennen din kom ikke i mål denne gangen.",
-      theySolved: "Vennen din klarte regnestykket.", neither: "Ingen av dere fant regnestykket denne gangen.",
+      they1: "De var kjappe. Du hang med, og det kler deg.", they: "De var kjappe. Du hang med, og det kler deg.",
+      tie: "Dere landet på samme sted. Så fint å se.",
+      youSolved: "Du klarte regnestykket. Så fint å se.",
+      theySolved: "Vennen din klarte regnestykket. Du er rett bak, og det kler deg.", neither: "Dere var begge så nær. I morgen kjenner dere det.",
       sentFail: "Resultatet ditt ble ikke sendt. Vennen din ser det kanskje ikke.",
       love: "Spill laget av lidenskap", newResults: "Nye resultater"
     },
@@ -43,15 +49,21 @@
       tries: "{n} tries left", try1: "1 try left",
       check: "Check", cont: "On to the equation", share: "Share result", challenge: "Challenge a friend",
       mine: "My challenges", close: "Close", del: "Delete", enter: "Check",
-      gotSeq: "That's the number.", missSeq: "The number was {n}.",
-      gotEq: "That's the equation.", missEq: "The equation was",
-      badEq: "That is not a true equation. Try again. This guess does not count.",
-      need: "Fill every box first.",
+      warmSeq: ["Close. The number is right nearby.", "You can feel the row. One more go.", "So near. The numbers are starting to like you."],
+      warmEq: ["Close. The green signs are yours.", "You can feel the equation. One more go.", "So near. The equation is starting to like you."],
+      gotSeq: ["That's the number. You saw the pattern.", "There it sat. The row settled for you.", "Lovely. That number was yours."],
+      missSeq: ["So close. You were right in it. The number was {n}.", "Tomorrow you will know this one. The number was {n}.", "Your head was warming up. The number was {n}."],
+      gotEq: ["That's the equation. You saw it.", "Lovely. The equation settled for you.", "There. Your day just got a proper start."],
+      missEq: ["So close. You were right in it. The equation was", "Tomorrow you will know this one. The equation was", "Your head was warming up. The equation was"],
+      badEq: ["Almost a true equation. Try again, this one does not count.", "The style is there. Make it true, and the guess is yours.", "So near. A true equation, and the try counts."],
+      need: ["Fill the last boxes. You are so close.", "Almost a full line. The last signs are waiting.", "Eight signs, then it shines."],
+      shareWin: ["Look at this. The equation sat neatly.", "This one is worth showing.", "The numbers settled, and that was your doing."],
+      shareMiss: ["Almost today's numbers. Tomorrow they are mine.", "So near. My head is already on it.", "One more morning and it sits."],
       copied: "Copied. Paste it to a friend.",
       shareFail: "Sharing still works. The challenge could not be saved just now.",
       played: "Played", win: "Win %", streak: "Streak", best: "Max",
       bannerWin: "A friend challenged you to today's numbers. They solved the equation in {s}. Can you?",
-      bannerLose: "A friend challenged you to today's numbers. They did not solve the equation ({s}). Want to try?",
+      bannerLose: "A friend had a go at today's numbers ({s}). Now it is your turn, and you have a good eye for figures.",
       bannerOther: "That challenge was for another day. Here are today's numbers.",
       bannerMiss: "We could not find that challenge. Today's numbers are ready anyway.",
       bannerOff: "A friend sent you today's numbers. The details did not load just now, but the puzzle is ready.",
@@ -60,10 +72,10 @@
       mineEmpty: "When you share a result, it shows up here, with how your friends did.",
       mineOff: "Your challenges are saved on this phone. The list is not available right now.",
       youWon1: "You won by 1 guess on the equation.", youWon: "You won by {n} guesses on the equation.",
-      they1: "They were 1 guess quicker on the equation.", they: "They were {n} guesses quicker on the equation.",
-      tie: "You tied on the equation.",
-      youSolved: "You solved the equation. Your friend did not, this time.",
-      theySolved: "Your friend solved the equation.", neither: "Neither of you solved the equation this time.",
+      they1: "They were quick. You stayed with them, and it suits you.", they: "They were quick. You stayed with them, and it suits you.",
+      tie: "You landed in the same place. Lovely to see.",
+      youSolved: "You solved the equation. Lovely to see.",
+      theySolved: "Your friend solved the equation. You are right behind, and it suits you.", neither: "You were both so close. Tomorrow you will know it.",
       sentFail: "Your result could not be sent. Your friend may not see it.",
       love: "Games made out of passion", newResults: "New results"
     },
@@ -73,15 +85,21 @@
       tries: "Zostały {n} próby", try1: "Została 1 próba",
       check: "Sprawdź", cont: "Dalej, do równania", share: "Udostępnij wynik", challenge: "Wyzwij znajomego",
       mine: "Moje wyzwania", close: "Zamknij", del: "Usuń", enter: "Sprawdź",
-      gotSeq: "Dobra liczba.", missSeq: "Liczba to {n}.",
-      gotEq: "Takie jest równanie.", missEq: "Równanie:",
-      badEq: "To nie jest prawdziwe równanie. Spróbuj jeszcze raz. Ta próba się nie liczy.",
-      need: "Najpierw wypełnij wszystkie pola.",
+      warmSeq: ["Prawie. Liczba jest tuż obok.", "Czujesz ciąg. Jeszcze jedna próba.", "Tak blisko. Liczby zaczynają cię lubić."],
+      warmEq: ["Prawie. Zielone znaki już są twoje.", "Czujesz równanie. Jeszcze jedna runda.", "Tak blisko. Równanie zaczyna cię lubić."],
+      gotSeq: ["Dobra liczba. Zobaczyłeś wzór.", "Jest. Ciąg ułożył się dla ciebie.", "Pięknie. Ta liczba była twoja."],
+      missSeq: ["Prawie! Twój mózg dopiero się rozgrzewa — jutro go nie poznasz. Liczba to {n}.", "Jutro poznasz ten ciąg od drzwi. Liczba to {n}.", "Głowa już się budzi. Liczba to {n}."],
+      gotEq: ["Takie jest równanie. Zobaczyłeś.", "Pięknie. Równanie ułożyło się dla ciebie.", "Jest. Dzień dostał porządny początek."],
+      missEq: ["Prawie! Twój mózg dopiero się rozgrzewa — jutro go nie poznasz. Równanie:", "Jutro poznasz to równanie od drzwi. Równanie:", "Głowa już się budzi. Równanie:"],
+      badEq: ["Prawie prawdziwe równanie. Spróbuj jeszcze raz, ta próba się nie liczy.", "Styl już jest. Zrób je prawdziwe, a próba jest twoja.", "Tak blisko. Prawdziwe równanie, i próba się liczy."],
+      need: ["Dopełnij ostatnie pola. Jesteś tak blisko.", "Prawie cała linia. Ostatnie znaki czekają.", "Osiem znaków, i już świeci."],
+      shareWin: ["Popatrz. Równanie ułożyło się ładnie.", "Tym warto się pochwalić.", "Liczby usiadły, i to twoja robota."],
+      shareMiss: ["Prawie liczba dnia. Jutro jest moja.", "Tak blisko. Głowa już pracuje.", "Jeszcze jeden poranek, i siądzie."],
       copied: "Skopiowane. Wklej to znajomemu.",
       shareFail: "Udostępnianie działa. Wyzwania nie udało się teraz zapisać.",
       played: "Rozegrane", win: "Wygrane", streak: "Seria", best: "Najlepsza",
       bannerWin: "Ktoś wyzwał cię do liczb dnia. Równanie udało im się w {s}. Też dasz radę?",
-      bannerLose: "Ktoś wyzwał cię do liczb dnia. Równania nie ułożyli ({s}). Spróbujesz?",
+      bannerLose: "Ktoś już próbował liczb dnia ({s}). Teraz twoja kolej, a do liczb masz oko.",
       bannerOther: "To wyzwanie było na inny dzień. Oto liczby dnia.",
       bannerMiss: "Nie znaleźliśmy tego wyzwania. Liczby dnia i tak są gotowe.",
       bannerOff: "Ktoś wysłał ci liczby dnia. Szczegóły teraz nie doszły, ale zadanie jest gotowe.",
@@ -90,15 +108,21 @@
       mineEmpty: "Gdy udostępnisz wynik, pojawi się tutaj, razem z tym, jak poszło znajomym.",
       mineOff: "Twoje wyzwania są zapisane na tym telefonie. Listy teraz nie da się otworzyć.",
       youWon1: "Wygrałeś o 1 próbę na równaniu.", youWon: "Wygrałeś o {n} próby na równaniu.", youWon5: "Wygrałeś o {n} prób na równaniu.",
-      they1: "Byli szybsi o 1 próbę na równaniu.", they: "Byli szybsi o {n} próby na równaniu.", they5: "Byli szybsi o {n} prób na równaniu.",
-      tie: "Tyle samo prób na równaniu.",
-      youSolved: "Tobie wyszło równanie. Znajomemu tym razem nie.",
-      theySolved: "Znajomemu wyszło równanie.", neither: "Nikomu z was tym razem nie wyszło równanie.",
+      they1: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.", they: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.", they5: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.",
+      tie: "Wylądowaliście w tym samym miejscu. Miło patrzeć.",
+      youSolved: "Tobie wyszło równanie. Miło patrzeć.",
+      theySolved: "Znajomemu wyszło równanie. Jesteś tuż za nim, i to ci pasuje.", neither: "Oboje byliście tak blisko. Jutro poznacie to równanie.",
       sentFail: "Wynik nie został wysłany. Znajomy może go nie zobaczyć.",
       love: "Gry tworzone z pasji", newResults: "Nowe wyniki"
     }
   };
   var T = COPY[LANG];
+  function pick(list, salt) {
+    if (!list) return "";
+    if (typeof list === "string") return list;
+    var n = Math.abs((typeof num === "number" ? num : 1) + (salt || 0));
+    return list[(n - 1) % list.length];
+  }
   var PATH = LANG === "en" ? "/tall/en/" : LANG === "pl" ? "/tall/pl/" : "/tall/";
   var DIGITS = "1234567890";
   var OPS = ["+", "−", "×", "÷"];
@@ -246,7 +270,7 @@
     var why = $("why");
     if (progress.phase !== "seq") {
       why.hidden = false;
-      why.textContent = (progress.seqSolved ? T.gotSeq + " " : T.missSeq.replace("{n}", seq.answer) + " ") + seq.why[LANG];
+      why.textContent = (progress.seqSolved ? pick(T.gotSeq) + " " : pick(T.missSeq).replace("{n}", seq.answer) + " ") + seq.why[LANG];
     } else why.hidden = true;
   }
   function rowEl(letters, fb) {
@@ -412,7 +436,6 @@
       gc("liczba-seq-win");
     } else {
       progress.seqGuesses.push(guess);
-      $("message").textContent = "";
       if (progress.seqGuesses.length >= 3) {
         progress.phase = "bridge";
         gc("liczba-seq-lose");
@@ -420,18 +443,23 @@
     }
     save();
     renderAll();
+    if (!progress.seqSolved && progress.phase === "seq") $("message").textContent = pick(T.warmSeq, progress.seqGuesses.length);
   }
   function submitEq() {
-    if (progress.current.length !== L.EQ_LEN) { $("message").textContent = T.need; return; }
-    if (!L.isTrueEquation(progress.current)) { $("message").textContent = T.badEq; return; }
+    if (progress.current.length !== L.EQ_LEN) { $("message").textContent = pick(T.need, 1); return; }
+    if (!L.isTrueEquation(progress.current)) { $("message").textContent = pick(T.badEq, 2); return; }
     var guess = progress.current;
     var fb = L.evaluate(guess, equation);
     progress.eqRows.push({ guess: guess, fb: fb });
     progress.current = "";
-    $("message").textContent = "";
-    if (fb.every(function (f) { return f === "correct"; })) progress.eqSolved = true;
+    var won = fb.every(function (f) { return f === "correct"; });
+    if (won) progress.eqSolved = true;
     if (progress.eqSolved || progress.eqRows.length >= 6) finishDay();
-    else { save(); renderAll(); }
+    else {
+      save();
+      renderAll();
+      $("message").textContent = pick(T.warmEq, progress.eqRows.length);
+    }
   }
   function submit() {
     if (busy) return;
@@ -443,7 +471,7 @@
 
   function openEnd() {
     var dlg = $("end");
-    $("endTitle").textContent = progress.eqSolved ? T.gotEq : T.missEq;
+    $("endTitle").textContent = progress.eqSolved ? pick(T.gotEq) : pick(T.missEq);
     $("endAnswer").textContent = equation;
     $("endWhy").textContent = seq.why[LANG];
     $("endScore").textContent = T.puzzle.replace("{n}", num) + "  " + scoreLabel(progress.seqSolved, progress.seqGuesses.length, 3) + " · " + scoreLabel(progress.eqSolved, progress.eqRows.length, 6);
@@ -467,7 +495,8 @@
     }
   }
   function shareBody(id) {
-    return L.shareText(T.title, num, progress.seqSolved, progress.seqGuesses.length, progress.eqSolved, progress.eqRows.map(function (r) { return r.fb; }), pageUrl(id));
+    var cheer = pick(progress.eqSolved ? T.shareWin : T.shareMiss, 3);
+    return cheer + "\n" + L.shareText(T.title, num, progress.seqSolved, progress.seqGuesses.length, progress.eqSolved, progress.eqRows.map(function (r) { return r.fb; }), pageUrl(id));
   }
   function todayChallenge() {
     for (var i = 0; i < state.challenges.length; i++) if (state.challenges[i].date === today) return state.challenges[i];
