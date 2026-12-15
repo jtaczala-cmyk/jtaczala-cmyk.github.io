@@ -227,7 +227,7 @@
       "Laget samles raskere enn sokkene finner hverandre",
       "Morgenskift: fire nøtter og ett «hei»",
       "En trøtt en teller også med",
-      "Lenken liker et god morgen",
+      "Lenken liker en god morgen",
       "I dag spiller vi i tøfler",
       "Fire oppgaver, ett lag, ingen hast",
       "Den som blir med, får plass ved bordet",
@@ -308,7 +308,7 @@
       "Poranek dostał od ciebie porządne dzień dobry",
       "Gdyby skupienie miało fanfarę, właśnie by zagrała",
       "Dziś nawet poniedziałek kiwa z uznaniem",
-      "Zacząłeś tak składnie, że budzik może iść na przerwę",
+      "Taki składny początek, że budzik może iść na przerwę",
       "Twoje myśli już mają lepszy humor niż skrzynka maili",
       "Cztery kroki, zero zamieszania, jeden ładny poranek",
       "Szef jeszcze szuka kubka, a ty już jesteś po zestawie",
@@ -317,27 +317,27 @@
       "Zestaw skończony, a dzień jeszcze nawet nie zdjął kapci",
       "Twoja głowa właśnie otworzyła okno i wpuściła światło",
       "Dziś łamigłówki ustawiły się grzecznie w kolejce",
-      "Zacząłeś dzień tak mile, że nawet kalendarz się uśmiecha",
+      "Taki miły początek dnia, że nawet kalendarz się uśmiecha",
       "Cztery małe zwycięstwa, zanim ktoś powie »dzień dobry«",
       "Twoje skupienie dziś ma lepszy rytm niż budzik",
       "Poranek jest z ciebie dumny, i słusznie",
       "Dziś myślisz składnie, jak dobrze zaparzona kawa",
       "Zestaw za tobą, a wciąż masz zapas dobrego humoru",
       "Gdyby dzień miał ukłon, właśnie by go złożył",
-      "Zacząłeś tak spokojnie, że pośpiech sam zszedł z drogi",
+      "Taki spokojny początek, że pośpiech sam zszedł z drogi",
       "Cztery zagadki, jeden uśmiech, zero pośpiechu",
       "Dziś twoje myśli wchodzą do pokoju przed tobą",
-      "Poranek dostał prezent: ciebie, już gotowego",
+      "Poranek dostał prezent: zestaw, już gotowy",
       "Szef może jeszcze ziewać. Ty już ogarniasz",
-      "Zacząłeś dzień tak ładnie, że reszta może iść spacerem",
+      "Taki ładny początek dnia, że reszta może iść spacerem",
       "Dziś nawet liczba kiwa ci na powitanie"
     ],
     no: [
       "Du starter dagen så fint at selv kaffen blir stolt",
-      "Hodets ditt har alt fått morgenkoppen sin",
+      "Hodet ditt har alt fått morgenkoppen sin",
       "I dag tenker du raskere enn sjefen rekker å si «møte»",
       "Fire nøtter unnagjort, og dagen har knapt strukket seg",
-      "Morgenen fikk et skikkelig god morgen av deg",
+      "Morgenen fikk et skikkelig «god morgen» av deg",
       "Hvis fokus hadde en fanfare, hadde den spilt nå",
       "Selv mandagen nikker anerkjennende i dag",
       "Du begynte så ryddig at vekkerklokka kan ta pause",
@@ -360,7 +360,7 @@
       "Fire nøtter, ett smil, null stress",
       "I dag kommer tankene dine inn i rommet før deg",
       "Morgenen fikk en gave: deg, alt klar",
-      "Sjefen kan godt gjespe litt til. Du har alt oversikt",
+      "Sjefen kan godt gjespe litt til. Du har alt oversikten",
       "Du begynte så pent at resten av dagen kan spasere",
       "Selv et tall nikker god morgen til deg i dag"
     ],
@@ -438,6 +438,62 @@
     var n = Math.abs(puzzleNumber(iso || LAUNCH) - 1 + (salt | 0));
     return bank[n % bank.length];
   }
+  function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+  function sha256Hex(str) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    var bytes = [], i, s = String(str), c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c < 128) bytes.push(c);
+      else if (c < 2048) bytes.push(192 | (c >> 6), 128 | (c & 63));
+      else bytes.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var w = new Array(64), off, a, b, c2, d, e, f, g, h, s0, s1, S0, S1, ch, maj, t1, t2;
+    for (off = 0; off < bytes.length; off += 64) {
+      for (i = 0; i < 16; i++) {
+        w[i] = ((bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3]) >>> 0;
+      }
+      for (i = 16; i < 64; i++) {
+        s0 = (rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3)) >>> 0;
+        s1 = (rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10)) >>> 0;
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      a = H[0]; b = H[1]; c2 = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (i = 0; i < 64; i++) {
+        S1 = (rotr(6, e) ^ rotr(11, e) ^ rotr(25, e)) >>> 0;
+        ch = ((e & f) ^ (~e & g)) >>> 0;
+        t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        S0 = (rotr(2, a) ^ rotr(13, a) ^ rotr(22, a)) >>> 0;
+        maj = ((a & b) ^ (a & c2) ^ (b & c2)) >>> 0;
+        t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c2; c2 = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c2) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var hex = "";
+    for (i = 0; i < 8; i++) hex += ("00000000" + H[i].toString(16)).slice(-8);
+    return hex;
+  }
+  function memberHandle(memberId, teamId) {
+    return sha256Hex(String(memberId || "") + String(teamId || "")).slice(0, 12);
+  }
   function teamLine(lang, people, days) {
     people = people | 0;
     days = days | 0;
@@ -453,7 +509,7 @@
     puzzleNumber: puzzleNumber, marks: marks, readSaved: readSaved, countSolved: countSolved,
     allKnown: allKnown, nextOpen: nextOpen, bumpStreak: bumpStreak, formatTime: formatTime, shareText: shareText,
     points: points, chainLine: chainLine, passLine: passLine, chainUrl: chainUrl,
-    teamQualifies: teamQualifies, teamStreak: teamStreak, teamLine: teamLine,
+    teamQualifies: teamQualifies, teamStreak: teamStreak, teamLine: teamLine, memberHandle: memberHandle,
     sloganFor: sloganFor, complimentFor: complimentFor, teamBadges: teamBadges, bestGame: bestGame, titleFor: titleFor, SLOGANS: SLOGANS, CHEERS: CHEERS
   };
 });

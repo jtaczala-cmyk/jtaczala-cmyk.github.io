@@ -4,6 +4,9 @@
 -- anon may INSERT. anon may not SELECT, UPDATE or DELETE.
 -- A team is the chain id saved on the device. One play per member per day.
 -- One high five per sender per teammate per day. Counts only: no message column.
+-- to_member is not a row id. It is trening_member_handle(member id, team id):
+-- the first 12 hex characters of sha256(member id || team id). The sender still
+-- sends their own challenge id as from_member. The team read returns only handles.
 
 create table if not exists public.trening_team_plays (
   id bigserial primary key,
@@ -104,9 +107,16 @@ begin
   if not exists (
     select 1 from public.trening_challenges c
     where c.id = new.from_member and c.chain_id = new.team_id
-  ) or not exists (
+  ) then
+    raise exception 'unknown team member';
+  end if;
+  if public.trening_member_handle(new.from_member, new.team_id) = new.to_member then
+    raise exception 'unknown team member';
+  end if;
+  if not exists (
     select 1 from public.trening_challenges c
-    where c.id = new.to_member and c.chain_id = new.team_id
+    where c.chain_id = new.team_id
+      and public.trening_member_handle(c.id, new.team_id) = new.to_member
   ) then
     raise exception 'unknown team member';
   end if;
@@ -202,7 +212,21 @@ grant insert on table public.trening_team_fives to anon, authenticated;
 grant usage, select on sequence public.trening_team_plays_id_seq to anon, authenticated;
 grant usage, select on sequence public.trening_team_fives_id_seq to anon, authenticated;
 
-create or replace function public.get_trening_team(team_id text)
+-- Same bytes as the page: UTF-8 of member id immediately followed by team id.
+create or replace function public.trening_member_handle(p_member_id text, p_team_id text)
+returns text
+language sql
+immutable
+strict
+set search_path = public, extensions
+as $$
+  select substring(encode(extensions.digest(convert_to(p_member_id || p_team_id, 'UTF8'), 'sha256'), 'hex') from 1 for 12);
+$$;
+
+revoke all on function public.trening_member_handle(text, text) from public, anon, authenticated;
+
+drop function if exists public.get_trening_team(text);
+create or replace function public.get_trening_team(p_team_id text)
 returns jsonb
 language plpgsql
 stable
@@ -218,10 +242,10 @@ declare
   guard int := 0;
   skip_today boolean := false;
 begin
-  if team_id is null or team_id !~ '^[0-9A-Za-z]{10,12}$' then
+  if p_team_id is null or p_team_id !~ '^[0-9A-Za-z]{10,12}$' then
     return '{}'::jsonb;
   end if;
-  if not exists (select 1 from public.trening_challenges c where c.chain_id = team_id) then
+  if not exists (select 1 from public.trening_challenges c where c.chain_id = p_team_id) then
     return '{}'::jsonb;
   end if;
 
@@ -229,12 +253,12 @@ begin
 
   select count(*) into members
     from public.trening_challenges c
-    where c.chain_id = team_id
+    where c.chain_id = p_team_id
       and (timezone('Europe/Oslo', c.created_at))::date <= today;
   select count(distinct p.member_id) into played
     from public.trening_team_plays p
-    join public.trening_challenges c on c.id = p.member_id and c.chain_id = team_id
-    where p.team_id = team_id and p.puzzle_date = today;
+    join public.trening_challenges c on c.id = p.member_id and c.chain_id = p_team_id
+    where p.team_id = p_team_id and p.puzzle_date = today;
   if not (members > 0 and played * 2 >= members) then
     skip_today := true;
   end if;
@@ -243,12 +267,12 @@ begin
   while guard < 400 loop
     select count(*) into members
       from public.trening_challenges c
-      where c.chain_id = team_id
+      where c.chain_id = p_team_id
         and (timezone('Europe/Oslo', c.created_at))::date <= cursor;
     select count(distinct p.member_id) into played
       from public.trening_team_plays p
-      join public.trening_challenges c on c.id = p.member_id and c.chain_id = team_id
-      where p.team_id = team_id and p.puzzle_date = cursor;
+      join public.trening_challenges c on c.id = p.member_id and c.chain_id = p_team_id
+      where p.team_id = p_team_id and p.puzzle_date = cursor;
     exit when not (members > 0 and played * 2 >= members);
     streak := streak + 1;
     cursor := cursor - 1;
@@ -256,29 +280,31 @@ begin
   end loop;
 
   return jsonb_build_object(
-    'team_id', team_id,
-    'length', (select count(*) from public.trening_challenges c where c.chain_id = team_id),
+    'team_id', p_team_id,
+    'length', (select count(*) from public.trening_challenges c where c.chain_id = p_team_id),
     'streak', streak,
     'members', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'id', c.id,
+        'id', public.trening_member_handle(c.id, p_team_id),
         'nickname', c.nickname,
         'played', exists (
           select 1 from public.trening_team_plays p
-          where p.team_id = team_id and p.member_id = c.id and p.puzzle_date = today
+          where p.team_id = p_team_id and p.member_id = c.id and p.puzzle_date = today
         ),
         'best_game', (
           select p.best_game from public.trening_team_plays p
-          where p.team_id = team_id and p.member_id = c.id and p.puzzle_date = today
+          where p.team_id = p_team_id and p.member_id = c.id and p.puzzle_date = today
           limit 1
         ),
         'fives', (
           select count(*) from public.trening_team_fives f
-          where f.team_id = team_id and f.to_member = c.id and f.puzzle_date = today
+          where f.team_id = p_team_id
+            and f.to_member = public.trening_member_handle(c.id, p_team_id)
+            and f.puzzle_date = today
         )
       ) order by c.created_at)
       from public.trening_challenges c
-      where c.chain_id = team_id
+      where c.chain_id = p_team_id
     ), '[]'::jsonb)
   );
 end;

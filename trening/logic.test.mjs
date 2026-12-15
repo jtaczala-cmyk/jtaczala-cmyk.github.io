@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import L from "./logic.js";
+
+test("a team handle is the first 12 hex characters of sha256(member id + team id)", function () {
+  function expect(member, team) {
+    return createHash("sha256").update(String(member) + String(team)).digest("hex").slice(0, 12);
+  }
+  assert.equal(L.memberHandle("abc", ""), "ba7816bf8f01");
+  assert.equal(L.memberHandle("abcDEF1234", "teamID56789"), expect("abcDEF1234", "teamID56789"));
+  assert.equal(L.memberHandle("abcDEF1234", "teamID56789").length, 12);
+});
 
 test("Oslo date is not UTC", function () {
   assert.equal(L.osloDate(new Date("2026-12-15T23:30:00Z")), "2026-12-16");

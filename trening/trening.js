@@ -25,7 +25,7 @@
       teamLeave: "Forlat laget",
       teamLeft: "Denne enheten er ikke med i laget lenger.",
       teamEmpty: "—",
-      copied: ["Kopiert. Det kler deg å dele.", "Kopiert. Noen blir glade for å se dette.", "Kopiert. Vis det frem."],
+      copied: ["Kopiert. Det kler deg å dele.", "Kopiert. Noen blir glad for å se dette.", "Kopiert. Vis det frem."],
       bossFail: "Lenken er din. Svaret viser seg her så snart det lar seg lagre.",
       score: "{n}/4", wait: "ikke ferdig"
     },
@@ -61,7 +61,7 @@
       playing: "{name} · {n} z 4",
       between: ["{name} jest w zestawie. Jesteś w swoim rytmie.", "{name} jest. Twój styl też.", "{name} wchodzi. Robisz to pięknie."],
       tomorrow: "Jutro nowy zestaw",
-      doneTitle: ["Dzień dostał porządny początek.", "Popatrz na ten zestaw. Był twój.", "Cztery rundy, i niosłeś je ładnie."],
+      doneTitle: ["Dzień dostał porządny początek.", "Popatrz na ten zestaw. Był twój.", "Cztery rundy, i wszystko ułożyło się ładnie."],
       time: "Czas {t}", streak1: "🔥 1 dzień", streakN: "🔥 {n} dni z rzędu",
       banner: "Szef wysłał ci dzisiejszy zestaw.", bannerScore: "Szef: {s}",
       none: "Jeszcze bez odpowiedzi. Pojawi się tutaj, gdy ktoś zagra.",
@@ -402,7 +402,7 @@
     });
   }
   function wave(toId) {
-    if (!state.team || !validId(toId) || toId === state.team.member) return;
+    if (!state.team || !validId(toId) || toId === L.memberHandle(state.team.member, state.team.id)) return;
     state.fives[today] = state.fives[today] || {};
     if (state.fives[today][toId]) return;
     sb("/rest/v1/trening_team_fives", { team_id: state.team.id, puzzle_date: today, from_member: state.team.member, to_member: toId }).then(function () {
@@ -468,7 +468,7 @@
         mark.textContent = "✓";
         li.appendChild(mark);
       }
-      if (m.id !== state.team.member) {
+      if (m.id !== L.memberHandle(state.team.member, state.team.id)) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "wave";
@@ -482,7 +482,7 @@
   }
   function refreshTeam() {
     if (!state.team) { paintTeam(); return; }
-    sb("/rest/v1/rpc/get_trening_team", { team_id: state.team.id }, "return=representation").then(function (res) { return res.json(); }).then(function (data) {
+    sb("/rest/v1/rpc/get_trening_team", { p_team_id: state.team.id }, "return=representation").then(function (res) { return res.json(); }).then(function (data) {
       if (!data || !data.team_id) return;
       state.teamInfo = data;
       save();
