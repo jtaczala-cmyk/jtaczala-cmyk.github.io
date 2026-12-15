@@ -58,7 +58,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       launch: "Magic, finn et spill", close: "Lukk",
       disclaimer: "Spillpause. Ikke medisinsk eller psykologisk råd.",
       placeholder: "Skriv til Magic…", send: "Send", play: "Spill",
-      greeting: "Hei! Jeg er Magic. Har du et minutt til å gi deg selv litt avslapning? Eller vil du heller slappe av?",
+      greeting: "Hei! Jeg er Magic. Hyggelig at du er her. Lyst til å finne et lite spill sammen?",
+      next: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett.",
+      install: "Hvis du vil, kan jeg bo på hjemskjermen din. Helt valgfritt.",
       tuck: "Gjør Magic mindre", roam: "La Magic gå",
       hint: "Dra Magic ut av skjermen for å skjule ham",
       thinking: "Magic tenker…",
@@ -68,13 +70,15 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       relax: "Da senker vi skuldrene. {title} er en rolig liten pause. {blurb}",
       funny: "Her er noe å smile av: {title}. {blurb}",
       puzzle: "En liten gåte passer nå. Prøv {title}. {blurb}",
-      any: "Jeg ville valgt {title} akkurat nå. {blurb}"
+      any: "Denne føles fin akkurat nå: {title}. {blurb}"
     },
     en: {
       launch: "Magic, find a game", close: "Close",
       disclaimer: "A game break, not medical or psychological advice.",
       placeholder: "Message Magic…", send: "Send", play: "Play",
-      greeting: "Hi! I'm Magic. Got a minute to give yourself a little relaxation? Or would you rather unwind?",
+      greeting: "Hi, I'm Magic. It's lovely to see you. Want to find a little game together?",
+      next: "Want to try another one with me? There's a fresh one tomorrow.",
+      install: "If you'd like, I can sit on your home screen. Only if you want.",
       tuck: "Tuck Magic aside", roam: "Let Magic roam",
       hint: "Drag Magic off the screen to hide him",
       thinking: "Magic is thinking…",
@@ -84,13 +88,15 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       relax: "Let's drop our shoulders. {title} is a calm little break. {blurb}",
       funny: "Here's something to smile at: {title}. {blurb}",
       puzzle: "A small puzzle fits right now. Try {title}. {blurb}",
-      any: "I'd pick {title} right now. {blurb}"
+      any: "This one feels nice right now: {title}. {blurb}"
     },
     pl: {
       launch: "Magic, znajdź grę", close: "Zamknij",
       disclaimer: "Przerwa na grę, nie porada medyczna ani psychologiczna.",
       placeholder: "Napisz do Magica…", send: "Wyślij", play: "Zagraj",
-      greeting: "Cześć! Jestem Magic. Masz minutkę, by dać sobie odrobinę relaksu? Czy wolisz się wyluzować?",
+      greeting: "Cześć! Jestem Magic. Miło, że jesteś. Chcesz, żebyśmy razem znaleźli małą grę?",
+      next: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa.",
+      install: "Jeśli chcesz, mogę zamieszkać na ekranie głównym. Tylko gdy masz ochotę.",
       tuck: "Schowaj Magica", roam: "Niech Magic spaceruje",
       hint: "Przeciągnij Magica poza ekran, aby go ukryć",
       thinking: "Magic myśli…",
@@ -100,7 +106,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       relax: "Opuszczamy ramiona. {title} to spokojna mała przerwa. {blurb}",
       funny: "Mam coś do uśmiechu: {title}. {blurb}",
       puzzle: "Mała zagadka pasuje teraz. Spróbuj: {title}. {blurb}",
-      any: "Teraz wybrałbym: {title}. {blurb}"
+      any: "Ta pasuje teraz: {title}. {blurb}"
     }
   };
 
@@ -1808,6 +1814,19 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     applySize();
     if (reduce && !S.tucked) S.showSay = true;
+    var homeLine = say.textContent;
+    var sayHold = 0;
+    window.S60GuideSay = function (text) {
+      if (!text || S.gone || S.tucked) return;
+      say.textContent = text;
+      S.showSay = true;
+      say.hidden = false;
+      if (sayHold) window.clearTimeout(sayHold);
+      sayHold = window.setTimeout(function () {
+        say.textContent = homeLine;
+        if (S.mode !== "tease") S.showSay = false;
+      }, 8000);
+    };
     paint();
     startLoop();
     function armReducedPlay() {
@@ -1969,6 +1988,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var say = el("button", "s60g-say", t.greeting);
     say.type = "button";
     say.hidden = true;
+    window.S60Magic = {
+      say: function (text) {
+        if (window.S60GuideSay) window.S60GuideSay(text);
+      }
+    };
 
     var tuck = el("button", "s60g-tuck");
     tuck.type = "button";

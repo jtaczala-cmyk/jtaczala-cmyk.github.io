@@ -39,12 +39,36 @@
 <script defer src="../assets/filter.js?v=1"></script>
 <script defer src="/assets/s60-facts.js?v=3"></script>
 <style>.card .im .qr{display:none}@media (min-width:900px) and (pointer:fine){.card .im .qr{display:block}}</style>
+<link rel="manifest" href="/manifest.webmanifest"/>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><filter id="glowC" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="glowR" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe39a"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8862b"/></linearGradient><pattern id="hz" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#f5c542"/><rect x="14" width="14" height="28" fill="#1c1917"/></pattern></defs></svg>
 <a class="skip" href="#spill">↓</a>
 <header class="top"><div class="wrap"><a class="brand" href="../" aria-label="Stop60 – gry tworzone z pasji"><span class="lockup sm"><img src="../assets/logo-round.svg" alt="" width="40" height="40"/><span class="wm"><b>STOP60</b><i lang="pl">gry tworzone z pasji</i></span></span></a><nav class="mnav" aria-label="Menu główne"><a href="#spill">Gry</a><a href="#om">O nas</a></nav><nav aria-label="Język"><ul class="lang"><li><a href=".././" hreflang="nb" lang="nb" title="Norsk"><svg class="flag" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect width="22" height="16" fill="#ba0c2f"/><path d="M0,8H22M8,0V16" stroke="#fff" stroke-width="4"/><path d="M0,8H22M8,0V16" stroke="#00205b" stroke-width="2"/></svg><span>NO</span></a></li><li><a href="../en/" hreflang="en" lang="en" title="English"><svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" stroke="#c8102e" stroke-width="2.4"/><path d="M30,0V30M0,15H60" stroke="#fff" stroke-width="10"/><path d="M30,0V30M0,15H60" stroke="#c8102e" stroke-width="6"/></svg><span>EN</span></a></li><li><a href="../pl/" hreflang="pl" lang="pl" title="Polski" aria-current="page"><svg class="flag" viewBox="0 0 16 10" aria-hidden="true" focusable="false"><rect width="16" height="10" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg><span>PL</span></a></li></ul></nav></div></header>
 <main>
+<section class="s60feat" aria-label="Zagraj teraz">
+<style>
+.s60feat{padding:12px 0 4px}
+.s60feat .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.s60feat-now{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 0 10px;border-radius:14px;background:#f2c14e;color:#3a1208;font:800 1.15rem/1 system-ui,sans-serif;text-decoration:none}
+.s60feat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.s60feat-row a{display:flex;flex-direction:column;gap:4px;color:#fff6ea;text-decoration:none;font:700 .82rem/1.2 system-ui,sans-serif}
+.s60feat-row img{width:100%;height:72px;object-fit:cover;border-radius:12px;background:#2a1620}
+.s60feat-why{margin:0 0 8px;text-align:center;color:#fff6ea;font:600 .95rem/1.35 system-ui,sans-serif}
+.s60feat-streak{margin:0 0 8px;text-align:center;color:#f2c14e;font:700 .95rem/1.3 system-ui,sans-serif}
+.s60feat-streak[hidden]{display:none}
+</style>
+<div class="wrap">
+<p class="s60feat-why">Odyniec już tupie przy Wiśle, a robaki szykują nocną zmianę. Jedno stuknięcie i grasz. Jutro nowa zagadka w Czystej logice.</p>
+<p class="s60feat-streak" data-s60-streak hidden></p>
+<a class="s60feat-now" href="/dziki-w-warszawie/" data-goatcounter-click="home-hero-dziki-pl">Zagraj w Odyńca</a>
+<ul class="s60feat-row">
+<li><a href="/dziki-w-warszawie/" data-goatcounter-click="home-feat-dziki-pl"><img src="/dziki-w-warszawie/card.jpg" alt="" width="320" height="168"/><span>Odyniec atakuje</span></a></li>
+<li><a href="/robaki/" data-goatcounter-click="home-feat-robaki-pl"><img src="/assets/games/hero-bug.webp" alt="" width="320" height="168"/><span>Sneaky Bugs</span></a></li>
+<li><a href="/logikk/pl/?daily=1" data-goatcounter-click="home-feat-logikk-pl"><img src="/assets/logikk-tile-pl-800.webp" alt="" width="320" height="168"/><span>Dziś · Czysta logika</span></a></li>
+</ul>
+</div>
+</section>
 <section class="s60m s60b" aria-label="Stop60 – Gry tworzone z pasji"><style>.s60b{padding:14px 0 8px}.s60b .wrap{max-width:760px;margin:0 auto;padding:0 16px}.s60b .s60bx{position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 12px 36px rgba(0,0,0,.4)}.s60b picture{display:block}.s60b .s60bv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#fff;display:none}.s60b .s60bv.on{display:block}@media (prefers-reduced-motion:reduce){.s60b .s60bv{display:none!important}}.s60b img{display:block;width:100%;height:auto}</style><div class="wrap"><div class="s60bx"><picture><source type="image/webp" srcset="/assets/home/s60-banner-pl-8e05acd3-768.webp?v=3 768w, /assets/home/s60-banner-pl-8e05acd3-1280.webp?v=3 1280w, /assets/home/s60-banner-pl-8e05acd3-2040.webp?v=3 2040w" sizes="(min-width:960px) 828px, (min-width:792px) 728px, calc(100vw - 32px)"/><img src="/assets/home/s60-banner-pl-8e05acd3-1280.jpg?v=3" srcset="/assets/home/s60-banner-pl-8e05acd3-768.jpg?v=3 768w, /assets/home/s60-banner-pl-8e05acd3-1280.jpg?v=3 1280w, /assets/home/s60-banner-pl-8e05acd3-2040.jpg?v=3 2040w" sizes="(min-width:960px) 828px, (min-width:792px) 728px, calc(100vw - 32px)" alt="STOP 60 – Gry tworzone z pasji: kot Magic z czerwoną muszką, Gloppo, kobra Hefau, babcia robiąca na drutach i dziadek w norweskich swetrach" lang="pl" width="2040" height="910" decoding="async"/></picture><video class="s60bv" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width="1280" height="572" poster="/assets/home/s60-banner-anim-pl-poster.jpg?v=3" data-s768="/assets/home/s60-banner-anim-pl-768.mp4?v=3" data-s1280="/assets/home/s60-banner-anim-pl-1280.mp4?v=3"></video></div><script>(function(){var v=document.querySelector('.s60b .s60bv');if(!v||!v.play)return;var m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');if(m&&m.matches)return;var w=(v.parentNode.clientWidth||400)*(window.devicePixelRatio||1);v.src=w>820?v.getAttribute('data-s1280'):v.getAttribute('data-s768');v.muted=true;v.loop=false;v.classList.add('on');var p=v.play();if(p&&p.catch)p.catch(function(){});if(m&&m.addEventListener)m.addEventListener('change',function(e){if(e.matches){v.pause();v.classList.remove('on');}});})();</script></div></section>
 <section class="xm" aria-label="Święta u babci"><style>
 .xm{padding:12px 0 4px}.xm .wrap{max-width:1100px}
@@ -142,6 +166,7 @@
 <p class="thx" lang="pl">Dziękujemy <a href="https://funtoplay.io/" target="_blank" rel="noopener">funtoplay.io</a> za wyróżnienie <a href="/logikk/pl/">Czystej logiki</a> na ich stronie głównej!</p>
 <div class="row"><span>© 2026 Stop60</span><span>Kontakt: <a class="em" href="#" data-u="kontakt" data-d="stop60.no" rel="nofollow">kontakt&#64;stop60.no</a></span></div>
 </div></footer>
-<script defer src="/assets/s60-guide.js?v=12"></script>
+<script defer src="/assets/s60-guide.js?v=13"></script>
+<script src="/assets/s60-next.js?v=2" defer></script>
 </body>
 </html>
