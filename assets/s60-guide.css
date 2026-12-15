@@ -19,9 +19,14 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 }
 #s60-guide .s60g-launch.s60g-grabbing{cursor:grabbing}
 #s60-guide .s60g-launch img{width:70%;height:auto;margin:0 auto;object-fit:contain;display:block}
-#s60-guide .s60g-sprite,#s60-guide .s60g-sprite img{
-  width:100%;height:100%;margin:0;display:block;object-fit:contain;object-position:center bottom;pointer-events:none;
+#s60-guide .s60g-sprite{
+  position:relative;width:100%;height:100%;margin:0;display:block;pointer-events:none;
 }
+#s60-guide .s60g-sprite img.s60g-fr{
+  position:absolute;left:0;top:0;width:100%;height:100%;margin:0;display:block;
+  object-fit:contain;object-position:center bottom;pointer-events:none;opacity:0;
+}
+#s60-guide .s60g-sprite img.s60g-fr.s60g-on{opacity:1}
 #s60-guide .s60g-mark img{
   width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;
 }
