@@ -278,7 +278,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
      Ear-to-paw is about 348px here versus 373px on the other poses; body centre 288 → 262. */
   var WALK_FIT = 1.072;
   var WALK_ORIGIN = "56.25% 92.97%";
-  var WALK_SHIFT = "-5.08%";
+  /* Body centre of each walk frame, so a small nudge can hold him on one anchor. */
+  var WALK_BODY = [300, 289, 287, 289, 288, 286, 285, 289, 289, 280, 281, 286, 288, 288, 286, 286, 291];
+  function walkNudge(name) {
+    var n = parseInt(name.slice(5), 10) - 1;
+    var body = WALK_BODY[n];
+    if (!body) body = 288;
+    return -5.08 + (288 - body) / 512 * 100;
+  }
 
   function magicFrame(name, ext) {
     return "/assets/magic/magic_" + name + "." + ext;
@@ -445,34 +452,85 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     sprite.setAttribute("aria-hidden", "true");
     launch.style.visibility = "hidden";
     launch.appendChild(sprite);
+    var joy = document.createElement("span");
+    joy.className = "s60g-joy";
+    joy.setAttribute("aria-hidden", "true");
+    joy.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#e23b4a" d="M8 13.2S3.2 10.2 2.1 7.6C1.2 5.6 2.1 3.4 4.2 3.4c1.2 0 2 .6 2.5 1.4.5-.8 1.3-1.4 2.5-1.4 2.1 0 3 .2 2.1 4.2C12.8 10.2 8 13.2 8 13.2z"/></svg>';
+    stage.appendChild(joy);
+    function popJoy() {
+      if (reduce) return;
+      joy.classList.remove("s60g-on");
+      void joy.offsetWidth;
+      joy.classList.add("s60g-on");
+    }
+    var layers = [0, 1].map(function () {
+      var wrap = document.createElement("span");
+      wrap.className = "s60g-layer";
+      var im = document.createElement("img");
+      im.alt = "";
+      im.width = 512;
+      im.height = 512;
+      im.draggable = false;
+      im.setAttribute("draggable", "false");
+      wrap.appendChild(im);
+      sprite.appendChild(wrap);
+      return { wrap: wrap, img: im, name: "", dir: 1 };
+    });
+    var front = 0;
     var shown = "";
-    var shownEl = null;
-    function showFrame(name) {
-      if (!name) return;
-      var im = magicImgs[name];
-      if (!im) return;
-      if (im.parentNode !== sprite) sprite.appendChild(im);
-      if (name === shown && shownEl === im) return;
-      if (shownEl) shownEl.classList.remove("s60g-on");
-      im.classList.add("s60g-on");
-      shown = name;
-      shownEl = im;
-      if (launch.style.visibility === "hidden") launch.style.visibility = "";
-      /* Walk frames carry their own bob, and need the fit so he matches the other poses. */
-      if (name.indexOf("walk_") === 0) {
-        sprite.style.transform = "translate3d(" + WALK_SHIFT + ",0,0) scale(" + WALK_FIT + ")";
-        sprite.style.transformOrigin = WALK_ORIGIN;
-      } else if (sprite.style.transform) {
-        sprite.style.transform = "";
-        sprite.style.transformOrigin = "";
+    var shownDir = 1;
+    var fadeGen = 0;
+    function showFrame(name, dir) {
+      if (!name || !magicImgs[name]) return;
+      dir = dir < 0 ? -1 : 1;
+      var cur = layers[front];
+      if (cur.name === name && cur.dir === dir && cur.wrap.classList.contains("s60g-on")) return;
+      /* A stopped turn is a mirror swap, not a see-through double image. */
+      if (cur.name === name && cur.name.indexOf("walk_") === 0 && cur.dir !== dir) {
+        cur.dir = dir;
+        cur.wrap.style.transform = "scaleX(" + dir + ")";
+        shownDir = dir;
+        return;
       }
+      var back = 1 - front;
+      var L = layers[back];
+      var src = magicImgs[name].src || magicFrame(name, "webp");
+      if (L.img.getAttribute("src") !== src) L.img.setAttribute("src", src);
+      L.name = name;
+      L.dir = dir;
+      L.wrap.style.transform = "scaleX(" + dir + ")";
+      if (name.indexOf("walk_") === 0) {
+        L.img.style.transform = "translateX(" + walkNudge(name).toFixed(2) + "%) scale(" + WALK_FIT + ")";
+        L.img.style.transformOrigin = WALK_ORIGIN;
+      } else {
+        L.img.style.transform = "none";
+        L.img.style.transformOrigin = "50% 92.97%";
+      }
+      var ms = cur.name && cur.name !== name ? 150 : 0;
+      L.wrap.style.zIndex = "2";
+      cur.wrap.style.zIndex = "1";
+      L.wrap.classList.remove("s60g-on");
+      L.wrap.style.transitionDuration = ms + "ms";
+      if (ms) void L.wrap.offsetWidth;
+      L.wrap.classList.add("s60g-on");
+      var hold = cur;
+      var gen = ++fadeGen;
+      if (ms && hold.wrap !== L.wrap) {
+        window.setTimeout(function () {
+          if (gen !== fadeGen) return;
+          hold.wrap.classList.remove("s60g-on");
+          hold.wrap.style.zIndex = "1";
+        }, ms + 30);
+      } else if (!cur.name) {
+        /* first frame only */
+      }
+      front = back;
+      shown = name;
+      shownDir = dir;
+      if (launch.style.visibility === "hidden") launch.style.visibility = "";
     }
     onMagicFrame = function () { paint(); };
-    var ni;
-    for (ni = 0; ni < MAGIC_NAMES.length; ni++) {
-      if (magicImgs[MAGIC_NAMES[ni]]) sprite.appendChild(magicImgs[MAGIC_NAMES[ni]]);
-    }
-    showFrame("walk_01");
+    showFrame("walk_01", 1);
 
     function setTuckIcon() {
       while (tuck.firstChild) tuck.removeChild(tuck.firstChild);
@@ -609,9 +667,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         need = bot - (hit.t - 10);
         if (need < 2) return lift;
         lift += need;
-        if (lift > 200) return 200;
+        if (lift > 48) return 0;
       }
-      return lift > 200 ? 200 : lift;
+      return lift > 48 ? 0 : lift;
     }
 
     function applySize() {
@@ -683,9 +741,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       P.bats = 0;
       P.hit = 0;
       P.hold = 0;
-      P.left = 2 + Math.floor(Math.random() * 3);
-      P.willCatch = Math.random() < 0.65;
-      P.runMul = 2.2 + Math.random() * 0.6;
+      P.left = 2;
+      P.willCatch = true;
+      P.runMul = 1.5;
       P.drag = false;
       P.alpha = 0;
       P.dir = dir;
@@ -718,24 +776,22 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       P.hold = 0;
       P.hit = 0;
       S.hop = 0;
-      if (reduce || P.left <= 0) {
+      if (reduce) {
         P.phase = "catch";
         return;
       }
-      var roll = Math.random();
-      if (roll < 0.36) P.phase = "crouch";
-      else if (roll < 0.74) P.phase = "pounce";
-      else P.phase = "bat";
+      P.phase = "crouch";
+      S.walkI = 7;
     }
 
     function knockBall() {
       var sw = stage.clientWidth || window.innerWidth || 320;
       var R = ballR();
-      var dir = Math.random() < 0.7 ? (S.dir || 1) : -(S.dir || 1);
+      var dir = S.dir || 1;
       var room = dir > 0 ? (sw - R - 8 - P.x) : (P.x - R - 8);
-      if (room < metrics.w * 0.4) dir = -dir;
+      if (room < metrics.w * 0.55) dir = -dir;
       room = dir > 0 ? (sw - R - 8 - P.x) : (P.x - R - 8);
-      var travel = (metrics.narrow ? 78 : 130) + Math.random() * (metrics.narrow ? 48 : 70);
+      var travel = (metrics.narrow ? 96 : 150) + Math.random() * (metrics.narrow ? 36 : 48);
       if (!(room > 28)) {
         P.left = 0;
         P.willCatch = true;
@@ -743,11 +799,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       }
       if (travel > room * 0.92) travel = room * 0.92;
       if (travel < 24) travel = 24;
-      /* Friction 2.4, so the roll distance is about |velocity| / 2.4. */
-      P.vx = dir * travel * 2.4;
+      /* Gentle roll: friction 1.25, so distance is about the travel we picked. */
+      P.vx = dir * travel * 1.25;
       P.dir = dir;
-      P.left -= 1;
-      if (P.left < 0) P.left = 0;
     }
 
     function stepPlay(dt) {
@@ -761,45 +815,69 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       P.pt += dt;
       if (P.phase !== "end") P.alpha = Math.min(1, P.alpha + dt * 3.4);
       if (P.phase === "run") {
-        var dist = Math.abs(P.x - (S.x + metrics.w * 0.5));
+        var cx = S.x + metrics.w * 0.5;
+        var dist = Math.abs(P.x - cx);
+        var maxX = lane();
+        var atEdge = (S.x <= 4 && P.x < cx + metrics.w * 0.35) || (S.x >= maxX - 4 && P.x > cx - metrics.w * 0.35);
         var ballSlow = Math.abs(P.vx) < 34;
-        if (ballSlow && dist < arriveDist()) {
+        if (ballSlow && (dist < Math.max(28, metrics.w * 0.5) || atEdge)) {
           P.hold += dt;
           if (P.hold > 0.16 || Math.abs(S.vx) < (metrics.narrow ? 36 : 52)) beginTrick();
         } else P.hold = 0;
         if (P.phase === "run" && P.pt > 7.5) { P.phase = "end"; P.pt = 0; }
       } else if (P.phase === "crouch") {
-        if (P.pt >= 0.46) { P.phase = "pounce"; P.pt = 0; S.hop = 0; }
+        S.hop = 0;
+        if (P.pt >= 0.44) { P.phase = "pounce"; P.pt = 0; S.hop = 0; }
       } else if (P.phase === "pounce") {
-        var u = P.pt / 0.5;
+        var u = P.pt / 0.64;
+        if (u < 0) u = 0;
         if (u > 1) u = 1;
-        S.hop = Math.sin(u * Math.PI) * 0.7;
-        if (P.pt >= 0.5) {
+        var e = u * u * (3 - 2 * u);
+        S.hop = Math.sin(Math.PI * e) * 0.62;
+        var maxHop = lane();
+        var hopStep = S.dir * (metrics.narrow ? 18 : 26) * (dt / 0.64);
+        var landed = S.x + hopStep;
+        if (landed < 2) landed = 2;
+        if (landed > maxHop) landed = maxHop;
+        S.x = landed;
+        S.walkI = 7;
+        if (P.pt >= 0.64) {
           S.hop = 0;
-          S.squash = 0.65;
-          P.phase = "bat";
+          P.phase = "land";
           P.pt = 0;
-          P.hit = 0;
         }
-      } else if (P.phase === "bat") {
-        if (P.pt >= 0.18 && !P.hit) {
+      } else if (P.phase === "land") {
+        S.hop = 0;
+        if (P.pt >= 0.18) { P.phase = "tap"; P.pt = 0; P.hit = 0; }
+      } else if (P.phase === "tap") {
+        if (P.pt >= 0.14 && !P.hit) {
           P.hit = 1;
           knockBall();
         }
-        if (P.pt >= 0.36) {
-          P.hit = 0;
+        if (P.pt >= 0.32) { P.hit = 0; P.phase = "look"; P.pt = 0; }
+      } else if (P.phase === "crouch" || P.phase === "land" || P.phase === "look" || P.phase === "catch") {
+        S.walkI = 7;
+      }
+      if (P.phase === "look") {
+        if (P.pt >= 0.72) {
           P.pt = 0;
-          P.phase = (P.left <= 0 && !P.willCatch) ? "end" : "run";
+          P.left -= 1;
+          if (P.left <= 0) {
+            P.phase = "catch";
+            S.walkI = 7;
+            popJoy();
+          } else P.phase = "run";
         }
       } else if (P.phase === "catch") {
-        var paw = clampBall(S.x + metrics.w * 0.5 + (S.face >= 0 ? 1 : -1) * metrics.w * 0.08);
-        P.x += (paw - P.x) * Math.min(1, dt * 9);
+        var paw = S.x + metrics.w * 0.5 + S.face * metrics.w * 0.1;
+        if (Math.abs(P.x - paw) < metrics.w * 0.45) P.x += (clampBall(paw) - P.x) * Math.min(1, dt * 2);
         P.vx = 0;
         if (P.pt >= 1.2) { P.phase = "end"; P.pt = 0; }
       } else if (P.phase === "end") {
         P.alpha = Math.max(0, P.alpha - dt * 2.4);
         if (P.pt >= 0.4) endPlay();
       }
+      if (P.phase === "crouch" || P.phase === "pounce" || P.phase === "land" || P.phase === "look" || P.phase === "catch") S.walkI = 7;
     }
 
     function stepBall(dt) {
@@ -815,15 +893,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         P.vx = 0;
       } else {
         P.x += P.vx * dt;
-        P.vx *= Math.exp(-dt * 2.4);
-        if (Math.abs(P.vx) < 10) P.vx = 0;
+        P.vx *= Math.exp(-dt * 1.25);
+        if (Math.abs(P.vx) < 8) P.vx = 0;
         var sw = stage.clientWidth || window.innerWidth || 320;
-        if (P.x < R + 4) { P.x = R + 4; P.vx = Math.abs(P.vx) * 0.42; }
-        if (P.x > sw - R - 4) { P.x = sw - R - 4; P.vx = -Math.abs(P.vx) * 0.42; }
+        if (P.x < R + 4) { P.x = R + 4; P.vx = 0; }
+        if (P.x > sw - R - 4) { P.x = sw - R - 4; P.vx = 0; }
       }
       P.rot += (P.vx * dt) / R;
-      var grounded = P.phase === "catch" || P.phase === "end" || P.phase === "bat" || P.phase === "crouch" || P.phase === "pounce";
-      var wantLift = grounded ? 0 : ballLift(P.x, R);
+      var wantLift = 0;
       P.lift += (wantLift - P.lift) * Math.min(1, dt * 8);
     }
 
@@ -999,7 +1076,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     }
 
     function placeActors(hopY) {
-      launch.style.transform = "translate3d(" + (S.x + S.dragX).toFixed(2) + "px," + (hopY + S.dragY).toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
+      launch.style.transform = "translate3d(" + (S.x + S.dragX).toFixed(2) + "px," + (hopY + S.dragY).toFixed(2) + "px,0)";
+      if (joy) {
+        var jx = S.x + metrics.w * (S.face < 0 ? 0.22 : 0.62);
+        joy.style.left = Math.round(jx) + "px";
+        joy.style.bottom = Math.round(metrics.h * 0.96 - hopY) + "px";
+      }
       var stageH = stage.clientHeight || (metrics.h + 96);
       var stageW = stage.clientWidth || window.innerWidth || 320;
       var catTop = stageH - metrics.h + hopY;
@@ -1091,13 +1173,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         return "greet_01";
       }
       if ((S.tucked || S.held) && !poseLock) return "greet_01";
-      if (S.mode === "hop" || poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
+      if (poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
+      if (S.mode === "hop") return walkName();
       if (S.mode === "yarn" && poseLock !== "yarn") {
-        if (P.phase === "pounce") return P.pt < 0.18 ? "leap_01" : "leap_02";
-        /* The run is the same walk cycle, just covering ground faster. */
-        if (P.phase === "run" || P.phase === "drag") return walkName();
-        var beat = P.phase === "crouch" ? 0.16 : 0.42;
-        return (Math.floor((P.pt || 0) / beat) % 2 === 0) ? "greet_01" : "greet_02";
+        if (P.phase === "catch") return walkName();
+        return walkName();
       }
       if (poseLock === "yarn") return "yarn_01";
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit" || poseLock === "greet") {
@@ -1115,7 +1195,22 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       }
       var hopY = -S.hop * (metrics.narrow ? 28 : 40) - (S.clear || 0);
       placeActors(hopY);
-      showFrame(frameName());
+      var sy = 1;
+      if (S.mode === "yarn" && P.phase === "crouch" && !reduce) {
+        var a = P.pt / 0.16;
+        if (a > 1) a = 1;
+        var ee = a * a * (3 - 2 * a);
+        if (P.pt > 0.3) {
+          var b = (P.pt - 0.3) / 0.14;
+          if (b < 0) b = 0;
+          if (b > 1) b = 1;
+          ee = 1 - b * b * (3 - 2 * b);
+        }
+        sy = 1 - 0.035 * ee;
+      }
+      sprite.style.transform = sy === 1 ? "" : "scaleY(" + sy.toFixed(3) + ")";
+      sprite.style.transformOrigin = "center bottom";
+      showFrame(frameName(), S.face);
     }
 
     function stepReducedYarn(dt) {
@@ -1237,44 +1332,34 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
           P.dir = S.dir;
         }
       }
-      var faceTarget = S.dir;
+      var faceTarget = S.dir >= 0 ? 1 : -1;
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit") faceTarget = 1;
-      if (S.mode === "yarn" && !yarnChase) faceTarget = S.dir >= 0 ? 1 : -1;
-      /* Brake before the mirror flips, then turn quickly so he is not a sliver. A chase flips sooner. */
-      var oppose = S.face * faceTarget < 0;
       var strideLen = metrics.w * 0.486 * WALK_FIT;
       if (strideLen < 8) strideLen = 8;
-      var fps = 13.2;
+      var fps = 15;
       if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) fps = 16.5;
       if (yarnChase && !reduce) {
-        var mul = P.runMul || 2.5;
+        var mul = P.runMul > 1.6 ? 1.5 : (P.runMul || 1.5);
+        if (mul > 1.6) mul = 1.5;
         var dist = Math.abs(P.x - (S.x + metrics.w * 0.5));
-        var near = stopD + metrics.w * 0.32;
         var stopD = arriveDist();
-        fps = 13.2 * mul;
+        var near = stopD + metrics.w * 0.34;
+        fps = 15 * mul;
         if (P.phase === "run" && dist < near) {
           var blend = (dist - stopD) / (near - stopD);
           if (blend < 0) blend = 0;
           if (blend > 1) blend = 1;
-          fps = 13.2 * (dist < stopD ? 0 : (0.35 + (mul - 0.35) * blend));
+          fps = 15 * (dist < stopD ? 0 : (0.4 + (mul - 0.4) * blend));
         }
       }
       var sp = strideLen * fps / WALK_COUNT;
-      if (S.mode === "hop") sp *= 0.82;
-      var flipAt = yarnChase ? Math.max(36, sp * 0.38) : 16;
-      if (!oppose || Math.abs(S.vx) < flipAt) {
-        S.face += (faceTarget - S.face) * Math.min(1, dt * (oppose ? (yarnChase ? 11 : 14) : 4.6));
-      }
-      var turning = oppose || Math.abs(S.face - faceTarget) > 0.22;
-      if (yarnChase) turning = oppose;
-      turning = turning && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || S.mode === "yarn");
-      var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || yarnChase) && !turning;
-      /* One gait is 17 frames and 0.486 of the frame width. The fit scale enlarges that step on screen.
-         13.2 fps keeps the walk near 58–72 px/s on a desktop cat and a little slower on a phone.
-         A chase plays the same cycle at about 2.2–2.8 times that speed. */
-      var ease = moving ? 3.3 : 4.6;
-      if (yarnChase && moving) ease = (P.phase === "run" && Math.abs(P.x - (S.x + metrics.w * 0.5)) < arriveDist() + metrics.w * 0.32) ? 7.4 : 8.4;
-      if (yarnChase && !moving) ease = 6.2;
+      if (S.mode === "hop") sp *= 0.7;
+      /* Stop, then crossfade to the new facing. Never squash through a flat scale. */
+      var braking = S.face !== faceTarget;
+      if (braking && Math.abs(S.vx) < 16) S.face = faceTarget;
+      var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || yarnChase) && !braking;
+      var ease = moving ? 3.1 : 4.2;
+      if (yarnChase && moving) ease = (P.phase === "run" && Math.abs(P.x - (S.x + metrics.w * 0.5)) < arriveDist() + metrics.w * 0.34) ? 5.5 : 6.2;
       /* Ease in and out: speed builds and settles instead of starting or stopping cold. */
       var targetV = moving ? S.dir * sp : 0;
       S.vx += (targetV - S.vx) * (1 - Math.exp(-dt * ease));
@@ -1285,11 +1370,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var nextX = S.x + S.vx * dt;
         if (nextX <= 2) {
           nextX = 2;
-          if (S.mode === "yarn") S.vx = 0;
+          if (S.mode === "yarn") S.vx *= 0.45;
           else if (S.vx < 0) S.dir = 1;
         } else if (nextX >= maxX) {
           nextX = maxX;
-          if (S.mode === "yarn") S.vx = 0;
+          if (S.mode === "yarn") S.vx *= 0.45;
           else if (S.vx > 0) S.dir = -1;
         }
         var ahead = clearanceAt(nextX);
@@ -1796,7 +1881,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=12";
+      css.href = "/assets/s60-guide.css?v=13";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
