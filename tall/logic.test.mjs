@@ -23,9 +23,9 @@ test("order of operations is respected", function () {
   assert.equal(L.isTrueEquation("10÷3=3"), false);
 });
 
-test("at least 60 days, each sequence and equation checks out", function () {
+test("at least 365 distinct days, each sequence and equation checks out", function () {
   const all = L.days();
-  assert.ok(all.length >= 60, "days " + all.length);
+  assert.ok(all.length >= 365, "days " + all.length);
   const seenS = new Set();
   const seenE = new Set();
   all.forEach(function (day, i) {

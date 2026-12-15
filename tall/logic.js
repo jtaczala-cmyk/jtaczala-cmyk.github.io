@@ -254,6 +254,33 @@
     add({ type: "arith", start: 12, step: 4, n: 5 });
     add({ type: "tri", from: 6, n: 5 });
     add({ type: "squares", from: 8, n: 4 });
+    var start, step, ratio, from, a, b, mul, extra, first, grow;
+    for (start = 1; start <= 30; start++) {
+      for (step = 2; step <= 12; step++) add({ type: "arith", start: start, step: step, n: 5 });
+    }
+    for (start = 2; start <= 9; start++) {
+      add({ type: "geo", start: start, ratio: 2, n: 5 });
+      add({ type: "geo", start: start, ratio: 3, n: 4 });
+    }
+    for (from = 1; from <= 16; from++) {
+      add({ type: "squares", from: from, n: 4 });
+      add({ type: "tri", from: from, n: 5 });
+      if (from <= 12) add({ type: "prod", from: from, n: 5 });
+      if (from <= 6) add({ type: "cubes", from: from, n: 4 });
+    }
+    for (a = 1; a <= 10; a++) {
+      for (b = a; b <= 12; b++) add({ type: "fib", a: a, b: b, n: 6 });
+    }
+    for (start = 1; start <= 12; start++) {
+      for (mul = 2; mul <= 3; mul++) {
+        for (extra = -2; extra <= 3; extra++) add({ type: "mul", start: start, mul: mul, add: extra, n: 5 });
+      }
+    }
+    for (start = 1; start <= 15; start++) {
+      for (first = 2; first <= 6; first++) {
+        for (grow = 1; grow <= 3; grow++) add({ type: "grow", start: start, first: first, grow: grow, n: 5 });
+      }
+    }
     var out = [], seen = {};
     specs.forEach(function (spec) {
       var terms = termsOf(spec);
@@ -403,9 +430,9 @@
     });
     order.forEach(function (sk) { groups[sk].sort(); });
     var picked = [], guard = 0;
-    while (picked.length < 60 && guard < 5000) {
+    while (picked.length < 365 && guard < 5000) {
       var grew = false;
-      for (var g = 0; g < order.length && picked.length < 60; g++) {
+      for (var g = 0; g < order.length && picked.length < 365; g++) {
         var bucket = groups[order[g]];
         if (bucket.length) { picked.push(bucket.shift()); grew = true; }
       }
