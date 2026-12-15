@@ -25,9 +25,12 @@
       keys: "Taster 1–6, slettetast og Enter",
       played: "Spilt", win: "Seier", streak: "Serie", best: "Beste",
       dist: "Forsøk",
-      need: "Fyll alle fem først.",
-      got: "Der satt den.",
-      miss: "Ikke denne gangen. Rekken var:",
+      need: ["Fem farger, så stråler det. Du er så nær.", "Fyll de siste. Du har allerede stilen.", "Nesten en hel rekke. De siste fargene venter på deg."],
+      warm: ["Nærme. De grønne er allerede dine.", "Du kjenner mønsteret. En runde til.", "Så tett. Rekken begynner å like deg."],
+      got: ["Der satt den. Du så det.", "Så fint. Fargene la seg pent for deg.", "Der ja. Dagen din fikk en skikkelig start."],
+      miss: ["Nesten. Du var midt i den. Rekken var:", "I morgen kjenner du denne igjen. Rekken var:", "Du varmet opp øyet. Rekken var:"],
+      shareWin: ["Se her. Echo satt pent.", "Denne kan du vise frem.", "Fargene la seg, og det var ditt verk."],
+      shareMiss: ["Nesten Echo. I morgen er den min.", "Så nær. Øyet mitt er alt i gang.", "En runde til i morgen, og den sitter."],
       share: "Del resultatet", challenge: "Utfordre en venn",
       copied: "Kopiert. Lim det inn hos en venn.",
       shareFail: "Delingen virker. Utfordringen ble ikke lagret akkurat nå.",
@@ -43,7 +46,7 @@
       absent: "ikke i rekken", present: "finnes et annet sted", correct: "rett plass", empty: "tom",
       statsTitle: "Din statistikk",
       bannerWin: "En venn utfordret deg til dagens Echo. De klarte det på {s}. Klarer du å slå det?",
-      bannerLose: "En venn utfordret deg til dagens Echo. De fant den ikke ({s}). Vil du prøve?",
+      bannerLose: "En venn prøvde dagens Echo ({s}). Nå er det din tur, og du har et godt øye.",
       bannerOther: "Den utfordringen var til en annen dag. Her er dagens Echo.",
       bannerMiss: "Vi fant ikke den utfordringen. Dagens Echo er klar likevel.",
       bannerOff: "En venn sendte deg en utfordring. Detaljene kom ikke frem akkurat nå, men dagens Echo er klar.",
@@ -59,12 +62,12 @@
       mineTitle: "Mine utfordringer",
       youWon1: "Du vant med 1 færre forsøk.",
       youWon: "Du vant med {n} færre forsøk.",
-      they1: "De var 1 forsøk raskere.",
-      they: "De var {n} forsøk raskere.",
-      tie: "Dere brukte like mange forsøk.",
-      youSolved: "Du klarte den. Vennen din kom ikke i mål denne gangen.",
-      theySolved: "Vennen din klarte den.",
-      neither: "Ingen av dere fant den denne gangen.",
+      they1: "De var kjappe. Du hang med, og det kler deg.",
+      they: "De var kjappe. Du hang med, og det kler deg.",
+      tie: "Dere landet på samme sted. Så fint å se.",
+      youSolved: "Du klarte den. Så fint å se.",
+      theySolved: "Vennen din klarte den. Du er rett bak, og det kler deg.",
+      neither: "Dere var begge så nær. I morgen kjenner dere den.",
       sentFail: "Resultatet ditt ble ikke sendt. Vennen din ser det kanskje ikke.",
       love: "Spill laget av lidenskap",
       newResults: "Nye resultater"
@@ -79,9 +82,12 @@
       keys: "Keys 1–6, Backspace and Enter",
       played: "Played", win: "Win %", streak: "Streak", best: "Max",
       dist: "Guesses",
-      need: "Fill all five first.",
-      got: "That's the one.",
-      miss: "Not this time. The row was:",
+      need: ["Five colours, then it shines. You are so close.", "Fill the last ones. You already have the style.", "Almost a full row. The last colours are waiting for you."],
+      warm: ["Close. The green ones are already yours.", "You can feel the pattern. One more go.", "So near. The row is starting to like you."],
+      got: ["That's the one. You saw it.", "Lovely. The colours settled for you.", "There. Your day just got a proper start."],
+      miss: ["So close. You were right in it. The row was:", "Tomorrow you will know this one. The row was:", "Your eye was warming up. The row was:"],
+      shareWin: ["Look at this. Echo sat neatly.", "This one is worth showing.", "The colours settled, and that was your doing."],
+      shareMiss: ["Almost Echo. Tomorrow it is mine.", "So near. My eye is already on it.", "One more morning and it sits."],
       share: "Share result", challenge: "Challenge a friend",
       copied: "Copied. Paste it to a friend.",
       shareFail: "Sharing still works. The challenge could not be saved just now.",
@@ -97,7 +103,7 @@
       absent: "not in the row", present: "elsewhere in the row", correct: "right place", empty: "empty",
       statsTitle: "Your stats",
       bannerWin: "A friend challenged you to today's Echo. They got it in {s}. Can you beat it?",
-      bannerLose: "A friend challenged you to today's Echo. They did not crack it ({s}). Want to try?",
+      bannerLose: "A friend had a go at today's Echo ({s}). Now it is your turn, and you have a good eye.",
       bannerOther: "That challenge was for another day. Here is today's Echo.",
       bannerMiss: "We could not find that challenge. Today's Echo is ready anyway.",
       bannerOff: "A friend sent you a challenge. The details did not load just now, but today's Echo is ready.",
@@ -113,12 +119,12 @@
       mineTitle: "My challenges",
       youWon1: "You won by 1 guess.",
       youWon: "You won by {n} guesses.",
-      they1: "They were 1 guess quicker.",
-      they: "They were {n} guesses quicker.",
-      tie: "You tied. Same number of guesses.",
-      youSolved: "You got it. Your friend did not, this time.",
-      theySolved: "Your friend got it.",
-      neither: "Neither of you found it this time.",
+      they1: "They were quick. You stayed with them, and it suits you.",
+      they: "They were quick. You stayed with them, and it suits you.",
+      tie: "You landed in the same place. Lovely to see.",
+      youSolved: "You got it. Lovely to see.",
+      theySolved: "Your friend got it. You are right behind, and it suits you.",
+      neither: "You were both so close. Tomorrow you will know it.",
       sentFail: "Your result could not be sent. Your friend may not see it.",
       love: "Games made out of passion",
       newResults: "New results"
@@ -133,9 +139,12 @@
       keys: "Klawisze 1–6, Backspace i Enter",
       played: "Rozegrane", win: "Wygrane", streak: "Seria", best: "Najlepsza",
       dist: "Próby",
-      need: "Najpierw wypełnij wszystkie pięć.",
-      got: "To właśnie to.",
-      miss: "Tym razem nie. Sekwencja to:",
+      need: ["Pięć kolorów, i już świeci. Jesteś tak blisko.", "Dopełnij ostatnie. Styl już masz.", "Prawie cały rząd. Ostatnie kolory czekają na ciebie."],
+      warm: ["Prawie. Zielone już są twoje.", "Czujesz wzór. Jeszcze jedna runda.", "Tak blisko. Rząd zaczyna cię lubić."],
+      got: ["To właśnie to. Zobaczyłeś.", "Pięknie. Kolory ułożyły się dla ciebie.", "Jest. Dzień dostał porządny początek."],
+      miss: ["Prawie! Twój mózg dopiero się rozgrzewa — jutro go nie poznasz. Sekwencja to:", "Jutro poznasz ten rząd od drzwi. Sekwencja to:", "Oko już się budzi. Sekwencja to:"],
+      shareWin: ["Popatrz. Echo ułożyło się ładnie.", "Tym warto się pochwalić.", "Kolory usiadły, i to twoja robota."],
+      shareMiss: ["Prawie Echo. Jutro jest moje.", "Tak blisko. Oko już pracuje.", "Jeszcze jeden poranek, i siądzie."],
       share: "Udostępnij wynik", challenge: "Wyzwij znajomego",
       copied: "Skopiowane. Wklej to znajomemu.",
       shareFail: "Udostępnianie działa. Wyzwania nie udało się teraz zapisać.",
@@ -151,7 +160,7 @@
       absent: "nie ma w rzędzie", present: "jest gdzie indziej", correct: "dobre miejsce", empty: "pusty",
       statsTitle: "Twoje statystyki",
       bannerWin: "Ktoś wyzwał cię do dzisiejszego Echo. Udało im się w {s}. Pobijesz ten wynik?",
-      bannerLose: "Ktoś wyzwał cię do dzisiejszego Echo. Nie udało im się ({s}). Spróbujesz?",
+      bannerLose: "Ktoś już próbował dzisiejszego Echo ({s}). Teraz twoja kolej, a oko masz dobre.",
       bannerOther: "To wyzwanie było na inny dzień. Oto dzisiejsze Echo.",
       bannerMiss: "Nie znaleźliśmy tego wyzwania. Dzisiejsze Echo i tak jest gotowe.",
       bannerOff: "Ktoś wysłał ci wyzwanie. Szczegóły teraz nie doszły, ale dzisiejsze Echo jest gotowe.",
@@ -168,19 +177,25 @@
       youWon1: "Wygrałeś o 1 próbę.",
       youWon: "Wygrałeś o {n} próby.",
       youWon5: "Wygrałeś o {n} prób.",
-      they1: "Byli szybsi o 1 próbę.",
-      they: "Byli szybsi o {n} próby.",
-      they5: "Byli szybsi o {n} prób.",
-      tie: "Tyle samo prób.",
-      youSolved: "Tobie się udało. Znajomemu tym razem nie.",
-      theySolved: "Znajomemu się udało.",
-      neither: "Nikomu z was tym razem się nie udało.",
+      they1: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.",
+      they: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.",
+      they5: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.",
+      tie: "Wylądowaliście w tym samym miejscu. Miło patrzeć.",
+      youSolved: "Tobie się udało. Miło patrzeć.",
+      theySolved: "Znajomemu się udało. Jesteś tuż za nim, i to ci pasuje.",
+      neither: "Oboje byliście tak blisko. Jutro poznacie ten rząd.",
       sentFail: "Wynik nie został wysłany. Znajomy może go nie zobaczyć.",
       love: "Gry tworzone z pasji",
       newResults: "Nowe wyniki"
     }
   };
   var T = COPY[LANG];
+  function pick(list, salt) {
+    if (!list) return "";
+    if (typeof list === "string") return list;
+    var n = Math.abs((typeof num === "number" ? num : 1) + (salt || 0));
+    return list[(n - 1) % list.length];
+  }
   var HOME = LANG === "en" ? "/en/" : LANG === "pl" ? "/pl/" : "/";
   var PATH = LANG === "en" ? "/echo/en/" : LANG === "pl" ? "/echo/pl/" : "/echo/";
 
@@ -266,7 +281,8 @@
   }
   function shareBody(id) {
     var fbs = progress.rows.map(function (r) { return r.fb; });
-    return L.shareText(num, progress.won, progress.rows.length, fbs, pageUrl(id));
+    var cheer = pick(progress.won ? T.shareWin : T.shareMiss, 3);
+    return cheer + "\n" + L.shareText(num, progress.won, progress.rows.length, fbs, pageUrl(id));
   }
   function plGuess(n, one, few, many) {
     if (n === 1) return one;
@@ -508,15 +524,15 @@
   }
   function submit() {
     if (busy || progress.over) return;
-    if (progress.current.length !== L.LENGTH) { $("message").textContent = T.need; return; }
+    if (progress.current.length !== L.LENGTH) { $("message").textContent = pick(T.need, 1); return; }
     busy = true;
     var guess = progress.current.slice();
     var fb = L.evaluate(guess, secret);
     progress.rows.push({ guess: guess, fb: fb });
     progress.current = [];
-    $("message").textContent = "";
     var won = fb.every(function (f) { return f === "correct"; });
     if (won) progress.won = true;
+    $("message").textContent = won ? pick(T.got, 2) : pick(T.warm, progress.rows.length);
     if (won || progress.rows.length >= L.GUESSES) finish();
     else { save(); renderAll(); }
     busy = false;
@@ -524,7 +540,7 @@
 
   function openEnd() {
     var dlg = $("end");
-    $("endTitle").textContent = progress.won ? T.got : T.miss;
+    $("endTitle").textContent = progress.won ? pick(T.got) : pick(T.miss);
     $("endScore").textContent = T.puzzle.replace("{n}", num) + "  " + scoreLabel(progress.won, progress.rows.length);
     $("endGrid").textContent = progress.rows.map(function (r) { return L.emojiRow(r.fb); }).join("\n");
     var seq = $("endSeq");
