@@ -196,7 +196,7 @@
     var stats = state.chainStats;
     return L.shareText({
       title: T.title, number: Math.max(1, L.puzzleNumber(today)), seconds: run.seconds || 0,
-      streakLine: streakLine(), tomorrow: T.tomorrow, rows: rows(),
+      streakLine: streakLine(), tomorrow: T.tomorrow, cheer: L.complimentFor(LANG, today), rows: rows(),
       chainLine: stats ? L.chainLine(LANG, stats.length, stats.total) : "",
       badges: teamBadgeLine(),
       passLine: stats ? L.passLine(LANG) : "",
@@ -272,6 +272,7 @@
     $("endTime").textContent = run.seconds > 0 ? T.time.replace("{t}", L.formatTime(run.seconds)) : "";
     $("endStreak").textContent = streakLine();
     $("endTomorrow").textContent = T.tomorrow;
+    if ($("endCheer")) $("endCheer").textContent = L.complimentFor(LANG, today);
     $("endScore").textContent = scoreLine(run.steps, run.seconds);
     paintChain();
     refreshChain();

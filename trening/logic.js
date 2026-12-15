@@ -102,6 +102,7 @@
   }
   function shareText(opts) {
     var lines = [opts.title + " #" + opts.number];
+    if (opts.cheer) lines.push(opts.cheer);
     (opts.rows || []).forEach(function (row) { lines.push(row.name + " " + (row.emoji || "⬜")); });
     var meta = [];
     if (opts.seconds > 0) meta.push(formatTime(opts.seconds));
@@ -298,6 +299,109 @@
       none: ["Morning spark"]
     }
   };
+  var CHEERS = {
+    pl: [
+      "Świetnie zaczynasz dzień — od wsparcia i rozwoju swojej doskonałej inteligencji",
+      "Twój mózg właśnie wypił poranną kawę",
+      "Dziś myślisz szybciej, niż szef zdąży powiedzieć »spotkanie«",
+      "Cztery zagadki za tobą, a dzień dopiero się przeciąga",
+      "Poranek dostał od ciebie porządne dzień dobry",
+      "Gdyby skupienie miało fanfarę, właśnie by zagrała",
+      "Dziś nawet poniedziałek kiwa z uznaniem",
+      "Zacząłeś tak składnie, że budzik może iść na przerwę",
+      "Twoje myśli już mają lepszy humor niż skrzynka maili",
+      "Cztery kroki, zero zamieszania, jeden ładny poranek",
+      "Szef jeszcze szuka kubka, a ty już jesteś po zestawie",
+      "Dziś myślisz tak klarownie, że kawa może tylko klaskać",
+      "Poranek zapisuje cię na liście tych, co wstali z pomysłem",
+      "Zestaw skończony, a dzień jeszcze nawet nie zdjął kapci",
+      "Twoja głowa właśnie otworzyła okno i wpuściła światło",
+      "Dziś łamigłówki ustawiły się grzecznie w kolejce",
+      "Zacząłeś dzień tak mile, że nawet kalendarz się uśmiecha",
+      "Cztery małe zwycięstwa, zanim ktoś powie »dzień dobry«",
+      "Twoje skupienie dziś ma lepszy rytm niż budzik",
+      "Poranek jest z ciebie dumny, i słusznie",
+      "Dziś myślisz składnie, jak dobrze zaparzona kawa",
+      "Zestaw za tobą, a wciąż masz zapas dobrego humoru",
+      "Gdyby dzień miał ukłon, właśnie by go złożył",
+      "Zacząłeś tak spokojnie, że pośpiech sam zszedł z drogi",
+      "Cztery zagadki, jeden uśmiech, zero pośpiechu",
+      "Dziś twoje myśli wchodzą do pokoju przed tobą",
+      "Poranek dostał prezent: ciebie, już gotowego",
+      "Szef może jeszcze ziewać. Ty już ogarniasz",
+      "Zacząłeś dzień tak ładnie, że reszta może iść spacerem",
+      "Dziś nawet liczba kiwa ci na powitanie"
+    ],
+    no: [
+      "Du starter dagen så fint at selv kaffen blir stolt",
+      "Hodets ditt har alt fått morgenkoppen sin",
+      "I dag tenker du raskere enn sjefen rekker å si «møte»",
+      "Fire nøtter unnagjort, og dagen har knapt strukket seg",
+      "Morgenen fikk et skikkelig god morgen av deg",
+      "Hvis fokus hadde en fanfare, hadde den spilt nå",
+      "Selv mandagen nikker anerkjennende i dag",
+      "Du begynte så ryddig at vekkerklokka kan ta pause",
+      "Tankene dine har bedre humør enn innboksen",
+      "Fire steg, null styr, én fin morgen",
+      "Sjefen leter ennå etter koppen. Du er alt ferdig",
+      "I dag tenker du så klart at kaffen bare kan klappe",
+      "Morgenen skriver deg på listen over dem som våknet med en idé",
+      "Settet er gjort, og dagen har ikke engang tatt av seg tøflene",
+      "Hodet ditt åpnet vinduet og slapp lyset inn",
+      "I dag stilte nøttene seg pent i kø",
+      "Du begynte dagen så vennlig at kalenderen smiler",
+      "Fire små seire før noen rekker å si god morgen",
+      "Fokuset ditt har bedre rytme enn vekkerklokka",
+      "Morgenen er stolt av deg, og det med rette",
+      "I dag tenker du like pent som en godt trukket kaffe",
+      "Settet er unnagjort, og du har fortsatt godt humør på lager",
+      "Hvis dagen kunne bukke, hadde den gjort det nå",
+      "Du begynte så rolig at hastverket gikk til side",
+      "Fire nøtter, ett smil, null stress",
+      "I dag kommer tankene dine inn i rommet før deg",
+      "Morgenen fikk en gave: deg, alt klar",
+      "Sjefen kan godt gjespe litt til. Du har alt oversikt",
+      "Du begynte så pent at resten av dagen kan spasere",
+      "Selv et tall nikker god morgen til deg i dag"
+    ],
+    en: [
+      "You have started the day so well the coffee is taking notes",
+      "Your head has already had its morning cup",
+      "Today you think faster than a boss can say “meeting”",
+      "Four puzzles done, and the day has barely stretched",
+      "The morning just got a proper good morning from you",
+      "If focus had a fanfare, it would be playing now",
+      "Even Monday is nodding with respect",
+      "You began so neatly the alarm clock can take a break",
+      "Your thoughts are in a better mood than the inbox",
+      "Four steps, no fuss, one lovely morning",
+      "The boss is still looking for a mug. You are already done",
+      "You are thinking so clearly the coffee can only applaud",
+      "The morning has put you on the list of people who woke up with an idea",
+      "The set is finished, and the day has not even taken its slippers off",
+      "Your head opened a window and let the light in",
+      "Today the puzzles lined up politely",
+      "You began so kindly the calendar is smiling",
+      "Four small wins before anyone can say good morning",
+      "Your focus has a better rhythm than the alarm",
+      "The morning is proud of you, and quite right too",
+      "Today you think as smoothly as a well-made cup",
+      "The set is behind you, and there is still good humour in the jar",
+      "If the day could bow, it would bow now",
+      "You began so calmly that hurry stepped aside",
+      "Four puzzles, one smile, no rush",
+      "Today your thoughts walk into the room ahead of you",
+      "The morning got a present: you, already ready",
+      "The boss can yawn a little longer. You have the lay of the land",
+      "You began so nicely the rest of the day can stroll",
+      "Even a number is waving good morning"
+    ]
+  };
+  function complimentFor(lang, iso) {
+    var list = CHEERS[lang] || CHEERS.en;
+    var n = Math.abs(puzzleNumber(iso || LAUNCH));
+    return list[(n - 1) % list.length];
+  }
   function sloganFor(lang, iso) {
     var list = SLOGANS[lang] || SLOGANS.en;
     var n = Math.abs(puzzleNumber(iso || LAUNCH));
@@ -350,6 +454,6 @@
     allKnown: allKnown, nextOpen: nextOpen, bumpStreak: bumpStreak, formatTime: formatTime, shareText: shareText,
     points: points, chainLine: chainLine, passLine: passLine, chainUrl: chainUrl,
     teamQualifies: teamQualifies, teamStreak: teamStreak, teamLine: teamLine,
-    sloganFor: sloganFor, teamBadges: teamBadges, bestGame: bestGame, titleFor: titleFor, SLOGANS: SLOGANS
+    sloganFor: sloganFor, complimentFor: complimentFor, teamBadges: teamBadges, bestGame: bestGame, titleFor: titleFor, SLOGANS: SLOGANS, CHEERS: CHEERS
   };
 });
