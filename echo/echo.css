@@ -46,7 +46,7 @@ button { cursor: pointer; }
   font-size: .85rem;
 }
 .langs a[aria-current="page"] { background: var(--gold); color: #2a1606; border-color: var(--gold); }
-main { width: min(440px, 100%); margin: 0 auto; padding: 8px 16px calc(28px + env(safe-area-inset-bottom)); }
+main { width: min(440px, 100%); margin: 0 auto; padding: 8px 16px calc(168px + env(safe-area-inset-bottom)); }
 .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; margin: 4px 0; }
 h1 {
   font-family: Oswald, system-ui, sans-serif;
