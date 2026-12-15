@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl" data-lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241428">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Odgadnij rebus to codzienna zagadka na Stop60. Obrazek i kilka liter składają się w słowo. Sześć prób, ten sam rebus dla wszystkich, bez reklam i bez konta.">
+<link rel="canonical" href="https://stop60.no/rebus/pl/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/rebus/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/rebus/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/rebus/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/rebus/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Odgadnij rebus – codzienny rebus | darmowa gra bez reklam">
+<meta property="og:description" content="Odgadnij rebus to codzienna zagadka na Stop60. Obrazek i kilka liter składają się w słowo. Sześć prób, ten sam rebus dla wszystkich, bez reklam i bez konta.">
+<meta property="og:url" content="https://stop60.no/rebus/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://stop60.no/rebus/og-pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Odgadnij rebus: znak zapytania, minus T i plus SA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Odgadnij rebus – codzienny rebus | darmowa gra bez reklam">
+<meta name="twitter:description" content="Odgadnij rebus to codzienna zagadka na Stop60. Obrazek i kilka liter składają się w słowo. Sześć prób, ten sam rebus dla wszystkich, bez reklam i bez konta.">
+<meta name="twitter:image" content="https://stop60.no/rebus/og-pl.jpg">
+<title>Odgadnij rebus – codzienny rebus | darmowa gra bez reklam</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Odgadnij rebus", "url": "https://stop60.no/rebus/pl/", "description": "Odgadnij rebus to codzienna zagadka na Stop60. Obrazek i kilka liter składają się w słowo. Sześć prób, ten sam rebus dla wszystkich, bez reklam i bez konta.", "inLanguage": "pl", "genre": ["Puzzle", "Word game"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/rebus/og-pl.jpg"}</script>
+<link rel="icon" href="/rebus/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/rebus/icon-32.png">
+<link rel="apple-touch-icon" href="/rebus/apple-touch-icon.png">
+<link rel="manifest" href="/rebus/pl/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/rebus/rebus.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="Stop60"><span>STOP60</span></a>
+  <nav class="langs" aria-label="Język"><a href="/rebus/" hreflang="nb" lang="nb">NO</a><a href="/rebus/en/" hreflang="en" lang="en">EN</a><a href="/rebus/pl/" hreflang="pl" lang="pl" aria-current="page">PL</a></nav>
+</header>
+<main>
+  <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
+  <h1>Odgadnij rebus</h1>
+  <p class="tag" id="tag"></p>
+  <div id="banner" class="banner" hidden></div>
+  <div id="rebus" class="rebus" aria-label="Odgadnij rebus"></div>
+  <p class="hint">Obrazek to zwykłe słowo. − zabiera litery, + dopisuje je na końcu.</p>
+  <div id="board" class="board" role="grid"></div>
+  <p class="msg" id="message" role="status"></p>
+  <div id="keys" class="keys"></div>
+  <p class="explain" id="explain" hidden></p>
+  <section class="stats" id="stats"></section>
+  <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="dot" class="dot" hidden></span></button></div>
+  <section class="howto" id="howto" aria-labelledby="howH"><h2 id="howH">Jak grać</h2><ol><li>Popatrz na rebus. Obrazek oznacza zwykłą nazwę rzeczy.</li><li>− zabiera litery obok. + dopisuje litery na końcu.</li><li>Dwa obrazki obok siebie sklejają się w jedno słowo.</li><li>Wpisz odpowiedź. Zielone to dobra litera na dobrym miejscu, żółte jest w słowie gdzie indziej, szarego nie ma. Masz sześć prób.</li></ol></section>
+  <section class="tips" id="tips" aria-labelledby="tipsH"><h2 id="tipsH">Małe podpowiedzi</h2><ul><li>Zacznij od zwykłej nazwy obrazka.</li><li>Zielone litery mogą zostać na swoim miejscu.</li><li>Po ostatniej próbie dostajesz odpowiedź i jedno zdanie, jak rebus się składa.</li></ul></section>
+  <section class="faq" id="faq" aria-labelledby="faqH"><h2 id="faqH">Pytania</h2><details><summary>Kiedy jest następny rebus?</summary><p>O północy, czasu norweskiego. Tego dnia wszyscy mają ten sam rebus.</p></details><details><summary>Ile mam prób?</summary><p>Sześć. Obrazek pomaga, więc zwykle wystarcza.</p></details><details><summary>Czy potrzebuję konta?</summary><p>Nie. Postęp i statystyki zostają na tym urządzeniu.</p></details><details><summary>Co się dzieje, gdy wyzwę znajomego?</summary><p>Dostajesz link. Znajomy gra w dzisiejszy rebus, a ty widzisz wynik w Moje wyzwania. Puste imię to Gracz 1.</p></details></section>
+  <p class="seo">Odgadnij rebus to darmowa codzienna gra. Obrazek to zwykłe słowo. Minus zabiera litery, plus dopisuje je na końcu. Masz sześć prób, a potem krótkie wyjaśnienie. Tego dnia wszyscy dostają ten sam rebus.</p>
+  <footer><a href="/rebus/prywatnosc/">Prywatność</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
+</main>
+<dialog id="end">
+  <div class="sheet">
+    <img class="logo" src="/assets/logo-round.svg" width="52" height="52" alt="Stop60">
+    <h2 id="endTitle"></h2>
+    <p class="answer" id="endAnswer"></p>
+    <p id="endWhy"></p>
+    <p id="endScore"></p>
+    <pre class="grid" id="endGrid"></pre>
+    <div class="actions">
+      <button type="button" class="gold" id="rebusShare"></button>
+      <button type="button" class="gold" id="rebusChallenge"></button>
+    </div>
+    <section class="stats" id="endStats"></section>
+    <p class="love" id="overLove"></p>
+    <button type="button" class="ghost" id="endClose"></button>
+  </div>
+</dialog>
+<dialog id="mine">
+  <div class="sheet">
+    <h2 id="mineTitle"></h2>
+    <p id="mineNote"></p>
+    <ul class="mine-list" id="mineList"></ul>
+    <button type="button" class="ghost" id="mineClose"></button>
+  </div>
+</dialog>
+<p id="toast" hidden role="status"></p>
+<script>window.REBUS_LANG="pl";</script>
+<script src="/rebus/logic.js?v=1" defer></script>
+<script src="/rebus/puzzles.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-guide.js?v=12" defer></script>
+<script src="/rebus/rebus.js?v=1" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body>
+</html>
