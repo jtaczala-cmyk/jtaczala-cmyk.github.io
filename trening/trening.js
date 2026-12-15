@@ -13,8 +13,10 @@
       mine: "Mine utfordringer", bossName: "Sjefen", you: "Du",
       already: "Allerede gjort i dag", of: "{n} av 4",
       playing: "{name} · {n} av 4",
-      between: "{name} er med i settet.", tomorrow: "I morgen venter et nytt sett",
-      doneTitle: "Det var dagens sett.", time: "Tid {t}", streak1: "🔥 1 dag", streakN: "🔥 {n} dager på rad",
+      between: ["{name} sitter i settet. Du er i siget.", "{name} er med. Stilen din også.", "{name} er inne. Du gjør dette fint."],
+      tomorrow: "I morgen venter et nytt sett",
+      doneTitle: ["Dagen din fikk en skikkelig start.", "Se på det settet. Det var ditt.", "Fire runder, og du bar dem pent."],
+      time: "Tid {t}", streak1: "🔥 1 dag", streakN: "🔥 {n} dager på rad",
       banner: "Sjefen sendte deg dagens sett.", bannerScore: "Sjefen: {s}",
       none: "Ingen svar ennå. Det kommer hit når noen har spilt.",
       nick: "Et kort navn, hvis du vil", close: "Lukk",
@@ -23,7 +25,8 @@
       teamLeave: "Forlat laget",
       teamLeft: "Denne enheten er ikke med i laget lenger.",
       teamEmpty: "—",
-      copied: "Kopiert.", bossFail: "Lenken er kopiert. Svaret vises her når det lar seg lagre.",
+      copied: ["Kopiert. Det kler deg å dele.", "Kopiert. Noen blir glade for å se dette.", "Kopiert. Vis det frem."],
+      bossFail: "Lenken er din. Svaret viser seg her så snart det lar seg lagre.",
       score: "{n}/4", wait: "ikke ferdig"
     },
     en: {
@@ -33,8 +36,10 @@
       mine: "My challenges", bossName: "The boss", you: "You",
       already: "Already done today", of: "{n} of 4",
       playing: "{name} · {n} of 4",
-      between: "{name} is in the set.", tomorrow: "A fresh set tomorrow",
-      doneTitle: "That was today's set.", time: "Time {t}", streak1: "🔥 1 day", streakN: "🔥 {n} days in a row",
+      between: ["{name} is in the set. You are in your stride.", "{name} is in. So is your style.", "{name} is in. You are doing this beautifully."],
+      tomorrow: "A fresh set tomorrow",
+      doneTitle: ["Your day just got a proper start.", "Look at that set. It was yours.", "Four rounds, and you carried them neatly."],
+      time: "Time {t}", streak1: "🔥 1 day", streakN: "🔥 {n} days in a row",
       banner: "Your boss sent you today's set.", bannerScore: "Boss: {s}",
       none: "No reply yet. It shows up here after someone plays.",
       nick: "A short name, if you want", close: "Close",
@@ -43,7 +48,8 @@
       teamLeave: "Leave the team",
       teamLeft: "This device has left the team.",
       teamEmpty: "—",
-      copied: "Copied.", bossFail: "The link is copied. The reply shows up here when it can be saved.",
+      copied: ["Copied. It suits you to share.", "Copied. Someone will be glad to see this.", "Copied. Show it off."],
+      bossFail: "The link is yours. The reply shows up here as soon as it can be saved.",
       score: "{n}/4", wait: "not finished"
     },
     pl: {
@@ -53,8 +59,10 @@
       mine: "Moje wyzwania", bossName: "Szef", you: "Ty",
       already: "Już zrobione dziś", of: "{n} z 4",
       playing: "{name} · {n} z 4",
-      between: "{name} jest w zestawie.", tomorrow: "Jutro nowy zestaw",
-      doneTitle: "To był dzisiejszy zestaw.", time: "Czas {t}", streak1: "🔥 1 dzień", streakN: "🔥 {n} dni z rzędu",
+      between: ["{name} jest w zestawie. Jesteś w swoim rytmie.", "{name} jest. Twój styl też.", "{name} wchodzi. Robisz to pięknie."],
+      tomorrow: "Jutro nowy zestaw",
+      doneTitle: ["Dzień dostał porządny początek.", "Popatrz na ten zestaw. Był twój.", "Cztery rundy, i niosłeś je ładnie."],
+      time: "Czas {t}", streak1: "🔥 1 dzień", streakN: "🔥 {n} dni z rzędu",
       banner: "Szef wysłał ci dzisiejszy zestaw.", bannerScore: "Szef: {s}",
       none: "Jeszcze bez odpowiedzi. Pojawi się tutaj, gdy ktoś zagra.",
       nick: "Krótkie imię, jeśli chcesz", close: "Zamknij",
@@ -63,7 +71,8 @@
       teamLeave: "Opuść zespół",
       teamLeft: "To urządzenie nie jest już w zespole.",
       teamEmpty: "—",
-      copied: "Skopiowane.", bossFail: "Link jest skopiowany. Odpowiedź pojawi się tutaj, gdy da się ją zapisać.",
+      copied: ["Skopiowane. Pasuje ci się tym dzielić.", "Skopiowane. Ktoś się ucieszy, gdy to zobaczy.", "Skopiowane. Pochwal się."],
+      bossFail: "Link jest twój. Odpowiedź pojawi się tutaj, gdy tylko da się ją zapisać.",
       score: "{n}/4", wait: "jeszcze nie"
     }
   };
@@ -74,6 +83,14 @@
     tall: { no: "/tall/?set=1", en: "/tall/en/?set=1", pl: "/tall/pl/?set=1" }
   };
   var T = COPY[LANG] || COPY.no;
+  function pick(list, salt) {
+    if (!list) return "";
+    if (typeof list === "string") return list;
+    var n = 1;
+    try { n = L.puzzleNumber(today); } catch (e) { n = 1; }
+    n = Math.abs((n || 1) + (salt || 0));
+    return list[(n - 1) % list.length];
+  }
   var PATH = LANG === "en" ? "/trening/en/" : LANG === "pl" ? "/trening/pl/" : "/trening/";
 
   function $(id) { return document.getElementById(id); }
@@ -236,7 +253,8 @@
     $("between").hidden = false;
     $("play").hidden = true;
     document.body.classList.remove("playing");
-    $("betweenText").textContent = T.between.replace("{name}", T.names[id]);
+    var salt = { logikk: 1, echo: 2, rebus: 3, tall: 4 }[id] || 1;
+    $("betweenText").textContent = pick(T.between, salt).replace("{name}", T.names[id]);
     paintSteps();
     var nxt = L.nextOpen(run.steps);
     $("nextBtn").hidden = !nxt;
@@ -255,7 +273,7 @@
     $("play").hidden = true;
     document.body.classList.remove("playing");
     $("endCard").hidden = false;
-    $("endTitle").textContent = T.doneTitle;
+    $("endTitle").textContent = pick(T.doneTitle);
     var list = $("endGames");
     list.innerHTML = "";
     rows().forEach(function (row) {
@@ -342,8 +360,8 @@
   }
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast(T.copied); }, function () { toast(T.copied); });
-    } else toast(T.copied);
+      navigator.clipboard.writeText(text).then(function () { toast(pick(T.copied, 2)); }, function () { toast(pick(T.copied, 2)); });
+    } else toast(pick(T.copied, 2));
   }
   function scoreBody() {
     var finished = L.allKnown(run.steps);
