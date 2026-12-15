@@ -265,31 +265,78 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     else if (query.addListener) query.addListener(fn);
   }
 
-  /* Approved frames in assets/magic/. Same 512 box and foot line in every file. */
-  var MAGIC_NAMES = ["walk_01", "walk_02", "walk_03", "walk_04", "walk_05", "walk_06", "leap_01", "leap_02", "greet_01", "greet_02", "yarn_01"];
+  /* Approved frames in assets/magic/. Same 512 box and foot line (y = 476) in every file. */
+  var WALK_COUNT = 17;
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  var MAGIC_NAMES = [];
+  for (var wi = 1; wi <= WALK_COUNT; wi++) MAGIC_NAMES.push("walk_" + pad2(wi));
+  MAGIC_NAMES.push("leap_01", "leap_02", "greet_01", "greet_02", "yarn_01");
+
+  /* Walk drawings are a little smaller than greet, leap and yarn, and the body
+     sits slightly right of centre. Scale about the shared foot line and nudge
+     left so he stays the same size and baseline when the pose changes.
+     Ear-to-paw is about 348px here versus 373px on the other poses; body centre 288 → 262. */
+  var WALK_FIT = 1.072;
+  var WALK_ORIGIN = "56.25% 92.97%";
+  var WALK_SHIFT = "-5.08%";
 
   function magicFrame(name, ext) {
     return "/assets/magic/magic_" + name + "." + ext;
   }
 
-  function preloadMagic() {
-    var i, im;
-    for (i = 0; i < MAGIC_NAMES.length; i++) {
-      im = new Image();
-      im.decoding = "async";
-      im.src = magicFrame(MAGIC_NAMES[i], "webp");
-      if (im.decode) im.decode().catch(function () {});
+  var magicImgs = {};
+  var walkReady = false;
+  var onMagicFrame = null;
+
+  function noteMagic(name, im) {
+    if (magicImgs[name]) return;
+    magicImgs[name] = im;
+    var n, ready = true;
+    for (n = 1; n <= WALK_COUNT; n++) {
+      if (!magicImgs["walk_" + pad2(n)]) { ready = false; break; }
     }
-    var pngs = function () {
-      var j, pic;
-      for (j = 0; j < MAGIC_NAMES.length; j++) {
-        pic = new Image();
-        pic.decoding = "async";
-        pic.src = magicFrame(MAGIC_NAMES[j], "png");
+    if (ready) walkReady = true;
+    if (onMagicFrame) onMagicFrame();
+  }
+
+  function preloadMagic() {
+    function arm(name) {
+      var im = new Image();
+      var step = "webp";
+      im.className = "s60g-fr";
+      im.alt = "";
+      im.width = 512;
+      im.height = 512;
+      im.decoding = "async";
+      im.draggable = false;
+      im.setAttribute("draggable", "false");
+      function ready() { noteMagic(name, im); }
+      function decoded() {
+        if (im.decode) im.decode().then(ready, ready);
+        else ready();
       }
-    };
-    if (window.requestIdleCallback) window.requestIdleCallback(pngs);
-    else window.setTimeout(pngs, 600);
+      im.onload = decoded;
+      im.onerror = function () {
+        if (step === "webp") {
+          step = "png";
+          im.src = magicFrame(name, "png");
+          return;
+        }
+        if (step === "png") {
+          step = "avatar";
+          im.onerror = null;
+          im.onload = ready;
+          im.src = "/assets/magic-avatar.png";
+          return;
+        }
+        ready();
+      };
+      im.src = magicFrame(name, "webp");
+    }
+    var i;
+    for (i = 0; i < MAGIC_NAMES.length; i++) arm(MAGIC_NAMES[i]);
+    /* A stuck file must not freeze him on the first frame forever. */
+    window.setTimeout(function () { walkReady = true; if (onMagicFrame) onMagicFrame(); }, 8000);
   }
   preloadMagic();
 
@@ -388,32 +435,38 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var raf = 0;
     var last = 0;
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    var picture = document.createElement("picture");
-    picture.className = "s60g-sprite";
-    var source = document.createElement("source");
-    source.type = "image/webp";
-    var img = document.createElement("img");
-    img.alt = "";
-    img.width = 512;
-    img.height = 512;
-    img.decoding = "async";
-    img.setAttribute("draggable", "false");
-    picture.appendChild(source);
-    picture.appendChild(img);
-    launch.appendChild(picture);
+    var sprite = document.createElement("span");
+    sprite.className = "s60g-sprite";
+    sprite.setAttribute("aria-hidden", "true");
+    launch.style.visibility = "hidden";
+    launch.appendChild(sprite);
     var shown = "";
+    var shownEl = null;
     function showFrame(name) {
-      if (!name || name === shown) return;
+      if (!name) return;
+      var im = magicImgs[name];
+      if (!im) return;
+      if (im.parentNode !== sprite) sprite.appendChild(im);
+      if (name === shown && shownEl === im) return;
+      if (shownEl) shownEl.classList.remove("s60g-on");
+      im.classList.add("s60g-on");
       shown = name;
-      source.srcset = magicFrame(name, "webp");
-      img.src = magicFrame(name, "png");
+      shownEl = im;
+      if (launch.style.visibility === "hidden") launch.style.visibility = "";
+      /* Walk frames carry their own bob, and need the fit so he matches the other poses. */
+      if (name.indexOf("walk_") === 0) {
+        sprite.style.transform = "translate3d(" + WALK_SHIFT + ",0,0) scale(" + WALK_FIT + ")";
+        sprite.style.transformOrigin = WALK_ORIGIN;
+      } else if (sprite.style.transform) {
+        sprite.style.transform = "";
+        sprite.style.transformOrigin = "";
+      }
     }
-    img.addEventListener("error", function () {
-      if (img.getAttribute("data-fallback") === "1") return;
-      img.setAttribute("data-fallback", "1");
-      source.removeAttribute("srcset");
-      img.src = "/assets/magic-avatar.png";
-    });
+    onMagicFrame = function () { paint(); };
+    var ni;
+    for (ni = 0; ni < MAGIC_NAMES.length; ni++) {
+      if (magicImgs[MAGIC_NAMES[ni]]) sprite.appendChild(magicImgs[MAGIC_NAMES[ni]]);
+    }
     showFrame("walk_01");
 
     function setTuckIcon() {
@@ -848,7 +901,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     }
 
     function placeActors(hopY) {
-      launch.style.transform = "translate3d(" + (S.x + S.dragX).toFixed(2) + "px," + (hopY + (S.bob || 0) + S.dragY).toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
+      launch.style.transform = "translate3d(" + (S.x + S.dragX).toFixed(2) + "px," + (hopY + S.dragY).toFixed(2) + "px,0) scaleX(" + S.face.toFixed(3) + ")";
       var stageH = stage.clientHeight || (metrics.h + 96);
       var stageW = stage.clientWidth || window.innerWidth || 320;
       var catTop = stageH - metrics.h + hopY;
@@ -927,19 +980,26 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       }
     }
 
+    function walkName() {
+      var n = S.walkI % WALK_COUNT;
+      if (n < 0) n += WALK_COUNT;
+      return "walk_" + pad2(n + 1);
+    }
+
     function frameName() {
       if (reduce && !poseLock) return "greet_01";
       if ((S.tucked || S.held) && !poseLock) return "greet_01";
       if (S.mode === "hop" || poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
       if (S.mode === "yarn" && poseLock !== "yarn") {
-        if (Math.abs(S.vx) > 6) return "walk_0" + ((S.walkI % 6) + 1);
+        /* The swat is the greet pose for the whole bat. Chase uses the walk only while he is actually moving. */
+        if ((P.phase === "chase" || P.phase === "drop") && Math.abs(S.vx) > 8) return walkName();
         return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
       }
       if (poseLock === "yarn") return "yarn_01";
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit" || poseLock === "greet") {
         return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
       }
-      return "walk_0" + ((S.walkI % 6) + 1);
+      return walkName();
     }
 
     function paint() {
@@ -1000,49 +1060,65 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         S.face += (1 - S.face) * Math.min(1, dt * 7);
         return;
       }
+      /* Stay on the first decoded pose until every walk frame is ready, so nothing flashes blank. */
+      if (!walkReady) return;
       S.mt += dt;
       var faceTarget = S.dir;
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit") faceTarget = 1;
       if (S.mode === "yarn") faceTarget = P.dir;
-      S.face += (faceTarget - S.face) * Math.min(1, dt * 7);
-      var turning = Math.abs(S.face - S.dir) > 0.5 && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || S.mode === "yarn");
+      /* Brake to a walk before the mirror flips, then turn quickly so he is not a sliver. */
+      var oppose = S.face * faceTarget < 0;
+      if (!oppose || Math.abs(S.vx) < 16) {
+        S.face += (faceTarget - S.face) * Math.min(1, dt * (oppose ? 14 : 4.6));
+      }
+      var turning = (oppose || Math.abs(S.face - faceTarget) > 0.22) && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || S.mode === "yarn");
       var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || (S.mode === "yarn" && P.phase === "chase")) && !turning;
-      var sp = metrics.narrow ? 70 : 92;
-      if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) sp = (metrics.narrow ? 120 : 150) + S.scroll * 70;
-      if (S.mode === "hop") sp *= 0.8;
-      /* Ease in and out: velocity follows the target speed instead of jumping. */
+      /* One gait is 17 frames and 0.486 of the frame width. The fit scale enlarges that step on screen.
+         13.2 fps keeps the walk near 58–72 px/s on a desktop cat and a little slower on a phone. */
+      var strideLen = metrics.w * 0.486 * WALK_FIT;
+      if (strideLen < 8) strideLen = 8;
+      var fps = 13.2;
+      if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) fps = 16.5;
+      var sp = strideLen * fps / WALK_COUNT;
+      if (S.mode === "hop") sp *= 0.82;
+      /* Ease in and out: speed builds and settles instead of starting or stopping cold. */
       var targetV = moving ? S.dir * sp : 0;
-      S.vx += (targetV - S.vx) * (1 - Math.exp(-dt * (moving ? 5.5 : 7.5)));
-      if (!moving && Math.abs(S.vx) < 0.6) S.vx = 0;
+      S.vx += (targetV - S.vx) * (1 - Math.exp(-dt * (moving ? 3.3 : 4.6)));
+      if (!moving && Math.abs(S.vx) < 0.35) S.vx = 0;
+      var prevX = S.x;
       if (S.vx !== 0 && !S.dragging && !S.gone) {
         var maxX = lane();
         var nextX = S.x + S.vx * dt;
-        if (nextX <= 2) { nextX = 2; if (S.dir < 0 && S.mode !== "yarn") S.dir = 1; S.vx = 0; }
-        else if (nextX >= maxX) { nextX = maxX; if (S.dir > 0 && S.mode !== "yarn") S.dir = -1; S.vx = 0; }
+        if (nextX <= 2) {
+          nextX = 2;
+          if (S.mode === "yarn") S.vx = 0;
+          else if (S.vx < 0) S.dir = 1;
+        } else if (nextX >= maxX) {
+          nextX = maxX;
+          if (S.mode === "yarn") S.vx = 0;
+          else if (S.vx > 0) S.dir = -1;
+        }
         var ahead = clearanceAt(nextX);
         var here = clearanceAt(S.x);
         if (S.mode !== "yarn" && textBlocked(nextX) && !textBlocked(S.x)) {
-          S.dir = -S.dir;
+          if (S.vx * S.dir > 0) S.dir = -S.dir;
           nextX = S.x;
-          S.vx = 0;
         }
         if (ahead >= 190 && here < 190) {
           var backX = S.x - S.dir * sp * dt;
           if (backX < 2) backX = 2;
           if (backX > maxX) backX = maxX;
-          if (clearanceAt(backX) < ahead && S.mode !== "yarn") S.dir = -S.dir;
+          if (clearanceAt(backX) < ahead && S.mode !== "yarn" && S.vx * S.dir > 0) S.dir = -S.dir;
           nextX = S.x;
-          S.vx = 0;
         }
         S.x = nextX;
-        S.walkDist += Math.abs(S.vx) * dt;
       }
-      /* Walk frames follow the distance covered, so the paws keep pace with the ground. */
-      var strideLen = metrics.w * 0.38;
-      S.walkI = Math.floor(S.walkDist / strideLen * 6) % 6;
-      var gait = (S.walkDist / strideLen) * Math.PI * 4;
-      var bobWant = (Math.abs(S.vx) > 4 && (S.mode === "walk" || S.mode === "trot" || S.mode === "yarn")) ? -Math.abs(Math.sin(gait)) * (metrics.narrow ? 1.5 : 2.4) * Math.min(1, Math.abs(S.vx) / 50) : 0;
-      S.bob += (bobWant - S.bob) * Math.min(1, dt * 18);
+      /* Frame index follows ground travelled, so the paws match the floor and never skate. */
+      var stepped = S.x - prevX;
+      if (stepped < 0) stepped = -stepped;
+      if (stepped > 0) S.walkDist += stepped;
+      S.walkI = Math.floor(S.walkDist / strideLen * WALK_COUNT) % WALK_COUNT;
+      if (S.walkI < 0) S.walkI += WALK_COUNT;
       var wantClear = catLift(S.x);
       S.clear += (wantClear - (S.clear || 0)) * Math.min(1, dt * 8);
       if (S.mode === "walk" || S.mode === "trot" || S.mode === "hop") {
@@ -1083,7 +1159,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         S.teaseIn -= dt;
         var maxX2 = lane();
         var u = maxX2 > 8 ? S.x / maxX2 : 0.5;
-        var spotOk = u > 0.22 && u < 0.8;
+        var spotOk = metrics.narrow ? (u > 0.06 && u < 0.94) : (u > 0.22 && u < 0.8);
         if (S.teaseIn <= 0 && S.scroll < 0.4 && spotOk && (S.plan === "tease" || S.plan === "free")) {
           beginTease();
         } else if (S.teaseIn <= 0) S.teaseIn = 0.3;
@@ -1091,7 +1167,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (S.mode === "walk" || S.mode === "trot") {
         S.nextAct -= dt;
         P.next -= dt;
-        if (P.next <= 0 && S.scroll < 0.35 && !S.held && !S.dragging) {
+        if (P.next <= 0 && S.scroll < 0.35 && !S.held && !S.dragging && S.plan !== "tease") {
           beginPlay();
         } else if (S.nextAct <= 0 && S.scroll < 0.35) {
           S.nextAct = 6 + Math.random() * 3;
@@ -1216,7 +1292,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var tries = 0;
       function show() {
         if (S.gone || S.dragging || !hint) return;
-        if (say && !say.hidden && tries++ < 6) { setTimeout(show, 2500); return; }
+        /* The slower walk reaches the greeting a little later. Wait it out so the hint does not cover the bubble. */
+        if (((say && !say.hidden) || S.plan === "tease") && tries++ < 8) { setTimeout(show, 2500); return; }
         hint.hidden = false;
         placeHint(0);
         try { localStorage.setItem("stop60_magic_hint", "1"); } catch (e) {}
@@ -1444,7 +1521,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=10";
+      css.href = "/assets/s60-guide.css?v=11";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
