@@ -259,6 +259,11 @@
         letters(p.s);
       }
     });
+    var hint = $("hint");
+    if (hint) {
+      hint.hidden = !puzzle.hint;
+      hint.textContent = puzzle.hint || "";
+    }
   }
   function rowEl(letters, fb) {
     var row = document.createElement("div");

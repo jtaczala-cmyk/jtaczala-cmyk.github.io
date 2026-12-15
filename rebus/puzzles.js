@@ -8,7 +8,11 @@
   function E(g, w) { return { k: "e", g: g, w: w }; }
   function M(s) { return { k: "m", s: s }; }
   function A(s) { return { k: "p", s: s }; }
-  function P(parts, answer, why) { return { parts: parts, answer: answer, why: why }; }
+  function P(parts, answer, why, hint) {
+    var row = { parts: parts, answer: answer, why: why };
+    if (hint) row.hint = hint;
+    return row;
+  }
 
   function resolve(parts) {
     var word = "";
@@ -70,12 +74,12 @@
     P([E("☀️", "SOL"), E("👓", "BRILLER")], "SOLBRILLER", "Sol og briller blir solbriller."),
     P([E("❄️", "SNØ"), E("⚽", "BALL")], "SNØBALL", "Snø og ball blir en snøball."),
     P([E("🐱", "KATT"), A("MAT")], "KATTMAT", "Katt og bokstavene MAT blir kattmat."),
-    P([E("🐉", "DRAGE"), E("🪰", "FLUE")], "DRAGEFLUE", "Drage og flue blir en drageflue."),
+    P([E("🐴", "HEST"), A("E"), E("👞", "SKO")], "HESTESKO", "Hest, bokstaven E og sko blir en hestesko."),
     P([A("GULL"), E("🐟", "FISK")], "GULLFISK", "Bokstavene GULL og fisk blir en gullfisk."),
     P([E("📚", "BOK"), A("HYLLE")], "BOKHYLLE", "Bok og bokstavene HYLLE blir en bokhylle."),
     P([E("🌙", "MÅNE"), A("LYS")], "MÅNELYS", "Måne og bokstavene LYS blir månelys."),
     P([E("☀️", "SOL"), A("SKINN")], "SOLSKINN", "Sol og bokstavene SKINN blir solskinn."),
-    P([E("🌧️", "REGN"), A("KAPPE")], "REGNKAPPE", "Regn og bokstavene KAPPE blir en regnkappe."),
+    P([E("🌧️", "REGN"), A("JAKKE")], "REGNJAKKE", "Regn og bokstavene JAKKE blir en regnjakke."),
     P([E("🦶", "FOT"), E("⚽", "BALL")], "FOTBALL", "Fot og ball blir fotball."),
     P([E("✋", "HÅND"), A("KLE")], "HÅNDKLE", "Hånd og bokstavene KLE blir et håndkle."),
     P([E("🍎", "EPLE"), E("🎂", "KAKE")], "EPLEKAKE", "Eple og kake blir en eplekake."),
@@ -92,7 +96,7 @@
     P([E("🐴", "HEST"), M("EST"), A("ATT")], "HATT", "Hest uten EST, pluss ATT, blir hatt."),
     P([E("🐦", "FUGL"), M("UGL"), A("ISK")], "FISK", "Fugl uten UGL, pluss ISK, blir fisk."),
     P([E("🐸", "FROSK"), M("ROSK"), A("RUKT")], "FRUKT", "Frosk uten ROSK, pluss RUKT, blir frukt."),
-    P([E("👑", "KRONE"), M("ONE"), A("ABBE")], "KRABBE", "Krone uten ONE, pluss ABBE, blir krabbe."),
+    P([E("👑", "KRONE"), M("ONE"), A("ABBE")], "KRABBE", "Krone uten ONE, pluss ABBE, blir krabbe.", "mynt"),
     P([E("🍞", "BRØD"), M("RØD"), A("ÅT")], "BÅT", "Brød uten RØD, pluss ÅT, blir båt."),
     P([E("🌧️", "REGN"), M("EGN"), A("ING")], "RING", "Regn uten EGN, pluss ING, blir ring."),
     P([E("❄️", "SNØ"), M("NØ"), A("ÅPE")], "SÅPE", "Snø uten NØ, pluss ÅPE, blir såpe."),
@@ -107,7 +111,7 @@
     P([E("🐱", "KOT"), A("EK")], "KOTEK", "Kot i dopisane EK dają kotka."),
     P([E("🐶", "PIES"), A("EK")], "PIESEK", "Pies i dopisane EK dają pieska."),
     P([E("🏠", "DOM"), A("EK")], "DOMEK", "Dom i dopisane EK dają domek."),
-    P([E("🌸", "KWIAT"), A("EK")], "KWIATEK", "Kwiat i dopisane EK dają kwiatek."),
+    P([E("🌼", "KWIAT"), A("EK")], "KWIATEK", "Kwiat i dopisane EK dają kwiatek.", "roślina"),
     P([E("🍞", "CHLEB"), A("EK")], "CHLEBEK", "Chleb i dopisane EK dają chlebek."),
     P([E("👃", "NOS"), A("EK")], "NOSEK", "Nos i dopisane EK dają nosek."),
     P([E("🦷", "ZĄB"), A("EK")], "ZĄBEK", "Ząb i dopisane EK dają ząbek."),
@@ -122,7 +126,7 @@
     P([E("🧀", "SER"), M("ER"), A("ŁOŃCE")], "SŁOŃCE", "Ser bez ER, z dopisanym ŁOŃCE, daje słońce."),
     P([E("🍞", "CHLEB"), M("LEB"), A("MURA")], "CHMURA", "Chleb bez LEB, z dopisanym MURA, daje chmurę."),
     P([E("🍞", "CHLEB"), M("HLEB"), A("UKIER")], "CUKIER", "Chleb bez HLEB, z dopisanym UKIER, daje cukier."),
-    P([E("☕", "KAWA"), M("WA"), A("CZKA")], "KACZKA", "Kawa bez WA, z dopisanym CZKA, daje kaczkę."),
+    P([E("☕", "KAWA"), M("WA"), A("CZKA")], "KACZKA", "Kawa bez WA, z dopisanym CZKA, daje kaczkę.", "z ziaren"),
     P([E("🏠", "DOM"), M("OM"), A("ACH")], "DACH", "Dom bez OM, z dopisanym ACH, daje dach."),
     P([E("🏠", "DOM"), M("OM"), A("ESZCZ")], "DESZCZ", "Dom bez OM, z dopisanym ESZCZ, daje deszcz."),
     P([E("🐟", "RYBA"), M("YBA"), A("OWER")], "ROWER", "Ryba bez YBA, z dopisanym OWER, daje rower."),
