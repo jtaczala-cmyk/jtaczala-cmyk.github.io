@@ -199,6 +199,18 @@ export const GAMES: Game[] = [
     alias: ["rebus", "rebusen"],
   },
   {
+    slug: "tall",
+    moods: ["puzzle", "quick"],
+    title: { no: "Dagens tall", en: "Number of the Day", pl: "Liczba dnia" },
+    path: { no: "/tall/", en: "/tall/en/", pl: "/tall/pl/" },
+    blurb: {
+      no: "Finn tallet som mangler, og lag et sant regnestykke.",
+      en: "Find the missing number, then make a true equation.",
+      pl: "Znajdź brakującą liczbę, a potem ułóż prawdziwe równanie.",
+    },
+    alias: ["tall", "liczba", "number", "liczba dnia"],
+  },
+  {
     slug: "hefau",
     moods: ["relax", "puzzle"],
     title: { no: "Hefau", en: "Hefau", pl: "Hefau" },

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241428">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Number of the Day is two small tasks on Stop60. Find the missing number in the sequence, then make a true equation. The same numbers for everyone, no ads and no account.">
+<link rel="canonical" href="https://stop60.no/tall/en/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/tall/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/tall/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/tall/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/tall/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Number of the Day – sequence and equation | free, no ads">
+<meta property="og:description" content="Number of the Day is two small tasks on Stop60. Find the missing number in the sequence, then make a true equation. The same numbers for everyone, no ads and no account.">
+<meta property="og:url" content="https://stop60.no/tall/en/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://stop60.no/tall/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Number of the Day: the sequence 2, 6, 12, 20 and a question mark">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Number of the Day – sequence and equation | free, no ads">
+<meta name="twitter:description" content="Number of the Day is two small tasks on Stop60. Find the missing number in the sequence, then make a true equation. The same numbers for everyone, no ads and no account.">
+<meta name="twitter:image" content="https://stop60.no/tall/og-en.jpg">
+<title>Number of the Day – sequence and equation | free, no ads</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Number of the Day", "url": "https://stop60.no/tall/en/", "description": "Number of the Day is two small tasks on Stop60. Find the missing number in the sequence, then make a true equation. The same numbers for everyone, no ads and no account.", "inLanguage": "en", "genre": ["Puzzle"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/tall/og-en.jpg"}</script>
+<link rel="icon" href="/tall/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/tall/icon-32.png">
+<link rel="apple-touch-icon" href="/tall/apple-touch-icon.png">
+<link rel="manifest" href="/tall/en/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tall/tall.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="Stop60"><span>STOP60</span></a>
+  <nav class="langs" aria-label="Language"><a href="/tall/" hreflang="nb" lang="nb">NO</a><a href="/tall/en/" hreflang="en" lang="en" aria-current="page">EN</a><a href="/tall/pl/" hreflang="pl" lang="pl">PL</a></nav>
+</header>
+<main>
+  <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
+  <h1>Number of the Day</h1>
+  <p class="tag" id="tag"></p>
+  <p class="stage" id="stage"></p>
+  <div id="banner" class="banner" hidden></div>
+  <div id="seq" class="seq" aria-label="Number of the Day"></div>
+  <p class="hint" id="hint" hidden></p>
+  <p class="why" id="why" hidden></p>
+  <p id="tries" class="msg"></p>
+  <div id="board" class="board" role="grid"></div>
+  <p class="msg" id="message" role="status"></p>
+  <div id="keys" class="keys"></div>
+  <section class="stats" id="stats"></section>
+  <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="dot" class="dot" hidden></span></button></div>
+  <section class="howto" id="howto"><h2>How to play</h2><ol><li>Look at the sequence. One number is missing. You have three tries, and a gentle hint after a miss.</li><li>When the sequence is done, you get one sentence about the rule.</li><li>Then you make a true eight-character equation. Multiply and divide before you add and subtract.</li><li>Green is the right sign in the right place, yellow is in the equation somewhere else, grey is not in it. An equation that is not true does not count as a try.</li></ol></section>
+  <section class="tips" id="tips"><h2>A few tips</h2><ul><li>Look at the gap between the numbers, or whether they double.</li><li>The equation needs exactly one equals sign.</li><li>Division has to come out even, with nothing left over.</li></ul></section>
+  <section class="faq" id="faq"><h2>Questions</h2><details><summary>When do new numbers arrive?</summary><p>At midnight, Norway time. Everyone gets the same numbers that day.</p></details><details><summary>How many tries?</summary><p>Three for the sequence, six for the equation.</p></details><details><summary>Do I need an account?</summary><p>No. Your progress stays on this device.</p></details><details><summary>What happens if I challenge a friend?</summary><p>You get a link. Your friend plays today's numbers, and you can see how they did under My challenges. An empty name is shown as Player 1.</p></details></section>
+  <p class="seo">Number of the Day is a free daily game. First you find the next number in a sequence. Then you build a true equation from the digits and signs. Everyone has the same puzzle that day.</p>
+  <footer><a href="/tall/en/privacy/">Privacy</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
+</main>
+<dialog id="end"><div class="sheet">
+  <img class="logo" src="/assets/logo-round.svg" width="52" height="52" alt="Stop60">
+  <h2 id="endTitle"></h2>
+  <p class="answer" id="endAnswer"></p>
+  <p id="endWhy"></p>
+  <p id="endScore"></p>
+  <pre class="grid" id="endGrid"></pre>
+  <div class="actions">
+    <button type="button" class="gold" id="tallShare"></button>
+    <button type="button" class="gold" id="tallChallenge"></button>
+  </div>
+  <section class="stats" id="endStats"></section>
+  <p class="love" id="overLove"></p>
+  <button type="button" class="ghost" id="endClose"></button>
+</div></dialog>
+<dialog id="mine"><div class="sheet">
+  <h2 id="mineTitle"></h2>
+  <p id="mineNote"></p>
+  <ul class="mine-list" id="mineList"></ul>
+  <button type="button" class="ghost" id="mineClose"></button>
+</div></dialog>
+<p id="toast" hidden role="status"></p>
+<script>window.TALL_LANG="en";</script>
+<script src="/tall/logic.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-guide.js?v=12" defer></script>
+<script src="/tall/tall.js?v=1" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body></html>

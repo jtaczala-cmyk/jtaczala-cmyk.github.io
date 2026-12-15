@@ -21,6 +21,7 @@
     ["logikk", "Ren logikk|Pure Logic|Czysta logika", "/logikk/|/logikk/en/|/logikk/pl/", "/assets/logikk-tile-no-800.webp"],
     ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg"],
     ["rebus", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg"],
+    ["tall", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg"],
     ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/hefau/og-no.jpg"],
     ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/hero-bug.webp"],
     ["kometknus", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg"],
@@ -148,7 +149,7 @@
     return null;
   }
   var GROUP = {
-    logikk: "puzzle", echo: "puzzle", rebus: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
+    logikk: "puzzle", echo: "puzzle", rebus: "puzzle", tall: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
     kakeboksen: "puzzle", syltetoyhylla: "puzzle", sokkeskuffen: "puzzle", aximore: "puzzle",
     sjakk: "puzzle", hefau: "puzzle",
     kattesprang: "cat", musepote: "cat", kometknus: "cat",
