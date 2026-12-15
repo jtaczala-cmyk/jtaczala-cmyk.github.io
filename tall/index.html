@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="nb" data-lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241428">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Dagens tall er to små oppgaver på Stop60. Finn tallet som mangler i rekken, og lag et sant regnestykke. Samme tall for alle, uten reklame og uten konto.">
+<link rel="canonical" href="https://stop60.no/tall/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/tall/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/tall/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/tall/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/tall/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Dagens tall – rekke og regnestykke | gratis spill uten reklame">
+<meta property="og:description" content="Dagens tall er to små oppgaver på Stop60. Finn tallet som mangler i rekken, og lag et sant regnestykke. Samme tall for alle, uten reklame og uten konto.">
+<meta property="og:url" content="https://stop60.no/tall/">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:image" content="https://stop60.no/tall/og-no.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dagens tall: tallrekken 2, 6, 12, 20 og et spørsmålstegn">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dagens tall – rekke og regnestykke | gratis spill uten reklame">
+<meta name="twitter:description" content="Dagens tall er to små oppgaver på Stop60. Finn tallet som mangler i rekken, og lag et sant regnestykke. Samme tall for alle, uten reklame og uten konto.">
+<meta name="twitter:image" content="https://stop60.no/tall/og-no.jpg">
+<title>Dagens tall – rekke og regnestykke | gratis spill uten reklame</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Dagens tall", "url": "https://stop60.no/tall/", "description": "Dagens tall er to små oppgaver på Stop60. Finn tallet som mangler i rekken, og lag et sant regnestykke. Samme tall for alle, uten reklame og uten konto.", "inLanguage": "nb", "genre": ["Puzzle"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/tall/og-no.jpg"}</script>
+<link rel="icon" href="/tall/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/tall/icon-32.png">
+<link rel="apple-touch-icon" href="/tall/apple-touch-icon.png">
+<link rel="manifest" href="/tall/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tall/tall.css?v=2">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="Stop60"><span>STOP60</span></a>
+  <nav class="langs" aria-label="Språk"><a href="/tall/" hreflang="nb" lang="nb" aria-current="page">NO</a><a href="/tall/en/" hreflang="en" lang="en">EN</a><a href="/tall/pl/" hreflang="pl" lang="pl">PL</a></nav>
+</header>
+<main>
+  <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
+  <h1>Dagens tall</h1>
+  <p class="tag" id="tag"></p>
+  <p class="stage" id="stage"></p>
+  <div id="banner" class="banner" hidden></div>
+  <div id="seq" class="seq" aria-label="Dagens tall"></div>
+  <p class="hint" id="hint" hidden></p>
+  <p class="why" id="why" hidden></p>
+  <p id="tries" class="msg"></p>
+  <div id="board" class="board" role="grid"></div>
+  <p class="msg" id="message" role="status"></p>
+  <div id="keys" class="keys"></div>
+  <section class="stats" id="stats"></section>
+  <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="dot" class="dot" hidden></span></button></div>
+  <section class="howto" id="howto"><h2>Slik spiller du</h2><ol><li>Se på rekken. Ett tall mangler. Du har tre forsøk, og et vennlig hint etter et bom.</li><li>Når rekken er ferdig, får du en setning om regelen.</li><li>Så lager du et sant regnestykke på åtte tegn. Ganger og deler regnes før pluss og minus.</li><li>Grønt er rett tegn på rett plass, gult finnes et annet sted, grått er ikke med. Et regnestykke som ikke stemmer, teller ikke som forsøk.</li></ol></section>
+  <section class="tips" id="tips"><h2>Små tips</h2><ul><li>Se på forskjellen mellom tallene, eller om de dobles.</li><li>I regnestykket må det være nøyaktig ett likhetstegn.</li><li>Deling må gå opp, uten rest.</li></ul></section>
+  <section class="faq" id="faq"><h2>Spørsmål</h2><details><summary>Når kommer nye tall?</summary><p>Ved midnatt, norsk tid. Alle får de samme tallene den dagen.</p></details><details><summary>Hvor mange forsøk?</summary><p>Tre på rekken, seks på regnestykket.</p></details><details><summary>Må jeg ha en konto?</summary><p>Nei. Fremgangen lagres på denne enheten.</p></details><details><summary>Hva skjer når jeg utfordrer en venn?</summary><p>Du får en lenke. Vennen spiller dagens tall, og du ser hvordan det gikk under Mine utfordringer. Et tomt navn vises som Spiller 1.</p></details></section>
+  <p class="seo">Dagens tall er et gratis daglig spill. Først finner du det neste tallet i en rekke. Så setter du sammen et sant regnestykke med sifrene og tegnene du får. Oppgaven er den samme for alle den dagen.</p>
+  <footer><a href="/tall/personvern/">Personvern</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
+</main>
+<dialog id="end"><div class="sheet">
+  <img class="logo" src="/assets/logo-round.svg" width="52" height="52" alt="Stop60">
+  <h2 id="endTitle"></h2>
+  <p class="answer" id="endAnswer"></p>
+  <p id="endWhy"></p>
+  <p id="endScore"></p>
+  <pre class="grid" id="endGrid"></pre>
+  <div class="actions">
+    <button type="button" class="gold" id="tallShare"></button>
+    <button type="button" class="gold" id="tallChallenge"></button>
+  </div>
+  <section class="stats" id="endStats"></section>
+  <p class="love" id="overLove"></p>
+  <button type="button" class="ghost" id="endClose"></button>
+</div></dialog>
+<dialog id="mine"><div class="sheet">
+  <h2 id="mineTitle"></h2>
+  <p id="mineNote"></p>
+  <ul class="mine-list" id="mineList"></ul>
+  <button type="button" class="ghost" id="mineClose"></button>
+</div></dialog>
+<p id="toast" hidden role="status"></p>
+<script>window.TALL_LANG="no";</script>
+<script src="/tall/logic.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-guide.js?v=12" defer></script>
+<script src="/tall/tall.js?v=1" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body></html>
