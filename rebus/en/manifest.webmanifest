@@ -1,0 +1,28 @@
+{
+ "name": "Guess the Rebus",
+ "short_name": "Rebus",
+ "start_url": "/rebus/en/",
+ "scope": "/rebus/",
+ "display": "standalone",
+ "lang": "en",
+ "background_color": "#241428",
+ "theme_color": "#241428",
+ "icons": [
+  {
+   "src": "/rebus/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/rebus/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/rebus/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

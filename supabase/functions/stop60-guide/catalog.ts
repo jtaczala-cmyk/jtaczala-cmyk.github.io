@@ -187,6 +187,18 @@ export const GAMES: Game[] = [
     alias: ["echo", "farger", "colours", "kolory", "sekvens"],
   },
   {
+    slug: "rebus",
+    moods: ["puzzle", "quick"],
+    title: { no: "Gjett rebusen", en: "Guess the Rebus", pl: "Odgadnij rebus" },
+    path: { no: "/rebus/", en: "/rebus/en/", pl: "/rebus/pl/" },
+    blurb: {
+      no: "Et bilde og noen bokstaver blir til et ord.",
+      en: "A picture and a few letters turn into a word.",
+      pl: "Obrazek i kilka liter składają się w słowo.",
+    },
+    alias: ["rebus", "rebusen"],
+  },
+  {
     slug: "hefau",
     moods: ["relax", "puzzle"],
     title: { no: "Hefau", en: "Hefau", pl: "Hefau" },
