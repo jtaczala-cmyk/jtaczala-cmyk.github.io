@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241428">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Echo is the daily colour sequence on Stop60. Guess five colours in six tries. A green mark is the right place, yellow means the colour is elsewhere. The same puzzle for everyone, no ads and no account.">
+<link rel="canonical" href="https://stop60.no/echo/en/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/echo/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/echo/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/echo/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/echo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Echo – daily colour sequence | free puzzle, no ads">
+<meta property="og:description" content="Echo is the daily colour sequence on Stop60. Guess five colours in six tries. A green mark is the right place, yellow means the colour is elsewhere. The same puzzle for everyone, no ads and no account.">
+<meta property="og:url" content="https://stop60.no/echo/en/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://stop60.no/echo/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Echo: five coloured rings, the daily colour sequence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Echo – daily colour sequence | free puzzle, no ads">
+<meta name="twitter:description" content="Echo is the daily colour sequence on Stop60. Guess five colours in six tries. A green mark is the right place, yellow means the colour is elsewhere. The same puzzle for everyone, no ads and no account.">
+<meta name="twitter:image" content="https://stop60.no/echo/og-en.jpg">
+<title>Echo – daily colour sequence | free puzzle, no ads</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Echo", "url": "https://stop60.no/echo/en/", "description": "Echo is the daily colour sequence on Stop60. Guess five colours in six tries. A green mark is the right place, yellow means the colour is elsewhere. The same puzzle for everyone, no ads and no account.", "inLanguage": "en", "genre": ["Puzzle"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "author": {"@type": "Person", "name": "Jacek Taczala"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/echo/og-en.jpg"}</script>
+<link rel="icon" href="/echo/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/echo/icon-32.png">
+<link rel="apple-touch-icon" href="/echo/apple-touch-icon.png">
+<link rel="manifest" href="/echo/en/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/echo/echo.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="Stop60"><span>STOP60</span></a>
+  <nav class="langs" aria-label="Language"><a href="/echo/" hreflang="nb" lang="nb">NO</a><a href="/echo/en/" hreflang="en" lang="en" aria-current="page">EN</a><a href="/echo/pl/" hreflang="pl" lang="pl">PL</a></nav>
+</header>
+<main>
+  <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
+  <h1>Echo</h1>
+  <p class="tag" id="tag"></p>
+  <div id="banner" class="banner" hidden></div>
+  <div id="board" class="board" role="grid"></div>
+  <p class="legend" id="legend"></p>
+  <p class="msg" id="message" role="status"></p>
+  <div class="playdock">
+  <div id="palette" class="palette"></div>
+  <div class="actions">
+    <button type="button" id="undo"></button>
+    <button type="button" id="check"></button>
+  </div>
+  <p class="keys" id="keys"></p>
+  </div>
+  <section class="stats" id="stats" aria-label="stats"></section>
+  <div class="bars" id="bars"></div>
+  <div class="tools">
+    <button type="button" class="ghost" id="helpBtn"></button>
+    <button type="button" class="mine-btn" id="mineBtn"><span id="dot" class="dot" hidden></span></button>
+  </div>
+  <p class="more" id="more" hidden><a id="moreLink" href="/"></a></p>
+  <p class="seo">Echo is a free daily puzzle with no ads. You guess a row of five colours, with six tries. The colour you picked stays on the tile. A green mark means the right place, a yellow mark means the colour is elsewhere, and a grey cross means it is not in the row. Everyone gets the same puzzle that day. No account.</p>
+  <footer><a href="/echo/en/privacy/">Privacy</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
+</main>
+<dialog id="help">
+  <div class="sheet">
+    <img class="logo" src="/assets/logo-round.svg" width="52" height="52" alt="">
+    <h2 id="helpTitle"></h2>
+    <p id="helpLead"></p>
+    <p class="soft" id="helpEx"></p>
+    <div id="helpRow" class="row"></div>
+    <ul class="help-list"><li id="help1"></li><li id="help2"></li><li id="help3"></li></ul>
+    <button type="button" id="helpOk" class="actions" style="width:100%"></button>
+  </div>
+</dialog>
+<dialog id="end">
+  <div class="sheet">
+    <img class="logo" src="/assets/logo-round.svg" width="52" height="52" alt="Stop60">
+    <h2 id="endTitle"></h2>
+    <p id="endScore"></p>
+    <pre class="grid" id="endGrid"></pre>
+    <div class="seq" id="endSeq"></div>
+    <div class="actions">
+      <button type="button" id="echoShare"></button>
+      <button type="button" id="echoChallenge"></button>
+    </div>
+    <p id="endCd" class="soft"></p>
+    <section class="stats" id="endStats"></section>
+    <p class="love" id="overLove"></p>
+    <button type="button" id="endClose" class="ghost"></button>
+  </div>
+</dialog>
+<dialog id="mine">
+  <div class="sheet">
+    <h2 id="mineTitle"></h2>
+    <p class="soft" id="mineNote"></p>
+    <ul class="mine-list" id="mineList"></ul>
+    <button type="button" id="mineClose" class="ghost"></button>
+  </div>
+</dialog>
+<p id="toast" hidden role="status"></p>
+<script>window.ECHO_LANG="en";</script>
+<script src="/echo/logic.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-guide.js?v=12" defer></script>
+<script src="/echo/echo.js?v=1" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body>
+</html>

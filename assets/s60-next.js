@@ -19,6 +19,7 @@
     ["redning", "Redning|Sky Rescue|Redning", "/redning/|/redning/en/|/redning/pl/", "/redning/og-no.jpg"],
     ["ufobang", "Ufobang|Ufobang|Ufobang", "/ufobang/|/ufobang/en/|/ufobang/pl/", "/assets/games/ufobang-card.webp"],
     ["logikk", "Ren logikk|Pure Logic|Czysta logika", "/logikk/|/logikk/en/|/logikk/pl/", "/assets/logikk-tile-no-800.webp"],
+    ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg"],
     ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/hefau/og-no.jpg"],
     ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/hero-bug.webp"],
     ["kometknus", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg"],
@@ -146,7 +147,7 @@
     return null;
   }
   var GROUP = {
-    logikk: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
+    logikk: "puzzle", echo: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
     kakeboksen: "puzzle", syltetoyhylla: "puzzle", sokkeskuffen: "puzzle", aximore: "puzzle",
     sjakk: "puzzle", hefau: "puzzle",
     kattesprang: "cat", musepote: "cat", kometknus: "cat",
@@ -376,19 +377,21 @@
       name: opts && opts.name
     });
     var hasShare = root && root.querySelector("#scoreShare, #shareBtn, #endShare, #menuShare, [data-t='shareScore'], [data-t='share'], .s60sc-share, .s6s-sh");
-    preview.textContent = built.text;
-    box.appendChild(preview);
-    if (!hasShare) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "s60nx-share";
-      btn.textContent = ui.share;
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        doShare(built);
-      });
-      box.appendChild(btn);
+    if (!(opts && opts.ownShare)) {
+      preview.textContent = built.text;
+      box.appendChild(preview);
+      if (!hasShare) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "s60nx-share";
+        btn.textContent = ui.share;
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          doShare(built);
+        });
+        box.appendChild(btn);
+      }
     }
     installRow(box);
     var love = host.querySelector("#overLove, .love");
@@ -426,7 +429,7 @@
     var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay");
     if (root && seen.indexOf(root) < 0) seen.push(root);
     var built = card(root || document.body, opts || {});
-    upgrade(root, built);
+    if (!(opts && opts.ownShare)) upgrade(root, built);
   }
   function visible(el) {
     if (!el || el.hidden) return false;

@@ -175,6 +175,18 @@ export const GAMES: Game[] = [
     alias: ["sudoku", "pure logic", "logikk", "łamigłówka", "lamiglowka"],
   },
   {
+    slug: "echo",
+    moods: ["puzzle", "quick"],
+    title: { no: "Echo", en: "Echo", pl: "Echo" },
+    path: { no: "/echo/", en: "/echo/en/", pl: "/echo/pl/" },
+    blurb: {
+      no: "Gjett dagens rekke av fem farger på seks forsøk.",
+      en: "Guess today's row of five colours in six tries.",
+      pl: "Odgadnij dzisiejszy rząd pięciu kolorów w sześciu próbach.",
+    },
+    alias: ["echo", "farger", "colours", "kolory", "sekvens"],
+  },
+  {
     slug: "hefau",
     moods: ["relax", "puzzle"],
     title: { no: "Hefau", en: "Hefau", pl: "Hefau" },
