@@ -1,0 +1,28 @@
+{
+ "name": "Number of the Day",
+ "short_name": "Tall",
+ "start_url": "/tall/en/",
+ "scope": "/tall/",
+ "display": "standalone",
+ "lang": "en",
+ "background_color": "#241428",
+ "theme_color": "#241428",
+ "icons": [
+  {
+   "src": "/tall/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/tall/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/tall/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
