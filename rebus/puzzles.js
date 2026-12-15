@@ -136,7 +136,7 @@
     P([E("🔑", "KLUCZ"), M("LUCZ"), A("WIAT")], "KWIAT", "Klucz bez LUCZ, z dopisanym WIAT, daje kwiat."),
     P([E("🛏️", "ŁÓŻKO"), M("ÓŻKO"), A("ĄKA")], "ŁĄKA", "Łóżko bez ÓŻKO, z dopisanym ĄKA, daje łąkę."),
     P([E("❄️", "ŚNIEG"), M("NIEG"), A("WIAT")], "ŚWIAT", "Śnieg bez NIEG, z dopisanym WIAT, daje świat."),
-    P([E("🌸", "KWIAT"), M("WIAT"), A("LUCZ")], "KLUCZ", "Kwiat bez WIAT, z dopisanym LUCZ, daje klucz."),
+    P([E("🌸", "KWIAT"), M("WIAT"), A("LUCZ")], "KLUCZ", "Kwiat bez WIAT, z dopisanym LUCZ, daje klucz.", "roślina"),
     P([E("🍎", "JABŁKO"), M("ABŁKO"), A("AJKO")], "JAJKO", "Jabłko bez ABŁKO, z dopisanym AJKO, daje jajko."),
     P([E("🐭", "MYSZ"), M("YSZ"), A("YDŁO")], "MYDŁO", "Mysz bez YSZ, z dopisanym YDŁO, daje mydło."),
     P([E("🦁", "LEW"), M("EW"), A("ATO")], "LATO", "Lew bez EW, z dopisanym ATO, daje lato."),
