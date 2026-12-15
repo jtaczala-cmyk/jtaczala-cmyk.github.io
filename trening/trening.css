@@ -35,7 +35,15 @@ h1 { margin: 8px 0 4px; font: 700 32px/1.1 "Oswald", system-ui, sans-serif; }
 .games li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .games b { font-weight: 650; }
 .emoji { font-family: ui-monospace, monospace; letter-spacing: 1px; }
-.tomorrow, #chainLine { font-weight: 700; }
+.tomorrow, #chainLine, #teamLine { font-weight: 700; }
+#teamCard { margin: 8px 0 14px; }
+#teamWait { margin-top: 0; }
+.team-list { list-style: none; margin: 8px 0; padding: 0; }
+.team-list li { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); }
+.team-list .who { flex: 1; }
+.team-list .played { color: var(--gold); font-weight: 800; }
+.wave { min-width: 52px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+.wave:disabled { opacity: .55; cursor: default; }
 #chainPass { color: var(--gold); }
 .tools { margin: 14px 0; }
 .mine-btn { position: relative; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }

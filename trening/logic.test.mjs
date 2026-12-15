@@ -76,3 +76,20 @@ test("a passed-on link keeps the chain and the parent", function () {
     "https://stop60.no/trening/?c=newIdnewId1&chain=chainIdcha1&p=parentIdpa1&ref=share"
   );
 });
+
+test("a team streak counts days when at least half have played", function () {
+  assert.equal(L.teamQualifies(3, 6), true);
+  assert.equal(L.teamQualifies(2, 6), false);
+  assert.equal(L.teamQualifies(3, 5), true);
+  assert.equal(L.teamQualifies(1, 1), true);
+  assert.equal(L.teamLine("pl", 6, 9), "Wasz zespół: 6 osób · 9 dni razem");
+  assert.equal(L.teamLine("no", 6, 9), "Laget deres: 6 personer · 9 dager sammen");
+  assert.equal(L.teamLine("en", 6, 9), "Your team: 6 people · 9 days together");
+  assert.equal(L.teamLine("en", 1, 1), "Your team: 1 person · 1 day together");
+  var today = "2026-12-15";
+  var days = [];
+  for (var i = 0; i < 9; i++) days.push(L.shiftDate(today, -i));
+  assert.equal(L.teamStreak(days, today), 9);
+  assert.equal(L.teamStreak(days.slice(1), today), 8);
+  assert.equal(L.teamStreak(["2026-12-13"], today), 0);
+});

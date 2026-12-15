@@ -42,6 +42,12 @@
 <main>
   <h1>Poranny trening mózgu</h1>
   <p class="lead">Cztery małe zadania, około pięciu minut, na dobry początek dnia. Może pomóc się rozbudzić.</p>
+  <section class="card" id="teamCard" hidden>
+    <p class="note" id="teamWait"></p>
+    <p id="teamLine"></p>
+    <ul class="team-list" id="teamList"></ul>
+    <button type="button" class="ghost" id="teamLeave"></button>
+  </section>
   <div id="banner" class="banner" hidden></div>
   <ol class="steps" id="steps"></ol>
   <div id="intro">
@@ -71,7 +77,7 @@
   <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="mineLabel"></span><span id="dot" class="dot" hidden></span></button></div>
   <section class="howto" id="howto"><h2>Jak grać</h2><ol><li>Bierzesz cztery dzisiejsze zadania po kolei: Czysta logika, Echo, rebus i Liczba dnia.</li><li>Pasek z czterech kroków pokazuje, gdzie jesteś. Gdy zadanie jest gotowe, wracasz tutaj.</li><li>Na końcu jest jedna karta: rząd emoji dla każdej gry, czas i dni z rzędu.</li><li>Rzuć wyzwanie szefowi wysyła zestaw tego samego dnia. Widzisz, czy szef zagrał, i wynik. Twoje odpowiedzi zostają tutaj.</li><li>Kto przyjmie link, może podać go dalej. Nowy link pamięta łańcuch i od kogo przyszedł. Wszyscy widzą, ile osób jest w środku, i punkty razem. Tylko krótkie imię, jeśli chcesz.</li></ol></section>
   <section class="tips" id="tips"><h2>Małe podpowiedzi</h2><ul><li>Możesz odłożyć telefon i wrócić. Kroki zostają na tym urządzeniu.</li><li>Jeśli któreś z dzisiejszych zadań jest już rozwiązane, ten krok jest gotowy.</li><li>Nic nie piszczy jutro. Nowy zestaw czeka tutaj, gdy sam otworzysz stronę.</li></ul></section>
-  <section class="faq" id="faq"><h2>Pytania</h2><details><summary>Kiedy jest nowy zestaw?</summary><p>O północy, czasu norweskiego. Tego dnia wszyscy mają te same zadania.</p></details><details><summary>Czy potrzebuję konta?</summary><p>Nie. Zestaw zostaje na tym urządzeniu.</p></details><details><summary>Co widzi szef?</summary><p>Zestaw tego samego dnia, nie twoje odpowiedzi. Widzisz, czy zagrał, i wynik.</p></details><details><summary>Czy dostanę powiadomienie jutro?</summary><p>Nie. Jutro nowy zestaw czeka tutaj, gdy sam otworzysz stronę.</p></details><details><summary>Kto widzi łańcuch?</summary><p>Każdy z linkiem widzi, ile osób jest w środku, i punkty razem. Imię jest dobrowolne, najwyżej 16 znaków. Nic więcej o tobie nie zostaje.</p></details></section>
+  <section class="faq" id="faq"><h2>Pytania</h2><details><summary>Kiedy jest nowy zestaw?</summary><p>O północy, czasu norweskiego. Tego dnia wszyscy mają te same zadania.</p></details><details><summary>Czy potrzebuję konta?</summary><p>Nie. Zestaw zostaje na tym urządzeniu.</p></details><details><summary>Co widzi szef?</summary><p>Zestaw tego samego dnia, nie twoje odpowiedzi. Widzisz, czy zagrał, i wynik.</p></details><details><summary>Czy dostanę powiadomienie jutro?</summary><p>Nie. Jutro nowy zestaw czeka tutaj, gdy sam otworzysz stronę.</p></details><details><summary>Kto widzi łańcuch?</summary><p>Każdy z linkiem widzi, ile osób jest w środku, i punkty razem. Imię jest dobrowolne, najwyżej 16 znaków. Nic więcej o tobie nie zostaje.</p></details><details><summary>Czym jest zespół?</summary><p>Gdy dołączysz, to urządzenie pamięta zespół. Każdy dzień liczy się sam, bez nowego linku. Widzisz, kto już zagrał, i możesz posłać piątkę. Zespół możesz opuścić, kiedy chcesz.</p></details></section>
   <footer><a href="/trening/prywatnosc/">Prywatność</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
 </main>
 <div id="play" hidden>

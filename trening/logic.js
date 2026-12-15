@@ -147,11 +147,45 @@
     if (parent) u += "&p=" + parent;
     return u + "&ref=share";
   }
+  function daysWord(lang, n) {
+    if (lang === "pl") {
+      if (n === 1) return "dzień";
+      return "dni";
+    }
+    if (lang === "no") return n === 1 ? "dag" : "dager";
+    return n === 1 ? "day" : "days";
+  }
+  function teamQualifies(played, members) {
+    played = played | 0;
+    members = members | 0;
+    return members > 0 && played * 2 >= members;
+  }
+  function teamStreak(dates, today) {
+    var set = {}, i, cursor, n = 0;
+    for (i = 0; i < (dates || []).length; i++) set[dates[i]] = 1;
+    cursor = set[today] ? today : shiftDate(today, -1);
+    if (!set[cursor]) return 0;
+    while (set[cursor] && n < 400) {
+      n++;
+      cursor = shiftDate(cursor, -1);
+    }
+    return n;
+  }
+  function teamLine(lang, people, days) {
+    people = people | 0;
+    days = days | 0;
+    var who = people + " " + peopleWord(lang, people);
+    var together = days + " " + daysWord(lang, days);
+    if (lang === "pl") return "Wasz zespół: " + who + " · " + together + " razem";
+    if (lang === "no") return "Laget deres: " + who + " · " + together + " sammen";
+    return "Your team: " + who + " · " + together + " together";
+  }
 
   return {
     LAUNCH: LAUNCH, ORDER: ORDER, osloDate: osloDate, localDate: localDate, shiftDate: shiftDate,
     puzzleNumber: puzzleNumber, marks: marks, readSaved: readSaved, countSolved: countSolved,
     allKnown: allKnown, nextOpen: nextOpen, bumpStreak: bumpStreak, formatTime: formatTime, shareText: shareText,
-    points: points, chainLine: chainLine, passLine: passLine, chainUrl: chainUrl
+    points: points, chainLine: chainLine, passLine: passLine, chainUrl: chainUrl,
+    teamQualifies: teamQualifies, teamStreak: teamStreak, teamLine: teamLine
   };
 });

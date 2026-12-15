@@ -19,6 +19,10 @@
       none: "Ingen svar ennå. Det kommer hit når noen har spilt.",
       nick: "Et kort navn, hvis du vil", close: "Lukk",
       pass: "Send den videre",
+      teamWait: "Sammen går det bedre – laget venter på resultatet ditt",
+      teamLeave: "Forlat laget",
+      teamLeft: "Denne enheten er ikke med i laget lenger.",
+      teamEmpty: "—",
       copied: "Kopiert.", bossFail: "Lenken er kopiert. Svaret vises her når det lar seg lagre.",
       score: "{n}/4", wait: "ikke ferdig"
     },
@@ -35,6 +39,10 @@
       none: "No reply yet. It shows up here after someone plays.",
       nick: "A short name, if you want", close: "Close",
       pass: "Pass it on",
+      teamWait: "Better together – your team is waiting for your score",
+      teamLeave: "Leave the team",
+      teamLeft: "This device has left the team.",
+      teamEmpty: "—",
       copied: "Copied.", bossFail: "The link is copied. The reply shows up here when it can be saved.",
       score: "{n}/4", wait: "not finished"
     },
@@ -51,6 +59,10 @@
       none: "Jeszcze bez odpowiedzi. Pojawi się tutaj, gdy ktoś zagra.",
       nick: "Krótkie imię, jeśli chcesz", close: "Zamknij",
       pass: "Przekaż dalej",
+      teamWait: "Razem idzie lepiej, Twój zespół czeka na Twój wynik",
+      teamLeave: "Opuść zespół",
+      teamLeft: "To urządzenie nie jest już w zespole.",
+      teamEmpty: "—",
       copied: "Skopiowane.", bossFail: "Link jest skopiowany. Odpowiedź pojawi się tutaj, gdy da się ją zapisać.",
       score: "{n}/4", wait: "jeszcze nie"
     }
@@ -81,7 +93,7 @@
     return { logikk: parse("logikk_stats_v1"), echo: parse("echo.v1"), rebus: parse("rebus.v1"), tall: parse("tall.v1"), localDate: L.localDate(new Date()) };
   }
   function load() {
-    var blank = { nick: "", byDate: {}, stats: { streak: 0, maxStreak: 0, lastDone: "", played: 0 }, challenges: [], submitted: {}, pending: null, seen: {}, seenChain: {}, links: {}, chains: [], incoming: null };
+    var blank = { nick: "", byDate: {}, stats: { streak: 0, maxStreak: 0, lastDone: "", played: 0 }, challenges: [], submitted: {}, pending: null, seen: {}, seenChain: {}, links: {}, chains: [], incoming: null, team: null, left: "", fives: {}, teamPlayed: "" };
     var o = parse(KEY);
     if (!o || typeof o !== "object") return blank;
     o.byDate = o.byDate && typeof o.byDate === "object" ? o.byDate : {};
@@ -93,6 +105,10 @@
     o.links = o.links && typeof o.links === "object" ? o.links : {};
     o.chains = Array.isArray(o.chains) ? o.chains : [];
     o.incoming = o.incoming && typeof o.incoming === "object" ? o.incoming : null;
+    o.team = o.team && validId(o.team.id) && validId(o.team.member) ? { id: o.team.id, member: o.team.member } : null;
+    o.left = validId(o.left) ? o.left : "";
+    o.fives = o.fives && typeof o.fives === "object" ? o.fives : {};
+    o.teamPlayed = typeof o.teamPlayed === "string" ? o.teamPlayed : "";
     o.nick = cleanNick(o.nick);
     return o;
   }
@@ -122,7 +138,11 @@
       signal: ctrl.signal
     }).then(function (res) {
       clearTimeout(timer);
-      if (!res.ok) throw new Error("sb");
+      if (!res.ok) {
+        var err = new Error("sb");
+        err.status = res.status;
+        throw err;
+      }
       return res;
     }, function (err) { clearTimeout(timer); throw err; });
   }
@@ -249,6 +269,8 @@
     $("endScore").textContent = scoreLine(run.steps, run.seconds);
     paintChain();
     refreshChain();
+    recordTeamPlay();
+    paintTeam();
     paintSteps();
     if (window.S60Next && S60Next.show && !$("endCard").querySelector(".s60nx")) {
       S60Next.show({ root: $("endCard"), ownShare: true, name: T.title, score: $("endScore").textContent, grid: rows().map(function (r) { return r.emoji; }).join("\n") });
@@ -327,6 +349,105 @@
     state.chains = (state.chains || []).filter(function (c) { return c.id !== chain; });
     state.chains.unshift({ id: chain, mine: mine, date: today });
     state.chains = state.chains.slice(0, 30);
+    adoptTeam(chain, mine);
+  }
+  function adoptTeam(chain, member) {
+    if (!validId(chain) || !validId(member)) return;
+    var fresh = !state.team || state.team.id !== chain || state.team.member !== member;
+    state.team = { id: chain, member: member };
+    state.left = "";
+    save();
+    if (fresh) gc("team-join");
+    refreshTeam();
+  }
+  function recordTeamPlay() {
+    if (!state.team || !run.finished || state.teamPlayed === today) return;
+    var body = { team_id: state.team.id, member_id: state.team.member, puzzle_date: today, nickname: cleanNick(state.nick) };
+    sb("/rest/v1/trening_team_plays", body).then(function () {
+      state.teamPlayed = today;
+      save();
+      gc("team-play");
+      refreshTeam();
+    }, function (err) {
+      if (err && err.status === 409) {
+        state.teamPlayed = today;
+        save();
+        refreshTeam();
+      }
+    });
+  }
+  function wave(toId) {
+    if (!state.team || !validId(toId) || toId === state.team.member) return;
+    state.fives[today] = state.fives[today] || {};
+    if (state.fives[today][toId]) return;
+    sb("/rest/v1/trening_team_fives", { team_id: state.team.id, puzzle_date: today, from_member: state.team.member, to_member: toId }).then(function () {
+      state.fives[today][toId] = 1;
+      save();
+      gc("team-highfive");
+      refreshTeam();
+    }, function (err) {
+      if (err && err.status === 409) {
+        state.fives[today][toId] = 1;
+        save();
+        paintTeam();
+      }
+    });
+  }
+  function leaveTeam() {
+    if (!state.team) return;
+    state.left = state.team.id;
+    state.team = null;
+    state.teamPlayed = "";
+    save();
+    gc("team-leave");
+    paintTeam();
+    toast(T.teamLeft);
+  }
+  function paintTeam() {
+    var card = $("teamCard");
+    if (!card) return;
+    if (!state.team) { card.hidden = true; return; }
+    card.hidden = false;
+    $("teamWait").textContent = T.teamWait;
+    $("teamLeave").textContent = T.teamLeave;
+    var info = state.teamInfo && state.teamInfo.team_id === state.team.id ? state.teamInfo : null;
+    $("teamLine").textContent = info ? L.teamLine(LANG, info.length, info.streak) : "";
+    var ul = $("teamList");
+    ul.innerHTML = "";
+    var sent = (state.fives[today] || {});
+    (info && info.members || []).forEach(function (m) {
+      var li = document.createElement("li");
+      var who = document.createElement("span");
+      who.className = "who";
+      who.textContent = cleanNick(m.nickname) || T.teamEmpty;
+      li.appendChild(who);
+      if (m.played) {
+        var mark = document.createElement("span");
+        mark.className = "played";
+        mark.textContent = "✓";
+        li.appendChild(mark);
+      }
+      if (m.id !== state.team.member) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wave";
+        btn.textContent = m.fives ? "👋 " + m.fives : "👋";
+        btn.disabled = !!sent[m.id];
+        btn.addEventListener("click", function () { wave(m.id); });
+        li.appendChild(btn);
+      }
+      ul.appendChild(li);
+    });
+  }
+  function refreshTeam() {
+    if (!state.team) { paintTeam(); return; }
+    sb("/rest/v1/rpc/get_trening_team", { team_id: state.team.id }, "return=representation").then(function (res) { return res.json(); }).then(function (data) {
+      if (!data || !data.team_id) return;
+      state.teamInfo = data;
+      save();
+      if (!refreshTeam.seen) { refreshTeam.seen = true; gc("team-open"); }
+      paintTeam();
+    }, function () { paintTeam(); });
   }
   function activeChainId() {
     if (state.incoming && validId(state.incoming.chain)) return state.incoming.chain;
@@ -575,6 +696,7 @@
   $("mineBtn").addEventListener("click", openMine);
   $("mineClose").addEventListener("click", function () { $("mine").close(); });
   $("endClose").addEventListener("click", showIntro);
+  $("teamLeave").addEventListener("click", leaveTeam);
   $("nick").addEventListener("change", function () { state.nick = cleanNick($("nick").value); save(); });
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin) return;
@@ -603,7 +725,13 @@
       $("banner").textContent = T.banner + " " + T.bannerScore.replace("{s}", T.score.replace("{n}", ch.sharer_steps) + (ch.sharer_seconds ? " · " + L.formatTime(ch.sharer_seconds) : ""));
     }, function () {});
   }
+  if (!state.team && state.chains[0] && state.left !== state.chains[0].id && validId(state.chains[0].id) && validId(state.chains[0].mine)) {
+    state.team = { id: state.chains[0].id, member: state.chains[0].mine };
+    save();
+  }
   if (L.allKnown(run.steps)) showEnd();
   else showIntro();
+  paintTeam();
+  refreshTeam();
   peekMine();
 })();
