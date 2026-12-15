@@ -40,7 +40,10 @@ h1 { margin: 8px 0 4px; font: 700 32px/1.1 "Oswald", system-ui, sans-serif; }
 #teamWait { margin-top: 0; }
 .team-list { list-style: none; margin: 8px 0; padding: 0; }
 .team-list li { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); }
-.team-list .who { flex: 1; }
+.team-list .who { flex: 1; display: flex; flex-direction: column; }
+.team-list .title { color: var(--gold); font-size: 12px; font-weight: 650; }
+.slogan { margin: 0 0 6px; font-weight: 650; }
+.badges { margin: 0 0 8px; color: var(--gold); font-weight: 700; }
 .team-list .played { color: var(--gold); font-weight: 800; }
 .wave { min-width: 52px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
 .wave:disabled { opacity: .55; cursor: default; }

@@ -187,12 +187,18 @@
   function chainLink(mine, chain, parent) {
     return L.chainUrl("https://stop60.no" + PATH, mine, chain, parent);
   }
+  function teamBadgeLine() {
+    var info = state.teamInfo;
+    if (!info || info.team_id !== (state.team && state.team.id)) return "";
+    return L.teamBadges(LANG, info.streak).join(" · ");
+  }
   function resultText(url) {
     var stats = state.chainStats;
     return L.shareText({
       title: T.title, number: Math.max(1, L.puzzleNumber(today)), seconds: run.seconds || 0,
       streakLine: streakLine(), tomorrow: T.tomorrow, rows: rows(),
       chainLine: stats ? L.chainLine(LANG, stats.length, stats.total) : "",
+      badges: teamBadgeLine(),
       passLine: stats ? L.passLine(LANG) : "",
       url: url || pageUrl("")
     });
@@ -362,7 +368,7 @@
   }
   function recordTeamPlay() {
     if (!state.team || !run.finished || state.teamPlayed === today) return;
-    var body = { team_id: state.team.id, member_id: state.team.member, puzzle_date: today, nickname: cleanNick(state.nick) };
+    var body = { team_id: state.team.id, member_id: state.team.member, puzzle_date: today, nickname: cleanNick(state.nick), best_game: L.bestGame(run.steps, today) };
     sb("/rest/v1/trening_team_plays", body).then(function () {
       state.teamPlayed = today;
       save();
@@ -411,6 +417,12 @@
     $("teamWait").textContent = T.teamWait;
     $("teamLeave").textContent = T.teamLeave;
     var info = state.teamInfo && state.teamInfo.team_id === state.team.id ? state.teamInfo : null;
+    if ($("teamSlogan")) $("teamSlogan").textContent = L.sloganFor(LANG, today);
+    var badges = info ? L.teamBadges(LANG, info.streak) : [];
+    if ($("teamBadges")) {
+      $("teamBadges").textContent = badges.join(" · ");
+      $("teamBadges").hidden = !badges.length;
+    }
     $("teamLine").textContent = info ? L.teamLine(LANG, info.length, info.streak) : "";
     var ul = $("teamList");
     ul.innerHTML = "";
@@ -419,7 +431,17 @@
       var li = document.createElement("li");
       var who = document.createElement("span");
       who.className = "who";
-      who.textContent = cleanNick(m.nickname) || T.teamEmpty;
+      var name = document.createElement("span");
+      name.textContent = cleanNick(m.nickname) || T.teamEmpty;
+      who.appendChild(name);
+      if (m.played) {
+        var title = document.createElement("span");
+        title.className = "title";
+        var salt = 0, si;
+        for (si = 0; si < (m.id || "").length; si++) salt += m.id.charCodeAt(si);
+        title.textContent = L.titleFor(LANG, m.best_game || "none", today, salt);
+        who.appendChild(title);
+      }
       li.appendChild(who);
       if (m.played) {
         var mark = document.createElement("span");
@@ -431,7 +453,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "wave";
-        btn.textContent = m.fives ? "👋 " + m.fives : "👋";
+        btn.textContent = m.fives ? "🐾 " + m.fives : "🐾";
         btn.disabled = !!sent[m.id];
         btn.addEventListener("click", function () { wave(m.id); });
         li.appendChild(btn);

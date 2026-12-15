@@ -109,6 +109,7 @@
     lines.push(meta.join(" · "));
     lines.push(opts.tomorrow);
     if (opts.chainLine) lines.push(opts.chainLine);
+    if (opts.badges) lines.push(opts.badges);
     if (opts.passLine) lines.push(opts.passLine);
     lines.push(opts.url);
     return lines.join("\n");
@@ -171,6 +172,168 @@
     }
     return n;
   }
+  var SLOGANS = {
+    pl: [
+      "Kto rano wstaje, ten łańcuch trzyma",
+      "Szef jeszcze śpi, a zespół już grzeje",
+      "Razem nawet poniedziałek jest do ogarnięcia",
+      "Cztery zagadki, jedna kawa, zero pośpiechu",
+      "Dziś liczy się, że w ogóle wstaliście",
+      "Łańcuch trzyma, nawet gdy budzik marudzi",
+      "Mały zestaw, duże „udało się”",
+      "Ktoś już grzeje czajnik za cały zespół",
+      "Poranek lubi towarzystwo",
+      "Nie musicie być orłami. Wystarczy, że jesteście",
+      "Dziś zespół ma miękkie lądowanie",
+      "Jedna zagadka dla ciebie, trzy dla reszty stołu",
+      "Łańcuch nie gryzie. On tylko czeka",
+      "Śniadanie może poczekać, zespół już kiwa",
+      "Razem te cztery kroki są krótsze",
+      "Kto przyniósł dobry humor, ten już ogarnął poranek",
+      "Dziś bez pośpiechu. Dziś z uśmiechem",
+      "Zespół zbiera się szybciej niż skarpetki do pary",
+      "Poranna zmiana: cztery łamigłówki i jedno „cześć”",
+      "Nawet zaspany liczy się w składzie",
+      "Łańcuch lubi, gdy ktoś mówi dzień dobry",
+      "Dziś gramy na luzie, jak w kapciach",
+      "Cztery zadania, jeden zespół, żadnego pośpiechu",
+      "Kto dołączy, ten dostaje miejsce przy stole",
+      "Poranek jest milszy, gdy ktoś już zaczął",
+      "Zespół trzyma tempo kawy, nie budzika",
+      "Dziś wystarczy przyjść. Reszta się ułoży",
+      "Razem nawet ciąg liczb ma lepszy humor",
+      "Łańcuch się nie urwie od jednej drzemki",
+      "Dzień dobry. Zespół już zostawił miejsce"
+    ],
+    no: [
+      "Den som står opp, holder lenken varm",
+      "Sjefen sover ennå, og laget er alt i gang",
+      "Sammen er selv mandag til å leve med",
+      "Fire små nøtter og én rolig kopp",
+      "I dag teller det at dere møtte opp",
+      "Lenken holder, selv når vekkerklokka mukker",
+      "Lite sett, stort «vi fikk det til»",
+      "Noen har alt satt på kaffen for hele laget",
+      "Morgenen liker selskap",
+      "Dere trenger ikke være skarpe. Det holder at dere er her",
+      "I dag lander laget mykt",
+      "Én nøtt til deg, tre til resten av bordet",
+      "Lenken biter ikke. Den bare venter",
+      "Frokosten kan vente. Laget nikker alt",
+      "Sammen blir de fire stegene kortere",
+      "Den som tar med godt humør, har alt reddet morgenen",
+      "Ingen hast i dag. Bare et smil",
+      "Laget samles raskere enn sokkene finner hverandre",
+      "Morgenskift: fire nøtter og ett «hei»",
+      "En trøtt en teller også med",
+      "Lenken liker et god morgen",
+      "I dag spiller vi i tøfler",
+      "Fire oppgaver, ett lag, ingen hast",
+      "Den som blir med, får plass ved bordet",
+      "Morgenen er snillere når noen alt har begynt",
+      "Laget holder kaffetempo, ikke vekkerklokketempo",
+      "I dag holder det å dukke opp",
+      "Sammen får selv en tallrekke bedre humør",
+      "En liten blund knekker ikke lenken",
+      "God morgen. Laget har satt av en stol"
+    ],
+    en: [
+      "Up with the lark, holding the chain",
+      "The boss is still asleep, and the team is already warm",
+      "Together, even Monday is manageable",
+      "Four small puzzles and one quiet cup",
+      "Today it counts that you showed up",
+      "The chain holds, even when the alarm grumbles",
+      "A small set, and a big we-did-it",
+      "Someone already put the kettle on for the whole team",
+      "Morning likes company",
+      "You do not have to be sharp. Being here is enough",
+      "Soft landing for the team today",
+      "One puzzle for you, three for the rest of the table",
+      "The chain does not bite. It just waits",
+      "Breakfast can wait. The team is already nodding hello",
+      "Together those four steps feel shorter",
+      "Bring a good mood and the morning is already kinder",
+      "No rush today. Just a smile",
+      "The team gathers faster than a pair of socks",
+      "Morning shift: four puzzles and one hello",
+      "A sleepy one still counts",
+      "The chain likes a good morning",
+      "Today we play in slippers",
+      "Four tasks, one team, no hurry",
+      "Join in and there is a seat at the table",
+      "Morning is kinder once someone has started",
+      "The team keeps coffee time, not alarm time",
+      "Today it is enough to turn up",
+      "Even a number row is cheerier together",
+      "A little doze will not snap the chain",
+      "Good morning. The team saved you a chair"
+    ]
+  };
+  var BADGES = {
+    pl: { 3: "Trzy poranki", 7: "Tydzień razem", 30: "Miesiąc na fali" },
+    no: { 3: "Tre morgener", 7: "En uke i lag", 30: "En måned i lag" },
+    en: { 3: "Three mornings", 7: "A week together", 30: "A month of mornings" }
+  };
+  var TITLES = {
+    pl: {
+      logikk: ["Mistrz porannej kawy", "Strażnik ciszy", "Poranny łamigłówek"],
+      rebus: ["Rebusowy ninja", "Łowca obrazków", "Mistrz plusa i minusa"],
+      tall: ["Król ciągów", "Strażnik równań", "Mistrz brakującej liczby"],
+      echo: ["Strażnik kolorów", "Mistrz pięciu barw", "Poranny malarz"],
+      none: ["Poranny ogarniacz"]
+    },
+    no: {
+      logikk: ["Morgenkaffets mester", "Stillhetens vakt", "Morgennøtt"],
+      rebus: ["Rebusninja", "Bildejeger", "Pluss-og-minus-mester"],
+      tall: ["Konge av tallrekkene", "Vokter av regnestykkene", "Mesteren av det manglende tallet"],
+      echo: ["Fargevokter", "Mesteren av fem farger", "Morgenmaleren"],
+      none: ["Morgenklar"]
+    },
+    en: {
+      logikk: ["Master of the morning cup", "Keeper of the quiet", "Morning puzzler"],
+      rebus: ["Rebus ninja", "Picture hunter", "Plus-and-minus whiz"],
+      tall: ["Ruler of the rows", "Keeper of the equations", "Master of the missing number"],
+      echo: ["Keeper of the colours", "Master of five colours", "The morning painter"],
+      none: ["Morning spark"]
+    }
+  };
+  function sloganFor(lang, iso) {
+    var list = SLOGANS[lang] || SLOGANS.en;
+    var n = Math.abs(puzzleNumber(iso || LAUNCH));
+    return list[(n - 1) % list.length];
+  }
+  function teamBadges(lang, streak) {
+    var bank = BADGES[lang] || BADGES.en;
+    var out = [];
+    if (streak >= 3) out.push(bank[3]);
+    if (streak >= 7) out.push(bank[7]);
+    if (streak >= 30) out.push(bank[30]);
+    return out;
+  }
+  function bestGame(steps, iso) {
+    var ids = ORDER.slice();
+    var shift = Math.abs(puzzleNumber(iso || LAUNCH)) % ids.length;
+    var ranked = ids.slice(shift).concat(ids.slice(0, shift));
+    var best = null, bestMiss = 1e9, r, id, step, miss, i, ch;
+    for (r = 0; r < ranked.length; r++) {
+      id = ranked[r];
+      step = steps && steps[id];
+      if (!step || !step.solved) continue;
+      miss = 0;
+      for (i = 0; i < (step.emoji || "").length; i++) {
+        ch = step.emoji.charAt(i);
+        if (ch === "⬛" || ch === "🟨" || ch === "⬜") miss++;
+      }
+      if (miss < bestMiss) { bestMiss = miss; best = id; }
+    }
+    return best;
+  }
+  function titleFor(lang, game, iso, salt) {
+    var bank = (TITLES[lang] || TITLES.en)[game || "none"] || TITLES.en.none;
+    var n = Math.abs(puzzleNumber(iso || LAUNCH) - 1 + (salt | 0));
+    return bank[n % bank.length];
+  }
   function teamLine(lang, people, days) {
     people = people | 0;
     days = days | 0;
@@ -186,6 +349,7 @@
     puzzleNumber: puzzleNumber, marks: marks, readSaved: readSaved, countSolved: countSolved,
     allKnown: allKnown, nextOpen: nextOpen, bumpStreak: bumpStreak, formatTime: formatTime, shareText: shareText,
     points: points, chainLine: chainLine, passLine: passLine, chainUrl: chainUrl,
-    teamQualifies: teamQualifies, teamStreak: teamStreak, teamLine: teamLine
+    teamQualifies: teamQualifies, teamStreak: teamStreak, teamLine: teamLine,
+    sloganFor: sloganFor, teamBadges: teamBadges, bestGame: bestGame, titleFor: titleFor, SLOGANS: SLOGANS
   };
 });

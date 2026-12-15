@@ -11,12 +11,14 @@ create table if not exists public.trening_team_plays (
   member_id text not null,
   puzzle_date date not null,
   nickname text not null default '',
+  best_game text,
   created_at timestamptz not null default now(),
   constraint trening_team_plays_ids_chk check (
     team_id ~ '^[0-9A-Za-z]{10,12}$'
     and member_id ~ '^[0-9A-Za-z]{10,12}$'
   ),
   constraint trening_team_plays_nick_chk check (char_length(nickname) <= 16),
+  constraint trening_team_plays_game_chk check (best_game is null or best_game in ('logikk', 'echo', 'rebus', 'tall')),
   constraint trening_team_plays_once unique (team_id, member_id, puzzle_date)
 );
 
@@ -51,6 +53,7 @@ create policy trening_team_plays_insert on public.trening_team_plays
     team_id ~ '^[0-9A-Za-z]{10,12}$'
     and member_id ~ '^[0-9A-Za-z]{10,12}$'
     and char_length(nickname) <= 16
+    and (best_game is null or best_game in ('logikk', 'echo', 'rebus', 'tall'))
     and puzzle_date between (timezone('Europe/Oslo', now()))::date - 1
                        and (timezone('Europe/Oslo', now()))::date + 1
   );
@@ -85,6 +88,9 @@ begin
     new.nickname := left(btrim(regexp_replace(coalesce(new.nickname, ''), '[[:cntrl:]<>&"`\\]', '', 'g')), 16);
     if new.nickname is null then
       new.nickname := '';
+    end if;
+    if new.best_game is not null and new.best_game not in ('logikk', 'echo', 'rebus', 'tall') then
+      new.best_game := null;
     end if;
     if not exists (
       select 1 from public.trening_challenges c
@@ -260,6 +266,11 @@ begin
         'played', exists (
           select 1 from public.trening_team_plays p
           where p.team_id = team_id and p.member_id = c.id and p.puzzle_date = today
+        ),
+        'best_game', (
+          select p.best_game from public.trening_team_plays p
+          where p.team_id = team_id and p.member_id = c.id and p.puzzle_date = today
+          limit 1
         ),
         'fives', (
           select count(*) from public.trening_team_fives f

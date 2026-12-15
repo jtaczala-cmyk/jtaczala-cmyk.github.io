@@ -92,4 +92,17 @@ test("a team streak counts days when at least half have played", function () {
   assert.equal(L.teamStreak(days, today), 9);
   assert.equal(L.teamStreak(days.slice(1), today), 8);
   assert.equal(L.teamStreak(["2026-12-13"], today), 0);
+  assert.equal(L.SLOGANS.pl.length, 30);
+  assert.equal(L.SLOGANS.no.length, 30);
+  assert.equal(L.SLOGANS.en.length, 30);
+  assert.equal(L.sloganFor("pl", "2026-12-15"), L.SLOGANS.pl[0]);
+  assert.notEqual(L.sloganFor("pl", "2026-12-15"), L.sloganFor("pl", "2026-12-16"));
+  assert.deepEqual(L.teamBadges("en", 2), []);
+  assert.deepEqual(L.teamBadges("en", 9), ["Three mornings", "A week together"]);
+  assert.equal(L.teamBadges("pl", 30).length, 3);
+  assert.equal(L.bestGame({ logikk: { solved: true, emoji: "🟨🟨🟨" }, rebus: { solved: true, emoji: "🟩" } }, "2026-12-15"), "rebus");
+  assert.equal(L.bestGame({ echo: { solved: false, emoji: "⬛" } }, "2026-12-15"), null);
+  assert.equal(L.titleFor("pl", "rebus", "2026-12-15", 0), "Rebusowy ninja");
+  assert.equal(L.titleFor("pl", "tall", "2026-12-15", 0), "Król ciągów");
+  assert.equal(L.titleFor("no", "logikk", "2026-12-15", 0), "Morgenkaffets mester");
 });
