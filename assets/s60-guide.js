@@ -422,13 +422,18 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       dragging: false,
       gone: false
     };
-    var P = { on: false, phase: "idle", pt: 0, x: 0, vx: 0, rot: 0, dir: 1, alpha: 0, bats: 0, next: 5.5, lift: 0, thread: 0 };
+    var P = { on: false, phase: "idle", pt: 0, x: 0, vx: 0, rot: 0, dir: 1, alpha: 0, bats: 0, next: 5.5, lift: 0, thread: 0, left: 0, runMul: 2.5, willCatch: false, drag: false, hit: 0, hold: 0 };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
     var metrics = magicSize(S.tucked);
     var poseLock = "";
     try {
       var poseMatch = /[?&]magicpose=(walk|leap|greet|yarn)/.exec(location.search || "");
       if (poseMatch) poseLock = poseMatch[1];
+      if (/[?&]magicplay=1/.test(location.search || "")) {
+        S.plan = "free";
+        S.teaseIn = 40;
+        P.next = 0.6;
+      }
     } catch (eLock) {}
     var scrollDY = 0;
     var lastSY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -612,9 +617,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     function applySize() {
       metrics = magicSize(!!S.tucked);
       var maxX = lane();
-      if (S.tucked || reduce) {
+      if (S.tucked || (reduce && !P.on && !S.yarnSat)) {
         S.x = maxX;
-        if (reduce) S.face = 1;
+        if (reduce && !P.on) S.face = 1;
         if (S.tucked) S.dir = 1;
       } else if (S.x > maxX) S.x = maxX;
     }
@@ -641,91 +646,184 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     function ballR() { return metrics.narrow ? 11 : 16; }
 
-    function beginPlay() {
+    function clampBall(x) {
       var R = ballR();
-      var maxX = lane();
       var sw = stage.clientWidth || window.innerWidth || 320;
-      P.dir = S.dir;
-      var ahead = P.dir > 0 ? maxX - S.x : S.x;
-      if (ahead < metrics.w * 1.6) P.dir = -P.dir;
-      else {
-        var other = P.dir > 0 ? S.x : maxX - S.x;
-        var probe = S.x + metrics.w * 0.5 + P.dir * metrics.w * 1.3;
-        var probe2 = S.x + metrics.w * 0.5 - P.dir * metrics.w * 1.3;
-        if (other >= metrics.w * 1.6 && overlapsText(probe - R, 0, probe + R, 1e5) && !overlapsText(probe2 - R, 0, probe2 + R, 1e5)) P.dir = -P.dir;
+      if (x < R + 4) return R + 4;
+      if (x > sw - R - 4) return sw - R - 4;
+      return x;
+    }
+
+    function arriveDist() { return Math.max(22, metrics.w * 0.3); }
+
+    function beginPlay() {
+      var sw = stage.clientWidth || window.innerWidth || 320;
+      var R = ballR();
+      var cx = S.x + metrics.w * 0.5;
+      var roomR = sw - R - 8 - cx;
+      var roomL = cx - (R + 8);
+      var dir = roomR >= roomL ? 1 : -1;
+      var room = dir > 0 ? roomR : roomL;
+      var toss = Math.min(room, metrics.w * (1.05 + Math.random() * 0.85));
+      if (toss < metrics.w * 0.55) {
+        dir = -dir;
+        room = dir > 0 ? roomR : roomL;
+        toss = Math.min(room, metrics.w * 0.9);
       }
-      S.dir = P.dir;
+      if (toss < 36) toss = Math.min(room, 36);
       S.mode = "yarn";
       S.mt = 0;
       S.hop = 0;
       S.showSay = false;
       S.yarnOn = true;
+      S.dir = dir;
       P.on = true;
-      P.phase = "drop";
+      P.phase = "run";
       P.pt = 0;
       P.bats = 0;
-      P.vx = 0;
+      P.hit = 0;
+      P.hold = 0;
+      P.left = 2 + Math.floor(Math.random() * 3);
+      P.willCatch = Math.random() < 0.65;
+      P.runMul = 2.2 + Math.random() * 0.6;
+      P.drag = false;
       P.alpha = 0;
-      P.x = S.x + metrics.w * 0.5 + P.dir * metrics.w * 0.46;
-      if (P.x < R + 4) P.x = R + 4;
-      if (P.x > sw - R - 4) P.x = sw - R - 4;
-      P.next = 13;
+      P.dir = dir;
+      P.x = clampBall(cx + dir * toss);
+      P.vx = dir * Math.min(metrics.narrow ? 200 : 280, toss * 1.35);
+      P.next = 18;
+      if (reduce) startLoop();
     }
 
     function endPlay(quick) {
       P.on = false;
       P.phase = "idle";
       P.alpha = 0;
+      P.drag = false;
+      P.vx = 0;
+      S.hop = 0;
       S.yarnOn = false;
+      if (yarnWrap) yarnWrap.classList.remove("s60g-grabbing");
       if (S.mode === "yarn") {
-        S.mode = S.scroll > 0.18 ? "trot" : "walk";
+        S.mode = (!reduce && S.scroll > 0.18) ? "trot" : "walk";
         S.mt = 0;
+        if (reduce) S.yarnSat = 1;
       }
       S.nextAct = 5 + Math.random() * 2;
       if (P.next < 4) P.next = 4;
     }
 
-    function stepPlay(dt) {
+    function beginTrick() {
+      P.pt = 0;
+      P.hold = 0;
+      P.hit = 0;
+      S.hop = 0;
+      if (reduce || P.left <= 0) {
+        P.phase = "catch";
+        return;
+      }
+      var roll = Math.random();
+      if (roll < 0.36) P.phase = "crouch";
+      else if (roll < 0.74) P.phase = "pounce";
+      else P.phase = "bat";
+    }
+
+    function knockBall() {
+      var sw = stage.clientWidth || window.innerWidth || 320;
       var R = ballR();
+      var dir = Math.random() < 0.7 ? (S.dir || 1) : -(S.dir || 1);
+      var room = dir > 0 ? (sw - R - 8 - P.x) : (P.x - R - 8);
+      if (room < metrics.w * 0.4) dir = -dir;
+      room = dir > 0 ? (sw - R - 8 - P.x) : (P.x - R - 8);
+      var travel = (metrics.narrow ? 78 : 130) + Math.random() * (metrics.narrow ? 48 : 70);
+      if (!(room > 28)) {
+        P.left = 0;
+        P.willCatch = true;
+        return;
+      }
+      if (travel > room * 0.92) travel = room * 0.92;
+      if (travel < 24) travel = 24;
+      /* Friction 2.4, so the roll distance is about |velocity| / 2.4. */
+      P.vx = dir * travel * 2.4;
+      P.dir = dir;
+      P.left -= 1;
+      if (P.left < 0) P.left = 0;
+    }
+
+    function stepPlay(dt) {
+      if (!P.on) return;
+      if (P.drag) {
+        P.phase = "drag";
+        P.alpha = 1;
+        P.pt += dt;
+        return;
+      }
       P.pt += dt;
-      var gap = (P.x - (S.x + metrics.w * 0.5)) * P.dir;
-      if (P.phase === "drop") {
-        P.alpha = Math.min(1, P.pt / 0.35);
-        S.face += (P.dir - S.face) * Math.min(1, dt * 7);
-        if (P.pt >= 0.55) { P.phase = "bat"; P.pt = 0; }
-      } else if (P.phase === "bat") {
-        if (P.pt >= 0.2 && !P.hit) {
-          P.hit = 1;
-          P.vx = P.dir * (metrics.narrow ? 150 : 230);
-          P.bats += 1;
+      if (P.phase !== "end") P.alpha = Math.min(1, P.alpha + dt * 3.4);
+      if (P.phase === "run") {
+        var dist = Math.abs(P.x - (S.x + metrics.w * 0.5));
+        var ballSlow = Math.abs(P.vx) < 34;
+        if (ballSlow && dist < arriveDist()) {
+          P.hold += dt;
+          if (P.hold > 0.16 || Math.abs(S.vx) < (metrics.narrow ? 36 : 52)) beginTrick();
+        } else P.hold = 0;
+        if (P.phase === "run" && P.pt > 7.5) { P.phase = "end"; P.pt = 0; }
+      } else if (P.phase === "crouch") {
+        if (P.pt >= 0.46) { P.phase = "pounce"; P.pt = 0; S.hop = 0; }
+      } else if (P.phase === "pounce") {
+        var u = P.pt / 0.5;
+        if (u > 1) u = 1;
+        S.hop = Math.sin(u * Math.PI) * 0.7;
+        if (P.pt >= 0.5) {
+          S.hop = 0;
+          S.squash = 0.65;
+          P.phase = "bat";
+          P.pt = 0;
+          P.hit = 0;
         }
-        if (P.pt >= 0.42) { P.hit = 0; P.phase = "chase"; P.pt = 0; }
-      } else if (P.phase === "chase") {
-        if (Math.abs(P.vx) < 12 && gap < metrics.w * 0.5) {
-          S.vx *= 0.8;
-          if (P.bats >= 3) { P.phase = "end"; P.pt = 0; }
-          else { P.phase = "bat"; P.pt = 0; }
-        } else if (P.pt > 6) { P.phase = "end"; P.pt = 0; }
+      } else if (P.phase === "bat") {
+        if (P.pt >= 0.18 && !P.hit) {
+          P.hit = 1;
+          knockBall();
+        }
+        if (P.pt >= 0.36) {
+          P.hit = 0;
+          P.pt = 0;
+          P.phase = (P.left <= 0 && !P.willCatch) ? "end" : "run";
+        }
+      } else if (P.phase === "catch") {
+        var paw = clampBall(S.x + metrics.w * 0.5 + (S.face >= 0 ? 1 : -1) * metrics.w * 0.08);
+        P.x += (paw - P.x) * Math.min(1, dt * 9);
+        P.vx = 0;
+        if (P.pt >= 1.2) { P.phase = "end"; P.pt = 0; }
       } else if (P.phase === "end") {
-        P.alpha = Math.max(0, 1 - P.pt / 0.45);
-        if (P.pt >= 0.45) endPlay();
+        P.alpha = Math.max(0, P.alpha - dt * 2.4);
+        if (P.pt >= 0.4) endPlay();
       }
     }
 
     function stepBall(dt) {
       if (!P.on) return;
       var R = ballR();
-      var sw = stage.clientWidth || window.innerWidth || 320;
-      P.x += P.vx * dt;
-      P.vx *= Math.exp(-dt * 1.9);
-      if (Math.abs(P.vx) < 2) P.vx = 0;
-      /* Stay in front of Magic's paws and inside the screen. */
-      var front = S.x + metrics.w * 0.5 + P.dir * metrics.w * 0.4;
-      if (P.phase !== "drop" && (P.x - front) * P.dir < 0 && Math.abs(P.vx) < 30) P.x = front;
-      if (P.x < R + 3) { P.x = R + 3; P.vx = Math.abs(P.vx) * 0.4; }
-      if (P.x > sw - R - 3) { P.x = sw - R - 3; P.vx = -Math.abs(P.vx) * 0.4; }
+      if (P.drag) {
+        P.vx = 0;
+        P.rot += dt * 5;
+        return;
+      }
+      var stick = P.phase === "catch";
+      if (stick) {
+        P.vx = 0;
+      } else {
+        P.x += P.vx * dt;
+        P.vx *= Math.exp(-dt * 2.4);
+        if (Math.abs(P.vx) < 10) P.vx = 0;
+        var sw = stage.clientWidth || window.innerWidth || 320;
+        if (P.x < R + 4) { P.x = R + 4; P.vx = Math.abs(P.vx) * 0.42; }
+        if (P.x > sw - R - 4) { P.x = sw - R - 4; P.vx = -Math.abs(P.vx) * 0.42; }
+      }
       P.rot += (P.vx * dt) / R;
-      var wantLift = ballLift(P.x, R);
+      var grounded = P.phase === "catch" || P.phase === "end" || P.phase === "bat" || P.phase === "crouch" || P.phase === "pounce";
+      var wantLift = grounded ? 0 : ballLift(P.x, R);
       P.lift += (wantLift - P.lift) * Math.min(1, dt * 8);
     }
 
@@ -937,6 +1035,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var bh2 = yarnWrap.offsetHeight || 38;
         yarnWrap.style.transform = "translate3d(" + (P.x - bw2 / 2 + S.dragX).toFixed(2) + "px," + (-(P.lift || 0) + S.dragY).toFixed(2) + "px,0)";
         yarnWrap.style.opacity = P.alpha.toFixed(3);
+        yarnWrap.dataset.phase = P.phase || "";
         placeThread(bw2, bh2, hopY);
       } else {
         if (!yarnWrap.hidden) yarnWrap.hidden = true;
@@ -987,13 +1086,18 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     }
 
     function frameName() {
-      if (reduce && !poseLock) return "greet_01";
+      if (reduce && !poseLock) {
+        if (P.on && (P.phase === "run" || P.phase === "drag") && Math.abs(S.vx) > 6) return walkName();
+        return "greet_01";
+      }
       if ((S.tucked || S.held) && !poseLock) return "greet_01";
       if (S.mode === "hop" || poseLock === "leap") return S.mt < 0.26 ? "leap_01" : "leap_02";
       if (S.mode === "yarn" && poseLock !== "yarn") {
-        /* The swat is the greet pose for the whole bat. Chase uses the walk only while he is actually moving. */
-        if ((P.phase === "chase" || P.phase === "drop") && Math.abs(S.vx) > 8) return walkName();
-        return (Math.floor((S.mt || 0) / 0.45) % 2 === 0) ? "greet_01" : "greet_02";
+        if (P.phase === "pounce") return P.pt < 0.18 ? "leap_01" : "leap_02";
+        /* The run is the same walk cycle, just covering ground faster. */
+        if (P.phase === "run" || P.phase === "drag") return walkName();
+        var beat = P.phase === "crouch" ? 0.16 : 0.42;
+        return (Math.floor((P.pt || 0) / beat) % 2 === 0) ? "greet_01" : "greet_02";
       }
       if (poseLock === "yarn") return "yarn_01";
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit" || poseLock === "greet") {
@@ -1014,15 +1118,76 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       showFrame(frameName());
     }
 
+    function stepReducedYarn(dt) {
+      if (!walkReady) return;
+      S.mode = "yarn";
+      S.yarnOn = true;
+      S.mt += dt;
+      P.alpha = Math.min(1, P.alpha + dt * 3);
+      var cx = S.x + metrics.w * 0.5;
+      var aim = P.x - cx;
+      if (P.phase === "run" || P.phase === "drag") {
+        if (Math.abs(aim) > 12) S.dir = aim > 0 ? 1 : -1;
+        S.face += (S.dir - S.face) * Math.min(1, dt * 6);
+        var strideLen = metrics.w * 0.486 * WALK_FIT;
+        if (strideLen < 8) strideLen = 8;
+        var sp = strideLen * 13.2 / WALK_COUNT;
+        var dist = Math.abs(aim);
+        if (dist < metrics.w * 0.85) sp *= Math.max(0.3, dist / (metrics.w * 0.85));
+        var prev = S.x;
+        var maxX = lane();
+        var next = S.x + S.dir * sp * dt;
+        if (next < 2) next = 2;
+        if (next > maxX) next = maxX;
+        S.x = next;
+        S.vx = (S.x - prev) / (dt || 0.016);
+        S.walkDist += Math.abs(S.x - prev);
+        S.walkI = Math.floor(S.walkDist / strideLen * WALK_COUNT) % WALK_COUNT;
+        if (S.walkI < 0) S.walkI += WALK_COUNT;
+        if (!P.drag) {
+          P.x += P.vx * dt;
+          P.vx *= Math.exp(-dt * 2.4);
+          if (Math.abs(P.vx) < 8) P.vx = 0;
+          P.x = clampBall(P.x);
+        }
+        if (!P.drag && Math.abs(P.x - (S.x + metrics.w * 0.5)) < arriveDist() && Math.abs(P.vx) < 40) {
+          P.phase = "catch";
+          P.pt = 0;
+          S.vx = 0;
+        }
+      } else if (P.phase === "catch") {
+        P.pt += dt;
+        S.vx = 0;
+        S.face += (1 - S.face) * Math.min(1, dt * 6);
+        var paw = clampBall(S.x + metrics.w * 0.5);
+        P.x += (paw - P.x) * Math.min(1, dt * 8);
+        P.vx = 0;
+        if (P.pt > 1.15) { P.phase = "end"; P.pt = 0; }
+      } else if (P.phase === "end") {
+        P.pt += dt;
+        P.alpha = Math.max(0, 1 - P.pt / 0.4);
+        if (P.pt >= 0.4) endPlay();
+      } else {
+        P.phase = "run";
+      }
+      P.rot += dt * (2 + Math.abs(P.vx) * 0.02);
+    }
+
     function tick(dt) {
       S.clock += dt;
       S.squash *= Math.exp(-dt / 0.12);
       if (poseLock) return;
       if (reduce) {
-        S.showSay = !S.tucked && !S.held && !S.dismissed;
-        S.face = 1;
-        S.mode = "sit";
-        S.yarnOn = false;
+        S.showSay = !S.tucked && !S.held && !S.dismissed && !P.on;
+        if (!P.on || S.tucked || S.held) {
+          if (P.on && (S.tucked || S.held)) endPlay(true);
+          S.face += (1 - S.face) * Math.min(1, dt * 8);
+          S.mode = "sit";
+          S.yarnOn = false;
+          S.hop = 0;
+          return;
+        }
+        stepReducedYarn(dt);
         return;
       }
       if (S.tucked) {
@@ -1057,33 +1222,62 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         S.showSay = false;
         S.yarnOn = false;
         S.hop = 0;
+        if (P.on) endPlay(true);
         S.face += (1 - S.face) * Math.min(1, dt * 7);
         return;
       }
       /* Stay on the first decoded pose until every walk frame is ready, so nothing flashes blank. */
       if (!walkReady) return;
       S.mt += dt;
+      var yarnChase = S.mode === "yarn" && (P.phase === "run" || P.phase === "drag");
+      if (yarnChase) {
+        var aim = P.x - (S.x + metrics.w * 0.5);
+        if (Math.abs(aim) > metrics.w * 0.2) {
+          S.dir = aim > 0 ? 1 : -1;
+          P.dir = S.dir;
+        }
+      }
       var faceTarget = S.dir;
       if (S.mode === "tease" || S.mode === "look" || S.mode === "sit") faceTarget = 1;
-      if (S.mode === "yarn") faceTarget = P.dir;
-      /* Brake to a walk before the mirror flips, then turn quickly so he is not a sliver. */
+      if (S.mode === "yarn" && !yarnChase) faceTarget = S.dir >= 0 ? 1 : -1;
+      /* Brake before the mirror flips, then turn quickly so he is not a sliver. A chase flips sooner. */
       var oppose = S.face * faceTarget < 0;
-      if (!oppose || Math.abs(S.vx) < 16) {
-        S.face += (faceTarget - S.face) * Math.min(1, dt * (oppose ? 14 : 4.6));
-      }
-      var turning = (oppose || Math.abs(S.face - faceTarget) > 0.22) && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || S.mode === "yarn");
-      var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || (S.mode === "yarn" && P.phase === "chase")) && !turning;
-      /* One gait is 17 frames and 0.486 of the frame width. The fit scale enlarges that step on screen.
-         13.2 fps keeps the walk near 58–72 px/s on a desktop cat and a little slower on a phone. */
       var strideLen = metrics.w * 0.486 * WALK_FIT;
       if (strideLen < 8) strideLen = 8;
       var fps = 13.2;
       if (S.mode === "trot" || (S.mode === "walk" && S.scroll > 0.2)) fps = 16.5;
+      if (yarnChase && !reduce) {
+        var mul = P.runMul || 2.5;
+        var dist = Math.abs(P.x - (S.x + metrics.w * 0.5));
+        var near = stopD + metrics.w * 0.32;
+        var stopD = arriveDist();
+        fps = 13.2 * mul;
+        if (P.phase === "run" && dist < near) {
+          var blend = (dist - stopD) / (near - stopD);
+          if (blend < 0) blend = 0;
+          if (blend > 1) blend = 1;
+          fps = 13.2 * (dist < stopD ? 0 : (0.35 + (mul - 0.35) * blend));
+        }
+      }
       var sp = strideLen * fps / WALK_COUNT;
       if (S.mode === "hop") sp *= 0.82;
+      var flipAt = yarnChase ? Math.max(36, sp * 0.38) : 16;
+      if (!oppose || Math.abs(S.vx) < flipAt) {
+        S.face += (faceTarget - S.face) * Math.min(1, dt * (oppose ? (yarnChase ? 11 : 14) : 4.6));
+      }
+      var turning = oppose || Math.abs(S.face - faceTarget) > 0.22;
+      if (yarnChase) turning = oppose;
+      turning = turning && (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || S.mode === "yarn");
+      var moving = (S.mode === "walk" || S.mode === "trot" || S.mode === "hop" || yarnChase) && !turning;
+      /* One gait is 17 frames and 0.486 of the frame width. The fit scale enlarges that step on screen.
+         13.2 fps keeps the walk near 58–72 px/s on a desktop cat and a little slower on a phone.
+         A chase plays the same cycle at about 2.2–2.8 times that speed. */
+      var ease = moving ? 3.3 : 4.6;
+      if (yarnChase && moving) ease = (P.phase === "run" && Math.abs(P.x - (S.x + metrics.w * 0.5)) < arriveDist() + metrics.w * 0.32) ? 7.4 : 8.4;
+      if (yarnChase && !moving) ease = 6.2;
       /* Ease in and out: speed builds and settles instead of starting or stopping cold. */
       var targetV = moving ? S.dir * sp : 0;
-      S.vx += (targetV - S.vx) * (1 - Math.exp(-dt * (moving ? 3.3 : 4.6)));
+      S.vx += (targetV - S.vx) * (1 - Math.exp(-dt * ease));
       if (!moving && Math.abs(S.vx) < 0.35) S.vx = 0;
       var prevX = S.x;
       if (S.vx !== 0 && !S.dragging && !S.gone) {
@@ -1189,11 +1383,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (dt > 0.05) dt = 0.05;
       tick(dt);
       paint();
+      if (!S.alive || S.tucked) return;
+      if (reduce && !P.on) return;
       raf = window.requestAnimationFrame(loop);
     }
     function startLoop() {
       if (raf || !S.alive || document.hidden) return;
-      if (reduce || S.tucked) return;
+      if (S.tucked) return;
+      if (reduce && !P.on) return;
       last = 0;
       raf = window.requestAnimationFrame(loop);
     }
@@ -1215,7 +1412,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) stopLoop();
-      else if (!reduce && !S.tucked) startLoop();
+      else if (!S.tucked && (!reduce || P.on)) startLoop();
       else paint();
     });
     if (fine) {
@@ -1227,6 +1424,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (reduce) {
         stopLoop();
         S.dismissed = false;
+        if (P.on) {
+          P.phase = "run";
+          P.drag = false;
+          P.pt = 0;
+          startLoop();
+        } else armReducedPlay();
         applySize();
         paint();
       } else if (!S.tucked) startLoop();
@@ -1239,6 +1442,70 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var D = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, vx: 0, vy: 0, active: false, suppress: false, anim: 0 };
 
     function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+    /* Drag the yarn ball and Magic runs after the cursor. */
+    var BD = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, vx: 0, moved: false };
+    yarnWrap.style.touchAction = "none";
+    yarnWrap.addEventListener("pointerdown", function (e) {
+      if (!P.on || S.gone || S.tucked) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      BD.id = e.pointerId;
+      BD.sx = BD.lx = e.clientX;
+      BD.sy = e.clientY;
+      BD.lt = now();
+      BD.vx = 0;
+      BD.moved = false;
+      try { yarnWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    function onBallMove(e) {
+      if (BD.id !== e.pointerId) return;
+      if (!BD.moved) {
+        if (Math.abs(e.clientX - BD.sx) + Math.abs(e.clientY - BD.sy) < 8) return;
+        BD.moved = true;
+        P.drag = true;
+        P.phase = "drag";
+        P.hit = 0;
+        P.alpha = 1;
+        yarnWrap.classList.add("s60g-grabbing");
+      }
+      var t = now();
+      var ddt = Math.max(1, t - BD.lt);
+      BD.vx = BD.vx * 0.35 + ((e.clientX - BD.lx) / ddt) * 0.65;
+      BD.lx = e.clientX;
+      BD.lt = t;
+      var rect = stage.getBoundingClientRect();
+      P.x = clampBall(e.clientX - rect.left);
+      P.vx = 0;
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      paint();
+    }
+    function endBallDrag(e) {
+      if (BD.id !== e.pointerId) return;
+      BD.id = null;
+      try { yarnWrap.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!BD.moved) return;
+      BD.moved = false;
+      P.drag = false;
+      yarnWrap.classList.remove("s60g-grabbing");
+      var flick = BD.vx * 1000;
+      if (now() - BD.lt > 140) flick = 0;
+      if (flick > 480) flick = 480;
+      if (flick < -480) flick = -480;
+      if (Math.abs(flick) < 50) flick = 0;
+      P.vx = flick;
+      P.phase = "run";
+      P.pt = 0;
+      P.hold = 0;
+      if (flick) P.dir = flick > 0 ? 1 : -1;
+      e.stopPropagation();
+      if (!reduce && !S.tucked) startLoop();
+    }
+    yarnWrap.addEventListener("pointermove", onBallMove);
+    yarnWrap.addEventListener("pointerup", endBallDrag);
+    yarnWrap.addEventListener("pointercancel", endBallDrag);
 
     function placeHint(hopY) {
       var stageW = stage.clientWidth || window.innerWidth || 320;
@@ -1457,6 +1724,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     if (reduce && !S.tucked) S.showSay = true;
     paint();
     startLoop();
+    function armReducedPlay() {
+      if (!reduce || P.on || S.tucked) return;
+      window.setTimeout(function () {
+        if (!S.alive || S.gone || S.tucked || !reduce || P.on) return;
+        beginPlay();
+      }, 6500);
+    }
+    armReducedPlay();
 
     return {
       layout: function () { applySize(); paint(); },
@@ -1521,7 +1796,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=11";
+      css.href = "/assets/s60-guide.css?v=12";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");

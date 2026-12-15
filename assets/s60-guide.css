@@ -35,8 +35,9 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 }
 #s60-guide .s60g-yarn{
   position:absolute;left:0;bottom:0;z-index:2;width:72px;height:72px;
-  pointer-events:none;transform-origin:center bottom;
+  pointer-events:auto;cursor:grab;touch-action:none;transform-origin:center bottom;
 }
+#s60-guide .s60g-yarn.s60g-grabbing{cursor:grabbing}
 #s60-guide .s60g-say{
   position:absolute;z-index:3;max-width:min(320px,calc(100% - 12px));
   margin:0;padding:8px 12px 9px;border:2.5px solid #1e0a00;border-radius:16px 16px 16px 6px;
