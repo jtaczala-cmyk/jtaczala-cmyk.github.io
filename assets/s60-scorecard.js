@@ -331,7 +331,9 @@
       e.preventDefault();
       var now = read(opts);
       current.state = now;
-      var body = now.challenge + "\n" + now.url;
+      var body = (window.S60Share && S60Share.build)
+        ? S60Share.build({ name: now.name, score: now.scoreText, url: now.url }).text
+        : (now.challenge + "\n" + now.url);
       var shareObj = { title: now.name, text: body };
       if (navigator.share) {
         track(opts.game, "share");

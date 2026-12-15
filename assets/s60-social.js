@@ -69,17 +69,23 @@ function create(cfg){
   function relabel(){ blocks.forEach(function(el){ el.querySelector('small').textContent = t('qr'); el.querySelector('.s6s-sh').textContent = '📣 ' + t('shareScore'); el.querySelector('.s6s-tp').textContent = '🏆 ' + t('top10'); });
     modal.querySelector('.s6s-x').setAttribute('aria-label', t('close')); if (!modal.hidden && mode === 'board') board(true); if (!modal.hidden && mode === 'share') shareLinks(); }
   /* share */
+  var lastShare = "";
   function shareMsg(){ return cfg.shareText(result); }
   function share(){
     var txt = shareMsg(), u = cfg.url, coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (window.S60Share && result && result.score != null) {
+      var built = S60Share.build({ name: cfg.gameName(), score: result.score, url: u });
+      txt = built.text; u = built.url;
+    }
+    lastShare = txt;
     try { window.goatcounter && goatcounter.count && goatcounter.count({path: cfg.game + '-share-score', title: cfg.game + ' share score', event: true}); } catch(e){}
-    if (navigator.share && coarse){ navigator.share({title: cfg.gameName(), text: txt, url: u}).catch(function(e){ if (e && e.name !== 'AbortError') copy(); }); return; }
-    copy(); shareLinks();
+    if (navigator.share && coarse){ navigator.share({title: cfg.gameName(), text: txt}).catch(function(e){ if (e && e.name !== 'AbortError') copy(txt); }); return; }
+    copy(txt); shareLinks();
   }
-  function copy(){ var s = shareMsg() + ' ' + cfg.url, ok = function(){ toast(t('copied')); };
+  function copy(body){ var s = body || lastShare || (shareMsg() + ' ' + cfg.url), ok = function(){ toast(t('copied')); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(ok, fb); else fb();
     function fb(){ try { var ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); } catch(e){} } }
-  function shareLinks(){ mode = 'share'; var s = shareMsg(), u = cfg.url, e = encodeURIComponent;
+  function shareLinks(){ mode = 'share'; var s = lastShare || shareMsg(), u = cfg.url, e = encodeURIComponent;
     box.innerHTML = '<h3>' + esc(t('shareVia')) + '</h3><p class="s6s-mine">' + esc(s) + '</p><div class="s6s-links">' +
       '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + e(s + ' ' + u) + '">WhatsApp</a>' +
       '<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + e(u) + '">Messenger / Facebook</a>' +

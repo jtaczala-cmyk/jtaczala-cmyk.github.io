@@ -1,0 +1,490 @@
+/* Stop60: next-game card, share text, daily streak, and a quiet install hint.
+   Games include this file. It runs when a run ends (#over or #end becomes visible)
+   and when a page calls S60Next.show(). */
+(function () {
+  "use strict";
+  var SKIP = { strom: 1, power: 1, prad: 1, eddie: 1, "eddie-dice": 1, "eddies-dice": 1, terninger: 1 };
+  /* slug, titles no|en|pl, paths no|en|pl, image, polish-only */
+  var RAW = [
+    ["nostekurv", "Nøstekurv|Kitty Yarn|Motki kotki", "/nostekurv/|/nostekurv/en/|/nostekurv/pl/", "/nostekurv/card.jpg"],
+    ["kakeboksen", "Kakeboksen|Cookie Tin|Babcina puszka ciastek", "/kakeboksen/|/kakeboksen/en/|/kakeboksen/pl/", "/kakeboksen/card.jpg"],
+    ["mormors-hage", "Mormors hage|Grandma's Garden|Ogródek babci", "/mormors-hage/|/mormors-hage/en/|/mormors-hage/pl/", "/mormors-hage/card.jpg"],
+    ["syltetoyhylla", "Syltetøyhylla|Jam Shelf|Babcine przetwory", "/syltetoyhylla/|/syltetoyhylla/en/|/syltetoyhylla/pl/", "/syltetoyhylla/card.jpg"],
+    ["sokkeskuffen", "Sokkeskuffen|Sock Drawer|Skarpetkowa szuflada", "/sokkeskuffen/|/sokkeskuffen/en/|/sokkeskuffen/pl/", "/sokkeskuffen/card.jpg"],
+    ["pepperkaketarn", "Pepperkaketårn|Gingerbread Tower|Babcine pierniki", "/pepperkaketarn/|/pepperkaketarn/en/|/pepperkaketarn/pl/", "/pepperkaketarn/card.jpg"],
+    ["aximore", "Aximore|Aximore|Aximore", "/aximore/|/aximore/en/|/aximore/pl/", "/aximore/card.jpg"],
+    ["stjernestorm", "Stjernestorm|Star Storm|Gwiezdna burza", "/stjernestorm/|/stjernestorm/en/|/stjernestorm/pl/", "/stjernestorm/card.jpg"],
+    ["aspheris", "Aspheris|Aspheris|Aspheris", "/aspheris/|/aspheris/en/|/aspheris/pl/", "/aspheris/card.jpg"],
+    ["lavakule", "Lavakule|Lava Marble|Lawowa kulka", "/lavakule/|/lavakule/en/|/lavakule/pl/", "/lavakule/card.jpg"],
+    ["redning", "Redning|Sky Rescue|Redning", "/redning/|/redning/en/|/redning/pl/", "/redning/og-no.jpg"],
+    ["ufobang", "Ufobang|Ufobang|Ufobang", "/ufobang/|/ufobang/en/|/ufobang/pl/", "/assets/games/ufobang-card.webp"],
+    ["logikk", "Ren logikk|Pure Logic|Czysta logika", "/logikk/|/logikk/en/|/logikk/pl/", "/assets/logikk-tile-no-800.webp"],
+    ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/hefau/og-no.jpg"],
+    ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/hero-bug.webp"],
+    ["kometknus", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg"],
+    ["kattesprang", "Kattesprang|Cat Leap|Koci Skok", "/kattesprang/|/kattesprang/en/|/kattesprang/pl/", "/kattesprang/card.jpg"],
+    ["julegaver", "Julegaveturen|Santa's Gift Run|Misja Mikołaja", "/julegaver/|/julegaver/en/|/julegaver/pl/", "/julegaver/card.jpg"],
+    ["sjakk", "Rampesjakk|Mischief Chess|Psotne Szachy", "/sjakk/|/sjakk/en/|/sjakk/pl/", "/sjakk/card.jpg"],
+    ["musepote", "Musepote|Mouse Paws|Mysie Łapki", "/musepote/|/musepote/en/|/musepote/pl/", "/musepote/card.jpg"],
+    ["dziki-w-warszawie", "Odyniec atakuje|Odyniec atakuje|Odyniec atakuje", "/dziki-w-warszawie/|/dziki-w-warszawie/|/dziki-w-warszawie/", "/dziki-w-warszawie/card.jpg", 1]
+  ];
+  var UI = {
+    no: {
+      title: "En til, hvis du vil",
+      lead: "Disse ligner den du nettopp spilte. Ett trykk, så er du i gang. I morgen ligger et nytt brett klart.",
+      today: "I dag",
+      beat: "Klarer du å slå meg? Jeg heier på deg. Ny runde i morgen.",
+      share: "Del resultatet",
+      copied: "Kopiert. Lim det inn hos en venn.",
+      add: "Legg til",
+      later: "Ikke nå",
+      install: "Vil du ha Stop60 på hjemskjermen? Bare hvis du har lyst.",
+      ios: "På iPhone: trykk Del, deretter Legg til på Hjem-skjerm.",
+      streak1: "Du spilte i dag. I morgen venter en ny utfordring.",
+      streak: "{n} dager på rad. I morgen ligger et nytt brett klart.",
+      magic: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett."
+    },
+    en: {
+      title: "One more with Magic?",
+      lead: "These sit beside the one you just played. One tap and you're in. A fresh little round is here tomorrow.",
+      today: "Today",
+      beat: "Want to beat my score? I'll be glad if you try. A new round tomorrow.",
+      share: "Share result",
+      copied: "Copied. Paste it to a friend.",
+      add: "Add",
+      later: "Not now",
+      install: "Want Stop60 on your home screen? Only if you'd like.",
+      ios: "On iPhone: tap Share, then Add to Home Screen.",
+      streak1: "You played today. Tomorrow there's a new little round.",
+      streak: "{n} days in a row. Tomorrow there's a fresh round waiting.",
+      magic: "Want to try another one with me? There's a fresh one tomorrow."
+    },
+    pl: {
+      title: "Jeszcze jedna, jeśli masz ochotę",
+      lead: "Te pasują do tej, którą właśnie skończyłeś. Jedno stuknięcie i grasz. Jutro czeka nowa zagadka.",
+      today: "Dziś",
+      beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
+      share: "Udostępnij wynik",
+      copied: "Skopiowane. Wklej to znajomemu.",
+      add: "Dodaj",
+      later: "Nie teraz",
+      install: "Chcesz mieć Stop60 na ekranie głównym? Tylko jeśli masz ochotę.",
+      ios: "Na iPhonie: stuknij Udostępnij, potem Dodaj do ekranu głównego.",
+      streak1: "Dziś już grane. Jutro nowa zagadka, bez pośpiechu.",
+      streak: "{n} dni z rzędu. Jutro czeka coś nowego.",
+      magic: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa."
+    }
+  };
+  var LANGS = ["no", "en", "pl"];
+  var GAMES = RAW.map(function (row) {
+    var titles = row[1].split("|");
+    var paths = row[2].split("|");
+    var g = { slug: row[0], image: row[3], plOnly: !!row[4], title: {}, path: {} };
+    LANGS.forEach(function (l, i) { g.title[l] = titles[i]; g.path[l] = paths[i]; });
+    return g;
+  });
+  var CSS = "" +
+    ".s60nx{margin:14px auto 4px;max-width:420px;width:100%;text-align:left;color:inherit}" +
+    ".s60nx h2{margin:0 0 2px;font:800 1.15rem/1.2 system-ui,sans-serif}" +
+    ".s60nx p{margin:0 0 8px;font:600 .9rem/1.35 system-ui,sans-serif}" +
+    ".s60nx-row{display:flex;gap:8px;margin:0;padding:0;list-style:none}" +
+    ".s60nx-row li{flex:1 1 0;min-width:0}" +
+    ".s60nx-row a{display:flex;flex-direction:column;gap:4px;min-height:44px;color:inherit;text-decoration:none;font:700 .78rem/1.2 system-ui,sans-serif}" +
+    ".s60nx-row img{width:100%;height:64px;object-fit:cover;border-radius:10px;background:rgba(0,0,0,.2)}" +
+    ".s60nx-preview{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);font:600 .78rem/1.35 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}" +
+    ".s60nx-share{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:0;cursor:pointer;" +
+    "font:800 .95rem/1.2 system-ui,sans-serif;background:#f2c14e;color:#3a1208}" +
+    ".s60nx-install{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}" +
+    ".s60nx-install p{margin:0 0 8px}" +
+    ".s60nx-install button{min-height:40px;margin:0 6px 0 0;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font:700 .9rem system-ui,sans-serif}" +
+    ".s60nx-add{background:#f2c14e;color:#3a1208}.s60nx-later{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.35)!important}" +
+    ".s60nx-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10002;" +
+    "background:#1c1612;color:#fff8ee;padding:10px 14px;border-radius:12px;font:600 14px/1.3 system-ui,sans-serif;max-width:88vw;text-align:center}";
+
+  function langOf() {
+    var path = location.pathname;
+    if (path === "/pl" || path.indexOf("/pl/") === 0 || /\/pl\/?$/.test(path)) return "pl";
+    if (path === "/en" || path.indexOf("/en/") === 0 || /\/en\/?$/.test(path)) return "en";
+    var html = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+    if (html.indexOf("pl") === 0) return "pl";
+    if (html.indexOf("en") === 0) return "en";
+    return "no";
+  }
+  function t() { return UI[langOf()] || UI.en; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dayStamp(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function readStreak() {
+    try { return JSON.parse(localStorage.getItem("s60-streak") || "null"); } catch (e) { return null; }
+  }
+  function writeStreak(o) {
+    try { localStorage.setItem("s60-streak", JSON.stringify(o)); } catch (e) {}
+  }
+  function markPlayed() {
+    var today = dayStamp(new Date());
+    var prev = readStreak() || {};
+    if (prev.last === today) return prev.n || 1;
+    var y = new Date();
+    y.setDate(y.getDate() - 1);
+    var n = prev.last === dayStamp(y) ? (prev.n || 1) + 1 : 1;
+    writeStreak({ last: today, n: n });
+    return n;
+  }
+  function streakText() {
+    var o = readStreak();
+    if (!o || !o.n) return "";
+    var ui = t();
+    if (o.n < 2) return ui.streak1;
+    return ui.streak.replace("{n}", String(o.n));
+  }
+  function currentSlug() {
+    var parts = location.pathname.split("/").filter(Boolean);
+    if (!parts.length || parts[0] === "en" || parts[0] === "pl") return "";
+    return parts[0];
+  }
+  function bySlug(slug) {
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].slug === slug) return GAMES[i];
+    return null;
+  }
+  var GROUP = {
+    logikk: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
+    kakeboksen: "puzzle", syltetoyhylla: "puzzle", sokkeskuffen: "puzzle", aximore: "puzzle",
+    sjakk: "puzzle", hefau: "puzzle",
+    kattesprang: "cat", musepote: "cat", kometknus: "cat",
+    stjernestorm: "arcade", ufobang: "arcade", lavakule: "arcade", aspheris: "arcade",
+    redning: "arcade", robaki: "arcade", "dziki-w-warszawie": "arcade",
+    "midnight-whispers-ar": "arcade", julegaver: "arcade"
+  };
+  function hash(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function allowed(g, lang, here) {
+    if (!g || SKIP[g.slug] || g.slug === here) return false;
+    if (g.plOnly && lang !== "pl") return false;
+    if (/eddie|dice|strøm|strom|\bpower\b|prąd|\bprad\b/i.test(g.title.no + " " + g.title.en + " " + g.title.pl)) return false;
+    return true;
+  }
+  function gameHref(g, lang, daily) {
+    var p = g.path[lang];
+    if (daily && (g.slug === "logikk" || g.slug === "lavakule")) p += "?daily=1";
+    return p;
+  }
+  function gameImage(g, lang) {
+    if (g.slug === "logikk") return "/assets/logikk-tile-" + lang + "-800.webp";
+    return g.image;
+  }
+  function suggestions() {
+    var lang = langOf();
+    var here = currentSlug();
+    var group = GROUP[here] || "puzzle";
+    var dailySlug = group === "cat" ? "nostekurv" : group === "arcade" ? "lavakule" : "logikk";
+    if (dailySlug === here) dailySlug = group === "puzzle" ? "nostekurv" : "logikk";
+    var daily = bySlug(dailySlug);
+    if (!allowed(daily, lang, here)) daily = bySlug(dailySlug === "logikk" ? "pepperkaketarn" : "logikk");
+    var day = dayStamp(new Date());
+    var mates = GAMES.filter(function (g) {
+      return GROUP[g.slug] === group && allowed(g, lang, here) && (!daily || g.slug !== daily.slug);
+    });
+    mates.sort(function (a, b) { return hash(a.slug + day) - hash(b.slug + day); });
+    var out = [];
+    if (daily && allowed(daily, lang, here)) out.push({ game: daily, daily: true, href: gameHref(daily, lang, true), image: gameImage(daily, lang) });
+    for (var i = 0; i < mates.length && out.length < 3; i++) {
+      out.push({ game: mates[i], daily: false, href: gameHref(mates[i], lang, false), image: gameImage(mates[i], lang) });
+    }
+    return out;
+  }
+  function shareURL() {
+    var u = new URL(location.href);
+    u.hash = "";
+    u.searchParams.set("ref", "share");
+    return u.toString();
+  }
+  function bars(score) {
+    var n = Math.abs(parseInt(String(score).replace(/\s/g, ""), 10));
+    if (!isFinite(n)) n = 0;
+    var filled = n <= 0 ? 1 : Math.max(1, Math.min(5, String(n).length));
+    var s = "";
+    for (var i = 0; i < 5; i++) s += i < filled ? "🟩" : "⬜";
+    return s;
+  }
+  function build(opts) {
+    opts = opts || {};
+    var lang = langOf();
+    var g = bySlug(opts.game || currentSlug());
+    var name = opts.name || (g ? g.title[lang] : "Stop60");
+    var score = opts.score != null ? opts.score : "";
+    var grid = opts.grid || "";
+    var lines = [name];
+    if (score !== "" && score != null) lines.push(String(score));
+    lines.push(grid || bars(score));
+    lines.push(t().beat);
+    var url = opts.url || shareURL();
+    if (url.indexOf("ref=share") < 0) {
+      url += (url.indexOf("?") >= 0 ? "&" : "?") + "ref=share";
+    }
+    lines.push(url);
+    return { name: name, text: lines.join("\n"), url: url };
+  }
+  function css() {
+    if (document.getElementById("s60nx-css")) return;
+    var st = document.createElement("style");
+    st.id = "s60nx-css";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  function toast(msg) {
+    var el = document.createElement("div");
+    el.className = "s60nx-toast";
+    el.setAttribute("role", "status");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1800);
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+    }
+    return Promise.resolve(fallback());
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+  }
+  function doShare(built) {
+    var obj = { title: built.name, text: built.text };
+    if (navigator.share) {
+      navigator.share(obj).catch(function (err) {
+        if (!err || err.name !== "AbortError") copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
+      });
+      return;
+    }
+    copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
+  }
+  function readScore(root) {
+    var el = root.querySelector("#oScore, #finalV, #endScore, #score, [data-score]");
+    if (!el) return "";
+    var m = (el.textContent || "").replace(/\s/g, "").match(/-?\d[\d.,]*/);
+    return m ? m[0].replace(/[.,](?=\d{3}\b)/g, "") : "";
+  }
+  function readGrid(root) {
+    var pre = root.querySelector("#overGrid, #endGrid, pre");
+    if (!pre || pre.hidden) return "";
+    var s = (pre.textContent || "").trim();
+    return s.length > 1 && s.length < 400 ? s : "";
+  }
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+  });
+  function iosHint() {
+    var ua = navigator.userAgent || "";
+    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    return ios && !standalone;
+  }
+  function installRow(parent) {
+    if (document.querySelector(".s60nx-install")) return;
+    try { if (localStorage.getItem("s60-install-asked")) return; } catch (e) {}
+    var ios = iosHint();
+    if (!deferred && !ios) return;
+    var ui = t();
+    var box = document.createElement("div");
+    box.className = "s60nx-install";
+    var p = document.createElement("p");
+    p.textContent = ios && !deferred ? ui.ios : ui.install;
+    box.appendChild(p);
+    if (deferred) {
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "s60nx-add";
+      add.textContent = ui.add;
+      var later = document.createElement("button");
+      later.type = "button";
+      later.className = "s60nx-later";
+      later.textContent = ui.later;
+      function done() {
+        try { localStorage.setItem("s60-install-asked", "1"); } catch (e) {}
+        box.remove();
+      }
+      add.addEventListener("click", function () {
+        done();
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; });
+      });
+      later.addEventListener("click", done);
+      box.appendChild(add);
+      box.appendChild(later);
+    } else {
+      try { localStorage.setItem("s60-install-asked", "1"); } catch (e) {}
+    }
+    parent.appendChild(box);
+    if (window.S60Magic && S60Magic.say) S60Magic.say(ios && !deferred ? ui.ios : ui.install);
+  }
+  function card(root, opts) {
+    css();
+    var ui = t();
+    var host = root || document.body;
+    var old = host.querySelector(".s60nx");
+    if (old) old.remove();
+    var box = document.createElement("section");
+    box.className = "s60nx";
+    box.setAttribute("aria-label", ui.title);
+    var h = document.createElement("h2");
+    h.textContent = ui.title;
+    var lead = document.createElement("p");
+    lead.textContent = ui.lead;
+    var ul = document.createElement("ul");
+    ul.className = "s60nx-row";
+    var lang = langOf();
+    suggestions().forEach(function (item) {
+      var g = item.game;
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = item.href;
+      var img = document.createElement("img");
+      img.src = item.image;
+      img.alt = "";
+      img.width = 160;
+      img.height = 84;
+      var name = document.createElement("span");
+      name.textContent = (item.daily ? ui.today + " · " : "") + g.title[lang];
+      a.appendChild(img);
+      a.appendChild(name);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    box.appendChild(h);
+    box.appendChild(lead);
+    box.appendChild(ul);
+    var preview = document.createElement("pre");
+    preview.className = "s60nx-preview";
+    var built = build({
+      score: opts && opts.score != null ? opts.score : (root ? readScore(root) : ""),
+      grid: opts && opts.grid != null ? opts.grid : (root ? readGrid(root) : ""),
+      name: opts && opts.name
+    });
+    var hasShare = root && root.querySelector("#scoreShare, #shareBtn, #endShare, #menuShare, [data-t='shareScore'], [data-t='share'], .s60sc-share, .s6s-sh");
+    preview.textContent = built.text;
+    box.appendChild(preview);
+    if (!hasShare) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "s60nx-share";
+      btn.textContent = ui.share;
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        doShare(built);
+      });
+      box.appendChild(btn);
+    }
+    installRow(box);
+    var love = host.querySelector("#overLove, .love");
+    if (love && love.parentNode === host) host.insertBefore(box, love);
+    else host.appendChild(box);
+    if (window.S60Magic && S60Magic.say && !box.querySelector(".s60nx-install")) S60Magic.say(ui.magic);
+    ["pointerdown", "touchstart", "mousedown", "click"].forEach(function (ev) {
+      box.addEventListener(ev, function (e) { e.stopPropagation(); });
+    });
+    return built;
+  }
+  function upgrade(root, built) {
+    if (!root) return;
+    var nodes = root.querySelectorAll("#scoreShare, #shareBtn, #endShare, [data-t='shareScore'], .s60sc-share, .s6s-sh");
+    for (var i = 0; i < nodes.length; i++) {
+      (function (btn) {
+        if (btn.dataset.s60nx) return;
+        btn.dataset.s60nx = "1";
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          var fresh = build({
+            score: readScore(root),
+            grid: readGrid(root)
+          });
+          doShare(fresh.text ? fresh : built);
+        }, true);
+      })(nodes[i]);
+    }
+  }
+  var seen = [];
+  function show(opts) {
+    markPlayed();
+    paintStreak();
+    var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay");
+    if (root && seen.indexOf(root) < 0) seen.push(root);
+    var built = card(root || document.body, opts || {});
+    upgrade(root, built);
+  }
+  function visible(el) {
+    if (!el || el.hidden) return false;
+    if (el.getAttribute("hidden") != null) return false;
+    var st = getComputedStyle(el);
+    return st.display !== "none" && st.visibility !== "hidden";
+  }
+  function watch(el) {
+    if (!el || el.dataset.s60nxWatch) return;
+    el.dataset.s60nxWatch = "1";
+    var last = visible(el);
+    function check() {
+      var on = visible(el);
+      if (on && !last) show({ root: el });
+      last = on;
+    }
+    new MutationObserver(check).observe(el, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    check();
+  }
+  function trackRef() {
+    var ref = "";
+    try { ref = new URLSearchParams(location.search).get("ref") || ""; } catch (e) { return; }
+    if (ref !== "yt" && ref !== "share") return;
+    var path = location.pathname + "?ref=" + ref;
+    var tries = 0;
+    function send() {
+      if (window.goatcounter && window.goatcounter.count) {
+        try { window.goatcounter.count({ path: path, title: "ref " + ref, event: true }); } catch (err) {}
+        return;
+      }
+      if (tries++ < 24) window.setTimeout(send, 250);
+    }
+    send();
+  }
+  function paintStreak() {
+    var msg = streakText();
+    var nodes = document.querySelectorAll("[data-s60-streak]");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = msg;
+      nodes[i].hidden = !msg;
+    }
+  }
+  function boot() {
+    ["over", "end", "end-overlay"].forEach(function (id) { var el = document.getElementById(id); if (el) watch(el); });
+    paintStreak();
+    trackRef();
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, .s60-start");
+      if (b && currentSlug()) markPlayed();
+    }, true);
+    if ("serviceWorker" in navigator) {
+      var host = location.hostname;
+      var ok = location.protocol === "https:" || host === "localhost" || host === "127.0.0.1";
+      if (ok) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    }
+  }
+  window.S60Next = { show: show, suggestions: suggestions, markPlayed: markPlayed };
+  window.S60Share = { build: build, text: function (o) { return build(o).text; }, url: shareURL };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

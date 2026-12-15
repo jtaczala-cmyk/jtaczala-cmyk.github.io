@@ -107,6 +107,10 @@
     var sc = typeof opts.score === "function" ? opts.score() : opts.score;
     var url = opts.url ? (typeof opts.url === "function" ? opts.url() : opts.url) : cleanURL(opts.game, l);
     url = String(url).split("#")[0].split("?")[0];
+    if (window.S60Share && S60Share.build) {
+      var built = S60Share.build({ name: name, score: sc, url: url });
+      return { l: l, name: name, text: built.text, url: built.url };
+    }
     var custom = opts.text ? (typeof opts.text === "function" ? opts.text() : opts.text) : "";
     custom = String(custom || "").replace(/^\s+|\s+$/g, "");
     return { l: l, name: name, text: custom || sentence({ lang: l, score: sc, gameName: name }), url: url };
@@ -119,7 +123,7 @@
       e.stopPropagation();
       var p = payload(opts);
       track(opts.game);
-      var shareObj = (p.text && p.text.indexOf("stop60.no") >= 0)
+      var shareObj = (p.text && p.url && p.text.indexOf(p.url) >= 0)
         ? { title: p.name, text: p.text }
         : { title: p.name, text: p.text, url: p.url };
       if (navigator.share && isMobile()) {
