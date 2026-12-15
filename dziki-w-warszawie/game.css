@@ -91,10 +91,19 @@ h1 {
   line-height: 1;
   touch-action: manipulation;
 }
+.sound-btns {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
 .icon-btn.is-muted {
   background: rgba(168, 32, 28, 0.88);
   border-color: #ffb4a8;
   box-shadow: 0 0 0 3px rgba(255, 64, 48, 0.55), inset 0 0 0 1px rgba(255, 220, 210, 0.4);
+}
+.icon-btn.is-off {
+  opacity: 0.45;
+  text-decoration: line-through;
 }
 .icon-btn:focus-visible, .mode:focus-visible, .btn:focus-visible, .pin:focus-visible {
   outline: 3px solid #ffe36b;
@@ -108,12 +117,15 @@ h1 {
   flex-direction: column;
   gap: 8px;
   padding: 0 10px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 #mapWrap {
   position: relative;
-  flex: 1;
-  min-height: 220px;
+  flex: 0 0 auto;
+  height: 34vh;
+  min-height: 180px;
   border-radius: 22px;
   overflow: hidden;
   background: #f3e4c4;
@@ -179,10 +191,8 @@ h1 {
   background: rgba(255, 248, 236, 0.96);
   color: var(--ink);
   border-radius: 18px;
-  padding: 10px 12px 8px;
+  padding: 10px 12px 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  max-height: 34vh;
-  overflow: auto;
 }
 
 .modes { display: flex; gap: 6px; }
@@ -227,9 +237,40 @@ h1 {
 .facts span.risk-3 { background: rgba(210, 59, 46, 0.16); color: #991b1b; }
 .hot-note { margin-top: 6px; font-size: 0.82rem; font-weight: 650; color: #9a3412; }
 
-.how { margin-top: 6px; font-size: 0.82rem; color: #4a3b2a; }
-.how summary { font-weight: 750; cursor: pointer; }
-.how p { margin-top: 4px; line-height: 1.4; }
+.guide {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(80, 50, 20, 0.14);
+  color: #3d3226;
+}
+.guide h2 {
+  font-family: Oswald, "IBM Plex Sans", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #1c4a3c;
+  margin-bottom: 4px;
+}
+.guide h3 {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #1c2430;
+  margin: 0 0 2px;
+}
+.guide p,
+.guide li {
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.guide ol,
+.guide ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.guide li { margin: 8px 0; }
+.guide li p { margin: 0; }
+.qa { margin-top: 10px; }
+.qa p { margin: 0; }
 
 .actions {
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
@@ -314,6 +355,7 @@ h1 {
 }
 #hud[hidden] { display: none !important; }
 #hud .icon-btn { pointer-events: auto; width: 44px; height: 44px; font-size: 1.2rem; }
+#hud .sound-btns { pointer-events: auto; }
 .hud-row { display: flex; align-items: center; gap: 10px; }
 .names {
   flex: 1;
@@ -457,6 +499,8 @@ h1 {
   justify-content: center;
   padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
   background: rgba(12, 18, 16, 0.38);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .ov[hidden] { display: none !important; }
 .ov.win {
@@ -465,9 +509,11 @@ h1 {
 }
 .ov.lose { background: rgba(48, 12, 14, 0.42); }
 
+#endOv { display: block; overflow-y: auto; }
+#endOv .card { margin: 12px auto; max-height: none; }
 .card {
   width: min(92vw, 440px);
-  max-height: min(78vh, 640px);
+  max-height: min(92vh, 920px);
   overflow: auto;
   text-align: center;
   padding: 16px 16px 14px;
@@ -528,8 +574,9 @@ h1 {
 }
 
 @media (min-width: 980px) {
-  .map-row { flex-direction: row; padding: 0 16px 4px; align-items: stretch; }
-  #side { width: 340px; max-height: none; align-self: stretch; }
+  .map-row { flex-direction: row; padding: 0 16px 4px; align-items: stretch; overflow: hidden; }
+  #mapWrap { flex: 1; height: auto; min-height: 0; }
+  #side { width: 400px; max-height: none; align-self: stretch; overflow: auto; }
   .titles p { font-size: 1rem; }
   .pin .lbl { font-size: 0.8rem; }
 }

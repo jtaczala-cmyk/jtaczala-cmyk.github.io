@@ -1,4 +1,4 @@
-/* Odyniec atakuje v2.4 — 2.5D chodnik przez Warszawę. Stop60. */
+/* Odyniec atakuje v2.5 — 2.5D chodnik przez Warszawę. Stop60. */
 (function () {
   "use strict";
 
@@ -25,9 +25,10 @@
   var RONDO_H = RONDO_W * (178 / 420);
   var SOW_H = 76;
   var HERO_H = 104;
-  var RISK = ["Niskie", "Średnie", "Wysokie", "Bardzo wysokie"];
-  var DIFF = ["Spokojna", "Żwawa", "Gęsta", "Dzika"];
+  var RISK = ["Garstka", "Trochę", "Sporo", "Pełna trybuna"];
+  var DIFF = ["Spokojna", "Żwawa", "Gęsta", "Huczna"];
   var MKEY = "s60_dziki_mute";
+  var MUSIC_KEY = "s60_dziki_music";
   var PIG_IMG = ["boar_piglet_1", "boar_piglet_2", "boar_piglet_3"];
 
   var ASPECT = {
@@ -97,8 +98,10 @@
   var route = null;
   var mapW = 1, mapH = 1, dashOff = 0;
   var mute = false;
+  var musicOn = true;
   // Sound stays on at every visit. A mute flag left in storage must not open the game already silent.
   try { localStorage.setItem(MKEY, "0"); } catch (e) {}
+  try { if (localStorage.getItem(MUSIC_KEY) === "0") musicOn = false; } catch (e2) {}
 
   var view = { w: 800, h: 600, scale: 1, camX: 0, camY: 0 };
   var player, props, rolls, boars, lures, parts, vehicles, walkers, islands, segs, encounters, floaters;
@@ -421,25 +424,24 @@
   function adultSpec(kind, variant) {
     var alpha = kind === "alpha";
     return {
-      f0: (alpha ? 74 : 142) + variant * (alpha ? 6 : 9),
-      f1: alpha ? 290 : 480,
-      f2: alpha ? 680 : 1040,
-      q1: alpha ? 2.05 : 2.4,
-      q2: alpha ? 1.7 : 2.05,
-      sub: alpha ? 0.92 : 0.58,
-      chest: alpha ? 0.62 : 0.36,
-      noise: alpha ? 0.78 : 0.5,
-      nDecay: alpha ? 2.8 : 3.8,
-      drop: alpha ? 0.46 : 0.36,
-      lp: alpha ? 920 : 1480,
-      snortF: alpha ? 240 : 380,
-      vib: 2 + variant,
-      wob: alpha ? 0.055 : 0.038,
-      phase: variant * 1.3,
-      pulses: alpha ? 5 + variant : 4,
-      gain: alpha ? 1.42 : 1.22,
-      syl: alpha ? 0.2 : 0.155,
-      gap: alpha ? 0.062 : 0.05
+      f0: (alpha ? 208 : 312) + variant * (alpha ? 12 : 16),
+      f1: alpha ? 780 : 1040,
+      f2: alpha ? 1480 : 1960,
+      q1: alpha ? 3.1 : 3.4,
+      q2: alpha ? 2.6 : 2.8,
+      sub: alpha ? 0.16 : 0.08,
+      chest: alpha ? 0.08 : 0.04,
+      noise: alpha ? 0.045 : 0.025,
+      nDecay: 12,
+      rise: alpha ? 0.34 : 0.42,
+      lp: alpha ? 3200 : 4200,
+      vib: 5.2 + variant * 0.4,
+      wob: 0.014,
+      phase: variant * 0.8,
+      pulses: 2,
+      gain: alpha ? 0.98 : 0.9,
+      syl: alpha ? 0.12 : 0.1,
+      gap: alpha ? 0.042 : 0.034
     };
   }
   function writeGruntBurst(data, sr, t0, dur, f0, opts) {
@@ -447,33 +449,31 @@
     var n = Math.max(8, Math.floor(dur * sr));
     var nasal = new Biquad("bp");
     var bodyF = new Biquad("bp");
-    var snort = new Biquad("bp");
     var low = new Biquad("lp");
     var subP = 0, p1 = 0, p2 = 0;
+    var rise = opts.rise == null ? 0.32 : opts.rise;
     for (var i = 0; i < n; i++) {
       var u = i / Math.max(1, n - 1);
-      var atk = Math.min(1, u / 0.045);
-      var env = Math.sin(Math.PI * Math.pow(Math.min(1, u * 1.04), 0.5)) * Math.pow(1 - u, 0.22) * atk;
-      var wobble = 1 + Math.sin(u * (8 + opts.vib) + opts.phase) * opts.wob;
-      var freq = Math.max(36, f0 * (1.14 - opts.drop * u) * wobble);
-      var pulse = 0.68 + 0.32 * Math.pow(0.5 + 0.5 * Math.sin(u * Math.PI * opts.pulses), 1.35);
+      var atk = Math.min(1, u / 0.03);
+      var env = Math.sin(Math.PI * Math.pow(Math.min(1, u * 1.02), 0.72)) * Math.pow(1 - u, 0.35) * atk;
+      var wobble = 1 + Math.sin(u * (10 + opts.vib) + opts.phase) * opts.wob;
+      var lift = u < 0.5 ? 0.96 + 0.04 * (u / 0.5) : 1 + rise * ((u - 0.5) / 0.5);
+      var freq = Math.max(120, f0 * lift * wobble);
+      var pulse = 0.9 + 0.1 * Math.sin(u * Math.PI * (opts.pulses || 2));
       subP += (freq * 0.5) / sr;
       p1 += freq / sr;
-      p2 += (freq * 1.993) / sr;
-      var frac = p1 - Math.floor(p1);
-      var saw = 2 * frac - 1;
+      p2 += (freq * 2.01) / sr;
       var sub = Math.sin(subP * 2 * Math.PI);
       var mid = Math.sin(p1 * 2 * Math.PI);
       var det = Math.sin(p2 * 2 * Math.PI);
       var nz = Math.random() * 2 - 1;
-      nasal.set(opts.f1 * (1.08 - 0.28 * u), opts.q1, sr);
-      bodyF.set(opts.f2 * (1.1 - 0.34 * u), opts.q2, sr);
-      snort.set(opts.snortF * (1.35 - 0.55 * u), 0.95, sr);
-      var voice = saw * 0.36 + mid * 0.26 + det * 0.16 + sub * opts.sub;
-      var sn = snort.proc(nz) * (0.22 + 0.78 * Math.exp(-u * opts.nDecay));
-      var mixed = nasal.proc(voice) * 0.9 + bodyF.proc(voice) * 0.4 + sn * opts.noise + sub * opts.chest;
-      low.set(opts.lp, 0.62, sr);
-      mixAt(data, i0 + i, Math.tanh(low.proc(mixed) * env * pulse * opts.gain));
+      nasal.set(opts.f1 * (0.96 + 0.18 * u), opts.q1, sr);
+      bodyF.set(opts.f2 * (0.98 + 0.16 * u), opts.q2, sr);
+      var voice = mid * 0.78 + det * 0.18 + sub * (opts.sub || 0);
+      var breath = nz * Math.exp(-u * (opts.nDecay || 12)) * (opts.noise || 0);
+      var mixed = nasal.proc(voice) * 0.82 + bodyF.proc(voice) * 0.28 + breath + sub * (opts.chest || 0);
+      low.set(opts.lp || 3600, 0.7, sr);
+      mixAt(data, i0 + i, Math.tanh(low.proc(mixed) * env * pulse * (opts.gain || 1)));
     }
   }
   function synthAdultOink(kind, variant) {
@@ -481,7 +481,7 @@
     var spec = adultSpec(kind, variant);
     var syls = [spec.syl, spec.syl * (0.9 + variant * 0.03), spec.syl * 0.78];
     var gaps = [spec.gap * (0.85 + variant * 0.12), spec.gap * 1.2, spec.gap];
-    var pitches = [1, 0.93 + variant * 0.015, 0.86];
+    var pitches = [0.94, 1.04 + variant * 0.01, 1.18];
     var total = 0.02;
     var k;
     for (k = 0; k < 3; k++) total += syls[k] + gaps[k];
@@ -493,25 +493,26 @@
       t += syls[k] + gaps[k];
     }
     fadeEnds(data, sr);
-    normalize(data, kind === "alpha" ? 0.95 : 0.91);
+    normalize(data, kind === "alpha" ? 0.86 : 0.82);
     return buf;
   }
   function synthPigletGrunt(variant) {
     var sr = voiceRate();
     var spec = {
-      f0: 390 + variant * 26,
-      f1: 1280, f2: 2140, q1: 3.3, q2: 2.7,
-      sub: 0.1, chest: 0.06, noise: 0.2, nDecay: 6.5,
-      drop: 0.16, lp: 4200, snortF: 1600, vib: 5, wob: 0.02, phase: variant,
-      pulses: 3, gain: 0.82
+      f0: 740 + variant * 36,
+      f1: 1680, f2: 2480, q1: 3.6, q2: 3.1,
+      sub: 0.02, chest: 0.01, noise: 0.012, nDecay: 16,
+      rise: 0.48, lp: 5200, vib: 6.5, wob: 0.01, phase: variant,
+      pulses: 2, gain: 0.72
     };
-    var syl = 0.068, gap = 0.036 + variant * 0.006;
-    var buf = makeBuf(syl * 2 + gap + 0.04);
+    var syl = 0.055, gap = 0.028 + variant * 0.004;
+    var buf = makeBuf(syl * 3 + gap * 2 + 0.04);
     var data = buf.getChannelData(0);
-    writeGruntBurst(data, sr, 0.008, syl, spec.f0, spec);
-    writeGruntBurst(data, sr, 0.008 + syl + gap, syl * 0.9, spec.f0 * (1.06 + variant * 0.02), spec);
+    writeGruntBurst(data, sr, 0.006, syl, spec.f0, spec);
+    writeGruntBurst(data, sr, 0.006 + syl + gap, syl * 0.85, spec.f0 * (1.08 + variant * 0.02), spec);
+    writeGruntBurst(data, sr, 0.006 + (syl + gap) * 2, syl * 0.7, spec.f0 * 1.22, spec);
     fadeEnds(data, sr);
-    normalize(data, 0.78);
+    normalize(data, 0.7);
     return buf;
   }
   function synthOink(kind, variant) {
@@ -536,7 +537,7 @@
       hp.set(bright ? 1400 : 980, 0.7, sr);
       var atk = Math.min(1, u / 0.1);
       var env = atk * Math.pow(1 - u, bright ? 0.45 : 0.7);
-      var pop = nz * Math.exp(-u * (bright ? 12 : 16)) * (bright ? 0.16 : 0.28);
+      var pop = nz * Math.exp(-u * (bright ? 20 : 24)) * (bright ? 0.04 : 0.05);
       var y = bp.proc(sine * 0.74 + harm) * env + hp.proc(nz) * env * 0.07 + pop * atk;
       mixAt(data, i0 + i, Math.tanh(y * 1.5));
     }
@@ -573,38 +574,7 @@
     return buf;
   }
   function synthHuff(kind) {
-    var sr = voiceRate();
-    var alpha = kind === "alpha";
-    var puffDur = alpha ? 0.11 : 0.08;
-    var gap = alpha ? 0.045 : 0.032;
-    var buf = makeBuf(puffDur * 2 + gap + 0.03);
-    var data = buf.getChannelData(0);
-    var bp = new Biquad("bp");
-    var low = new Biquad("lp");
-    var chest = new Biquad("bp");
-    function puff(t0, gain) {
-      var i0 = Math.floor(t0 * sr);
-      var n = Math.floor(puffDur * sr);
-      var phase = 0;
-      var f0 = alpha ? 62 : 118;
-      for (var i = 0; i < n; i++) {
-        var u = i / Math.max(1, n - 1);
-        var env = Math.sin(Math.PI * Math.min(1, u * 1.2)) * Math.pow(1 - u, 0.4);
-        phase += (f0 * (1.2 - 0.5 * u)) / sr;
-        var body = Math.sin(phase * 2 * Math.PI);
-        var nz = Math.random() * 2 - 1;
-        bp.set((alpha ? 260 : 420) * (1.4 - 0.6 * u), 0.85, sr);
-        chest.set(f0 * 2.2, 1.4, sr);
-        low.set(alpha ? 640 : 980, 0.6, sr);
-        var y = low.proc(bp.proc(nz) * 0.9 + chest.proc(body) * 0.45) * env * gain;
-        mixAt(data, i0 + i, Math.tanh(y * 1.7));
-      }
-    }
-    puff(0.008, 1);
-    puff(0.008 + puffDur + gap, alpha ? 0.82 : 0.7);
-    fadeEnds(data, sr);
-    normalize(data, alpha ? 0.9 : 0.82);
-    return buf;
+    return synthOink(kind === "alpha" ? "alpha" : "sow", kind === "alpha" ? 2 : 1);
   }
   function synthGrunt() {
     var sr = voiceRate();
@@ -654,57 +624,44 @@
     normalize(data, 0.7);
     return buf;
   }
-  function synthBonk() {
+  function synthBoing() {
     var sr = voiceRate();
-    var buf = makeBuf(0.2);
+    var buf = makeBuf(0.32);
     var data = buf.getChannelData(0);
-    var n = data.length;
-    for (var i = 0; i < n; i++) {
-      var t = i / sr;
-      var click = (Math.random() * 2 - 1) * Math.exp(-t * 70);
-      var wood = Math.sin(2 * Math.PI * 178 * t) * Math.exp(-t * 14) * 0.75
-        + Math.sin(2 * Math.PI * 356 * t) * Math.exp(-t * 22) * 0.4
-        + Math.sin(2 * Math.PI * 690 * t) * Math.exp(-t * 36) * 0.18;
-      data[i] = Math.tanh((wood + click * 0.5) * 1.15);
-    }
-    fadeEnds(data, sr);
-    normalize(data, 0.88);
-    return buf;
-  }
-  function synthThud() {
-    var sr = voiceRate();
-    var buf = makeBuf(0.18);
-    var data = buf.getChannelData(0);
-    var lp = new Biquad("lp");
-    var n = data.length;
     var phase = 0;
-    for (var i = 0; i < n; i++) {
+    for (var i = 0; i < data.length; i++) {
       var t = i / sr;
-      var u = i / (n - 1);
-      var freq = 150 * Math.exp(-t * 10) + 42;
+      var spring = Math.cos(t * 23) * Math.exp(-t * 5.2);
+      var freq = 240 + 520 * (0.35 + 0.65 * spring);
+      if (freq < 140) freq = 140;
       phase += freq / sr;
-      var body = Math.sin(phase * 2 * Math.PI);
-      lp.set(420, 0.7, sr);
-      var nz = lp.proc(Math.random() * 2 - 1) * Math.exp(-t * 28);
-      var env = Math.exp(-t * 12);
-      data[i] = Math.tanh((body * 0.85 + nz * 0.35) * env * (1 - u * 0.2));
+      var env = Math.exp(-t * 4.6) * (1 - Math.exp(-t * 70));
+      var y = Math.sin(phase * 2 * Math.PI) * 0.86 + Math.sin(phase * 4 * Math.PI) * 0.08 * Math.exp(-t * 8);
+      data[i] = Math.tanh(y * env * 1.35);
     }
     fadeEnds(data, sr);
-    normalize(data, 0.86);
+    normalize(data, 0.78);
     return buf;
   }
   function synthStep() {
     var sr = voiceRate();
-    var buf = makeBuf(0.045);
+    var buf = makeBuf(0.1);
     var data = buf.getChannelData(0);
-    var lp = new Biquad("lp");
-    for (var i = 0; i < data.length; i++) {
-      var t = i / sr;
-      lp.set(280, 0.7, sr);
-      data[i] = lp.proc(Math.random() * 2 - 1) * Math.exp(-t * 70);
+    function tap(t0, freq, gain) {
+      var i0 = Math.floor(t0 * sr);
+      var n = Math.floor(0.03 * sr);
+      for (var i = 0; i < n; i++) {
+        var t = i / sr;
+        var env = Math.exp(-t * 95);
+        var click = (Math.random() * 2 - 1) * Math.exp(-t * 160) * 0.18;
+        var y = Math.sin(2 * Math.PI * freq * t) * 0.62 + click;
+        mixAt(data, i0 + i, y * env * gain);
+      }
     }
+    tap(0.002, 540, 0.62);
+    tap(0.048, 640, 0.48);
     fadeEnds(data, sr);
-    normalize(data, 0.55);
+    normalize(data, 0.42);
     return buf;
   }
   function writeAscii(view, offset, text) {
@@ -887,8 +844,11 @@
       voices.grunt = stampWav(synthGrunt(), "grunt");
       voices.crunch = stampWav(synthCrunch(), "crunch");
       voices.pop = stampWav(synthPop(), "pop");
-      voices.bonk = stampWav(synthBonk(), "bonk");
-      voices.thud = stampWav(synthThud(), "thud");
+      voices.boing = stampWav(synthBoing(), "boing");
+      voices.bonk = voices.boing;
+      voices.thud = voices.boing;
+      wavBook.bonk = voices.boing._wav;
+      wavBook.thud = voices.boing._wav;
       voices.step = stampWav(synthStep(), "step");
       ensureSilentWav();
       voiceReady = true;
@@ -1040,14 +1000,14 @@
       playBuf(pickVoice(kind), gain, 0.94 + Math.random() * 0.12, pan || 0, 0, boarBus);
     },
     snort: function () {
-      note("snort");
-      holdChatter(0.42);
-      playBuf(voices.fuk, 0.74, 0.92 + Math.random() * 0.12, 0, 0, boarBus);
+      note("chrum");
+      if (!voiceReady) return;
+      playBuf(pickVoice("sow"), 0.48, 1.06 + Math.random() * 0.08, 0, 0, boarBus);
     },
     snortBig: function () {
-      note("snortBig");
-      holdChatter(0.48);
-      playBuf(voices.fukBig, 0.82, 0.9 + Math.random() * 0.1, 0, 0, boarBus);
+      note("chrum-big");
+      if (!voiceReady) return;
+      playBuf(pickVoice("alpha"), 0.52, 1.02 + Math.random() * 0.08, 0, 0, boarBus);
     },
     squeal: function (pan) {
       note("squeal");
@@ -1066,9 +1026,9 @@
       playBuf(voices.pop, 0.38, 0.94 + Math.random() * 0.12, 0, 0.015, boarBus);
     },
     fuk: function () {
-      note("fuk");
-      holdChatter(0.55);
-      playBuf(voices.fuk, 0.76, 1.04, 0, 0.18, boarBus);
+      note("chrum");
+      if (!voiceReady) return;
+      playBuf(pickVoice("sow"), 0.46, 1.1, 0, 0.08, boarBus);
     },
     crunch: function () {
       note("crunch");
@@ -1092,30 +1052,42 @@
       playBuf(voices.crunch, 0.52, 0.9, p, 0.13, boarBus);
       playBuf(voices.crunch, 0.46, 1.12, p, 0.24, boarBus);
     },
-    whoosh: function () { note("whoosh"); noise(0.16, 0.055, 1400); tone(210, 0.12, "sine", 0.03, 80); },
+    whoosh: function () {
+      note("whoosh");
+      noise(0.14, 0.03, 2400);
+      tone(980, 0.11, "sine", 0.028, 420);
+    },
+    boing: function () {
+      note("boing");
+      playBuf(voices.boing, 0.72, 0.96 + Math.random() * 0.1, 0, 0, cityBus);
+    },
     bonk: function () {
-      note("bonk");
-      holdChatter(0.85);
-      playBuf(voices.bonk, 0.9, 0.96 + Math.random() * 0.08, 0, 0, boarBus);
-      playBuf(voices.grunt, 0.72, 0.9 + Math.random() * 0.12, 0, 0.13, boarBus);
+      note("boing");
+      holdChatter(0.45);
+      playBuf(voices.boing, 0.7, 1.04 + Math.random() * 0.08, 0, 0, cityBus);
+      playBuf(pickVoice("sow"), 0.4, 1.08, 0, 0.1, boarBus);
     },
     bump: function (kind, pan) {
-      note("bump:" + (kind || "sow"));
-      holdChatter(0.7);
-      playBuf(voices.thud, 0.86, kind === "alpha" ? 0.82 : 1, pan || 0, 0, boarBus);
-      playBuf(kind === "alpha" ? voices.fukBig : voices.fuk, 0.72, 0.95, pan || 0, 0.05, boarBus);
+      note("boing:" + (kind || "sow"));
+      holdChatter(0.4);
+      var rate = kind === "alpha" ? 0.9 : kind === "piglet" ? 1.18 : 1.02;
+      playBuf(voices.boing, 0.74, rate, pan || 0, 0, cityBus);
+      playBuf(pickVoice(kind), 0.42, 1.06, pan || 0, 0.06, boarBus);
     },
     hit: function () {
-      note("hit");
-      playBuf(voices.thud, 0.74, 1, 0, 0, boarBus);
+      note("boing");
+      playBuf(voices.boing, 0.68, 1.02, 0, 0, cityBus);
     },
     pickup: function () { note("pickup"); tone(620, 0.08, "triangle", 0.1); tone(880, 0.1, "sine", 0.07, 0, 0.06); },
     toss: function () { note("toss"); noise(0.08, 0.06, 2000); tone(460, 0.09, "sine", 0.05, 220); },
     tram: function () {
       note("tram");
-      tone(880, 0.1, "sine", 0.1);
-      tone(1175, 0.13, "sine", 0.075, 0, 0.12);
-      tone(880, 0.15, "sine", 0.07, 0, 0.28);
+      function ding(delay) {
+        tone(1568, 0.18, "sine", 0.07, 1480, delay);
+        tone(2350, 0.12, "triangle", 0.022, 0, delay);
+      }
+      ding(0);
+      ding(0.2);
     },
     horn: function () {
       note("horn");
@@ -1130,20 +1102,25 @@
     },
     fanfare: function () {
       note("fanfare");
-      [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.18, "triangle", 0.11, 0, i * 0.09); });
-      tone(784, 0.28, "sine", 0.05, 0, 0.4);
-      tone(1046, 0.32, "sine", 0.045, 0, 0.48);
+      [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) {
+        tone(f, 0.16, "triangle", 0.09, 0, i * 0.075);
+        tone(f * 0.5, 0.16, "sine", 0.035, 0, i * 0.075);
+      });
     },
     defeat: function () {
       note("defeat");
-      [392, 349, 311, 262].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.1, f * 0.9, i * 0.12); });
+      tone(392, 0.22, "sine", 0.06);
+      tone(349, 0.2, "triangle", 0.045, 0, 0.16);
+      tone(330, 0.18, "sine", 0.04, 0, 0.3);
+      tone(392, 0.26, "triangle", 0.05, 0, 0.48);
+      tone(523, 0.34, "sine", 0.045, 0, 0.64);
     },
     start: function () {
       note("start");
       [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0.12, "triangle", 0.1, 0, i * 0.07); });
     },
     step: function (flip) {
-      playBuf(voices.step, 0.11, flip ? 0.84 : 1.06, 0, 0, cityBus);
+      playBuf(voices.step, 0.07, flip ? 0.94 : 1.06, 0, 0, cityBus);
     }
   };
 
@@ -1204,10 +1181,8 @@
     var gain = clamp(1.08 - pickB.dist / 460, 0.28, 1);
     var pan = panForBoar(pickB.b);
     SFX.oink(pickB.b.kind, pan, gain);
-    if (pickB.b.kind === "piglet") SFX.squeal(pan);
-    else if (pickB.b.kind === "alpha" && Math.random() < 0.42) SFX.snortBig();
-    else if (Math.random() < 0.28) SFX.snort();
-    oinkCd = (pickB.b.kind === "piglet" ? 0.72 : 0.95) + near * 0.7 + Math.random() * 0.24;
+    if (pickB.b.kind === "piglet" && Math.random() < 0.7) SFX.squeal(pan);
+    oinkCd = (pickB.b.kind === "piglet" ? 0.62 : 0.9) + near * 0.7 + Math.random() * 0.24;
   }
   function updateFootsteps(dt) {
     if (screen !== "play" || ended || shotHold || !player || mute || !voiceReady) return;
@@ -1215,9 +1190,55 @@
     if (spd < 32) return;
     stepCd -= dt;
     if (stepCd > 0) return;
-    stepCd = clamp(0.46 - spd / 820, 0.17, 0.4);
+    stepCd = clamp(0.52 - spd / 900, 0.22, 0.46);
     SFX.step(stepFlip);
     stepFlip ^= 1;
+  }
+  var POLKA_MELODY = [
+    523.25, 659.25, 783.99, 659.25, 783.99, 880, 783.99, 659.25,
+    440, 523.25, 698.46, 880, 783.99, 659.25, 587.33, 523.25,
+    659.25, 783.99, 1046.5, 783.99, 880, 783.99, 698.46, 587.33,
+    659.25, 783.99, 587.33, 493.88, 523.25, 659.25, 783.99, 523.25
+  ];
+  var POLKA_BASS = [
+    130.81, 196, 130.81, 196, 174.61, 261.63, 174.61, 261.63,
+    130.81, 196, 130.81, 196, 196, 146.83, 196, 130.81
+  ];
+  var polkaStep = 0;
+  var polkaNext = 0;
+  var POLKA_EIGHTH = 60 / 126 / 2;
+  function musicWanted() {
+    return !!(musicOn && !mute && screen !== "win" && screen !== "lose");
+  }
+  function playPolkaStep(step, delay) {
+    var i = step % POLKA_MELODY.length;
+    var mel = POLKA_MELODY[i];
+    if (mel) {
+      tone(mel, 0.13, "triangle", 0.032, 0, delay);
+      tone(mel * 0.5, 0.12, "sine", 0.012, 0, delay);
+    }
+    if (i % 2 === 0) {
+      var beat = (i / 2) % POLKA_BASS.length;
+      var bass = POLKA_BASS[beat];
+      var pah = beat % 2 === 1;
+      tone(bass, pah ? 0.09 : 0.12, "triangle", pah ? 0.026 : 0.038, 0, delay);
+      if (pah) tone(bass * 1.5, 0.08, "sine", 0.014, 0, delay);
+    }
+  }
+  function tickMusic() {
+    if (!musicWanted() || !AC || AC.state !== "running") {
+      polkaNext = 0;
+      return;
+    }
+    var now = AC.currentTime;
+    if (!polkaNext || polkaNext < now - 0.25) polkaNext = now + 0.04;
+    var guard = 0;
+    while (polkaNext < now + 0.14 && guard < 8) {
+      playPolkaStep(polkaStep, Math.max(0, polkaNext - now));
+      polkaStep = (polkaStep + 1) % POLKA_MELODY.length;
+      polkaNext += POLKA_EIGHTH;
+      guard++;
+    }
   }
   function tickAudio(dt) {
     if (feastCd > 0) feastCd -= dt;
@@ -1244,15 +1265,36 @@
       b.setAttribute("aria-pressed", mute ? "true" : "false");
     });
   }
+  function setMusic(on) {
+    musicOn = !!on;
+    try { localStorage.setItem(MUSIC_KEY, musicOn ? "1" : "0"); } catch (e) {}
+    if (!musicOn) polkaNext = 0;
+    var label = musicOn ? "Wyłącz muzykę" : "Włącz muzykę";
+    [$("musicBtn"), $("musicBtnPlay")].forEach(function (b) {
+      if (!b) return;
+      b.textContent = "♫";
+      b.title = label;
+      b.classList.toggle("is-off", !musicOn);
+      b.setAttribute("aria-label", label);
+      b.setAttribute("aria-pressed", musicOn ? "false" : "true");
+    });
+  }
   function onMuteClick() {
     unlockFromGesture();
     var wasMuted = mute;
     setMute(!mute);
     if (wasMuted) welcomeChrum();
   }
+  function onMusicClick() {
+    unlockFromGesture();
+    setMusic(!musicOn);
+  }
   setMute(mute);
+  setMusic(musicOn);
   $("muteBtn").onclick = onMuteClick;
   $("muteBtnPlay").onclick = onMuteClick;
+  $("musicBtn").onclick = onMusicClick;
+  $("musicBtnPlay").onclick = onMusicClick;
   ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"].forEach(function (ev) {
     window.addEventListener(ev, function () { unlockFromGesture(); }, { capture: true, passive: true });
   });
@@ -1361,16 +1403,16 @@
     route = { a: a, b: b, km: f.km, sec: f.sec, level: f.level, show: f.show, hot: f.hot, touched: f.touched };
     go.disabled = false;
     hint.textContent = "Trasa gotowa. Można ruszać.";
-    var hotLine = f.hot ? '<p class="hot-note">Więcej dzików po drodze: ' + f.touched.join(", ") + ".</p>" : "";
+    var hotLine = f.hot ? '<p class="hot-note">Więcej fanów po drodze: ' + f.touched.join(", ") + ".</p>" : "";
     box.innerHTML =
       "<h3>" + a.full + " → " + b.full + "</h3>" +
       '<div class="facts">' +
       "<span>Dystans: " + fmtKm(f.km) + "</span>" +
       "<span>Około " + Math.round(f.sec) + " s</span>" +
       '<span class="risk-' + f.show + '">Trudność: ' + DIFF[f.show] + "</span>" +
-      '<span class="risk-' + f.show + '">Ryzyko dzików: ' + RISK[f.show] + "</span>" +
+      '<span class="risk-' + f.show + '">Fanów na trasie: ' + RISK[f.show] + "</span>" +
       "<span>Zakręty, pasy i rondo</span>" +
-      "<span>Stada dzików</span>" +
+      "<span>Wataha gwiazd</span>" +
       "</div>" + hotLine;
   }
 
@@ -1796,7 +1838,7 @@
           var wy = y + 46;
           props.push({
             kind: "warn",
-            text: "Strefa dzika",
+            text: "Cześć!",
             x: roadCenterX(wy) + ws * (ROAD_HALF + CURB + 18),
             y: wy,
             h: 62,
@@ -2067,7 +2109,7 @@
     updatePlayChrome();
     floatHint.hidden = false;
     hintT = 3.4;
-    floatHint.textContent = "Zejdź z przerywanej linii!";
+    floatHint.textContent = "Chodnik jest Twój — zejdź z przerywanej linii.";
   }
 
   function setupRun() {
@@ -2307,7 +2349,7 @@
   }
   function spawnCrossHerd(crossY) {
     spawnHerdOn(lineAcross(crossY, Math.random() < 0.5), true, true);
-    say(roadCenterX(crossY), crossY + 54, pick(["Przepuść watahę na pasach!", "Kulturalnie po zebrze!"]), 2.1);
+    say(roadCenterX(crossY), crossY + 54, pick(["Wataha idzie na pasach — puść gwiazdy przodem!", "Zebra lubi spokojne wejście!"]), 2.1);
   }
 
   function countBoar(b) {
@@ -2318,7 +2360,7 @@
   function toss() {
     if (screen !== "play" || ended || shotHold) return;
     if (rollCount <= 0) {
-      toast("Brak bułek");
+      toast("Bułki się skończyły — piekarnia i tak kibicuje");
       rollBtn.classList.remove("shake");
       void rollBtn.offsetWidth;
       rollBtn.classList.add("shake");
@@ -2376,9 +2418,9 @@
     return best;
   }
   function bonkLine(prop) {
-    if (prop && prop.img === "warsaw_bench") return pick(["Ławka 1 : 0 Dzik", "BONK! Dzik też ma poniedziałek"]);
-    if (prop && prop.img === "warsaw_barrier") return pick(["BONK! Dzik też ma poniedziałek", "Ławka 1 : 0 Dzik"]);
-    return "BONK! Dzik też ma poniedziałek";
+    if (prop && prop.img === "warsaw_bench") return pick(["Ławka też chce autograf!", "Boing! Meble też są fankami"]);
+    if (prop && prop.img === "warsaw_barrier") return pick(["Boing! Bariera łapie fanów", "Hops! I uśmiech na chodniku"]);
+    return "Boing! I uśmiech na chodniku";
   }
   function bonkBoar(b, x, y, prop) {
     b.state = "stun";
@@ -2445,7 +2487,7 @@
     player.vx *= 0.12;
     player.vy *= 0.12;
     player.glanceT = Math.max(player.glanceT || 0, 0.38);
-    say(b.x, b.y + Math.max(32, b.h), pick(["Kwik! Mama idzie!", "Uwaga na przedszkole!"]), 1.8);
+    say(b.x, b.y + Math.max(32, b.h), pick(["Kwik! Locha już biegnie z uśmiechem!", "Maleństwo prosi o uwagę!"]), 1.8);
     alertMother(b);
   }
   function touchPlayer(b) {
@@ -2468,16 +2510,16 @@
     }
     if (b.state === "charge" && !b.nearMiss && dist < hitR + 22) {
       b.nearMiss = true;
-      SFX.chime();
+      SFX.whoosh();
       player.glanceT = Math.max(player.glanceT || 0, 0.46);
-      say(player.x, player.y + 78, pick(["O włos!", "O włos! Jak w godzinach szczytu"]), 1.4);
+      say(player.x, player.y + 78, pick(["Prawie! Dziki już proszą o autograf.", "O włos — i jaka klasa!"]), 1.4);
     }
   }
   function quipZone(th) {
     if (!player.zoneSaid) player.zoneSaid = {};
     if (player.zoneSaid[th] || th !== "ursynow") return;
     player.zoneSaid[th] = true;
-    say(player.x, player.y + 86, "Ursynów: dziki mają tu meldunek stały", 2.15);
+    say(player.x, player.y + 86, "Ursynów wita swoje gwiazdy — i Ciebie", 2.15);
   }
   function hurtPlayer(fromX, fromY, quiet) {
     lives--;
@@ -2545,7 +2587,7 @@
     var rd = rondoAt(player.y);
     if (rd && !rd.quip) {
       rd.quip = true;
-      say(player.x, player.y + 76, "Na rondzie zawsze w prawo… albo gdzie nie ma dzików", 2.15);
+      say(player.x, player.y + 76, "Na rondzie w prawo, z uśmiechem i klasą", 2.15);
     }
 
     for (var i = rolls.length - 1; i >= 0; i--) {
@@ -2658,7 +2700,7 @@
             b.scatterDir = player.x <= b.x ? 1 : -1;
             b.face = b.scatterDir;
             b.noLine = true;
-            say(b.x, b.y + 36, "Kwik!", 1.05);
+            say(b.x, b.y + 36, "Kwik! Jaka radość!", 1.05);
           } else {
             SFX.snort();
             b.state = "leave";
@@ -2690,7 +2732,7 @@
               burst(b.x + 4, b.y + 2, "#f0d39a", 6);
               if (!target.announced) {
                 target.announced = true;
-                say(b.x, b.y + b.h * 0.85, pick(["Kajzerka z piekarni — bez szans!", "Przerwa na drugie śniadanie"]), 1.9);
+                say(b.x, b.y + b.h * 0.85, pick(["Kajzerka z piekarni — hit sezonu!", "Przerwa na drugie śniadanie, z apetytem"]), 1.9);
               }
             } else if (nibbleCd <= 0) {
               nibbleCd = 0.2 + Math.random() * 0.14;
@@ -2729,7 +2771,6 @@
       if (w.dir > 0 && w.x > c + HALF + 30) w.dir = -1;
       if (w.dir < 0 && w.x < c - HALF - 30) w.dir = 1;
       if (!ended && player.inv <= 0 && hypot(w.x - player.x, w.y - player.y) < 32 + player.r) {
-        SFX.snort();
         var wx = w.x;
         w.x += w.x >= player.x ? 20 : -20;
         hurtPlayer(wx, w.y);
@@ -2767,8 +2808,8 @@
       v.warned = true;
       if (v.kind === "tram") SFX.tram(); else SFX.horn();
       say(c, v.y + 74, v.kind === "tram"
-        ? "Tramwaj ma pierwszeństwo — dzik uważa inaczej"
-        : "Autobus ma pierwszeństwo — dzik uważa inaczej", 1.85);
+        ? "Tramwaj dzwoni, a dzik i tak macha"
+        : "Autobus jedzie, a dzik pozdrawia z chodnika", 1.85);
     }
     if ((v.dir > 0 && v.x > c + 620) || (v.dir < 0 && v.x < c - 620)) {
       v.dir *= -1;
@@ -2832,10 +2873,11 @@
     var a = route.a, b = route.b;
     var pct = clamp(player.y / routeLength, 0, 1);
     var leftM = Math.max(0, Math.round(totalMeters * (1 - pct)));
-    $("endTitle").textContent = won ? "Jesteś na miejscu!" : "Dziki przejęły chodnik!";
+    $("endTitle").textContent = won ? "Jesteś na miejscu!" : "Odyniec był szybszy, ale Ty masz klasę!";
+    $("endScore").textContent = String(Math.max(0, Math.round(totalMeters * pct)));
     $("endSub").textContent = won
-      ? b.full + " wita."
-      : "Zostało " + fmtM(leftM) + " m — " + Math.round(pct * 100) + "% trasy za tobą.";
+      ? b.full + " wita z uśmiechem."
+      : "Prawie! Zostało " + fmtM(leftM) + " m — klasa została z Tobą.";
     $("endRank").textContent = won ? warsawRank() : loseQuip();
     var bits = [
       "<span>Trasa: " + a.name + " → " + b.name + "</span>",
@@ -2855,36 +2897,36 @@
     var goal = route.b, start = route.a;
     var via = start.name + " → " + goal.name;
     if (lives === 3 && dodged >= 6) {
-      if (goal.kind === "stadium") return via + " — zdążył przed gwizdkiem";
-      if (goal.kind === "palace") return via + " — iglica widziała slalom";
-      if (goal.kind === "station") return via + " — zdążył na pociąg";
-      if (goal.kind === "oldtown" || start.kind === "oldtown") return via + " — Syrenka kiwa";
-      if (goal.id === "bulwary" || start.id === "bulwary") return via + " — legenda bulwarów";
-      if (goal.id === "kabacki" || start.id === "kabacki") return via + " — Las Kabacki salutuje";
-      if (goal.id === "stoklosy" || start.id === "stoklosy") return via + " — peron na Stokłosach czeka";
-      if (goal.id === "bialoleka" || start.id === "bialoleka") return via + " — Białołęka bez zadyszki";
-      return via + " — cały chodnik twój";
+      if (goal.kind === "stadium") return via + " — na czas, z klasą";
+      if (goal.kind === "palace") return via + " — iglica bije brawo";
+      if (goal.kind === "station") return via + " — pociąg może poczekać, jest klasa";
+      if (goal.kind === "oldtown" || start.kind === "oldtown") return via + " — Stare Miasto bije brawo";
+      if (goal.id === "bulwary" || start.id === "bulwary") return via + " — bulwary klaszczą";
+      if (goal.id === "kabacki" || start.id === "kabacki") return via + " — Las Kabacki szumi brawo";
+      if (goal.id === "stoklosy" || start.id === "stoklosy") return via + " — peron na Stokłosach wita";
+      if (goal.id === "bialoleka" || start.id === "bialoleka") return via + " — Białołęka z uśmiechem";
+      return via + " — cały chodnik klaszcze";
     }
-    if (dodged >= 12) return via + " — pogromca watahy";
-    if (rollCount >= 3) return via + " — taktyczna kajzerka";
-    if (lives === 1) return via + " — ostatnie serce";
-    if (goal.kind === "palace") return via + " — iglica widziała slalom";
-    if (goal.kind === "stadium") return via + " — przed pierwszym gwizdkiem";
-    if (goal.kind === "station") return via + " — na swój pociąg";
-    if (goal.kind === "park" || goal.kind === "pond") return via + " — spokój wart alejek";
-    if (goal.kind === "metro") return via + " — znasz rozkład lepiej niż dzik";
-    if (hotRoute) return via + " — tam, gdzie dziki mają meldunek";
-    if (dodged >= 4) return via + " — slalom między ławkami";
-    return via + " — spokojny przechodzień";
+    if (dodged >= 12) return via + " — wataha prosi o autograf";
+    if (rollCount >= 3) return via + " — kajzerkowy urok";
+    if (lives === 1) return via + " — ostatnie serce i pełna klasa";
+    if (goal.kind === "palace") return via + " — iglica bije brawo";
+    if (goal.kind === "stadium") return via + " — przed pierwszym gwizdkiem, z klasą";
+    if (goal.kind === "station") return via + " — na pociąg, z uśmiechem";
+    if (goal.kind === "park" || goal.kind === "pond") return via + " — alejki biją brawo";
+    if (goal.kind === "metro") return via + " — rozkład w małym palcu";
+    if (hotRoute) return via + " — tam, gdzie dziki witają gości";
+    if (dodged >= 4) return via + " — slalom godny oklasków";
+    return via + " — spokojny, piękny krok";
   }
   function loseQuip() {
     var via = route.a.name + " → " + route.b.name;
     var qs = [
-      via + " — wataha miała pierwszeństwo",
-      via + " — kajzerka została w plecaku",
-      via + " — odyniec nie czyta regulaminu",
-      via + " — chodnik był za wąski",
-      via + " — pasy należały do dzików"
+      via + " — odyniec był szybszy, a Ty masz klasę",
+      via + " — prawie! Dziki już proszą o autograf",
+      via + " — wataha bije brawo z chodnika",
+      via + " — kajzerka czeka na bis",
+      via + " — gwiazdy miasta puszczają oczko"
     ];
     return qs[(playTime * 10 | 0) % qs.length];
   }
@@ -3599,7 +3641,7 @@
     ctx.font = "700 " + Math.max(9, 9 * sc) + 'px "IBM Plex Sans", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("Strefa dzika", 0, -4.5 * sc);
+    ctx.fillText("Cześć!", 0, -4.5 * sc);
     ctx.restore();
   }
   function drawSignal(p) {
@@ -3866,6 +3908,7 @@
       update(dt);
       drawGame();
     }
+    tickMusic();
     requestAnimationFrame(frame);
   }
 
@@ -4027,7 +4070,7 @@
       pig.face = -1;
       boars.push(pig);
     }
-    say(c - 40, seg.crossY + 58, "Tramwaj ma pierwszeństwo — dzik uważa inaczej", 3.2);
+    say(c - 40, seg.crossY + 58, "Tramwaj dzwoni, a dzik i tak macha", 3.2);
   }
 
   buildPins();
@@ -4062,12 +4105,12 @@
       view.camY = y;
       var th = themeAt(y);
       var line = th === "ursynow"
-        ? "Ursynów: dziki mają tu meldunek stały"
+        ? "Ursynów wita swoje gwiazdy — i Ciebie"
         : th === "oldtown"
-          ? "Kulturalnie po zebrze!"
+          ? "Zebra lubi spokojne wejście!"
           : th === "river"
-            ? "Tramwaj ma pierwszeństwo — dzik uważa inaczej"
-            : "O włos! Jak w godzinach szczytu";
+            ? "Tramwaj dzwoni, a dzik i tak macha"
+            : "Prawie! Dziki już proszą o autograf.";
       say(player.x, player.y + 92, line, 4.2);
       return th;
     }
@@ -4100,8 +4143,8 @@
       pig.noLine = true;
       pig.face = -1;
       boars.push(pig);
-      say(bench.x, bench.y + 58, "Ławka 1 : 0 Dzik", 4.2);
-      say(pig.x, pig.y + 42, "Kwik! Mama idzie!", 4.2);
+      say(bench.x, bench.y + 58, "Ławka też chce autograf!", 4.2);
+      say(pig.x, pig.y + 42, "Kwik! Locha już biegnie z uśmiechem!", 4.2);
       return "bonk";
     }
     return null;
@@ -4123,7 +4166,8 @@
       return { kind: b.kind, state: b.state };
     },
     giveRoll: function () { rollCount += 1; renderHud(); },
-    version: "2.4",
+    version: "2.5",
+    music: function () { return musicOn; },
     audio: function () {
       var stats = null;
       if (voiceReady) {
