@@ -51,6 +51,7 @@ h1 .gold { color: var(--gold); }
 .steps .on { box-shadow: 0 0 0 3px #F2C14E, 0 8px 18px rgba(42,22,64,.35); }
 .steps .ok { outline: 2px solid rgba(255,248,238,.7); }
 .boss, .next { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: center; margin: 8px 0; border: 0; border-radius: 16px; background: var(--gold); color: #2a1606; cursor: pointer; text-decoration: none; }
+.boss[hidden], .next[hidden] { display: none; }
 #startBtn.go { min-height: 76px; flex-direction: column; gap: 1px; font-size: 1.35rem; background: #F6C445; box-shadow: 0 8px 22px rgba(246,196,69,.35); }
 #startBtn .paw { font-size: 1.35rem; line-height: 1; }
 #startBtn small, .next small { display: block; font-weight: 650; font-size: 13px; }
@@ -104,7 +105,7 @@ h1 .gold { color: var(--gold); }
 .tools { margin: 14px 0; }
 .mine-btn { position: relative; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .dot { position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #fb7185; }
-section h2 { font: 700 22px/1.2 "Oswald", system-ui, sans-serif; color: var(--gold); }
+section h2 { font: 700 22px/1.2 "Oswald", system-ui, sans-serif; color: #ffe08a; }
 .faq details { border-top: 1px solid var(--line); padding: 8px 0; }
 .faq summary { cursor: pointer; font-weight: 700; }
 .pill { display: block; margin: 16px 0 8px; padding: 10px 14px; border-radius: 999px; background: #F6C445; color: #2a1606; font-weight: 700; text-align: center; }
