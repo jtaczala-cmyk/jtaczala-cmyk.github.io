@@ -22,6 +22,7 @@
     ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg"],
     ["rebus", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg"],
     ["tall", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg"],
+    ["trening", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg"],
     ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/hefau/og-no.jpg"],
     ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/hero-bug.webp"],
     ["kometknus", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg"],
@@ -149,7 +150,7 @@
     return null;
   }
   var GROUP = {
-    logikk: "puzzle", echo: "puzzle", rebus: "puzzle", tall: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
+    logikk: "puzzle", echo: "puzzle", rebus: "puzzle", tall: "puzzle", trening: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
     kakeboksen: "puzzle", syltetoyhylla: "puzzle", sokkeskuffen: "puzzle", aximore: "puzzle",
     sjakk: "puzzle", hefau: "puzzle",
     kattesprang: "cat", musepote: "cat", kometknus: "cat",
@@ -425,7 +426,19 @@
     }
   }
   var seen = [];
+  function tellSet(opts) {
+    try {
+      if (window.parent === window) return;
+      if (!/[?&]set=1(?:&|$)/.test(location.search)) return;
+      window.parent.postMessage({
+        source: "s60-set",
+        score: (opts && opts.score) || "",
+        grid: (opts && opts.grid) || ""
+      }, location.origin);
+    } catch (e) {}
+  }
   function show(opts) {
+    tellSet(opts);
     markPlayed();
     paintStreak();
     var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay");

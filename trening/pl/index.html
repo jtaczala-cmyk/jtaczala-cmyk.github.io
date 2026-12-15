@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241428">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Cztery dzisiejsze zadania, jedno po drugim, około pięciu minut, na dobry początek dnia. Może pomóc się rozbudzić. Ten sam zestaw dla wszystkich, bez reklam i bez konta.">
+<link rel="canonical" href="https://stop60.no/trening/pl/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/trening/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/trening/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/trening/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/trening/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Poranny trening mózgu – cztery małe zadania | za darmo, bez reklam">
+<meta property="og:description" content="Cztery dzisiejsze zadania, jedno po drugim, około pięciu minut, na dobry początek dnia. Może pomóc się rozbudzić. Ten sam zestaw dla wszystkich, bez reklam i bez konta.">
+<meta property="og:url" content="https://stop60.no/trening/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://stop60.no/trening/og-pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poranny trening mózgu: cztery kroki z rzędu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poranny trening mózgu – cztery małe zadania | za darmo, bez reklam">
+<meta name="twitter:description" content="Cztery dzisiejsze zadania, jedno po drugim, około pięciu minut, na dobry początek dnia. Może pomóc się rozbudzić. Ten sam zestaw dla wszystkich, bez reklam i bez konta.">
+<meta name="twitter:image" content="https://stop60.no/trening/og-pl.jpg">
+<title>Poranny trening mózgu – cztery małe zadania | za darmo, bez reklam</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Poranny trening mózgu", "url": "https://stop60.no/trening/pl/", "description": "Cztery dzisiejsze zadania, jedno po drugim, około pięciu minut, na dobry początek dnia. Może pomóc się rozbudzić. Ten sam zestaw dla wszystkich, bez reklam i bez konta.", "inLanguage": "pl", "genre": ["Puzzle"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/trening/og-pl.jpg"}</script>
+<link rel="icon" href="/trening/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/trening/icon-32.png">
+<link rel="apple-touch-icon" href="/trening/apple-touch-icon.png">
+<link rel="manifest" href="/trening/pl/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/trening/trening.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="Stop60"><span>STOP60</span></a>
+  <nav class="langs" aria-label="Język"><a href="/trening/" hreflang="nb" lang="nb">NO</a><a href="/trening/en/" hreflang="en" lang="en">EN</a><a href="/trening/pl/" hreflang="pl" lang="pl" aria-current="page">PL</a></nav>
+</header>
+<main>
+  <h1>Poranny trening mózgu</h1>
+  <p class="lead">Cztery małe zadania, około pięciu minut, na dobry początek dnia. Może pomóc się rozbudzić.</p>
+  <div id="banner" class="banner" hidden></div>
+  <ol class="steps" id="steps"></ol>
+  <div id="intro">
+    <p class="note" id="status"></p>
+    <button type="button" class="next" id="startBtn"></button>
+    <button type="button" class="boss" id="bossBtn"></button>
+    <p class="note" id="bossSub"></p>
+  </div>
+  <div id="between" hidden>
+    <p id="betweenText"></p>
+    <button type="button" class="next" id="nextBtn"></button>
+  </div>
+  <div id="endCard" class="card" hidden>
+    <h2 id="endTitle"></h2>
+    <ul class="games" id="endGames"></ul>
+    <p id="endTime"></p>
+    <p id="endStreak"></p>
+    <p class="tomorrow" id="endTomorrow"></p>
+    <p id="endScore"></p>
+    <button type="button" class="boss" id="endBoss"></button>
+    <button type="button" class="ghost" id="endShare"></button>
+    <button type="button" class="ghost" id="endClose"></button>
+  </div>
+  <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="mineLabel"></span><span id="dot" class="dot" hidden></span></button></div>
+  <section class="howto" id="howto"><h2>Jak działa zestaw</h2><ol><li>Bierzesz cztery dzisiejsze zadania po kolei: Czysta logika, Echo, rebus i Liczba dnia.</li><li>Pasek z czterech kroków pokazuje, gdzie jesteś. Gdy zadanie jest gotowe, wracasz tutaj.</li><li>Na końcu jest jedna karta: rząd emoji dla każdej gry, czas i dni z rzędu.</li><li>Rzuć wyzwanie szefowi wysyła zestaw tego samego dnia. Widzisz, czy szef zagrał, i wynik. Twoje odpowiedzi zostają tutaj.</li></ol></section>
+  <section class="tips" id="tips"><h2>Małe podpowiedzi</h2><ul><li>Możesz odłożyć telefon i wrócić. Kroki zostają na tym urządzeniu.</li><li>Jeśli któreś z dzisiejszych zadań jest już rozwiązane, ten krok jest gotowy.</li><li>Nic nie piszczy jutro. Nowy zestaw czeka tutaj, gdy sam otworzysz stronę.</li></ul></section>
+  <section class="faq" id="faq"><h2>Pytania</h2><details><summary>Kiedy jest nowy zestaw?</summary><p>O północy, czasu norweskiego. Tego dnia wszyscy mają te same zadania.</p></details><details><summary>Czy potrzebuję konta?</summary><p>Nie. Zestaw zostaje na tym urządzeniu.</p></details><details><summary>Co widzi szef?</summary><p>Zestaw tego samego dnia, nie twoje odpowiedzi. Widzisz, czy zagrał, i wynik.</p></details><details><summary>Czy dostanę powiadomienie jutro?</summary><p>Nie. Jutro nowy zestaw czeka tutaj, gdy sam otworzysz stronę.</p></details></section>
+  <footer><a href="/trening/prywatnosc/">Prywatność</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
+</main>
+<div id="play" hidden>
+  <div class="playbar"><p id="playLabel"></p><button type="button" class="ghost" id="backBtn"></button></div>
+  <iframe id="frame" title="Poranny trening mózgu"></iframe>
+</div>
+<dialog id="mine"><div class="sheet">
+  <h2 id="mineTitle"></h2>
+  <input id="nick" maxlength="16" autocomplete="nickname">
+  <ul class="mine-list" id="mineList"></ul>
+  <button type="button" class="ghost" id="mineClose"></button>
+</div></dialog>
+<p id="toast" hidden role="status"></p>
+<script>window.TRENING_LANG="pl";</script>
+<script src="/trening/logic.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-guide.js?v=12" defer></script>
+<script src="/trening/trening.js?v=1" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body></html>

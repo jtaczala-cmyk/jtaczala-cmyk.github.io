@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import L from "./logic.js";
+
+test("Oslo date is not UTC", function () {
+  assert.equal(L.osloDate(new Date("2026-12-15T23:30:00Z")), "2026-12-16");
+  assert.equal(L.puzzleNumber("2026-12-15"), 1);
+  assert.equal(L.puzzleNumber("2026-12-17"), 3);
+});
+
+test("saved games become one emoji row each", function () {
+  var date = "2026-12-15";
+  assert.deepEqual(L.readSaved("logikk", "no", date, { logikk: { daily: { "2026-12-15": { t: 40, h: 0 } } } }), { solved: true, emoji: "🟩🟩🟩" });
+  assert.deepEqual(L.readSaved("logikk", "no", date, { logikk: { daily: { "2026-12-15": { t: 40, h: 2 } } } }), { solved: true, emoji: "🟨🟨🟨" });
+  assert.equal(L.readSaved("echo", "no", date, { echo: { progress: { date: date, over: false, won: false, rows: [] } } }), null);
+  assert.deepEqual(L.readSaved("echo", "no", date, { echo: { progress: { date: date, over: true, won: true, rows: [{}, {}, {}] } } }), { solved: true, emoji: "⬛⬛🟩" });
+  assert.deepEqual(L.readSaved("rebus", "pl", date, { rebus: { byLang: { pl: { progress: { date: date, over: true, won: false, rows: [{}, {}, {}, {}, {}, {}] } } } } }), { solved: false, emoji: "⬛⬛⬛⬛⬛⬛" });
+  assert.deepEqual(L.readSaved("tall", "en", date, { tall: { progress: { date: date, phase: "done", seqSolved: true, seqGuesses: ["1", "30"], eqSolved: true, eqRows: [{}] } } }), { solved: true, emoji: "⬛🟩 · 🟩" });
+  assert.equal(L.readSaved("tall", "en", date, { tall: { progress: { date: date, phase: "eq", seqSolved: true, seqGuesses: ["30"], eqRows: [] } } }), null);
+});
+
+test("streak counts days in a row and waits until the set is done", function () {
+  var first = L.bumpStreak({}, "2026-12-15");
+  assert.equal(first.streak, 1);
+  assert.equal(first.counted, true);
+  var again = L.bumpStreak(first, "2026-12-15");
+  assert.equal(again.streak, 1);
+  assert.equal(again.counted, false);
+  var next = L.bumpStreak(first, "2026-12-16");
+  assert.equal(next.streak, 2);
+  var gap = L.bumpStreak(next, "2026-12-18");
+  assert.equal(gap.streak, 1);
+  assert.equal(L.allKnown({ logikk: {}, echo: {} }), false);
+  assert.equal(L.nextOpen({ logikk: { solved: true } }), "echo");
+  assert.equal(L.countSolved({ logikk: { solved: true }, echo: { solved: false }, rebus: { solved: true }, tall: { solved: true } }), 3);
+});
+
+test("share text names every game, the time and tomorrow", function () {
+  var text = L.shareText({
+    title: "Morgentrening for hodet",
+    number: 1,
+    seconds: 252,
+    streakLine: "🔥 2",
+    tomorrow: "I morgen venter et nytt sett",
+    url: "https://stop60.no/trening/?c=abc&ref=share",
+    rows: [
+      { name: "Ren logikk", emoji: "🟩🟩🟩" },
+      { name: "Echo", emoji: "⬛🟩" },
+      { name: "Gjett rebusen", emoji: "🟩" },
+      { name: "Dagens tall", emoji: "🟩 · 🟩" }
+    ]
+  });
+  assert.match(text, /^Morgentrening for hodet #1/);
+  assert.match(text, /Ren logikk 🟩🟩🟩/);
+  assert.match(text, /Echo ⬛🟩/);
+  assert.match(text, /Gjett rebusen 🟩/);
+  assert.match(text, /Dagens tall 🟩 · 🟩/);
+  assert.match(text, /4:12 · 🔥 2/);
+  assert.match(text, /I morgen venter et nytt sett/);
+  assert.match(text, /https:\/\/stop60\.no\/trening\/\?c=abc&ref=share/);
+});
