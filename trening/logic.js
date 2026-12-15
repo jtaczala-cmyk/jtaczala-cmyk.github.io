@@ -108,13 +108,50 @@
     meta.push(opts.streakLine);
     lines.push(meta.join(" · "));
     lines.push(opts.tomorrow);
+    if (opts.chainLine) lines.push(opts.chainLine);
+    if (opts.passLine) lines.push(opts.passLine);
     lines.push(opts.url);
     return lines.join("\n");
+  }
+  function points(steps, seconds) {
+    if (steps == null || steps !== (steps | 0) || steps < 0) return null;
+    var bonus = 0;
+    if (steps > 0 && seconds > 0) bonus = Math.max(0, 20 - Math.floor(seconds / 60));
+    return steps * 25 + bonus;
+  }
+  function peopleWord(lang, n) {
+    if (lang === "pl") {
+      if (n === 1) return "osoba";
+      var n10 = n % 10, n100 = n % 100;
+      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return "osoby";
+      return "osób";
+    }
+    if (lang === "no") return n === 1 ? "person" : "personer";
+    return n === 1 ? "person" : "people";
+  }
+  function chainLine(lang, people, total) {
+    people = people | 0;
+    total = total | 0;
+    var word = peopleWord(lang, people);
+    if (lang === "pl") return "Wasz łańcuch: " + people + " " + word + ", " + total + " pkt";
+    if (lang === "no") return "Lenken deres: " + people + " " + word + ", " + total + " poeng";
+    return "Your chain: " + people + " " + word + ", " + total + " " + (total === 1 ? "pt" : "pts");
+  }
+  function passLine(lang) {
+    if (lang === "pl") return "Przekaż dalej — im dłuższy łańcuch, tym lepszy zespół";
+    if (lang === "no") return "Send den videre – jo lengre lenke, jo bedre lag";
+    return "Pass it on — the longer the chain, the better the team";
+  }
+  function chainUrl(path, mine, chain, parent) {
+    var u = path + "?c=" + mine + "&chain=" + chain;
+    if (parent) u += "&p=" + parent;
+    return u + "&ref=share";
   }
 
   return {
     LAUNCH: LAUNCH, ORDER: ORDER, osloDate: osloDate, localDate: localDate, shiftDate: shiftDate,
     puzzleNumber: puzzleNumber, marks: marks, readSaved: readSaved, countSolved: countSolved,
-    allKnown: allKnown, nextOpen: nextOpen, bumpStreak: bumpStreak, formatTime: formatTime, shareText: shareText
+    allKnown: allKnown, nextOpen: nextOpen, bumpStreak: bumpStreak, formatTime: formatTime, shareText: shareText,
+    points: points, chainLine: chainLine, passLine: passLine, chainUrl: chainUrl
   };
 });

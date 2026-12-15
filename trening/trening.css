@@ -35,7 +35,8 @@ h1 { margin: 8px 0 4px; font: 700 32px/1.1 "Oswald", system-ui, sans-serif; }
 .games li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .games b { font-weight: 650; }
 .emoji { font-family: ui-monospace, monospace; letter-spacing: 1px; }
-.tomorrow { font-weight: 700; }
+.tomorrow, #chainLine { font-weight: 700; }
+#chainPass { color: var(--gold); }
 .tools { margin: 14px 0; }
 .mine-btn { position: relative; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .dot { position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #fb7185; }

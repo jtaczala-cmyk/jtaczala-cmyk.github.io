@@ -18,6 +18,7 @@
       banner: "Sjefen sendte deg dagens sett.", bannerScore: "Sjefen: {s}",
       none: "Ingen svar ennå. Det kommer hit når noen har spilt.",
       nick: "Et kort navn, hvis du vil", close: "Lukk",
+      pass: "Send den videre",
       copied: "Kopiert.", bossFail: "Lenken er kopiert. Svaret vises her når det lar seg lagre.",
       score: "{n}/4", wait: "ikke ferdig"
     },
@@ -33,6 +34,7 @@
       banner: "Your boss sent you today's set.", bannerScore: "Boss: {s}",
       none: "No reply yet. It shows up here after someone plays.",
       nick: "A short name, if you want", close: "Close",
+      pass: "Pass it on",
       copied: "Copied.", bossFail: "The link is copied. The reply shows up here when it can be saved.",
       score: "{n}/4", wait: "not finished"
     },
@@ -48,6 +50,7 @@
       banner: "Szef wysłał ci dzisiejszy zestaw.", bannerScore: "Szef: {s}",
       none: "Jeszcze bez odpowiedzi. Pojawi się tutaj, gdy ktoś zagra.",
       nick: "Krótkie imię, jeśli chcesz", close: "Zamknij",
+      pass: "Przekaż dalej",
       copied: "Skopiowane.", bossFail: "Link jest skopiowany. Odpowiedź pojawi się tutaj, gdy da się ją zapisać.",
       score: "{n}/4", wait: "jeszcze nie"
     }
@@ -78,7 +81,7 @@
     return { logikk: parse("logikk_stats_v1"), echo: parse("echo.v1"), rebus: parse("rebus.v1"), tall: parse("tall.v1"), localDate: L.localDate(new Date()) };
   }
   function load() {
-    var blank = { nick: "", byDate: {}, stats: { streak: 0, maxStreak: 0, lastDone: "", played: 0 }, challenges: [], submitted: {}, pending: null, seen: {} };
+    var blank = { nick: "", byDate: {}, stats: { streak: 0, maxStreak: 0, lastDone: "", played: 0 }, challenges: [], submitted: {}, pending: null, seen: {}, seenChain: {}, links: {}, chains: [], incoming: null };
     var o = parse(KEY);
     if (!o || typeof o !== "object") return blank;
     o.byDate = o.byDate && typeof o.byDate === "object" ? o.byDate : {};
@@ -86,6 +89,10 @@
     o.challenges = Array.isArray(o.challenges) ? o.challenges : [];
     o.submitted = o.submitted && typeof o.submitted === "object" ? o.submitted : {};
     o.seen = o.seen && typeof o.seen === "object" ? o.seen : {};
+    o.seenChain = o.seenChain && typeof o.seenChain === "object" ? o.seenChain : {};
+    o.links = o.links && typeof o.links === "object" ? o.links : {};
+    o.chains = Array.isArray(o.chains) ? o.chains : [];
+    o.incoming = o.incoming && typeof o.incoming === "object" ? o.incoming : null;
     o.nick = cleanNick(o.nick);
     return o;
   }
@@ -151,15 +158,23 @@
       return { name: T.names[id], emoji: step && step.emoji ? step.emoji : "⬜" };
     });
   }
+  function validId(id) { return /^[0-9A-Za-z]{10,12}$/.test(id || ""); }
   function pageUrl(id) {
     var u = "https://stop60.no" + PATH;
     if (id) u += "?c=" + id + "&ref=share";
     return u;
   }
-  function resultText(id) {
+  function chainLink(mine, chain, parent) {
+    return L.chainUrl("https://stop60.no" + PATH, mine, chain, parent);
+  }
+  function resultText(url) {
+    var stats = state.chainStats;
     return L.shareText({
       title: T.title, number: Math.max(1, L.puzzleNumber(today)), seconds: run.seconds || 0,
-      streakLine: streakLine(), tomorrow: T.tomorrow, url: pageUrl(id), rows: rows()
+      streakLine: streakLine(), tomorrow: T.tomorrow, rows: rows(),
+      chainLine: stats ? L.chainLine(LANG, stats.length, stats.total) : "",
+      passLine: stats ? L.passLine(LANG) : "",
+      url: url || pageUrl("")
     });
   }
   function paintSteps() {
@@ -232,6 +247,8 @@
     $("endStreak").textContent = streakLine();
     $("endTomorrow").textContent = T.tomorrow;
     $("endScore").textContent = scoreLine(run.steps, run.seconds);
+    paintChain();
+    refreshChain();
     paintSteps();
     if (window.S60Next && S60Next.show && !$("endCard").querySelector(".s60nx")) {
       S60Next.show({ root: $("endCard"), ownShare: true, name: T.title, score: $("endScore").textContent, grid: rows().map(function (r) { return r.emoji; }).join("\n") });
@@ -299,37 +316,149 @@
       navigator.clipboard.writeText(text).then(function () { toast(T.copied); }, function () { toast(T.copied); });
     } else toast(T.copied);
   }
-  function challenge() {
-    var id = newId();
+  function scoreBody() {
     var finished = L.allKnown(run.steps);
-    var body = { id: id, puzzle_date: today, lang: LANG, sharer_steps: finished ? L.countSolved(run.steps) : null, sharer_seconds: finished ? (run.seconds || 0) : null };
-    var text = resultText(id);
+    return {
+      sharer_steps: finished ? L.countSolved(run.steps) : null,
+      sharer_seconds: finished ? (run.seconds || 0) : null
+    };
+  }
+  function rememberChain(chain, mine) {
+    state.chains = (state.chains || []).filter(function (c) { return c.id !== chain; });
+    state.chains.unshift({ id: chain, mine: mine, date: today });
+    state.chains = state.chains.slice(0, 30);
+  }
+  function activeChainId() {
+    if (state.incoming && validId(state.incoming.chain)) return state.incoming.chain;
+    return (state.chains[0] && state.chains[0].id) || "";
+  }
+  function paintChain() {
+    var id = activeChainId();
+    var line = $("chainLine"), slogan = $("chainPass"), btn = $("passBtn");
+    if (!line || !id) {
+      if (line) line.hidden = true;
+      if (slogan) slogan.hidden = true;
+      if (btn) btn.hidden = true;
+      if ($("endBoss")) $("endBoss").hidden = false;
+      return;
+    }
+    slogan.hidden = false;
+    slogan.textContent = L.passLine(LANG);
+    btn.hidden = false;
+    btn.textContent = T.pass;
+    $("endBoss").hidden = true;
+    var known = state.chainStats && state.chainStats.chain_id === id ? state.chainStats : null;
+    line.hidden = !known;
+    if (known) line.textContent = L.chainLine(LANG, known.length, known.total);
+  }
+  function fetchChains(ids) {
+    var clean = (ids || []).filter(validId);
+    if (!clean.length) return Promise.resolve([]);
+    return sb("/rest/v1/rpc/get_trening_chain", { ids: clean }, "return=representation").then(function (res) { return res.json(); }).then(function (data) {
+      return Array.isArray(data) ? data : [];
+    });
+  }
+  function refreshChain() {
+    var id = activeChainId();
+    if (!id) return;
+    fetchChains([id]).then(function (list) {
+      var row = null;
+      list.forEach(function (item) { if (item.chain_id === id) row = item; });
+      if (!row) return;
+      var prev = state.seenChain[id] || 0;
+      if (row.length > prev && prev > 0) gc("trening-chain-grow");
+      state.chainStats = row;
+      save();
+      paintChain();
+    }, function () {});
+  }
+  function challenge() {
+    var root = (state.chains || []).filter(function (c) { return c.mine === c.id; })[0];
+    if (root && !state.incoming) {
+      gc("trening-chain-pass");
+      share(resultText(chainLink(root.mine, root.id, "")));
+      return;
+    }
+    var id = newId();
+    var score = scoreBody();
+    var body = { id: id, puzzle_date: today, lang: LANG, chain_id: id, parent_id: null, nickname: cleanNick(state.nick), sharer_steps: score.sharer_steps, sharer_seconds: score.sharer_seconds };
     sb("/rest/v1/trening_challenges", body).then(function () {
       state.challenges.unshift({ id: id, date: today });
       state.challenges = state.challenges.slice(0, 30);
+      rememberChain(id, id);
+      state.chainStats = { chain_id: id, length: 1, total: L.points(score.sharer_steps, score.sharer_seconds) || 0, people: [] };
       save();
       gc("trening-challenge-create");
-      share(text);
+      gc("trening-chain-start");
+      paintChain();
+      share(resultText(chainLink(id, id, "")));
     }, function () {
       toast(T.bossFail);
       share(resultText(""));
     });
   }
+  function ensureJoined() {
+    var incoming = state.incoming;
+    if (!incoming || !validId(incoming.chain) || !validId(incoming.c)) return Promise.resolve(null);
+    if (validId(state.links[incoming.c])) return Promise.resolve(state.links[incoming.c]);
+    var id = newId();
+    var score = scoreBody();
+    var body = { id: id, puzzle_date: today, lang: LANG, chain_id: incoming.chain, parent_id: incoming.c, nickname: cleanNick(state.nick), sharer_steps: score.sharer_steps, sharer_seconds: score.sharer_seconds };
+    return sb("/rest/v1/trening_challenges", body).then(function () {
+      state.links[incoming.c] = id;
+      rememberChain(incoming.chain, id);
+      save();
+      gc("trening-chain-join");
+      refreshChain();
+      return id;
+    }, function () { return null; });
+  }
+  function passOn() {
+    var incoming = state.incoming;
+    if (incoming && validId(incoming.chain)) {
+      ensureJoined().then(function (mine) {
+        if (!mine) { toast(T.bossFail); return; }
+        gc("trening-chain-pass");
+        share(resultText(chainLink(mine, incoming.chain, incoming.c)));
+      });
+      return;
+    }
+    challenge();
+  }
   function sendResult() {
     var pending = state.pending;
-    if (!pending || state.submitted[pending] || !run.finished) return;
+    if (!pending || state.submitted[pending] || !run.finished) {
+      if (state.incoming && run.finished) ensureJoined();
+      return;
+    }
     var body = { challenge_id: pending, nickname: cleanNick(state.nick), steps: L.countSolved(run.steps), seconds: run.seconds || 0 };
     sb("/rest/v1/trening_challenge_results", body).then(function () {
       state.submitted[pending] = true;
-      state.pending = null;
       save();
       gc("trening-challenge-result");
-    }, function () {});
+      if (state.incoming && state.incoming.c === pending) ensureJoined();
+    }, function () {
+      if (state.incoming && state.incoming.c === pending) ensureJoined();
+    });
   }
-  function paintMine(list) {
+  function addChain(li, chain) {
+    if (!chain) return;
+    var line = document.createElement("div");
+    line.textContent = L.chainLine(LANG, chain.length, chain.total);
+    li.appendChild(line);
+    var names = (chain.people || []).map(function (p) { return cleanNick(p.nickname); }).filter(Boolean);
+    if (!names.length) return;
+    var who = document.createElement("div");
+    who.className = "note";
+    who.textContent = names.join(", ");
+    li.appendChild(who);
+  }
+  function paintMine(list, chains) {
     var ul = $("mineList");
     ul.innerHTML = "";
-    if (!list.length) {
+    var byChain = {}, shown = {};
+    (chains || []).forEach(function (c) { if (c && c.chain_id) byChain[c.chain_id] = c; });
+    if (!list.length && !(chains || []).length) {
       var empty = document.createElement("li");
       empty.textContent = T.none;
       ul.appendChild(empty);
@@ -354,33 +483,63 @@
         line.textContent = name + " · " + T.score.replace("{n}", r.steps) + " · " + L.formatTime(r.seconds || 0);
         li.appendChild(line);
       });
+      addChain(li, byChain[ch.chain_id] || byChain[ch.id]);
+      ul.appendChild(li);
+      if (ch.chain_id) shown[ch.chain_id] = 1;
+      shown[ch.id] = 1;
+    });
+    (chains || []).forEach(function (chain) {
+      if (shown[chain.chain_id]) return;
+      var li = document.createElement("li");
+      addChain(li, chain);
       ul.appendChild(li);
     });
   }
+  function chainIds() {
+    var ids = {};
+    (state.chains || []).forEach(function (c) { if (validId(c.id)) ids[c.id] = 1; });
+    if (state.incoming && validId(state.incoming.chain)) ids[state.incoming.chain] = 1;
+    return Object.keys(ids);
+  }
+  function noteChainGrowth(list, markSeen) {
+    var fresh = false;
+    (list || []).forEach(function (c) {
+      if ((state.seenChain[c.chain_id] || 0) < c.length) fresh = true;
+      if (markSeen) state.seenChain[c.chain_id] = c.length;
+    });
+    return fresh;
+  }
+  function loadMine() {
+    var ids = state.challenges.map(function (c) { return c.id; }).filter(validId);
+    var challengePromise = ids.length
+      ? sb("/rest/v1/rpc/get_trening_challenge", { ids: ids }, "return=representation").then(function (res) { return res.json(); }).catch(function () { return []; })
+      : Promise.resolve([]);
+    return Promise.all([challengePromise, fetchChains(chainIds()).catch(function () { return []; })]);
+  }
   function openMine() {
     $("mine").showModal();
-    var ids = state.challenges.map(function (c) { return c.id; });
-    if (!ids.length) { paintMine([]); return; }
-    sb("/rest/v1/rpc/get_trening_challenge", { ids: ids }, "return=representation").then(function (res) { return res.json(); }).then(function (data) {
-      var list = Array.isArray(data) ? data : [];
+    loadMine().then(function (pair) {
+      var list = Array.isArray(pair[0]) ? pair[0] : [];
+      var chains = pair[1] || [];
       var fresh = false;
       list.forEach(function (ch) {
         var n = (ch.results || []).length;
         if ((state.seen[ch.id] || 0) < n) fresh = true;
         state.seen[ch.id] = n;
       });
+      if (noteChainGrowth(chains, true)) fresh = true;
       save();
       $("dot").hidden = true;
-      paintMine(list);
-      if (fresh) gc("trening-challenge-open");
-    }, function () { paintMine([]); });
+      paintMine(list, chains);
+      if (fresh) gc("trening-chain-grow");
+    }, function () { paintMine([], []); });
   }
   function peekMine() {
-    var ids = state.challenges.map(function (c) { return c.id; });
-    if (!ids.length) return;
-    sb("/rest/v1/rpc/get_trening_challenge", { ids: ids }, "return=representation").then(function (res) { return res.json(); }).then(function (data) {
-      var list = Array.isArray(data) ? data : [];
+    loadMine().then(function (pair) {
+      var list = Array.isArray(pair[0]) ? pair[0] : [];
+      var chains = pair[1] || [];
       var fresh = list.some(function (ch) { return (ch.results || []).length > (state.seen[ch.id] || 0); });
+      if (noteChainGrowth(chains, false)) fresh = true;
       $("dot").hidden = !fresh;
     }, function () {});
   }
@@ -411,6 +570,7 @@
   $("backBtn").addEventListener("click", leaveStep);
   $("bossBtn").addEventListener("click", challenge);
   $("endBoss").addEventListener("click", challenge);
+  $("passBtn").addEventListener("click", passOn);
   $("endShare").addEventListener("click", function () { share(resultText("")); });
   $("mineBtn").addEventListener("click", openMine);
   $("mineClose").addEventListener("click", function () { $("mine").close(); });
@@ -424,8 +584,15 @@
 
   var params = new URLSearchParams(location.search);
   var cid = params.get("c") || "";
-  if (/^[0-9A-Za-z]{10,12}$/.test(cid)) {
+  var chainParam = params.get("chain") || "";
+  var parentParam = params.get("p") || "";
+  if (validId(cid)) {
     state.pending = cid;
+    var alreadyMine = (state.chains || []).some(function (c) { return c.mine === cid; });
+    if (validId(chainParam) && !alreadyMine) {
+      state.incoming = { c: cid, chain: chainParam, parent: validId(parentParam) ? parentParam : null };
+      gc("trening-chain-open");
+    }
     save();
     gc("trening-challenge-open");
     $("banner").hidden = false;

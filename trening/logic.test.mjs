@@ -59,3 +59,20 @@ test("share text names every game, the time and tomorrow", function () {
   assert.match(text, /I morgen venter et nytt sett/);
   assert.match(text, /https:\/\/stop60\.no\/trening\/\?c=abc&ref=share/);
 });
+
+test("a passed-on link keeps the chain and the parent", function () {
+  assert.equal(L.points(4, 5 * 60), 115);
+  assert.equal(L.points(0, 30), 0);
+  assert.equal(L.points(null, 30), null);
+  assert.equal(L.chainLine("pl", 7, 412), "Wasz łańcuch: 7 osób, 412 pkt");
+  assert.equal(L.chainLine("pl", 1, 25), "Wasz łańcuch: 1 osoba, 25 pkt");
+  assert.equal(L.chainLine("no", 7, 412), "Lenken deres: 7 personer, 412 poeng");
+  assert.equal(L.chainLine("en", 7, 412), "Your chain: 7 people, 412 pts");
+  assert.equal(L.passLine("pl"), "Przekaż dalej — im dłuższy łańcuch, tym lepszy zespół");
+  assert.equal(L.passLine("no"), "Send den videre – jo lengre lenke, jo bedre lag");
+  assert.equal(L.passLine("en"), "Pass it on — the longer the chain, the better the team");
+  assert.equal(
+    L.chainUrl("https://stop60.no/trening/", "newIdnewId1", "chainIdcha1", "parentIdpa1"),
+    "https://stop60.no/trening/?c=newIdnewId1&chain=chainIdcha1&p=parentIdpa1&ref=share"
+  );
+});
