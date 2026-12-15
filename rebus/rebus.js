@@ -16,12 +16,17 @@
     no: {
       title: "Gjett rebusen", tag: "Dagens rebus · 6 forsøk", next: "Ny rebus om {t}", puzzle: "Gjett rebusen #{n}",
       share: "Del resultatet", challenge: "Utfordre en venn", mine: "Mine utfordringer", close: "Lukk",
-      got: "Der satt den.", miss: "Nesten. Svaret var:",
+      short: ["Nesten et helt ord. Du har stilen.", "Et par bokstaver til, så sitter det.", "Fortsett. Ordet liker deg allerede."],
+      warm: ["Nærme. De grønne bokstavene er dine.", "Du kjenner ordet. En runde til.", "Så tett. Rebusen begynner å like deg."],
+      got: ["Der satt den. Du så det.", "Så fint. Ordet la seg pent for deg.", "Der ja. Dagen din fikk en skikkelig start."],
+      miss: ["Nesten. Du var midt i den. Svaret var:", "I morgen kjenner du denne igjen. Svaret var:", "Du varmet opp øyet. Svaret var:"],
+      shareWin: ["Se her. Rebusen satt pent.", "Denne kan du vise frem.", "Ordet la seg, og det var ditt verk."],
+      shareMiss: ["Nesten rebusen. I morgen er den min.", "Så nær. Øyet mitt er alt i gang.", "En runde til i morgen, og den sitter."],
       copied: "Kopiert. Lim det inn hos en venn.",
       shareFail: "Delingen virker. Utfordringen ble ikke lagret akkurat nå.",
       played: "Spilt", win: "Seier", streak: "Serie", best: "Beste",
       bannerWin: "En venn utfordret deg til dagens rebus. De klarte det på {s}. Klarer du det også?",
-      bannerLose: "En venn utfordret deg til dagens rebus. De fant den ikke ({s}). Vil du prøve?",
+      bannerLose: "En venn prøvde dagens rebus ({s}). Nå er det din tur, og du har et godt øye.",
       bannerOther: "Den utfordringen var til en annen dag. Her er dagens rebus.",
       bannerMiss: "Vi fant ikke den utfordringen. Dagens rebus er klar likevel.",
       bannerOff: "En venn sendte deg en rebus. Detaljene kom ikke frem akkurat nå, men dagens rebus er klar.",
@@ -30,22 +35,27 @@
       mineEmpty: "Når du deler et resultat, dukker det opp her, sammen med hvordan vennene dine gjorde det.",
       mineOff: "Utfordringene dine ligger lagret på denne telefonen. Listen over vennenes resultater er ikke tilgjengelig akkurat nå.",
       youWon1: "Du vant med 1 færre forsøk.", youWon: "Du vant med {n} færre forsøk.",
-      they1: "De var 1 forsøk raskere.", they: "De var {n} forsøk raskere.",
-      tie: "Dere brukte like mange forsøk.",
-      youSolved: "Du klarte den. Vennen din kom ikke i mål denne gangen.",
-      theySolved: "Vennen din klarte den.", neither: "Ingen av dere fant den denne gangen.",
+      they1: "De var kjappe. Du hang med, og det kler deg.", they: "De var kjappe. Du hang med, og det kler deg.",
+      tie: "Dere landet på samme sted. Så fint å se.",
+      youSolved: "Du klarte den. Så fint å se.",
+      theySolved: "Vennen din klarte den. Du er rett bak, og det kler deg.", neither: "Dere var begge så nær. I morgen kjenner dere den.",
       sentFail: "Resultatet ditt ble ikke sendt. Vennen din ser det kanskje ikke.",
       love: "Spill laget av lidenskap", enter: "Sjekk", del: "Slett", newResults: "Nye resultater"
     },
     en: {
       title: "Guess the Rebus", tag: "Today's rebus · 6 guesses", next: "Next rebus in {t}", puzzle: "Guess the Rebus #{n}",
       share: "Share result", challenge: "Challenge a friend", mine: "My challenges", close: "Close",
-      got: "That's the one.", miss: "Not this time. The answer was:",
+      short: ["Almost a whole word. You already have the style.", "A few letters more and it sits.", "Keep going. The word already likes you."],
+      warm: ["Close. The green letters are yours.", "You can feel the word. One more go.", "So near. The rebus is starting to like you."],
+      got: ["That's the one. You saw it.", "Lovely. The word settled for you.", "There. Your day just got a proper start."],
+      miss: ["So close. You were right in it. The answer was:", "Tomorrow you will know this one. The answer was:", "Your eye was warming up. The answer was:"],
+      shareWin: ["Look at this. The rebus sat neatly.", "This one is worth showing.", "The word settled, and that was your doing."],
+      shareMiss: ["Almost the rebus. Tomorrow it is mine.", "So near. My eye is already on it.", "One more morning and it sits."],
       copied: "Copied. Paste it to a friend.",
       shareFail: "Sharing still works. The challenge could not be saved just now.",
       played: "Played", win: "Win %", streak: "Streak", best: "Max",
       bannerWin: "A friend challenged you to today's rebus. They got it in {s}. Can you get it too?",
-      bannerLose: "A friend challenged you to today's rebus. They did not crack it ({s}). Want to try?",
+      bannerLose: "A friend had a go at today's rebus ({s}). Now it is your turn, and you have a good eye.",
       bannerOther: "That challenge was for another day. Here is today's rebus.",
       bannerMiss: "We could not find that challenge. Today's rebus is ready anyway.",
       bannerOff: "A friend sent you a rebus. The details did not load just now, but today's rebus is ready.",
@@ -54,22 +64,27 @@
       mineEmpty: "When you share a result, it shows up here, with how your friends did.",
       mineOff: "Your challenges are saved on this phone. The list of friends' results is not available right now.",
       youWon1: "You won by 1 guess.", youWon: "You won by {n} guesses.",
-      they1: "They were 1 guess quicker.", they: "They were {n} guesses quicker.",
-      tie: "You tied. Same number of guesses.",
-      youSolved: "You got it. Your friend did not, this time.",
-      theySolved: "Your friend got it.", neither: "Neither of you found it this time.",
+      they1: "They were quick. You stayed with them, and it suits you.", they: "They were quick. You stayed with them, and it suits you.",
+      tie: "You landed in the same place. Lovely to see.",
+      youSolved: "You got it. Lovely to see.",
+      theySolved: "Your friend got it. You are right behind, and it suits you.", neither: "You were both so close. Tomorrow you will know it.",
       sentFail: "Your result could not be sent. Your friend may not see it.",
       love: "Games made out of passion", enter: "Enter", del: "Delete", newResults: "New results"
     },
     pl: {
       title: "Odgadnij rebus", tag: "Dzisiejszy rebus · 6 prób", next: "Następny rebus za {t}", puzzle: "Odgadnij rebus #{n}",
       share: "Udostępnij wynik", challenge: "Wyzwij znajomego", mine: "Moje wyzwania", close: "Zamknij",
-      got: "To właśnie to.", miss: "Tym razem nie. Odpowiedź:",
+      short: ["Prawie całe słowo. Styl już masz.", "Jeszcze kilka liter, i siądzie.", "Dalej. Słowo już cię lubi."],
+      warm: ["Prawie. Zielone litery już są twoje.", "Czujesz słowo. Jeszcze jedna runda.", "Tak blisko. Rebus zaczyna cię lubić."],
+      got: ["To właśnie to. Zobaczyłeś.", "Pięknie. Słowo ułożyło się dla ciebie.", "Jest. Dzień dostał porządny początek."],
+      miss: ["Prawie! Twój mózg dopiero się rozgrzewa — jutro go nie poznasz. Odpowiedź:", "Jutro poznasz to słowo od drzwi. Odpowiedź:", "Oko już się budzi. Odpowiedź:"],
+      shareWin: ["Popatrz. Rebus ułożył się ładnie.", "Tym warto się pochwalić.", "Słowo usiadło, i to twoja robota."],
+      shareMiss: ["Prawie rebus. Jutro jest mój.", "Tak blisko. Oko już pracuje.", "Jeszcze jeden poranek, i siądzie."],
       copied: "Skopiowane. Wklej to znajomemu.",
       shareFail: "Udostępnianie działa. Wyzwania nie udało się teraz zapisać.",
       played: "Rozegrane", win: "Wygrane", streak: "Seria", best: "Najlepsza",
       bannerWin: "Ktoś wyzwał cię do dzisiejszego rebusu. Udało im się w {s}. Też dasz radę?",
-      bannerLose: "Ktoś wyzwał cię do dzisiejszego rebusu. Nie udało im się ({s}). Spróbujesz?",
+      bannerLose: "Ktoś już próbował dzisiejszego rebusu ({s}). Teraz twoja kolej, a oko masz dobre.",
       bannerOther: "To wyzwanie było na inny dzień. Oto dzisiejszy rebus.",
       bannerMiss: "Nie znaleźliśmy tego wyzwania. Dzisiejszy rebus i tak jest gotowy.",
       bannerOff: "Ktoś wysłał ci rebus. Szczegóły teraz nie doszły, ale dzisiejszy rebus jest gotowy.",
@@ -78,15 +93,21 @@
       mineEmpty: "Gdy udostępnisz wynik, pojawi się tutaj, razem z tym, jak poszło znajomym.",
       mineOff: "Twoje wyzwania są zapisane na tym telefonie. Listy wyników znajomych nie da się teraz otworzyć.",
       youWon1: "Wygrałeś o 1 próbę.", youWon: "Wygrałeś o {n} próby.", youWon5: "Wygrałeś o {n} prób.",
-      they1: "Byli szybsi o 1 próbę.", they: "Byli szybsi o {n} próby.", they5: "Byli szybsi o {n} prób.",
-      tie: "Tyle samo prób.",
-      youSolved: "Tobie się udało. Znajomemu tym razem nie.",
-      theySolved: "Znajomemu się udało.", neither: "Nikomu z was tym razem się nie udało.",
+      they1: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.", they: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.", they5: "Byli szybcy. Ty dotrzymałeś kroku, i to ci pasuje.",
+      tie: "Wylądowaliście w tym samym miejscu. Miło patrzeć.",
+      youSolved: "Tobie się udało. Miło patrzeć.",
+      theySolved: "Znajomemu się udało. Jesteś tuż za nim, i to ci pasuje.", neither: "Oboje byliście tak blisko. Jutro poznacie to słowo.",
       sentFail: "Wynik nie został wysłany. Znajomy może go nie zobaczyć.",
       love: "Gry tworzone z pasji", enter: "OK", del: "Usuń", newResults: "Nowe wyniki"
     }
   };
   var T = COPY[LANG];
+  function pick(list, salt) {
+    if (!list) return "";
+    if (typeof list === "string") return list;
+    var n = Math.abs((typeof num === "number" ? num : 1) + (salt || 0));
+    return list[(n - 1) % list.length];
+  }
   var HOME = LANG === "en" ? "/en/" : LANG === "pl" ? "/pl/" : "/";
   var PATH = LANG === "en" ? "/rebus/en/" : LANG === "pl" ? "/rebus/pl/" : "/rebus/";
   var LIST = PZ[LANG];
@@ -395,7 +416,7 @@
   function submit() {
     if (busy || progress.over) return;
     if (progress.current.length !== answer.length) {
-      $("message").textContent = progress.current.length + "/" + answer.length;
+      $("message").textContent = pick(T.short, 1) + " " + progress.current.length + "/" + answer.length;
       return;
     }
     busy = true;
@@ -403,8 +424,9 @@
     var fb = L.evaluate(guess, answer);
     progress.rows.push({ guess: guess, fb: fb });
     progress.current = "";
-    $("message").textContent = "";
-    if (fb.every(function (f) { return f === "correct"; })) progress.won = true;
+    var won = fb.every(function (f) { return f === "correct"; });
+    if (won) progress.won = true;
+    $("message").textContent = won ? pick(T.got, 2) : pick(T.warm, progress.rows.length);
     if (progress.won || progress.rows.length >= L.GUESSES) finish();
     else { save(); renderAll(); }
     busy = false;
@@ -412,7 +434,7 @@
 
   function openEnd() {
     var dlg = $("end");
-    $("endTitle").textContent = progress.won ? T.got : T.miss;
+    $("endTitle").textContent = progress.won ? pick(T.got) : pick(T.miss);
     $("endAnswer").textContent = answer;
     $("endWhy").textContent = puzzle.why;
     $("endScore").textContent = T.puzzle.replace("{n}", num) + "  " + scoreLabel(progress.won, progress.rows.length);
@@ -454,7 +476,8 @@
     return null;
   }
   function shareBody(id) {
-    return L.shareText(T.title, num, progress.won, progress.rows.length, progress.rows.map(function (r) { return r.fb; }), pageUrl(id));
+    var cheer = pick(progress.won ? T.shareWin : T.shareMiss, 3);
+    return cheer + "\n" + L.shareText(T.title, num, progress.won, progress.rows.length, progress.rows.map(function (r) { return r.fb; }), pageUrl(id));
   }
   function ensureChallenge() {
     var have = todayChallenge();
