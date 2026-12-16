@@ -402,6 +402,10 @@
     if (host && host.id === "endOv") {
       var inner = host.querySelector(".card");
       if (inner) panel = inner;
+      var parked = panel.querySelectorAll(".s60nx-share");
+      for (var pi = 0; pi < parked.length; pi++) {
+        if (!box.contains(parked[pi])) parked[pi].remove();
+      }
       var early = box.querySelector(".s60nx-share");
       var stats = panel.querySelector("#endStats, .stats-end");
       if (early && stats && stats.parentNode) stats.parentNode.insertBefore(early, stats.nextSibling);
