@@ -550,8 +550,7 @@ h1 {
 #endOv.in .card { transform: none; transition: transform 0.34s ease; }
 .end-art { display: none; margin: 0 auto 4px; width: min(100%, 300px); border-radius: 16px; overflow: hidden; }
 .ov.win .end-art-win, .ov.lose .end-art-lose { display: block; }
-.end-art img { display: block; width: 100%; height: 92px; object-fit: cover; object-position: center 42%; }
-.ov.lose .end-art img { height: 100px; object-position: center 30%; }
+.end-art img { display: block; width: 100%; height: auto; }
 .art-cap { margin: 0 0 4px; font-weight: 750; color: #9a3412; font-size: 0.92rem; }
 .card {
   width: min(92vw, 440px);
@@ -627,7 +626,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-run img, .mascot img { animation: none; }
-  #mapScreen, canvas#c, #endOv .card { transition: none; }
+  #mapScreen, canvas#c, #endOv .card, #endOv.in .card { transition: none; }
 }
 @media (max-width: 420px) {
   .pin { width: 30px; height: 30px; }

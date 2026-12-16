@@ -1686,6 +1686,7 @@
   function revealEnd() {
     endHideToken++;
     endOv.hidden = false;
+    endOv.scrollTop = 0;
     if (reduceMotion) { endOv.classList.add("in"); return; }
     endOv.classList.remove("in");
     requestAnimationFrame(function () { requestAnimationFrame(function () { endOv.classList.add("in"); }); });
