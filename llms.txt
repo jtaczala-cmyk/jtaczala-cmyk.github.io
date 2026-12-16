@@ -14,6 +14,7 @@
 ## Puzzle and logic games
 
 - [Pure Logic](https://stop60.no/logikk/en/): number puzzle, fill in 1–9 with no repeats in any row, column or 3×3 box; a daily puzzle
+- [Echo](https://stop60.no/echo/en/): daily row of five colours, six guesses, the same puzzle for everyone
 - [Kitty Yarn](https://stop60.no/nostekurv/en/): Magic the cat drops yarn into Grandma's basket; two matching things join into a bigger one; today's basket is the same for everyone
 - [Cookie Tin](https://stop60.no/kakeboksen/en/): help Magic and Grandma fill the cookie tin by tapping matching things that touch
 - [Grandma's Garden](https://stop60.no/mormors-hage/en/): grow Grandma's garden with Magic; drag a plant onto an identical one and it grows
