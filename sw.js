@@ -1,12 +1,21 @@
 /* Stop60 shell. HTML is network-first so a new deploy shows up at once.
    GoatCounter and counters.json are left to the network. */
-var SHELL = "s60-shell-v2";
+var SHELL = "s60-shell-v3";
 var GAME_URLS = [
   "/dziki-w-warszawie/",
   "/dziki-w-warszawie/index.html",
   "/dziki-w-warszawie/game.js",
   "/dziki-w-warszawie/game.css",
   "/dziki-w-warszawie/card.jpg",
+  "/dziki-w-warszawie/og.jpg",
+  "/dziki-w-warszawie/assets/art/run.webp",
+  "/dziki-w-warszawie/assets/art/run.jpg",
+  "/dziki-w-warszawie/assets/art/family.webp",
+  "/dziki-w-warszawie/assets/art/family.jpg",
+  "/dziki-w-warszawie/assets/art/face.webp",
+  "/dziki-w-warszawie/assets/art/face.jpg",
+  "/dziki-w-warszawie/assets/art/mascot.webp",
+  "/dziki-w-warszawie/assets/art/mascot.png",
   "/assets/s60-next.js"
 ];
 var SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/assets/logo-round.svg", "/assets/pwa/icon-192.png"].concat(GAME_URLS);

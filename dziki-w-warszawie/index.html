@@ -14,22 +14,22 @@
 <meta property="og:description" content="Darmowa gra w przeglądarce: wybierz trasę po Warszawie i idź chodnikiem wśród sympatycznych dzików. Rzucaj kajzerki, chowaj się za ławką. Bez reklam, bez konta.">
 <meta property="og:url" content="https://stop60.no/dziki-w-warszawie/">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:image" content="https://stop60.no/dziki-w-warszawie/og.jpg?v=1">
+<meta property="og:image" content="https://stop60.no/dziki-w-warszawie/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Odyniec atakuje: mężczyzna ucieka chodnikiem nad Wisłą przed stadem dzików przy Stadionie Narodowym">
+<meta property="og:image:alt" content="Odyniec atakuje: radosny dzik w biegu przez słoneczny las">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Odyniec atakuje – gra o dzikach w Warszawie | darmowa gra bez reklam">
 <meta name="twitter:description" content="Darmowa gra w przeglądarce: wybierz trasę po Warszawie i idź chodnikiem wśród sympatycznych dzików. Rzucaj kajzerki, chowaj się za ławką. Bez reklam, bez konta.">
-<meta name="twitter:image" content="https://stop60.no/dziki-w-warszawie/og.jpg?v=1">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Odyniec atakuje", "url": "https://stop60.no/dziki-w-warszawie/", "description": "Darmowa gra w przeglądarce: wybierz trasę po Warszawie i idź chodnikiem wśród sympatycznych dzików. Rzucaj kajzerki, chowaj się za ławką. Bez reklam, bez konta.", "image": "https://stop60.no/dziki-w-warszawie/og.jpg?v=1", "inLanguage": "pl", "genre": ["Action", "Arcade"], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}}</script>
+<meta name="twitter:image" content="https://stop60.no/dziki-w-warszawie/og.jpg?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Odyniec atakuje", "url": "https://stop60.no/dziki-w-warszawie/", "description": "Darmowa gra w przeglądarce: wybierz trasę po Warszawie i idź chodnikiem wśród sympatycznych dzików. Rzucaj kajzerki, chowaj się za ławką. Bez reklam, bez konta.", "image": "https://stop60.no/dziki-w-warszawie/og.jpg?v=2", "inLanguage": "pl", "genre": ["Action", "Arcade"], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Czy gra jest darmowa i bez reklam?","acceptedAnswer":{"@type":"Answer","text":"Tak. Odyniec atakuje działa w przeglądarce. Nie ma reklam, konta ani opłat."}},{"@type":"Question","name":"Czy trzeba coś instalować?","acceptedAnswer":{"@type":"Answer","text":"Nie. Wystarczy otworzyć stronę na telefonie albo na komputerze."}},{"@type":"Question","name":"Jak sterować na telefonie i na komputerze?","acceptedAnswer":{"@type":"Answer","text":"Na telefonie jest drążek i przycisk Bułka. Na komputerze: WASD albo strzałki, a spacja albo E rzuca kajzerkę."}},{"@type":"Question","name":"Kim są odyniec, locha i warchlaki?","acceptedAnswer":{"@type":"Answer","text":"To sympatyczne miejskie gwiazdy, które lubią przekąski i uwagę. Odyniec i locha są więksi: wpadnięcie na nich zabiera jedno serce i kończy się śmiesznym boing. Warchlaki kwiczą, rozpraszają się i wołają lochę."}},{"@type":"Question","name":"Do czego służy kajzerka?","acceptedAnswer":{"@type":"Answer","text":"Rzut bułką ściąga watahę na przekąskę i daje chwilę, żeby spokojnie przejść. Ławka, bariera, kosz i wiata na moment zatrzymują wesoły bieg."}},{"@type":"Question","name":"Jak wyłączyć muzykę albo cały dźwięk?","acceptedAnswer":{"@type":"Answer","text":"Obok siebie są dwa przyciski. Nutka wycisza tylko poleczkę, głośnik wycisza wszystko. Muzyka pamięta wybór w przeglądarce, a dźwięk przy kolejnej wizycie startuje włączony."}}]}</script>
 <meta name="theme-color" content="#16382C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Odyniec atakuje – gra o dzikach w Warszawie | darmowa gra bez reklam</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="game.css?v=8">
+<link rel="stylesheet" href="game.css?v=10">
 </head>
 <body>
 <canvas id="c" hidden aria-label="Odyniec atakuje"></canvas>
@@ -48,9 +48,17 @@
   </header>
 
   <div class="map-row">
+    <div class="stage">
+    <div class="hero-run">
+      <picture>
+        <source srcset="assets/art/run.webp" type="image/webp">
+        <img src="assets/art/run.jpg" alt="Odyniec w radosnym biegu przez las" width="1280" height="720">
+      </picture>
+    </div>
     <div id="mapWrap">
       <canvas id="map" aria-hidden="true"></canvas>
       <div id="pins"></div>
+    </div>
     </div>
     <aside id="side">
       <div class="modes" role="group" aria-label="Co wskazujesz na mapie">
@@ -63,6 +71,12 @@
       </div>
       <section class="guide" id="jakGrac" aria-labelledby="jakGracH">
         <h2 id="jakGracH">Jak grać</h2>
+        <figure class="mascot">
+          <picture>
+            <source srcset="assets/art/mascot.webp?v=2" type="image/webp">
+            <img src="assets/art/mascot.png?v=2" alt="Uśmiechnięty odyniec na kępce mchu" width="560" height="502" loading="lazy">
+          </picture>
+        </figure>
         <ol>
           <li>
             <h3>Wybierz trasę</h3>
@@ -127,7 +141,7 @@
   </div>
 
   <footer class="actions">
-    <button id="goBtn" class="btn" type="button" disabled>Ruszaj!</button>
+    <button id="goBtn" class="btn" type="button" disabled>START</button>
     <button id="randomBtn" class="btn alt" type="button">Losowa trasa</button>
     <p class="disclaimer">Niezależna gra humorystyczna — nie jest powiązana z m.st. Warszawą ani Metrem Warszawskim.</p>
     <p class="fine">Gry tworzone z pasji · darmowa, bez reklam · <a href="/">stop60.no</a> · © 2026 Stop60</p>
@@ -166,6 +180,15 @@
 
 <div class="ov" id="endOv" hidden>
   <div class="card">
+    <picture class="end-art end-art-win">
+      <source srcset="assets/art/family.webp" type="image/webp">
+      <img src="assets/art/family.jpg" alt="Dwa dziki i warchlaki na łące" width="960" height="540" loading="lazy">
+    </picture>
+    <picture class="end-art end-art-lose">
+      <source srcset="assets/art/face.webp" type="image/webp">
+      <img src="assets/art/face.jpg" alt="Radosna twarz dzika" width="800" height="800" loading="lazy">
+    </picture>
+    <p class="art-cap" id="endArtCap"></p>
     <img class="logo" src="/assets/logo-round.svg" alt="" width="48" height="48">
     <h2 id="endTitle"></h2>
     <p id="endScore" hidden></p>
@@ -180,8 +203,8 @@
 </div>
 
 <noscript><p class="noscript">Ta gra potrzebuje włączonego JavaScriptu w przeglądarce.</p></noscript>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=10"></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
-<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-next.js?v=4" defer></script>
 </body>
 </html>

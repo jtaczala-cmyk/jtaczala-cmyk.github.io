@@ -39,7 +39,9 @@ canvas#c {
   display: block;
   touch-action: none;
   z-index: 1;
+  opacity: 0;
 }
+canvas#c.in { opacity: 1; transition: opacity 0.32s ease; }
 canvas#c[hidden] { display: none !important; }
 
 #mapScreen {
@@ -53,7 +55,9 @@ canvas#c[hidden] { display: none !important; }
     radial-gradient(90% 50% at 50% 0%, rgba(255, 214, 140, 0.2), transparent 55%),
     linear-gradient(180deg, #1c4a3c 0%, #16382c 40%, #102820 100%);
   color: var(--cream);
+  transition: opacity 0.32s ease, transform 0.32s ease;
 }
+#mapScreen.away { opacity: 0; transform: translateY(-14px); pointer-events: none; }
 #mapScreen[hidden] { display: none !important; }
 
 .top {
@@ -121,11 +125,43 @@ h1 {
   -webkit-overflow-scrolling: touch;
 }
 
+.stage { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-width: 0; }
+.hero-run {
+  height: 118px;
+  border-radius: 18px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.hero-run img {
+  display: block;
+  width: 100%;
+  height: 138%;
+  object-fit: cover;
+  object-position: center 42%;
+  animation: bob 2.6s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.mascot { margin: 2px 0 8px; text-align: center; }
+.mascot img {
+  width: min(168px, 62%);
+  height: auto;
+  transform-origin: 50% 92%;
+  animation: wiggle 2.8s ease-in-out infinite;
+}
+@keyframes wiggle {
+  0%, 100% { transform: scale(1, 1) rotate(-1.1deg); }
+  46% { transform: scale(1.045, 0.96) rotate(1.3deg); }
+  74% { transform: scale(0.97, 1.04) rotate(-0.4deg); }
+}
 #mapWrap {
   position: relative;
   flex: 0 0 auto;
-  height: 34vh;
-  min-height: 180px;
+  height: 30vh;
+  min-height: 168px;
   border-radius: 22px;
   overflow: hidden;
   background: #f3e4c4;
@@ -510,7 +546,12 @@ h1 {
 .ov.lose { background: rgba(48, 12, 14, 0.42); }
 
 #endOv { display: block; overflow-y: auto; }
-#endOv .card { margin: 12px auto; max-height: none; }
+#endOv .card { margin: 12px auto; max-height: none; transform: translateY(16px); }
+#endOv.in .card { transform: none; transition: transform 0.34s ease; }
+.end-art { display: none; margin: 0 auto 4px; width: min(100%, 300px); border-radius: 16px; overflow: hidden; }
+.ov.win .end-art-win, .ov.lose .end-art-lose { display: block; }
+.end-art img { display: block; width: 100%; height: auto; }
+.art-cap { margin: 0 0 4px; font-weight: 750; color: #9a3412; font-size: 0.92rem; }
 .card {
   width: min(92vw, 440px);
   max-height: min(92vh, 920px);
@@ -575,12 +616,18 @@ h1 {
 
 @media (min-width: 980px) {
   .map-row { flex-direction: row; padding: 0 16px 4px; align-items: stretch; overflow: hidden; }
+  .stage { flex: 1; min-height: 0; }
+  .hero-run { height: 168px; }
   #mapWrap { flex: 1; height: auto; min-height: 0; }
   #side { width: 400px; max-height: none; align-self: stretch; overflow: auto; }
   .titles p { font-size: 1rem; }
   .pin .lbl { font-size: 0.8rem; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero-run img, .mascot img { animation: none; }
+  #mapScreen, canvas#c, #endOv .card, #endOv.in .card { transition: none; }
+}
 @media (max-width: 420px) {
   .pin { width: 30px; height: 30px; }
   .pin .dot { width: 24px; height: 24px; font-size: 0.68rem; }
