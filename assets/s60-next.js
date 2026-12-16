@@ -1,5 +1,5 @@
 /* Stop60: next-game card, share text, daily streak, and a quiet install hint.
-   Games include this file. It runs when a run ends (#over or #end becomes visible)
+   Games include this file. It runs when a run ends (#over, #end, #end-overlay or #endOv becomes visible)
    and when a page calls S60Next.show(). */
 (function () {
   "use strict";
@@ -65,7 +65,7 @@
     },
     pl: {
       title: "Jeszcze jedna, jeśli masz ochotę",
-      lead: "Te pasują do tej, która właśnie się skończyła. Jedno stuknięcie i grasz. Jutro czeka nowa zagadka.",
+      lead: "Te pasują do tej, którą właśnie udało się dokończyć. Jedno stuknięcie i grasz. Jutro czeka nowa zagadka.",
       today: "Dziś",
       beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
       share: "Udostępnij wynik",
@@ -398,9 +398,17 @@
       }
     }
     installRow(box);
-    var love = host.querySelector("#overLove, .love");
-    if (love && love.parentNode === host) host.insertBefore(box, love);
-    else host.appendChild(box);
+    var panel = host;
+    if (host && host.id === "endOv") {
+      var inner = host.querySelector(".card");
+      if (inner) panel = inner;
+      var early = box.querySelector(".s60nx-share");
+      var stats = panel.querySelector("#endStats, .stats-end");
+      if (early && stats && stats.parentNode) stats.parentNode.insertBefore(early, stats.nextSibling);
+    }
+    var love = panel.querySelector("#overLove, .love");
+    if (love && love.parentNode === panel) panel.insertBefore(box, love);
+    else panel.appendChild(box);
     if (window.S60Magic && S60Magic.say && !box.querySelector(".s60nx-install")) S60Magic.say(ui.magic);
     ["pointerdown", "touchstart", "mousedown", "click"].forEach(function (ev) {
       box.addEventListener(ev, function (e) { e.stopPropagation(); });
@@ -442,7 +450,7 @@
     tellSet(opts);
     markPlayed();
     paintStreak();
-    var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay");
+    var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay") || document.getElementById("endOv");
     if (root && seen.indexOf(root) < 0) seen.push(root);
     var built = card(root || document.body, opts || {});
     if (!(opts && opts.ownShare)) upgrade(root, built);
@@ -489,7 +497,7 @@
     }
   }
   function boot() {
-    ["over", "end", "end-overlay"].forEach(function (id) { var el = document.getElementById(id); if (el) watch(el); });
+    ["over", "end", "end-overlay", "endOv"].forEach(function (id) { var el = document.getElementById(id); if (el) watch(el); });
     paintStreak();
     trackRef();
     document.addEventListener("click", function (e) {
