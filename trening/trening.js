@@ -760,7 +760,7 @@
   paw.setAttribute("aria-hidden", "true");
   paw.textContent = "🐾";
   var train = document.createElement("span");
-  train.textContent = T.train;
+  train.textContent = "START";
   var sub = document.createElement("small");
   sub.textContent = T.start;
   $("startBtn").appendChild(paw);
