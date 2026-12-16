@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="nb" data-lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241428">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Gjett rebusen er dagens lille oppgave på Stop60. Et bilde og noen bokstaver blir til et ord. Seks forsøk, samme rebus for alle, uten reklame og uten konto.">
+<link rel="canonical" href="https://stop60.no/rebus/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/rebus/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/rebus/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/rebus/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/rebus/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stop60">
+<meta property="og:title" content="Gjett rebusen – dagens rebus | gratis spill uten reklame">
+<meta property="og:description" content="Gjett rebusen er dagens lille oppgave på Stop60. Et bilde og noen bokstaver blir til et ord. Seks forsøk, samme rebus for alle, uten reklame og uten konto.">
+<meta property="og:url" content="https://stop60.no/rebus/">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:image" content="https://stop60.no/rebus/og-no.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gjett rebusen: et spørsmålstegn, minus T og pluss SA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gjett rebusen – dagens rebus | gratis spill uten reklame">
+<meta name="twitter:description" content="Gjett rebusen er dagens lille oppgave på Stop60. Et bilde og noen bokstaver blir til et ord. Seks forsøk, samme rebus for alle, uten reklame og uten konto.">
+<meta name="twitter:image" content="https://stop60.no/rebus/og-no.jpg">
+<title>Gjett rebusen – dagens rebus | gratis spill uten reklame</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Gjett rebusen", "url": "https://stop60.no/rebus/", "description": "Gjett rebusen er dagens lille oppgave på Stop60. Et bilde og noen bokstaver blir til et ord. Seks forsøk, samme rebus for alle, uten reklame og uten konto.", "inLanguage": "nb", "genre": ["Puzzle", "Word game"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "Stop60", "url": "https://stop60.no/"}, "image": "https://stop60.no/rebus/og-no.jpg"}</script>
+<link rel="icon" href="/rebus/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/rebus/icon-32.png">
+<link rel="apple-touch-icon" href="/rebus/apple-touch-icon.png">
+<link rel="manifest" href="/rebus/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/rebus/rebus.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="Stop60"><span>STOP60</span></a>
+  <nav class="langs" aria-label="Språk"><a href="/rebus/" hreflang="nb" lang="nb" aria-current="page">NO</a><a href="/rebus/en/" hreflang="en" lang="en">EN</a><a href="/rebus/pl/" hreflang="pl" lang="pl">PL</a></nav>
+</header>
+<main>
+  <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
+  <h1>Gjett rebusen</h1>
+  <p class="tag" id="tag"></p>
+  <div id="banner" class="banner" hidden></div>
+  <div id="rebus" class="rebus" aria-label="Gjett rebusen"></div>
+  <p class="hint" id="hint" hidden></p>
+  <p class="hint">Bildet er et vanlig ord. − tar bort bokstaver, + legger dem til på slutten.</p>
+  <div id="board" class="board" role="grid"></div>
+  <p class="msg" id="message" role="status"></p>
+  <div id="keys" class="keys"></div>
+  <p class="explain" id="explain" hidden></p>
+  <section class="stats" id="stats"></section>
+  <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="dot" class="dot" hidden></span></button></div>
+  <section class="howto" id="howto" aria-labelledby="howH"><h2 id="howH">Slik spiller du</h2><ol><li>Se på rebusen. Bildet betyr det vanlige ordet for tingen.</li><li>− fjerner bokstavene som står ved siden av. + legger bokstaver til på slutten.</li><li>To bilder ved siden av hverandre limes sammen til ett ord.</li><li>Skriv svaret. Grønt er rett bokstav på rett plass, gult finnes et annet sted, grått er ikke med. Du har seks forsøk.</li></ol></section>
+  <section class="tips" id="tips" aria-labelledby="tipsH"><h2 id="tipsH">Små tips</h2><ul><li>Begynn med det hverdagslige ordet for bildet.</li><li>Grønne bokstaver kan du la stå neste gang.</li><li>Etter siste forsøk får du svaret og én setning om hvordan rebusen henger sammen.</li></ul></section>
+  <section class="faq" id="faq" aria-labelledby="faqH"><h2 id="faqH">Spørsmål</h2><details><summary>Når kommer neste rebus?</summary><p>Ved midnatt, norsk tid. Alle får samme rebus den dagen.</p></details><details><summary>Hvor mange forsøk har jeg?</summary><p>Seks. Bildet hjelper, så det holder som regel.</p></details><details><summary>Må jeg ha en konto?</summary><p>Nei. Fremgangen og statistikken lagres på denne enheten.</p></details><details><summary>Hva skjer når jeg utfordrer en venn?</summary><p>Du får en lenke. Vennen spiller dagens rebus, og du kan se hvordan det gikk under Mine utfordringer. Et tomt navn vises som Spiller 1.</p></details></section>
+  <p class="seo">Gjett rebusen er et gratis daglig spill. Bildet er et vanlig ord. Minustegnet tar bort bokstaver, plusstegnet legger til. Du har seks forsøk, og etterpå får du en kort forklaring. Samme rebus for alle den dagen.</p>
+  <footer><a href="/rebus/personvern/">Personvern</a> · <a href="/">stop60.no</a> · © 2026 Stop60</footer>
+</main>
+<dialog id="end">
+  <div class="sheet">
+    <img class="logo" src="/assets/logo-round.svg" width="52" height="52" alt="Stop60">
+    <h2 id="endTitle"></h2>
+    <p class="answer" id="endAnswer"></p>
+    <p id="endWhy"></p>
+    <p id="endScore"></p>
+    <pre class="grid" id="endGrid"></pre>
+    <div class="actions">
+      <button type="button" class="gold" id="rebusShare"></button>
+      <button type="button" class="gold" id="rebusChallenge"></button>
+    </div>
+    <section class="stats" id="endStats"></section>
+    <p class="love" id="overLove"></p>
+    <button type="button" class="ghost" id="endClose"></button>
+  </div>
+</dialog>
+<dialog id="mine">
+  <div class="sheet">
+    <h2 id="mineTitle"></h2>
+    <p id="mineNote"></p>
+    <ul class="mine-list" id="mineList"></ul>
+    <button type="button" class="ghost" id="mineClose"></button>
+  </div>
+</dialog>
+<p id="toast" hidden role="status"></p>
+<script>window.REBUS_LANG="no";</script>
+<script src="/rebus/logic.js?v=1" defer></script>
+<script src="/rebus/puzzles.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=3" defer></script>
+<script src="/assets/s60-guide.js?v=12" defer></script>
+<script src="/rebus/rebus.js?v=1" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body>
+</html>

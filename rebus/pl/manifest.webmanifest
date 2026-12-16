@@ -1,0 +1,28 @@
+{
+ "name": "Odgadnij rebus",
+ "short_name": "Rebus",
+ "start_url": "/rebus/pl/",
+ "scope": "/rebus/",
+ "display": "standalone",
+ "lang": "pl",
+ "background_color": "#241428",
+ "theme_color": "#241428",
+ "icons": [
+  {
+   "src": "/rebus/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/rebus/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/rebus/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
