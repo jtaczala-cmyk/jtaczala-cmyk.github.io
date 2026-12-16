@@ -211,6 +211,18 @@ export const GAMES: Game[] = [
     alias: ["tall", "liczba", "number", "liczba dnia"],
   },
   {
+    slug: "trening",
+    moods: ["puzzle", "quick"],
+    title: { no: "Morgentrening for hodet", en: "Morning Brain Warm-up", pl: "Poranny trening mózgu" },
+    path: { no: "/trening/", en: "/trening/en/", pl: "/trening/pl/" },
+    blurb: {
+      no: "Fire små oppgaver på rad, til en god start på dagen.",
+      en: "Four small puzzles in a row, a gentle start to the day.",
+      pl: "Cztery małe zadania z rzędu, na dobry początek dnia.",
+    },
+    alias: ["trening", "morning", "poranny", "sett"],
+  },
+  {
     slug: "hefau",
     moods: ["relax", "puzzle"],
     title: { no: "Hefau", en: "Hefau", pl: "Hefau" },
