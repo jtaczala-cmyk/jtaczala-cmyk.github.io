@@ -187,6 +187,7 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
 }
 .how-top{margin:0 auto 7px;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:.66rem;font-weight:700;line-height:1.2}.how-top li{background:rgba(20,6,10,.4);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:3px 8px;white-space:nowrap}@media (orientation:landscape) and (max-height:500px){.how-top{display:none}}
 </style>
+<link rel="stylesheet" href="/assets/s60-start.css?v=2">
 </head>
 <body>
 <div id="sky"><div class="sk" id="skA"></div><div class="sk" id="skB" style="opacity:0"></div></div>
@@ -219,7 +220,7 @@ h2{font-size:1.8rem;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 rgba(
   </div>
   <div class="mbot">
     <ul class="how-top"><li data-t="hw1">👆 Przeciągnij – Axi sunie do ściany</li><li data-t="hw2">🟢 Dotrzyj do portalu</li><li data-t="hw3">↶ Cofnij</li></ul>
-    <button id="playBtn" class="big"><span id="playIco"></span><span id="playTxt"></span></button>
+    <button id="playBtn" class="big s60-start" type="button"><span id="playIco"></span><span id="playTxt"></span></button>
     <div id="playSub"></div>
     <div class="prog"><span id="progI"></span><b id="progStars">0</b> / <span id="progMax">0</span></div>
     <div class="row"><button id="levelsBtn"><span class="ico" data-i="grid"></span><span data-t="worlds"></span></button><button id="settingsBtn" aria-label="Settings" style="flex:none"><span class="ico" data-i="gear"></span></button><button id="shareBtn" type="button"><span class="ico" data-i="share"></span><span data-t="share2"></span></button></div>
@@ -853,7 +854,7 @@ function applyLang(){
   if (typeof SX !== "undefined"){ SX.relabel(); SX.fortune(screen === "end" ? $("endLove") : screen === "wdone" ? $("wdLove") : $("loveP"), true); }
   else if (window.StopWisdom) try { StopWisdom.show({lang: lang, after: $("loveP"), force: true}); } catch(e){}
 }
-function refreshMenu(){ var f = Math.min(firstOpen(), LEVELS.length - 1); $("playTxt").textContent = P.stars.some(Boolean) ? t("cont") : t("play");
+function refreshMenu(){ var f = Math.min(firstOpen(), LEVELS.length - 1); $("playTxt").textContent = t("play");
   $("playSub").textContent = fmt("continueAt", {w: worldOf(f) + 1, l: f + 1}); $("progStars").textContent = totalStars(); $("progMax").textContent = LEVELS.length * 3; }
 document.querySelectorAll(".langs button").forEach(function(b){ b.onclick = function(){ lang = P.lang = b.dataset.l; save(); applyLang(); SFX.ui(); }; });
 var wsel = 0;
@@ -1077,6 +1078,7 @@ $("sxMenu").hidden = true; $("sxMenu").appendChild(SX.block()); $("sxWd").append
 <script src="/assets/s60-back.js?v=3" data-game="aximore" data-pos="tl" data-dx="50" data-compact="1" data-end="in:#pause .panel|before:#doneLinks|before:#wdLinks|before:#endLinks" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="aximore" data-block=".screen.on,#intro" data-ls="aximore.v1:mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
+<script src="/assets/s60-start.js?v=2" defer></script>
 <script src="/assets/s60-retention.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
 </body>

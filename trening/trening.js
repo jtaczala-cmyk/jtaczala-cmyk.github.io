@@ -760,18 +760,15 @@
     }, function () {});
   }
 
-  $("startBtn").textContent = "";
-  var paw = document.createElement("span");
-  paw.className = "paw";
-  paw.setAttribute("aria-hidden", "true");
-  paw.textContent = "🐾";
-  var train = document.createElement("span");
-  train.textContent = "START";
-  var sub = document.createElement("small");
+  $("startBtn").textContent = "START";
+  var sub = document.getElementById("startSub");
+  if (!sub) {
+    sub = document.createElement("p");
+    sub.id = "startSub";
+    sub.className = "note";
+    $("startBtn").insertAdjacentElement("afterend", sub);
+  }
   sub.textContent = T.start;
-  $("startBtn").appendChild(paw);
-  $("startBtn").appendChild(train);
-  $("startBtn").appendChild(sub);
   if ($("dayCheer")) $("dayCheer").textContent = L.complimentFor(LANG, today);
   $("bossBtn").textContent = T.boss;
   $("bossSub").textContent = T.bossSub;

@@ -1,6 +1,6 @@
 /* Stop60 shell. HTML is network-first so a new deploy shows up at once.
    GoatCounter and counters.json are left to the network. */
-var SHELL = "s60-shell-v8";
+var SHELL = "s60-shell-v9";
 var GAME_URLS = [
   "/dziki-w-warszawie/",
   "/dziki-w-warszawie/index.html",
@@ -36,6 +36,8 @@ var GAME_URLS = [
   "/assets/s60-next.js",
   "/assets/s60-retention.js",
   "/assets/s60-quick.js",
+  "/assets/s60-start.js?v=2",
+  "/assets/s60-start.css?v=2",
   "/assets/home.css",
   "/assets/home-desktop.css"
 ];
@@ -44,6 +46,7 @@ var SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/assets/logo-round.
 function isGameAsset(url) {
   var p = url.pathname;
   if (p === "/assets/s60-next.js" || p === "/assets/s60-retention.js" || p === "/assets/s60-quick.js") return true;
+  if (p === "/assets/s60-start.js" || p === "/assets/s60-start.css") return true;
   if (p === "/assets/home.css" || p === "/assets/home-desktop.css") return true;
   return p.indexOf("/dziki-w-warszawie/") === 0;
 }
