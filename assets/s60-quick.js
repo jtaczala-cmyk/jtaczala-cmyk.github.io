@@ -23,7 +23,6 @@
     en: { more: "More", less: "Less", play: "Play", best: "Your best: {name} · {n}", done: "✓", wait: "waiting" },
     pl: { more: "Więcej", less: "Zwiń", play: "Graj", best: "Twój rekord: {name} · {n}", done: "✓", wait: "czeka" }
   };
-  var STARTERS = ["nostekurv", "kakeboksen", "aximore"];
 
   function lang() { return R.lang(); }
   function c() { return COPY[lang()] || COPY.en; }
@@ -178,20 +177,13 @@
   }
 
   function paintCards() {
-    var ui = c();
     var cards = document.querySelectorAll(".card[data-slug]");
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       var slug = card.getAttribute("data-slug");
-      if (!allowedSlug(slug)) continue;
-      var bits = [];
-      var rec = R.recordLine ? R.recordLine(slug) : "";
-      if (rec) bits.push(rec);
-      var done = doneToday(slug);
-      if (done === true) bits.push(ui.done);
-      else if (done === false) bits.push(ui.wait);
       var host = card.querySelector(".s60-rec");
-      if (!bits.length) {
+      var rec = allowedSlug(slug) && R.recordLine ? R.recordLine(slug) : "";
+      if (!rec) {
         if (host) host.remove();
         continue;
       }
@@ -202,28 +194,11 @@
         if (sub && sub.parentNode) sub.parentNode.insertBefore(host, sub.nextSibling);
         else card.querySelector(".body").appendChild(host);
       }
-      host.textContent = bits.join(" · ");
+      host.textContent = rec;
     }
   }
 
-  function paintChallenge() {
-    var a = document.querySelector("[data-s60-challenge]");
-    if (!a || document.documentElement.classList.contains("s60-played")) return;
-    var pool = ["echo", "lavakule", "logikk", "nostekurv"].filter(allowedSlug);
-    if (!pool.length) return;
-    var slug = pool[(R.seed("home-start") || 0) % pool.length];
-    var g = R.game(slug);
-    if (!g) return;
-    var href = g.path[lang()];
-    if (slug === "lavakule" || slug === "logikk") href += "?daily=1";
-    a.href = href;
-    a.setAttribute("data-daily", slug);
-    var name = a.querySelector("b");
-    if (name) name.textContent = g.title[lang()];
-  }
-
   function paint() {
-    paintChallenge();
     paintStats();
     paintContinue();
     paintStatus(document);
@@ -232,7 +207,7 @@
 
   function bindLang() {
     document.addEventListener("click", function (e) {
-      var a = e.target && e.target.closest && e.target.closest("ul.lang a");
+      var a = e.target && e.target.closest && e.target.closest("ul.lang a, ul.s60-langs a");
       if (!a) return;
       var hl = a.getAttribute("hreflang") || "";
       var code = hl === "pl" ? "pl" : hl === "en" ? "en" : "no";
@@ -307,6 +282,21 @@
   } catch (e) {}
 
   document.addEventListener("click", function (e) {
+    var jump = e.target && e.target.closest && e.target.closest("a.s60-jump");
+    if (jump) {
+      var id = (jump.getAttribute("href") || "").replace(/^#/, "");
+      var el = id && document.getElementById(id);
+      if (el) {
+        e.preventDefault();
+        var root = document.documentElement;
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        var bar = document.querySelector("header.top");
+        var pad = bar ? bar.offsetHeight + 8 : 0;
+        window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - pad));
+        root.style.scrollBehavior = prev;
+      }
+    }
     var b = e.target && e.target.closest && e.target.closest(".s60-more");
     if (!b) return;
     var card = b.closest(".card");
