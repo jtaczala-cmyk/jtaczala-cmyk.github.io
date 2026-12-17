@@ -32,6 +32,7 @@
 <link rel="manifest" href="/dziki-w-warszawie/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/pwa/icon-192.png">
 <link rel="stylesheet" href="game.css?v=13">
+<link rel="stylesheet" href="/assets/s60-start.css?v=2">
 </head>
 <body>
 <canvas id="c" hidden aria-label="Odyniec atakuje"></canvas>
@@ -151,9 +152,11 @@
   </div>
 
   <footer class="actions">
-    <button id="goBtn" class="btn" type="button" disabled>START</button>
-    <button id="randomBtn" class="btn alt" type="button">Losowa trasa</button>
-    <button id="changeBtn" class="btn tiny" type="button">Zmień trasę</button>
+    <button id="goBtn" class="btn s60-start" type="button" disabled>START</button>
+    <div class="route-actions">
+      <button id="randomBtn" class="btn alt" type="button">Losowa trasa</button>
+      <button id="changeBtn" class="btn tiny" type="button">Zmień trasę</button>
+    </div>
     <p class="disclaimer">Niezależna gra humorystyczna — nie jest powiązana z m.st. Warszawą ani Metrem Warszawskim.</p>
     <p class="fine">Gry tworzone z pasji · darmowa, bez reklam · <a href="/">stop60.no</a> · © 2026 stop60.no</p>
   </footer>
@@ -228,6 +231,7 @@
 <script src="/assets/s60-retention.js?v=2" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
 <script src="/assets/s60-guide.js?v=14" defer></script>
-<script src="/assets/s60-back.js?v=4" data-game="dziki-w-warszawie" data-pos="tl" data-compact="1" data-hide="#mapScreen" data-end="after:#mapBtn" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="dziki-w-warszawie" data-pos="tl" data-compact="1" data-hide="#mapScreen" data-end="after:#mapBtn" defer></script>
+<script src="/assets/s60-start.js?v=2" defer></script>
 </body>
 </html>

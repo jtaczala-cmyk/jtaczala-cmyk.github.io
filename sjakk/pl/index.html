@@ -127,6 +127,7 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
 @media (prefers-reduced-motion:reduce){.pc.sel .bob,.pc.chk .bob,.flame,.lt,.duel .l,.duel .r,#endAv svg{animation:none}}
 </style>
+<link rel="stylesheet" href="/assets/s60-start.css?v=2">
 </head>
 <body>
 <div class="stars"></div>
@@ -220,13 +221,13 @@ header{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;height
   <div class="brand">stop60.no</div>
   <div class="duel"><svg class="l" viewBox="0 0 100 100"><use href="#pN"/></svg><span class="vs">VS</span><svg class="r" viewBox="0 0 100 100"><use href="#qN"/></svg></div>
   <h1 data-t="title">Psotne Szachy</h1>
+  <button class="go s60-start" id="mGo" type="button" data-t="play"></button>
   <div class="row" id="mMode"><button data-v="cpu" data-t="cpu"></button><button data-v="duo" data-t="duo"></button></div>
   <div id="cpuOpts">
     <div class="row" id="mLvl"><button data-v="1" data-t="easy"></button><button data-v="2" data-t="med"></button><button data-v="3" data-t="hard"></button></div>
     <div class="lbl" data-t="playAs"></div>
     <div class="row" id="mSide"><button data-v="w"><svg viewBox="0 0 100 100"><use href="#pK"/></svg><span data-t="cosy"></span></button><button data-v="b" class="b"><svg viewBox="0 0 100 100"><use href="#qK"/></svg><span data-t="mischief"></span></button></div>
   </div>
-  <button class="go" id="mGo" data-t="play"></button>
   <button class="go2" id="mResume" data-t="resume" hidden></button>
   <button class="share shareB" type="button" data-t="share"></button>
   <p class="love" data-t="love"></p>
@@ -592,9 +593,10 @@ window.__chess = {pos: function(){ return pos; }, tap: tapSq, state: S, busy: fu
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("mGo")})});</script>
-<script src="/assets/s60-back.js?v=4" data-game="sjakk" data-pos="tl" data-compact="1" data-end="after:#eMenu" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="sjakk" data-pos="tl" data-compact="1" data-end="after:#eMenu" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="sjakk" data-block=".ov:not([hidden])" data-sound="window.__s60snd&&window.__s60snd()" data-top="60" defer></script>
 <script src="/assets/s60-retention.js?v=2" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
+<script src="/assets/s60-start.js?v=2" defer></script>
 </body>
 </html>

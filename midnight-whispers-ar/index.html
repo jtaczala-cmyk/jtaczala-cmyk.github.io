@@ -33,7 +33,8 @@
 <meta name="apple-mobile-web-app-title" content="Midnight Whispers">
 <title>Midnight Whispers AR – gratis AR-skrekkspill i nettleseren, uten reklame | stop60.no</title>
 <link rel="icon" href="/midnight-whispers-ar/favicon.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/midnight-whispers-ar/icon-32.png?v=1"><link rel="apple-touch-icon" href="/midnight-whispers-ar/apple-touch-icon.png?v=1"><link rel="manifest" href="/midnight-whispers-ar/manifest.webmanifest">
-<link rel="stylesheet" href="/midnight-whispers-ar/game.css?v=2">
+<link rel="stylesheet" href="/midnight-whispers-ar/game.css?v=3">
+<link rel="stylesheet" href="/assets/s60-start.css?v=2">
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
@@ -110,7 +111,7 @@
       <h1>Midnight Whispers <em>AR</em></h1>
     </div>
     <p class="tagline"><b>Et hvisk i mørket som raskt blir til et skrik.</b><br>Se deg rundt. De hvisker allerede bak deg.</p>
-    <button id="startAR" class="btn primary">START (AR)</button>
+    <button id="startAR" class="btn primary s60-start" type="button" aria-label="Start med kamera">START</button>
     <button id="startSim" class="btn ghost">Uten kamera (simulering)</button>
     <p id="startMsg" class="msg"></p>
     <ul class="howto">
@@ -164,9 +165,10 @@
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("startSim")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
-<script src="/assets/s60-back.js?v=4" data-game="midnight-whispers-ar" data-pos="tl" data-dx="98" data-compact="1" data-end="after:#againBtn|in:#pauseScreen .panel" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="midnight-whispers-ar" data-pos="tl" data-dx="98" data-compact="1" data-end="after:#againBtn|in:#pauseScreen .panel" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="midnight-whispers-ar" data-play="window.__mwaPlay&&__mwaPlay()" data-sound="window.__mwaSound&&__mwaSound()" data-top="150" defer></script>
 <script src="/assets/s60-retention.js?v=2" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
+<script src="/assets/s60-start.js?v=2" defer></script>
 </body>
 </html>
