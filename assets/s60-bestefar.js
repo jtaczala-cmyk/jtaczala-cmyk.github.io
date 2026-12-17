@@ -207,7 +207,7 @@
     var mw = pose === "cookie" ? Math.sin(tm*14)*.08 : 0;
     ell(c, -7, -40.5, 9.5, 4.6, GREY, -.22 + mw); ell(c, 7, -40.5, 9.5, 4.6, GREY, .22 - mw); ell(c, -13, -38.5, 4, 3, GREY, -.6); ell(c, 13, -38.5, 4, 3, GREY, .6);
     ln(c, [-3, -42, 0, -40.5, 3, -42], GREY2, 1);
-    // pipe removed in all games (Stop60 art rule: no pipes/bottles)
+    // pipe removed in all games (stop60.no art rule: no pipes/bottles)
     if (false && pose !== "cookie" && pose !== "sip" && pose !== "cheer" && pose !== "wave" && !HX.oMouth && !(pose === "drop" && HX.p < .25)){
       var dr = doze ? 4 : 0;
       ln(c, [5, -37, 13, -35 + dr*.5, 18, -36 + dr], "#3A2418", 2.4);

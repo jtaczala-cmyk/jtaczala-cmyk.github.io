@@ -1,4 +1,4 @@
-# Deploys the Stop60 landing (user site) to GitHub Pages via Actions.
+# Deploys the stop60.no landing (user site) to GitHub Pages via Actions.
 # With Actions publishing, GitHub ignores the CNAME file; the custom domain stop60.no is set in Settings -> Pages
 # (persists across deployments). The CNAME file is kept only as documentation.
 name: Deploy Pages

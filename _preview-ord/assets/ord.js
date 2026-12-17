@@ -259,7 +259,7 @@ function setMode(m){ mode = m; cur = ""; render(); if (S().done) setTimeout(show
 function init(){
   $("magic").innerHTML = magicSVG(false);
   $("helpMagic").innerHTML = magicSVG(true);
-  document.title = T.name + " – Stop60";
+  document.title = T.name + " – stop60.no";
   // help examples
   var ex = [[T.ex[0], 0, "c", T.hc], [T.ex[1], 1, "p", T.hp], [T.ex[2], 3, "a", T.ha]];
   var hb = $("helpEx"); hb.innerHTML = "";

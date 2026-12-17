@@ -180,7 +180,7 @@
     circ(c, -26, 10, 5, 'rgba(255,140,150,.45)'); circ(c, 26, 10, 5, 'rgba(255,140,150,.45)');
     // nose + happy cat mouth
     c.beginPath(); c.moveTo(-5, 6); c.lineTo(5, 6); c.lineTo(0, 11); c.closePath(); c.fillStyle = '#e88a9a'; c.fill();
-    // soft rounded smile (Stop60 standard)
+    // soft rounded smile (stop60.no standard)
     c.beginPath(); c.moveTo(-10, 13.5); c.bezierCurveTo(-7, 23.5, 7, 23.5, 10, 13.5); c.quadraticCurveTo(0, 16.5, -10, 13.5); c.closePath(); c.fillStyle = '#6a2430'; c.fill();
     ell(c, 0, 18.6, 4.2, 2.6, '#F28C9A');
     c.strokeStyle = '#3a2212'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 11); c.lineTo(0, 14); c.stroke();

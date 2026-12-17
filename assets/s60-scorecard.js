@@ -102,7 +102,7 @@
   function sentence(o) {
     o = o || {};
     var l = langOf(o.lang);
-    var name = o.gameName || (NAMES[o.game] && NAMES[o.game][l]) || "Stop60";
+    var name = o.gameName || (NAMES[o.game] && NAMES[o.game][l]) || "stop60.no";
     return UI[l].challenge.replace("{n}", fmt(o.score, l)).replace("{g}", name);
   }
   function track(game, action) {
@@ -165,7 +165,7 @@
   }
   function read(opts) {
     var l = langOf(pick(opts.lang));
-    var name = pick(opts.gameName) || (NAMES[opts.game] && NAMES[opts.game][l]) || "Stop60";
+    var name = pick(opts.gameName) || (NAMES[opts.game] && NAMES[opts.game][l]) || "stop60.no";
     var sc = Number(pick(opts.score));
     if (!isFinite(sc)) sc = 0;
     var url = pick(opts.url) || gameURL(opts.game, l);
@@ -206,7 +206,7 @@
     g.globalAlpha = 1;
     g.fillStyle = th.accent;
     g.font = "800 26px " + FONT;
-    g.fillText("STOP60", 64, 70);
+    g.fillText("stop60.no", 64, 70);
     g.fillStyle = th.ink;
     var titlePx = fit(g, state.name, W - 150, 54, "800");
     g.font = "800 " + titlePx + "px " + FONT;
@@ -284,7 +284,7 @@
       n.textContent = text;
       return n;
     }
-    card.appendChild(line("s60sc-brand", "STOP60"));
+    card.appendChild(line("s60sc-brand", "stop60.no"));
     card.appendChild(line("s60sc-game", state.name));
     var sc = line("s60sc-score", state.scoreText);
     sc.setAttribute("data-s60sc", "score");

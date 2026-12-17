@@ -42,7 +42,7 @@
       copied: "Kopiert. Lim det inn hos en venn.",
       add: "Legg til",
       later: "Ikke nå",
-      install: "Vil du ha Stop60 på hjemskjermen? Bare hvis du har lyst.",
+      install: "Vil du ha stop60.no på hjemskjermen? Bare hvis du har lyst.",
       ios: "På iPhone: trykk Del, deretter Legg til på Hjem-skjerm.",
       streak1: "Du spilte i dag. I morgen venter en ny utfordring.",
       streak: "{n} dager på rad. I morgen ligger et nytt brett klart.",
@@ -57,7 +57,7 @@
       copied: "Copied. Paste it to a friend.",
       add: "Add",
       later: "Not now",
-      install: "Want Stop60 on your home screen? Only if you'd like.",
+      install: "Want stop60.no on your home screen? Only if you'd like.",
       ios: "On iPhone: tap Share, then Add to Home Screen.",
       streak1: "You played today. Tomorrow there's a new little round.",
       streak: "{n} days in a row. Tomorrow there's a fresh round waiting.",
@@ -72,7 +72,7 @@
       copied: "Skopiowane. Wklej to znajomemu.",
       add: "Dodaj",
       later: "Nie teraz",
-      install: "Chcesz mieć Stop60 na ekranie głównym? Tylko jeśli masz ochotę.",
+      install: "Chcesz mieć stop60.no na ekranie głównym? Tylko jeśli masz ochotę.",
       ios: "Na iPhonie: stuknij Udostępnij, potem Dodaj do ekranu głównego.",
       streak1: "Dziś już grane. Jutro nowa zagadka, bez pośpiechu.",
       streak: "{n} dni z rzędu. Jutro czeka coś nowego.",
@@ -91,6 +91,7 @@
     ".s60nx{margin:14px auto 4px;max-width:420px;width:100%;text-align:left;color:inherit}" +
     ".s60nx h2{margin:0 0 2px;font:800 1.15rem/1.2 system-ui,sans-serif}" +
     ".s60nx p{margin:0 0 8px;font:600 .9rem/1.35 system-ui,sans-serif}" +
+    ".s60nx-gap{font-weight:800}" +
     ".s60nx-row{display:flex;gap:8px;margin:0;padding:0;list-style:none}" +
     ".s60nx-row li{flex:1 1 0;min-width:0}" +
     ".s60nx-row a{display:flex;flex-direction:column;gap:4px;min-height:44px;color:inherit;text-decoration:none;font:700 .78rem/1.2 system-ui,sans-serif}" +
@@ -199,11 +200,33 @@
     }
     return out;
   }
-  function shareURL() {
+  function shareURL(score) {
     var u = new URL(location.href);
     u.hash = "";
     u.searchParams.set("ref", "share");
+    var n = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
+    if (isFinite(n) && n >= 0 && !u.searchParams.get("beat")) u.searchParams.set("beat", String(n));
     return u.toString();
+  }
+  function beatTarget() {
+    var n = 0;
+    try { n = parseInt(new URLSearchParams(location.search).get("beat"), 10) || 0; } catch (e) {}
+    return n > 0 ? n : 0;
+  }
+  function gapLine(score) {
+    var beat = beatTarget();
+    if (!beat) return "";
+    var got = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
+    var lang = langOf();
+    if (!isFinite(got)) {
+      if (lang === "pl") return "Cel do pobicia: " + beat + ".";
+      if (lang === "no") return "Mål å slå: " + beat + ".";
+      return "Score to beat: " + beat + ".";
+    }
+    var gap = beat - got;
+    if (lang === "pl") return gap > 0 ? "Wynik " + got + ". Do celu brakuje " + gap + "." : "Wynik " + got + ". Cel " + beat + " jest już za tobą.";
+    if (lang === "no") return gap > 0 ? "Resultat " + got + ". Det skiller " + gap + " opp til " + beat + "." : "Resultat " + got + ". Målet " + beat + " er passert.";
+    return gap > 0 ? "Score " + got + ". The gap to " + beat + " is " + gap + "." : "Score " + got + ". The target " + beat + " is already behind you.";
   }
   function bars(score) {
     var n = Math.abs(parseInt(String(score).replace(/\s/g, ""), 10));
@@ -217,14 +240,14 @@
     opts = opts || {};
     var lang = langOf();
     var g = bySlug(opts.game || currentSlug());
-    var name = opts.name || (g ? g.title[lang] : "Stop60");
+    var name = opts.name || (g ? g.title[lang] : "stop60.no");
     var score = opts.score != null ? opts.score : "";
     var grid = opts.grid || "";
     var lines = [name];
     if (score !== "" && score != null) lines.push(String(score));
     lines.push(grid || bars(score));
     lines.push(t().beat);
-    var url = opts.url || shareURL();
+    var url = opts.url || shareURL(score);
     if (url.indexOf("ref=share") < 0) {
       url += (url.indexOf("?") >= 0 ? "&" : "?") + "ref=share";
     }
@@ -270,7 +293,15 @@
       } catch (e) { return false; }
     }
   }
+  function gcEvent(path) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: path, title: path, event: true });
+      }
+    } catch (e) {}
+  }
   function doShare(built) {
+    gcEvent("challenge-" + (currentSlug() || "site"));
     var obj = { title: built.name, text: built.text };
     if (navigator.share) {
       navigator.share(obj).catch(function (err) {
@@ -378,6 +409,20 @@
     box.appendChild(h);
     box.appendChild(lead);
     box.appendChild(ul);
+    if (root && !root.querySelector("a[href='/'], a[href='/en/'], a[href='/pl/'], a[data-home], a.home")) {
+      var home = document.createElement("a");
+      home.href = lang === "pl" ? "/pl/" : lang === "en" ? "/en/" : "/";
+      home.textContent = "stop60.no";
+      home.style.cssText = "display:inline-block;margin-top:8px;font:700 .9rem/1.2 system-ui,sans-serif";
+      box.appendChild(home);
+    }
+    var gap = gapLine(opts && opts.score != null ? opts.score : (root ? readScore(root) : ""));
+    if (gap) {
+      var gapEl = document.createElement("p");
+      gapEl.className = "s60nx-gap";
+      gapEl.textContent = gap;
+      box.appendChild(gapEl);
+    }
     var preview = document.createElement("pre");
     preview.className = "s60nx-preview";
     var built = build({
@@ -507,13 +552,28 @@
       nodes[i].hidden = !msg;
     }
   }
+  function showBeatBanner() {
+    if (document.getElementById("s60-beat") || document.getElementById("beatBanner") || document.getElementById("sprintBeat")) return;
+    var beat = beatTarget();
+    if (!beat) return;
+    var lang = langOf();
+    var text = lang === "pl" ? "Cel do pobicia: " + beat + "." : lang === "no" ? "Mål å slå: " + beat + "." : "Score to beat: " + beat + ".";
+    var p = document.createElement("p");
+    p.id = "s60-beat";
+    p.textContent = text;
+    p.style.cssText = "position:sticky;top:0;z-index:40;margin:0;padding:8px 12px;text-align:center;background:#f2c14e;color:#3a1208;font:800 15px/1.3 system-ui,sans-serif";
+    document.body.insertBefore(p, document.body.firstChild);
+  }
   function boot() {
+    showBeatBanner();
     ["over", "end", "end-overlay", "endOv"].forEach(function (id) { var el = document.getElementById(id); if (el) watch(el); });
     paintStreak();
     trackRef();
     document.addEventListener("click", function (e) {
       var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, .s60-start");
       if (b && currentSlug()) markPlayed();
+      var again = e.target && e.target.closest && e.target.closest("#againBtn, #replayBtn, #retryBtn, .s60-again");
+      if (again && currentSlug()) gcEvent("replay-" + currentSlug());
     }, true);
     if ("serviceWorker" in navigator) {
       var host = location.hostname;

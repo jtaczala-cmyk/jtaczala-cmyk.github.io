@@ -1,6 +1,6 @@
-# Third-party notices – Stop60 landing page
+# Third-party notices – stop60.no landing page
 
-Page code, texts and the Stop60 logo are © 2026 Stop60, all rights reserved (see `LICENSE`).
+Page code, texts and the stop60.no logo are © 2026 stop60.no, all rights reserved (see `LICENSE`).
 
 | Component | Licence | Copyright |
 |---|---|---|
@@ -10,5 +10,5 @@ Page code, texts and the Stop60 logo are © 2026 Stop60, all rights reserved (se
 
 Licence texts: `fonts/OFL-IBMPlexSans.txt`, `fonts/OFL-Oswald.txt`. No requests to Google Fonts are made.
 
-Images: hero and share images reuse the game title art (© 2026 Stop60).
-- Gameplay clips, posters and stills in `media/` are recordings of the author's own games (© Stop60).
+Images: hero and share images reuse the game title art (© 2026 stop60.no).
+- Gameplay clips, posters and stills in `media/` are recordings of the author's own games (© stop60.no).
