@@ -1,6 +1,6 @@
 /* Stop60 shell. HTML is network-first so a new deploy shows up at once.
    GoatCounter and counters.json are left to the network. */
-var SHELL = "s60-shell-v4";
+var SHELL = "s60-shell-v5";
 var GAME_URLS = [
   "/dziki-w-warszawie/",
   "/dziki-w-warszawie/index.html",
@@ -20,6 +20,18 @@ var GAME_URLS = [
   "/dziki-w-warszawie/assets/grok_sprites/grok_dzik_stojacy.png",
   "/dziki-w-warszawie/assets/grok_sprites/grok_prosiak_1.png",
   "/dziki-w-warszawie/assets/grok_sprites/grok_prosiak_2.png",
+  "/dziki-w-warszawie/audio/odyniec-warn.mp3",
+  "/dziki-w-warszawie/audio/odyniec-snort.mp3",
+  "/dziki-w-warszawie/audio/odyniec-charge.mp3",
+  "/dziki-w-warszawie/audio/odyniec-roar.mp3",
+  "/dziki-w-warszawie/audio/locha-grunt.mp3",
+  "/dziki-w-warszawie/audio/locha-grunt-2.mp3",
+  "/dziki-w-warszawie/audio/warchlak-squeal.mp3",
+  "/dziki-w-warszawie/audio/warchlak-squeal-2.mp3",
+  "/dziki-w-warszawie/audio/thud.mp3",
+  "/dziki-w-warszawie/audio/tram-bell.mp3",
+  "/dziki-w-warszawie/audio/bus-horn.mp3",
+  "/dziki-w-warszawie/audio/chrup.mp3",
   "/dziki-w-warszawie/manifest.webmanifest",
   "/assets/s60-next.js"
 ];
