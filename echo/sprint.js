@@ -18,7 +18,8 @@
       zero: "Fin start. Øret er alt i gang — neste runde sitter.",
       share: "Echo: {score} poeng på 60 s (nivå {level}). Klarer du å slå det? {url}",
       shareZero: "Echo: øret er alt i gang. Klarer du den første rekken? {url}",
-      time: "Tiden rant ut. Rekken satt nesten."
+      time: "Tiden rant ut. Rekken satt nesten.",
+      ended: "slutt"
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
@@ -33,7 +34,8 @@
       zero: "A fine start. Your ear is already in it — the next round will sit.",
       share: "Echo: {score} points in 60 s (level {level}). Can you beat it? {url}",
       shareZero: "Echo: the ear is already in it. Can you land the first row? {url}",
-      time: "Time ran out. The row was so close."
+      time: "Time ran out. The row was so close.",
+      ended: "ended"
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
@@ -48,7 +50,8 @@
       zero: "Dobry początek. Ucho już łapie rytm — kolejna runda siądzie.",
       share: "Echo: {score} pkt w 60 s (poziom {level}). Pobijesz to? {url}",
       shareZero: "Echo: ucho już łapie rytm. Złapiesz pierwszy rząd? {url}",
-      time: "Czas minął. Rząd był tuż-tuż."
+      time: "Czas minął. Rząd był tuż-tuż.",
+      ended: "koniec"
     }
   };
   var T = COPY[LANG];
@@ -201,8 +204,16 @@
     seq = longSeq(L.osloDate(new Date()));
     $("sprintCard").hidden = true;
     $("sprintPads").hidden = false;
-    $("sprintClock").textContent = "60";
+    var how = document.querySelector(".sprint-how");
+    if (how) how.hidden = false;
+    var hard = document.querySelector(".sprint-hard");
+    if (hard) hard.hidden = false;
+    var clockEl = $("sprintClock");
+    clockEl.textContent = "60";
+    clockEl.classList.remove("final");
+    clockEl.removeAttribute("data-end");
     document.body.classList.remove("sprint-panic");
+    document.body.classList.remove("echo-sprint-over");
     clearInterval(timer);
     setTimeout(function () {
       if (phase === "over") return;
@@ -305,7 +316,18 @@
     if (phase === "over") return;
     phase = "over";
     clearInterval(timer);
+    left = Math.max(0, left | 0);
     document.body.classList.remove("sprint-panic");
+    document.body.classList.add("echo-sprint-over");
+    var clockEl = $("sprintClock");
+    clockEl.textContent = String(left);
+    clockEl.classList.add("final");
+    clockEl.setAttribute("data-end", T.ended);
+    $("sprintPads").hidden = true;
+    var how = document.querySelector(".sprint-how");
+    if (how) how.hidden = true;
+    var hard = document.querySelector(".sprint-hard");
+    if (hard) hard.hidden = true;
     var shownLevel = cleared();
     var card = $("sprintCard");
     var url = pageUrl(score);
@@ -354,6 +376,12 @@
       card.setAttribute("data-s60-share", shareText());
       card.setAttribute("data-s60-url", url);
       S60Next.show({ root: card, text: shareText(), url: url, score: score, name: "Echo" });
+    }
+    var sprint = $("sprint");
+    if (sprint) {
+      var header = document.querySelector("header.top");
+      var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 8;
+      window.scrollTo(0, Math.max(0, y));
     }
   }
 

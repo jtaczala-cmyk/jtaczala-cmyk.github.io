@@ -169,3 +169,10 @@ body:has(#endOv:not([hidden])) #s60-guide .s60g-launch{
   width:92px !important;
   height:92px !important;
 }
+body.echo-sprint-over #s60-guide .s60g-say{
+  display:none !important;
+}
+body.echo-sprint-over #s60-guide .s60g-launch{
+  width:72px !important;
+  height:72px !important;
+}
