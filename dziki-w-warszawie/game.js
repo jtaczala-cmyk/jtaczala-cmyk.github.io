@@ -3219,8 +3219,8 @@
     if (!player) return 0;
     return Math.max(0, Math.round(totalMeters * clamp(player.y / routeLength, 0, 1)));
   }
-  function challengeText(won, pct) {
-    var dist = traveledM();
+  function challengeText(won, pct, dist) {
+    dist = dist == null ? traveledM() : dist;
     var link = challengeUrl(dist);
     var map = {
       dystans: String(dist),
@@ -3277,24 +3277,27 @@
     else title = pick(LOSE_BOAR);
     if (cap) cap.textContent = a.name + " → " + b.name;
     $("endTitle").textContent = title;
-    $("endScore").textContent = String(traveledM());
+    var doneM = traveledM();
+    var elapsed = playTime;
+    $("endScore").textContent = String(doneM);
     $("endSub").textContent = won
-      ? pick(WIN_NOTE)
-      : (leftM > 0 ? "Do mety zostało " + fmtM(leftM) + " m. " : "") + pick(LOSE_NOTE);
+      ? "Przebyte " + fmtM(doneM) + " m. " + pick(WIN_NOTE)
+      : "Przebyte " + fmtM(doneM) + " m. Zostało do mety " + fmtM(leftM) + " m. " + pick(LOSE_NOTE);
     $("endRank").textContent = situational(won, pct);
     var bar = Math.round(pct * 100);
     $("endStats").innerHTML =
-      '<span class="stat-wide"><b>' + fmtM(traveledM()) + " m</b> · " + bar + '%<i style="display:block;height:6px;margin-top:4px;border-radius:99px;background:#eadcc4;overflow:hidden"><b style="display:block;height:100%;width:' + bar + '%;background:#d23b2e"></b></i></span>' +
+      '<span class="stat-wide"><b>Przebyte ' + fmtM(doneM) + " m</b> · " + bar + '% trasy<i style="display:block;height:6px;margin-top:4px;border-radius:99px;background:#eadcc4;overflow:hidden"><b style="display:block;height:100%;width:' + bar + '%;background:#d23b2e"></b></i></span>' +
+      "<span>Zostało " + fmtM(leftM) + " m</span>" +
       "<span>🐗 " + dodged + "</span>" +
       "<span>🍞 " + rollsGot + "</span>" +
-      "<span>" + fmtTime(playTime) + "</span>";
+      "<span>Czas " + fmtTime(elapsed) + "</span>";
     var close = !won && pct >= 0.62;
     againMode = won ? "random" : "replay";
     $("againBtn").textContent = won ? "Losowa trasa" : "Spróbuj jeszcze raz na tej trasie";
     $("mapBtn").textContent = "Zmień start / cel";
     var tip = $("endTip");
     if (tip) tip.textContent = pick(TIPS);
-    var share = challengeText(won, pct);
+    var share = challengeText(won, pct, doneM);
     endOv.setAttribute("data-s60-share", share);
     endOv.setAttribute("data-s60-url", challengeUrl(traveledM()));
     endOv.classList.toggle("win", won);
