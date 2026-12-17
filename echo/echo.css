@@ -254,3 +254,32 @@ dialog::backdrop { background: rgba(8, 4, 12, .72); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+.sprint { margin: 8px 0 16px; text-align: center; }
+.sprint-clock { margin: 0; font: 800 2rem/1 Oswald, system-ui, sans-serif; color: var(--gold); font-variant-numeric: tabular-nums; }
+.sprint-beat, .sprint-how { margin: 4px 0; color: var(--muted); font-size: .92rem; line-height: 1.35; }
+.sprint-beat { color: #2a1606; background: var(--gold); border-radius: 12px; padding: 6px 8px; font-weight: 800; }
+.sprint-pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.sprint-pads button {
+  min-height: 72px; border: 0; border-radius: 16px; font-weight: 800; position: relative; overflow: hidden;
+}
+.sprint-pads button.on { filter: brightness(1.35); box-shadow: 0 0 0 3px #fff; }
+.sprint-pads button.dim { opacity: .38; }
+.sprint-pads button.bad { box-shadow: 0 0 0 3px #ff8d8d; }
+.sprint-pads button .wave {
+  position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px;
+  border-radius: 50%; background: rgba(255,255,255,.65); transform: scale(1); opacity: 0; pointer-events: none;
+}
+.sprint-pads button .wave.go { animation: sprint-wave .45s ease-out; }
+@keyframes sprint-wave { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(14); } }
+.sprint-hard { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 6px 0 8px; font-weight: 700; }
+.sprint-card { background: var(--sheet); border-radius: 18px; padding: 12px; }
+.sprint-card h2 { margin: 0 0 6px; font-family: Oswald, system-ui, sans-serif; color: var(--gold); }
+.sprint-bar { font-size: 1.15rem; letter-spacing: 1px; margin: 6px 0; word-break: break-all; }
+.sprint-card .row { display: flex; flex-direction: column; gap: 8px; }
+.sprint-card button, .sprint-card a.home {
+  min-height: 44px; border-radius: 12px; border: 0; background: var(--gold); color: #2a1606; font-weight: 800;
+  display: grid; place-items: center; text-decoration: none;
+}
+.sprint-card a.home { background: transparent; color: var(--gold); border: 1px solid var(--line); }
+body.sprint-panic { animation: sprint-pulse 1s ease-in-out infinite; }
+@keyframes sprint-pulse { 50% { background: #3a1838; } }
