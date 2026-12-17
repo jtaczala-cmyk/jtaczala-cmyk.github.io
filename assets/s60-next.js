@@ -88,7 +88,8 @@
     return g;
   });
   var CSS = "" +
-    ".s60nx{margin:14px auto 4px;max-width:420px;width:100%;text-align:left;color:inherit}" +
+    ".s60nx{margin:14px auto 4px;max-width:420px;width:100%;box-sizing:border-box;text-align:left;color:inherit}" +
+    ".ov{flex-wrap:wrap}.ov>.s60nx{flex:1 1 100%;align-self:center}" +
     ".s60nx h2{margin:0 0 2px;font:800 1.15rem/1.2 system-ui,sans-serif}" +
     ".s60nx p{margin:0 0 8px;font:600 .9rem/1.35 system-ui,sans-serif}" +
     ".s60nx-gap{font-weight:800}" +
@@ -463,10 +464,15 @@
       }
     }
     installRow(box);
+    /* End overlays are often a flex row (.ov) with one .card. The next-game
+       block belongs inside that card, otherwise it sits beside the card and
+       spills off the screen. */
     var panel = host;
-    if (host && host.id === "endOv") {
-      var inner = host.querySelector(".card");
+    if (host && host !== document.body && !(host.classList && (host.classList.contains("card") || host.classList.contains("sheet")))) {
+      var inner = host.querySelector(":scope > .card, :scope > .sheet") || host.querySelector(".card, .sheet");
       if (inner) panel = inner;
+    }
+    if (panel !== host) {
       var parked = panel.querySelectorAll(".s60nx-share");
       for (var pi = 0; pi < parked.length; pi++) {
         if (!box.contains(parked[pi])) parked[pi].remove();
