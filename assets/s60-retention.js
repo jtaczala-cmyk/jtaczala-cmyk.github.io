@@ -502,52 +502,8 @@
     if (g.slug === "hefau") return "/assets/hefau-tile-" + lang + "-800.webp";
     return g.image;
   }
-  function mountHome() {
-    var path = location.pathname.replace(/\/+$/, "") || "/";
-    if (path !== "/" && path !== "/pl" && path !== "/en") return;
-    if (document.getElementById("s60-recent")) return;
-    var lang = langOf();
-    var slugs = readRecent().filter(function (slug) { return allowed(bySlug(slug), lang); }).slice(0, 3);
-    if (!slugs.length) return;
-    css();
-    var starter = document.querySelector(".starter");
-    var feat = document.querySelector(".s60feat .wrap") || document.querySelector(".s60feat") || document.querySelector("main");
-    if (!starter && !feat) return;
-    var box = document.createElement("section");
-    box.id = "s60-recent";
-    box.setAttribute("aria-label", ui("recent"));
-    var h = document.createElement("h2");
-    h.textContent = ui("recent");
-    var ul = document.createElement("ul");
-    slugs.forEach(function (slug) {
-      var g = bySlug(slug);
-      var li = document.createElement("li");
-      var a = document.createElement("a");
-      a.href = g.path[lang];
-      var img = document.createElement("img");
-      img.src = imageOf(g, lang);
-      img.alt = "";
-      img.width = 160;
-      img.height = 84;
-      var name = document.createElement("span");
-      name.textContent = g.title[lang];
-      a.appendChild(img);
-      a.appendChild(name);
-      var rec = recordLine(slug);
-      if (rec) {
-        var small = document.createElement("small");
-        small.textContent = rec;
-        a.appendChild(small);
-      }
-      li.appendChild(a);
-      ul.appendChild(li);
-    });
-    box.appendChild(h);
-    box.appendChild(ul);
-    if (starter && starter.parentNode) starter.parentNode.insertBefore(box, starter);
-    else if (feat.firstChild) feat.insertBefore(box, feat.firstChild);
-    else feat.appendChild(box);
-  }
+  /* Recent tiles on the homes moved into /assets/s60-quick.js so they are not drawn twice. */
+  function mountHome() {}
 
   function suggest(slug) {
     slug = slug || currentSlug();
@@ -814,7 +770,14 @@
     onRematch: onRematch,
     attach: attach,
     t: ui,
-    roundCount: roundCount
+    roundCount: roundCount,
+    ready: boot,
+    game: bySlug,
+    lang: langOf,
+    cardImage: imageOf,
+    ok: allowed,
+    recordBook: function () { return migrateRecords(loadRec()).games; },
+    recordLine: recordLine
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
