@@ -188,6 +188,10 @@
     return s;
   }
   function streakLine() {
+    if (window.S60Retention && S60Retention.streakLine) {
+      var line = S60Retention.streakLine();
+      if (line) return line;
+    }
     var n = state.stats.streak || 0;
     if (n <= 1) return T.streak1;
     return T.streakN.replace("{n}", n);
@@ -214,7 +218,7 @@
   }
   function resultText(url) {
     var stats = state.chainStats;
-    return L.shareText({
+    var text = L.shareText({
       label: T.train, title: T.title, number: Math.max(1, L.puzzleNumber(today)), seconds: run.seconds || 0,
       streakLine: streakLine(), tomorrow: T.tomorrow, cheer: L.complimentFor(LANG, today), rows: rows(),
       chainLine: stats ? L.chainLine(LANG, stats.length, stats.total) : "",
@@ -222,6 +226,8 @@
       passLine: stats ? L.passLine(LANG) : "",
       url: url || pageUrl("")
     });
+    if (window.S60Retention) return S60Retention.decorateCard(text, { name: T.title, url: url || pageUrl(""), slug: "trening" });
+    return text;
   }
   function paintSteps() {
     var ul = $("steps");

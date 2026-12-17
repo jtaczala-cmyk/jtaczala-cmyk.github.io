@@ -194,6 +194,7 @@
   }
 
   function startRound() {
+    if (window.S60Retention) S60Retention.markPlayed("echo");
     phase = "play";
     level = 1;
     score = 0;
@@ -309,8 +310,9 @@
   }
   function shareText() {
     var url = pageUrl(score);
-    if (!score) return fill(T.shareZero, { url: url });
-    return fill(T.share, { score: score, level: cleared(), url: url });
+    var text = !score ? fill(T.shareZero, { url: url }) : fill(T.share, { score: score, level: cleared(), url: url });
+    if (window.S60Retention) text = S60Retention.decorateCard(text, { name: "Echo", url: url, slug: "echo", score: score });
+    return text;
   }
   function finish() {
     if (phase === "over") return;
@@ -372,6 +374,11 @@
     card.appendChild(squaresEl);
     if (note.textContent) card.appendChild(note);
     card.appendChild(row);
+    if (window.S60Retention) {
+      S60Retention.onRematch(null, "");
+      S60Retention.noteScore("echo", "normal", score, { root: card, silent: !score });
+      S60Retention.attach(card, { skipScore: true });
+    }
     if (window.S60Next && S60Next.show) {
       card.setAttribute("data-s60-share", shareText());
       card.setAttribute("data-s60-url", url);
@@ -392,4 +399,13 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  window.EchoSprint = {
+    start: function () {
+      var dlg = document.getElementById("end");
+      if (dlg && dlg.open && dlg.close) dlg.close();
+      var sprint = document.getElementById("sprint");
+      if (sprint) sprint.scrollIntoView({ block: "center" });
+      startRound();
+    }
+  };
 })();

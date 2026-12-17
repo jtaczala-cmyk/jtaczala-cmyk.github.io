@@ -267,9 +267,17 @@
     return (won ? guesses : "X") + "/" + L.GUESSES;
   }
   function shownStreak() {
+    if (window.S60Retention && S60Retention.streak) {
+      var s = S60Retention.streak();
+      return s && s.n ? s.n : 0;
+    }
     var y = L.shiftDate(today, -1);
     if (state.stats.lastWin === today || state.stats.lastWin === y) return state.stats.streak || 0;
     return 0;
+  }
+  function shownBest() {
+    if (window.S60Retention && S60Retention.streak) return S60Retention.streak().best || 0;
+    return state.stats.maxStreak || 0;
   }
   function winPct() {
     if (!state.stats.played) return 0;
@@ -282,7 +290,9 @@
   function shareBody(id) {
     var fbs = progress.rows.map(function (r) { return r.fb; });
     var cheer = pick(progress.won ? T.shareWin : T.shareMiss, 3);
-    return cheer + "\n" + L.shareText(num, progress.won, progress.rows.length, fbs, pageUrl(id));
+    var text = cheer + "\n" + L.shareText(num, progress.won, progress.rows.length, fbs, pageUrl(id));
+    if (window.S60Retention) text = S60Retention.decorateCard(text, { name: "Echo", url: pageUrl(id), slug: "echo" });
+    return text;
   }
   function plGuess(n, one, few, many) {
     if (n === 1) return one;
@@ -366,7 +376,7 @@
       [String(state.stats.played || 0), T.played],
       [winPct() + "%", T.win],
       [String(shownStreak()), T.streak],
-      [String(state.stats.maxStreak || 0), T.best]
+      [String(shownBest()), T.best]
     ];
     bits.forEach(function (b) {
       var d = document.createElement("div");
@@ -484,7 +494,7 @@
 
   function addColour(id) {
     if (progress.over || progress.current.length >= L.LENGTH) return;
-    if (!progress.started) { progress.started = true; gc("echo-start"); }
+    if (!progress.started) { progress.started = true; gc("echo-start"); if (window.S60Retention) S60Retention.markPlayed("echo"); }
     progress.current.push(id);
     save();
     renderBoard();
@@ -519,6 +529,7 @@
     }
     save();
     renderAll();
+    if (progress.won && window.S60Retention) S60Retention.noteScore("echo", "daily", progress.rows.length, { lower: true });
     openEnd();
     sendResult();
   }
@@ -555,6 +566,11 @@
     }
     $("endCd").textContent = T.next.replace("{t}", fmtDur(L.msUntilNext(new Date())));
     renderStats($("endStats"));
+    if (window.S60Retention) {
+      S60Retention.onRematch(function () {
+        if (window.EchoSprint && EchoSprint.start) EchoSprint.start();
+      }, S60Retention.t("sprint"));
+    }
     if (!dlg.open) dlg.showModal();
     if (window.S60Next && S60Next.show) {
       S60Next.show({

@@ -1,0 +1,821 @@
+/* stop60.no player retention (17.12.2026).
+   One Oslo-day streak, per-game daily seed, recent games, per-mode records,
+   a thumb-level rematch, and a spoiler-free result card. localStorage only.
+   Games in other repositories pick this up when they load /assets/s60-next.js. */
+(function () {
+  "use strict";
+  if (window.S60Retention) return;
+
+  var SKIP = { strom: 1, power: 1, prad: 1, eddie: 1, "eddie-dice": 1, "eddies-dice": 1, terninger: 1 };
+  var STREAK_KEY = "s60-streak";
+  var RECENT_KEY = "s60-recent";
+  var RECORD_KEY = "s60-records";
+  var GUIDE_KEY = "s60-guide";
+  var RETURN_KEY = "s60-return-fired";
+  var ROUND_KEY = "s60-session-rounds";
+
+  /* slug, titles no|en|pl, paths no|en|pl, image, polish-only, lively */
+  var RAW = [
+    ["nostekurv", "Nøstekurv|Kitty Yarn|Motki kotki", "/nostekurv/|/nostekurv/en/|/nostekurv/pl/", "/nostekurv/card.jpg", 0, 0],
+    ["kakeboksen", "Kakeboksen|Cookie Tin|Babcina puszka ciastek", "/kakeboksen/|/kakeboksen/en/|/kakeboksen/pl/", "/kakeboksen/card.jpg", 0, 0],
+    ["mormors-hage", "Mormors hage|Grandma's Garden|Ogródek babci", "/mormors-hage/|/mormors-hage/en/|/mormors-hage/pl/", "/mormors-hage/card.jpg", 0, 0],
+    ["syltetoyhylla", "Syltetøyhylla|Jam Shelf|Babcine przetwory", "/syltetoyhylla/|/syltetoyhylla/en/|/syltetoyhylla/pl/", "/syltetoyhylla/card.jpg", 0, 0],
+    ["sokkeskuffen", "Sokkeskuffen|Sock Drawer|Skarpetkowa szuflada", "/sokkeskuffen/|/sokkeskuffen/en/|/sokkeskuffen/pl/", "/sokkeskuffen/card.jpg", 0, 0],
+    ["pepperkaketarn", "Pepperkaketårn|Gingerbread Tower|Babcine pierniki", "/pepperkaketarn/|/pepperkaketarn/en/|/pepperkaketarn/pl/", "/pepperkaketarn/card.jpg", 0, 0],
+    ["aximore", "Aximore|Aximore|Aximore", "/aximore/|/aximore/en/|/aximore/pl/", "/aximore/card.jpg", 0, 0],
+    ["stjernestorm", "Stjernestorm|Star Storm|Gwiezdna burza", "/stjernestorm/|/stjernestorm/en/|/stjernestorm/pl/", "/stjernestorm/card.jpg", 0, 1],
+    ["aspheris", "Aspheris|Aspheris|Aspheris", "/aspheris/|/aspheris/en/|/aspheris/pl/", "/aspheris/card.jpg", 0, 1],
+    ["lavakule", "Lavakule|Lava Marble|Lawowa kulka", "/lavakule/|/lavakule/en/|/lavakule/pl/", "/lavakule/card.jpg", 0, 1],
+    ["redning", "Redning|Sky Rescue|Redning", "/redning/|/redning/en/|/redning/pl/", "/assets/games/redning-card.webp", 0, 1],
+    ["ufobang", "Ufobang|Ufobang|Ufobang", "/ufobang/|/ufobang/en/|/ufobang/pl/", "/assets/games/ufobang-card.webp", 0, 1],
+    ["logikk", "Ren logikk|Pure Logic|Czysta logika", "/logikk/|/logikk/en/|/logikk/pl/", "/assets/logikk-tile-no-800.webp", 0, 0],
+    ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg", 0, 1],
+    ["rebus", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg", 0, 0],
+    ["tall", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg", 0, 0],
+    ["trening", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg", 0, 0],
+    ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/assets/games/hefau-cobra.webp", 0, 0],
+    ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/hero-bug.webp", 0, 1],
+    ["kometknus", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg", 0, 1],
+    ["kattesprang", "Kattesprang|Cat Leap|Koci Skok", "/kattesprang/|/kattesprang/en/|/kattesprang/pl/", "/kattesprang/card.jpg", 0, 1],
+    ["julegaver", "Julegaveturen|Santa's Gift Run|Misja Mikołaja", "/julegaver/|/julegaver/en/|/julegaver/pl/", "/julegaver/card.jpg", 0, 1],
+    ["sjakk", "Rampesjakk|Mischief Chess|Psotne Szachy", "/sjakk/|/sjakk/en/|/sjakk/pl/", "/sjakk/card.jpg", 0, 0],
+    ["musepote", "Musepote|Mouse Paws|Mysie Łapki", "/musepote/|/musepote/en/|/musepote/pl/", "/musepote/card.jpg", 0, 1],
+    ["dziki-w-warszawie", "Odyniec atakuje|Odyniec atakuje|Odyniec atakuje", "/dziki-w-warszawie/|/dziki-w-warszawie/|/dziki-w-warszawie/", "/dziki-w-warszawie/card.jpg", 1, 1],
+    ["midnight-whispers-ar", "Midnight Whispers AR|Midnight Whispers AR|Midnight Whispers AR", "/midnight-whispers-ar/|/midnight-whispers-ar/en/|/midnight-whispers-ar/pl/", "/midnight-whispers-ar/card.jpg", 0, 1]
+  ];
+  var LANGS = ["no", "en", "pl"];
+  var GAMES = RAW.map(function (row) {
+    var titles = row[1].split("|");
+    var paths = row[2].split("|");
+    var g = { slug: row[0], image: row[3], plOnly: !!row[4], lively: !!row[5], title: {}, path: {} };
+    LANGS.forEach(function (l, i) { g.title[l] = titles[i]; g.path[l] = paths[i]; });
+    return g;
+  });
+  var COPY = {
+    no: {
+      recent: "Nylig spilt",
+      again: "En gang til",
+      sprint: "En runde til: 60 sekunder",
+      calm: "En rolig runde: {name}",
+      lively: "En rask runde: {name}",
+      record: "Ny rekord!",
+      recordDaily: "I dag er det din rekord!",
+      close: "Du er i slag!",
+      broke: "En ny serie starter i dag. Magic heier på deg!",
+      day1: "dag", dayN: "dager",
+      streak: "Serie: {n} {d}",
+      best: "Beste serie: {n} {d}",
+      recShort: "Rekord {n}",
+      dayShort: "Dagens {n}"
+    },
+    en: {
+      recent: "Recently played",
+      again: "Once more",
+      sprint: "Once more: 60 seconds",
+      calm: "A calmer round: {name}",
+      lively: "A quicker round: {name}",
+      record: "New personal best!",
+      recordDaily: "That's your best on today's challenge!",
+      close: "You're in fine form!",
+      broke: "A new streak starts today. Magic is cheering you on!",
+      day1: "day", dayN: "days",
+      streak: "Streak: {n} {d}",
+      best: "Best streak: {n} {d}",
+      recShort: "Best {n}",
+      dayShort: "Daily {n}"
+    },
+    pl: {
+      recent: "Ostatnio grane",
+      again: "Jeszcze raz",
+      sprint: "Jeszcze raz: 60 sekund",
+      calm: "Na spokojnie: {name}",
+      lively: "Na rozruszanie: {name}",
+      record: "Masz nowy rekord!",
+      recordDaily: "Dziś pada Twój rekord!",
+      close: "Jesteś w formie!",
+      broke: "Nowa seria zaczyna się dziś. Magic trzyma kciuki!",
+      day1: "dzień", dayN: "dni",
+      streak: "Seria: {n} {d}",
+      best: "Najlepsza seria: {n} {d}",
+      recShort: "Rekord {n}",
+      dayShort: "Dzień {n}"
+    }
+  };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var NO_AUTO = { echo: 1, rebus: 1, tall: 1, trening: 1, sjakk: 1, aximore: 1 };
+  var GRANDMA = [
+    ["nostekurv.v1", "nostekurv", "2026-10-31"],
+    ["kakeboksen.v1", "kakeboksen", "2026-11-23"],
+    ["mormors-hage.v1", "mormors-hage", "2026-11-23"],
+    ["syltetoy.v1", "syltetoyhylla", "2026-11-23"],
+    ["sokkeskuffen.v1", "sokkeskuffen", "2026-11-23"],
+    ["pepperkaketarn.v1", "pepperkaketarn", "2026-10-31"]
+  ];
+  var CSS = "" +
+    "#s60-recent{margin:0 auto 4px;max-width:760px;padding:12px 16px 0;box-sizing:border-box}" +
+    "#s60-recent h2{margin:0 0 8px;text-align:center;color:#f2c14e;font:800 .95rem/1.2 system-ui,sans-serif}" +
+    "#s60-recent ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}" +
+    "#s60-recent a{display:flex;flex-direction:column;gap:4px;min-height:44px;color:#fff6ea;text-decoration:none;font:700 .82rem/1.2 system-ui,sans-serif}" +
+    "#s60-recent img{width:100%;height:72px;object-fit:cover;border-radius:12px;background:#2a1620}" +
+    "#s60-recent small{font:600 .72rem/1.2 system-ui,sans-serif;color:#f2c14e}" +
+    "#s60rt-dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:40;width:min(440px,100%);box-sizing:border-box;" +
+    "padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(18,12,10,.94);box-shadow:0 -8px 24px rgba(0,0,0,.35)}" +
+    "#s60rt-dock[hidden]{display:none}" +
+    "#s60rt-dock.s60rt-in{position:relative;left:auto;bottom:auto;transform:none;width:100%;margin-top:10px;background:transparent;box-shadow:none;padding:8px 0 0}" +
+    "#s60rt-dock .s60rt-again{display:block;width:100%;min-height:52px;margin:0;border:0;border-radius:14px;cursor:pointer;" +
+    "background:#f2c14e;color:#3a1208;font:800 1.05rem/1.2 system-ui,sans-serif;text-transform:none;letter-spacing:0;touch-action:manipulation}" +
+    ".s60rt-alt{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:#fff6ea;text-decoration:none;font:700 .92rem/1.2 system-ui,sans-serif}" +
+    ".s60rt-alt img{width:56px;height:36px;object-fit:cover;border-radius:8px;background:#2a1620}" +
+    ".s60rt-record{margin:8px 0;text-align:center;font:800 .95rem/1.3 system-ui,sans-serif;color:#f2c14e}" +
+    ".s60rt-streak{margin:6px 0;text-align:center;font:700 .9rem/1.35 system-ui,sans-serif}";
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function langOf() {
+    var path = location.pathname;
+    if (path === "/pl" || path.indexOf("/pl/") === 0 || /\/pl\/?$/.test(path)) return "pl";
+    if (path === "/en" || path.indexOf("/en/") === 0 || /\/en\/?$/.test(path)) return "en";
+    var html = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+    if (html.indexOf("pl") === 0) return "pl";
+    if (html.indexOf("en") === 0) return "en";
+    return "no";
+  }
+  function t() { return COPY[langOf()] || COPY.en; }
+  function ui(key) { return t()[key] || COPY.en[key] || ""; }
+  function currentSlug() {
+    var parts = location.pathname.split("/").filter(Boolean);
+    if (!parts.length || parts[0] === "en" || parts[0] === "pl") return "";
+    return parts[0];
+  }
+  function bySlug(slug) {
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].slug === slug) return GAMES[i];
+    return null;
+  }
+  function allowed(g, lang) {
+    if (!g || SKIP[g.slug]) return false;
+    if (g.plOnly && lang !== "pl") return false;
+    return true;
+  }
+  function readJSON(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function osloParts(d) {
+    var fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Oslo",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hourCycle: "h23"
+    });
+    var p = { year: "1970", month: "01", day: "01", hour: "00", minute: "00", second: "00" };
+    fmt.formatToParts(d || new Date()).forEach(function (x) {
+      if (x.type !== "literal") p[x.type] = x.value;
+    });
+    if (p.hour === "24") p.hour = "00";
+    return p;
+  }
+  function osloDate(d) {
+    var p = osloParts(d || new Date());
+    return p.year + "-" + p.month + "-" + p.day;
+  }
+  function osloKey(d) {
+    var p = osloParts(d || new Date());
+    return (+p.year) * 10000 + (+p.month) * 100 + (+p.day);
+  }
+  function shiftIso(iso, days) {
+    var p = String(iso || "").split("-");
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + days));
+    return dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+  }
+  function daysBetween(a, b) {
+    var pa = String(a).split("-"), pb = String(b).split("-");
+    var ua = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]);
+    var ub = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]);
+    return Math.round((ub - ua) / 86400000);
+  }
+  function asIso(v) {
+    var s = String(v == null ? "" : v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    if (/^\d{8}$/.test(s)) return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8);
+    return "";
+  }
+  function hash(s) {
+    var h = 2166136261;
+    s = String(s);
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  /* Same number for every language, unless opts.lang is set (word games such as the rebus). */
+  function seed(slug, opts) {
+    var key = String(slug || currentSlug() || "stop60") + "@" + osloDate();
+    if (opts && opts.lang) key += "@" + opts.lang;
+    return hash(key);
+  }
+  function dayWord(n) {
+    n = n | 0;
+    var c = t();
+    if (langOf() === "pl") return n === 1 ? c.day1 : c.dayN;
+    return n === 1 ? c.day1 : c.dayN;
+  }
+  function fill(s, n) {
+    return s.replace("{n}", String(n)).replace("{d}", dayWord(n));
+  }
+
+  function blankStreak() { return { v: 2, last: "", n: 0, best: 0, broke: false }; }
+  function consider(box, last, n, best) {
+    last = asIso(last);
+    n = n | 0;
+    best = best | 0;
+    if (best > box.best) box.best = best;
+    if (n > box.best) box.best = n;
+    if (!last || n < 1) return;
+    var today = osloDate();
+    var yday = shiftIso(today, -1);
+    if (last !== today && last !== yday) return;
+    if (!box._alive || n > box.n || (n === box.n && last > box.last)) {
+      box._alive = true;
+      box.last = last;
+      box.n = n;
+    }
+  }
+  function considerStats(box, stats) {
+    if (!stats || typeof stats !== "object") return;
+    consider(box, stats.lastWin || stats.lastDone || stats.last, stats.streak || stats.cur || stats.n, stats.maxStreak || stats.best);
+  }
+  function migrateStreak() {
+    var box = blankStreak();
+    var cur = readJSON(STREAK_KEY);
+    if (cur && typeof cur === "object") consider(box, cur.last, cur.n, cur.best || cur.n);
+    var lava = readJSON("lavakule_daily_streak_v1");
+    if (lava && typeof lava === "object") consider(box, lava.last, lava.cur, lava.best);
+    GRANDMA.forEach(function (row) {
+      var saved = readJSON(row[0]);
+      if (!saved || !saved.streak) return;
+      var last = saved.lastDay ? shiftIso(row[2], saved.lastDay | 0) : "";
+      consider(box, last, saved.streak, saved.streak);
+    });
+    considerStats(box, (readJSON("echo.v1") || {}).stats);
+    considerStats(box, (readJSON("tall.v1") || {}).stats);
+    considerStats(box, (readJSON("trening.v1") || {}).stats);
+    var rebus = readJSON("rebus.v1");
+    if (rebus && rebus.byLang) {
+      Object.keys(rebus.byLang).forEach(function (k) {
+        considerStats(box, rebus.byLang[k] && rebus.byLang[k].stats);
+      });
+    }
+    delete box._alive;
+    if (!box.n && box.best) box.last = "";
+    box.v = 2;
+    writeJSON(STREAK_KEY, box);
+    return box;
+  }
+  function readStreak() {
+    var o = readJSON(STREAK_KEY);
+    if (!o || o.v !== 2) return migrateStreak();
+    return { v: 2, last: asIso(o.last), n: o.n | 0, best: o.best | 0, broke: !!o.broke };
+  }
+  function markPlayed(slug) {
+    slug = slug || currentSlug();
+    if (SKIP[slug]) return readStreak();
+    var today = osloDate();
+    var prev = readStreak();
+    var state = { v: 2, last: today, n: prev.n || 0, best: prev.best || 0, broke: false };
+    if (prev.last === today) {
+      state.n = prev.n || 1;
+      state.broke = !!prev.broke;
+    } else if (prev.last === shiftIso(today, -1)) {
+      state.n = (prev.n || 0) + 1;
+    } else {
+      state.n = 1;
+      state.broke = !!prev.last;
+    }
+    if (state.n > state.best) state.best = state.n;
+    writeJSON(STREAK_KEY, state);
+    if (slug) remember(slug);
+    return state;
+  }
+  function streak() {
+    var s = readStreak();
+    var today = osloDate();
+    if (s.last && s.last !== today && s.last !== shiftIso(today, -1)) {
+      return { v: 2, last: s.last, n: 0, best: s.best || 0, broke: false, paused: true };
+    }
+    return s;
+  }
+  function streakParts() {
+    var s = streak();
+    var c = t();
+    var lines = [];
+    if (s.broke && s.n) lines.push(c.broke);
+    if (s.n) lines.push(fill(c.streak, s.n));
+    if (s.best) lines.push(fill(c.best, s.best));
+    return lines;
+  }
+  function streakLine() { return streakParts().join(" · "); }
+  function homeLine() { return streakLine(); }
+
+  function loadRec() {
+    var o = readJSON(RECORD_KEY);
+    if (!o || typeof o !== "object" || !o.games) o = { v: 1, games: {} };
+    if (!o.games || typeof o.games !== "object") o.games = {};
+    return o;
+  }
+  function numOf(v) {
+    var n = parseInt(String(v == null ? "" : v).replace(/[^\d-]/g, ""), 10);
+    return isFinite(n) ? n : 0;
+  }
+  function adopt(rec, slug, mode, score) {
+    score = score | 0;
+    if (!slug || SKIP[slug] || score <= 0) return;
+    var g = rec.games[slug] || (rec.games[slug] = {});
+    var prev = g[mode] && g[mode].score | 0;
+    if (!prev || score > prev) g[mode] = { score: score, at: osloDate() };
+  }
+  function migrateRecords(rec) {
+    if (rec.migrated) return rec;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        var named = /^s60_(.+)_best$/.exec(k);
+        if (named) adopt(rec, named[1], "normal", numOf(localStorage.getItem(k)));
+        if (k === "lavakule_best_v1") adopt(rec, "lavakule", "normal", numOf(localStorage.getItem(k)));
+        if (/^lavakule_daily_\d{8}$/.test(k)) adopt(rec, "lavakule", "daily", numOf(localStorage.getItem(k)));
+      }
+    } catch (e) {}
+    GRANDMA.forEach(function (row) {
+      var saved = readJSON(row[0]);
+      if (!saved) return;
+      adopt(rec, row[1], "normal", saved.best | 0);
+      if (saved.daily && saved.daily.score) adopt(rec, row[1], "daily", saved.daily.score | 0);
+    });
+    rec.migrated = 1;
+    rec.v = 1;
+    writeJSON(RECORD_KEY, rec);
+    return rec;
+  }
+  function noteScore(slug, mode, score, opts) {
+    opts = opts || {};
+    slug = slug || currentSlug();
+    mode = mode || "normal";
+    if (!slug || SKIP[slug]) return null;
+    score = Math.round(Number(score));
+    if (!isFinite(score) || score <= 0) return null;
+    var rec = migrateRecords(loadRec());
+    var g = rec.games[slug] || (rec.games[slug] = {});
+    var prev = g[mode] && isFinite(g[mode].score) ? g[mode].score : null;
+    var lower = !!opts.lower;
+    var better = prev == null || (lower ? score < prev : score > prev);
+    if (better) {
+      g[mode] = { score: score, at: osloDate() };
+      writeJSON(RECORD_KEY, rec);
+    }
+    var best = g[mode] ? g[mode].score : score;
+    var close = !better && prev != null && !lower && score >= prev * 0.8;
+    var result = { slug: slug, mode: mode, score: score, best: best, isBest: !!better, prev: prev, close: !!close };
+    if (!opts.silent) showRecord(opts.root, result);
+    return result;
+  }
+  function records(slug) {
+    var rec = migrateRecords(loadRec());
+    return (slug && rec.games[slug]) || {};
+  }
+  function recordLine(slug) {
+    var g = records(slug);
+    var c = t();
+    var bits = [];
+    if (g.normal && g.normal.score) bits.push(c.recShort.replace("{n}", String(g.normal.score)));
+    if (g.daily && g.daily.score) bits.push(c.dayShort.replace("{n}", String(g.daily.score)));
+    return bits.join(" · ");
+  }
+
+  function readRecent() {
+    var own = readJSON(RECENT_KEY);
+    var items = own && Array.isArray(own.items) ? own.items : [];
+    var guide = readJSON(GUIDE_KEY);
+    var fromGuide = guide && Array.isArray(guide.recent) ? guide.recent : [];
+    var out = [];
+    items.forEach(function (it) {
+      var slug = it && it.slug;
+      if (slug && !SKIP[slug] && bySlug(slug) && out.indexOf(slug) < 0) out.push(slug);
+    });
+    fromGuide.forEach(function (slug) {
+      if (slug && !SKIP[slug] && bySlug(slug) && out.indexOf(slug) < 0) out.push(slug);
+    });
+    return out;
+  }
+  function remember(slug) {
+    if (!slug || SKIP[slug] || !bySlug(slug)) return;
+    var own = readJSON(RECENT_KEY);
+    var items = own && Array.isArray(own.items) ? own.items.slice() : [];
+    items = [{ slug: slug, at: osloDate() }].concat(items.filter(function (it) { return it && it.slug !== slug; })).slice(0, 8);
+    writeJSON(RECENT_KEY, { v: 1, items: items });
+    var guide = readJSON(GUIDE_KEY);
+    if (guide && typeof guide === "object") {
+      var recent = Array.isArray(guide.recent) ? guide.recent : [];
+      guide.recent = [slug].concat(recent.filter(function (s) { return s !== slug; })).slice(0, 8);
+      writeJSON(GUIDE_KEY, guide);
+    }
+  }
+
+  function dateLabel(lang) {
+    lang = lang || langOf();
+    var iso = osloDate();
+    var p = iso.split("-");
+    if (lang === "en") return (+p[2]) + " " + MONTHS[(+p[1]) - 1] + " " + p[0];
+    return (+p[2]) + "." + p[1] + "." + p[0];
+  }
+  function isDateLine(ln) {
+    return /^\d{1,2}\.\d{2}\.\d{4}$/.test(ln) || /^\d{1,2} [A-Z][a-z]{2} \d{4}$/.test(ln);
+  }
+  function gameUrl(slug, lang) {
+    slug = slug || currentSlug();
+    lang = lang || langOf();
+    var g = bySlug(slug);
+    var path = g ? g.path[lang] : (slug ? "/" + slug + "/" : "/");
+    if (path.charAt(0) !== "/") path = "/" + path;
+    return "https://stop60.no" + path;
+  }
+  function specificLink(ln) {
+    return /stop60\.no\/[a-z0-9]/.test(ln);
+  }
+  function decorateCard(text, opts) {
+    opts = opts || {};
+    var lines = String(text || "").split("\n").map(function (ln) {
+      return ln.replace(/\s+$/, "").replace(/https?:\/\/[^/\s]+(?=\/)/g, "https://stop60.no");
+    });
+    lines = lines.filter(function (ln) {
+      var s = ln.trim();
+      return s && s !== "stop60.no" && s !== "https://stop60.no" && s !== "https://stop60.no/";
+    });
+    var name = opts.name || "";
+    if (!lines.length && name) lines.push(name);
+    var date = dateLabel();
+    if (!lines.some(isDateLine)) {
+      if (lines.length) lines.splice(1, 0, date);
+      else lines.push(date);
+    }
+    var haveStreak = lines.some(function (ln) { return /Seria:|Serie:|Streak:/.test(ln); });
+    if (!haveStreak) streakParts().forEach(function (ln) { if (lines.indexOf(ln) < 0) lines.push(ln); });
+    var url = "";
+    for (var i = 0; i < lines.length; i++) if (specificLink(lines[i])) url = lines[i].trim();
+    if (!url) {
+      url = opts.url && specificLink(opts.url) ? String(opts.url).trim() : gameUrl(opts.slug);
+      lines.push(url);
+    }
+    return lines.join("\n");
+  }
+  function cardFoot(slug) {
+    var lines = [dateLabel()];
+    streakParts().forEach(function (ln) { lines.push(ln); });
+    lines.push(gameUrl(slug));
+    return lines.join("\n");
+  }
+
+  function gc(path) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: path, title: path, event: true });
+      }
+    } catch (e) {}
+  }
+  function checkReturn() {
+    var s = readStreak();
+    var today = osloDate();
+    if (!s.last || s.last === today) return;
+    var gap = daysBetween(s.last, today);
+    var key = gap === 1 ? "d1" : gap === 7 ? "d7" : gap === 30 ? "d30" : "";
+    if (!key) return;
+    var fired = readJSON(RETURN_KEY) || {};
+    if (fired[key] === today) return;
+    gc("return-" + key);
+    fired[key] = today;
+    writeJSON(RETURN_KEY, fired);
+  }
+
+  function imageOf(g, lang) {
+    if (g.slug === "logikk") return "/assets/logikk-tile-" + lang + "-800.webp";
+    if (g.slug === "hefau") return "/assets/hefau-tile-" + lang + "-800.webp";
+    return g.image;
+  }
+  function mountHome() {
+    var path = location.pathname.replace(/\/+$/, "") || "/";
+    if (path !== "/" && path !== "/pl" && path !== "/en") return;
+    if (document.getElementById("s60-recent")) return;
+    var lang = langOf();
+    var slugs = readRecent().filter(function (slug) { return allowed(bySlug(slug), lang); }).slice(0, 3);
+    if (!slugs.length) return;
+    css();
+    var starter = document.querySelector(".starter");
+    var feat = document.querySelector(".s60feat .wrap") || document.querySelector(".s60feat") || document.querySelector("main");
+    if (!starter && !feat) return;
+    var box = document.createElement("section");
+    box.id = "s60-recent";
+    box.setAttribute("aria-label", ui("recent"));
+    var h = document.createElement("h2");
+    h.textContent = ui("recent");
+    var ul = document.createElement("ul");
+    slugs.forEach(function (slug) {
+      var g = bySlug(slug);
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = g.path[lang];
+      var img = document.createElement("img");
+      img.src = imageOf(g, lang);
+      img.alt = "";
+      img.width = 160;
+      img.height = 84;
+      var name = document.createElement("span");
+      name.textContent = g.title[lang];
+      a.appendChild(img);
+      a.appendChild(name);
+      var rec = recordLine(slug);
+      if (rec) {
+        var small = document.createElement("small");
+        small.textContent = rec;
+        a.appendChild(small);
+      }
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    box.appendChild(h);
+    box.appendChild(ul);
+    if (starter && starter.parentNode) starter.parentNode.insertBefore(box, starter);
+    else if (feat.firstChild) feat.insertBefore(box, feat.firstChild);
+    else feat.appendChild(box);
+  }
+
+  function suggest(slug) {
+    slug = slug || currentSlug();
+    var here = bySlug(slug);
+    var lang = langOf();
+    var wantLively = !(here && here.lively);
+    var pool = GAMES.filter(function (g) {
+      return allowed(g, lang) && g.slug !== slug && g.lively === wantLively;
+    });
+    if (!pool.length) pool = GAMES.filter(function (g) { return allowed(g, lang) && g.slug !== slug; });
+    if (!pool.length) return null;
+    var i = hash((slug || "home") + "@" + osloDate()) % pool.length;
+    return pool[i];
+  }
+  function rounds() {
+    try { return JSON.parse(sessionStorage.getItem(ROUND_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function bumpRounds(slug) {
+    var o = rounds();
+    o[slug] = (o[slug] | 0) + 1;
+    try { sessionStorage.setItem(ROUND_KEY, JSON.stringify(o)); } catch (e) {}
+    return o[slug];
+  }
+  function roundCount(slug) {
+    return rounds()[slug] | 0;
+  }
+
+  var rematchFn = null;
+  var rematchLabel = "";
+  var dock;
+  function css() {
+    if (document.getElementById("s60rt-css")) return;
+    var st = document.createElement("style");
+    st.id = "s60rt-css";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  function ensureDock() {
+    css();
+    if (dock && dock.isConnected) return dock;
+    dock = document.createElement("div");
+    dock.id = "s60rt-dock";
+    dock.hidden = true;
+    ["pointerdown", "touchstart", "mousedown", "click"].forEach(function (ev) {
+      dock.addEventListener(ev, function (e) { e.stopPropagation(); });
+    });
+    document.body.appendChild(dock);
+    return dock;
+  }
+  function onRematch(fn, label) {
+    rematchFn = typeof fn === "function" ? fn : null;
+    rematchLabel = label || "";
+  }
+  function findRematch(root) {
+    if (!root) return null;
+    return root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]");
+  }
+  function detectMode(root) {
+    var over = document.getElementById("over");
+    if (over && over.dataset && over.dataset.s60Mode) return over.dataset.s60Mode;
+    if (root && root.dataset && root.dataset.s60Mode) return root.dataset.s60Mode;
+    if (/[?&]daily=1(?:&|$)/.test(location.search)) return "daily";
+    var cd = document.getElementById("oCd");
+    if (cd && !cd.hidden) return "daily";
+    return "normal";
+  }
+  function readScore(root) {
+    var el = (root && root.querySelector("#oScore, #finalV, #endScore, #ovScore, #score, [data-score]")) || document.getElementById("oScore") || document.getElementById("ovScore");
+    if (!el) return "";
+    var m = (el.textContent || "").replace(/\s/g, "").match(/-?\d[\d.,]*/);
+    return m ? m[0] : "";
+  }
+  function showRecord(root, result) {
+    if (!result) return;
+    var msg = "";
+    if (result.isBest) msg = result.mode === "daily" ? ui("recordDaily") : ui("record");
+    else if (result.close) msg = ui("close");
+    if (!msg) return;
+    var host = root || document.getElementById("over") || document.body;
+    if (host && host.tagName === "DIALOG") host = host.querySelector(".sheet") || host;
+    var p = host.querySelector(".s60rt-record");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "s60rt-record";
+      if (host.firstChild) host.insertBefore(p, host.firstChild);
+      else host.appendChild(p);
+    }
+    p.textContent = msg;
+  }
+  function paintStreakNode(root) {
+    var lines = streakParts();
+    if (!lines.length || !root) return;
+    var host = root.tagName === "DIALOG" ? (root.querySelector(".sheet") || root) : root;
+    var nodes = host.querySelectorAll("#oStreak, #mStreak, [data-s60-streak-line]");
+    if (!nodes.length) {
+      var p = host.querySelector(".s60rt-streak");
+      if (!p) {
+        p = document.createElement("p");
+        p.className = "s60rt-streak";
+        var title = host.querySelector("h2, h1");
+        if (title && title.parentNode) title.parentNode.insertBefore(p, title.nextSibling);
+        else host.appendChild(p);
+      }
+      p.textContent = lines.join(" · ");
+      return;
+    }
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].hidden = false;
+      nodes[i].textContent = lines.join(" · ");
+    }
+  }
+  function attach(root, opts) {
+    opts = opts || {};
+    var slug = opts.slug || currentSlug();
+    if (!root || !slug || SKIP[slug]) return;
+    ensureDock();
+    if (root.dataset.s60rtRound !== "1") {
+      root.dataset.s60rtRound = "1";
+      bumpRounds(slug);
+    }
+    var dialog = root.tagName === "DIALOG" || (root.closest && root.closest("dialog"));
+    dock.classList.toggle("s60rt-in", !!dialog);
+    var host = dialog ? ((root.querySelector && (root.querySelector(".sheet") || root)) || root) : document.body;
+    if (dialog) {
+      var anchor = host.querySelector && host.querySelector("h2");
+      if (anchor && anchor.nextSibling) host.insertBefore(dock, anchor.nextSibling);
+      else host.insertBefore(dock, host.firstChild);
+    } else if (dock.parentNode !== document.body) {
+      document.body.appendChild(dock);
+    }
+    dock.hidden = false;
+    var btn = findRematch(root) || findRematch(dock);
+    var extras = dock.querySelectorAll(".s60rt-alt, .s60rt-made");
+    for (var ei = 0; ei < extras.length; ei++) extras[ei].remove();
+    var label = rematchLabel || (btn && btn.textContent) || ui("again");
+    if (btn && !dock.contains(btn)) {
+      btn.classList.add("s60rt-again");
+      if (!btn.textContent) btn.textContent = label;
+      dock.appendChild(btn);
+    } else if (!btn && rematchFn) {
+      var made = document.createElement("button");
+      made.type = "button";
+      made.className = "s60rt-again s60rt-made";
+      made.textContent = label;
+      made.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        gc("replay-" + slug);
+        if (rematchFn) rematchFn();
+        else if (btn) btn.click();
+      });
+      dock.appendChild(made);
+    }
+    var n = roundCount(slug);
+    var haveRematch = !!(btn || rematchFn);
+    var alt = (n >= 2 || !haveRematch) ? suggest(slug) : null;
+    if (alt) {
+      var lang = langOf();
+      var a = document.createElement("a");
+      a.className = "s60rt-alt";
+      a.href = alt.path[lang];
+      var img = document.createElement("img");
+      img.src = imageOf(alt, lang);
+      img.alt = "";
+      var span = document.createElement("span");
+      var here = bySlug(slug);
+      var phrase = here && here.lively ? ui("calm") : ui("lively");
+      span.textContent = phrase.replace("{name}", alt.title[lang]);
+      a.appendChild(img);
+      a.appendChild(span);
+      dock.appendChild(a);
+    }
+    paintStreakNode(root);
+    if (!NO_AUTO[slug] && !opts.skipScore) {
+      var raw = readScore(root);
+      var score = numOf(raw);
+      if (score > 0) noteScore(slug, detectMode(root), score, { root: root });
+    }
+  }
+  function hideDock() {
+    if (!dock) return;
+    dock.hidden = true;
+  }
+  function visible(el) {
+    if (!el) return false;
+    if (el.tagName === "DIALOG") return !!el.open;
+    if (el.hidden || el.getAttribute("hidden") != null) return false;
+    var st = getComputedStyle(el);
+    return st.display !== "none" && st.visibility !== "hidden";
+  }
+  function endRoot() {
+    var end = document.getElementById("end");
+    if (visible(end)) return end;
+    var ids = ["sprintCard", "over", "end-overlay", "endOv"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (visible(el)) return el;
+    }
+    return null;
+  }
+  function syncEnd() {
+    var el = endRoot();
+    if (el) attach(el);
+    else {
+      ["over", "end", "end-overlay", "endOv", "sprintCard"].forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node) delete node.dataset.s60rtRound;
+      });
+      hideDock();
+    }
+  }
+  function watch(el) {
+    if (!el || el.dataset.s60rtWatch) return;
+    el.dataset.s60rtWatch = "1";
+    new MutationObserver(syncEnd).observe(el, { attributes: true, attributeFilter: ["hidden", "open", "class", "style"] });
+  }
+  function paintHomeStreak() {
+    var msg = homeLine();
+    var nodes = document.querySelectorAll("[data-s60-streak]");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = msg;
+      nodes[i].hidden = !msg;
+    }
+  }
+  function boot() {
+    if (boot.done) return;
+    boot.done = true;
+    var slug = currentSlug();
+    if (SKIP[slug]) return;
+    migrateStreak();
+    migrateRecords(loadRec());
+    checkReturn();
+    mountHome();
+    paintHomeStreak();
+    ["over", "end", "end-overlay", "endOv", "sprintCard"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) watch(el);
+    });
+    syncEnd();
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, #dailyBtn, .s60-start");
+      if (b && slug) markPlayed(slug);
+    }, true);
+  }
+
+  window.S60Retention = {
+    osloDate: osloDate,
+    osloKey: osloKey,
+    shiftIso: shiftIso,
+    seed: seed,
+    markPlayed: markPlayed,
+    streak: streak,
+    streakLine: streakLine,
+    homeLine: homeLine,
+    remember: remember,
+    recent: readRecent,
+    noteScore: noteScore,
+    records: records,
+    dateLabel: dateLabel,
+    gameUrl: gameUrl,
+    decorateCard: decorateCard,
+    cardFoot: cardFoot,
+    suggest: suggest,
+    onRematch: onRematch,
+    attach: attach,
+    t: ui,
+    roundCount: roundCount
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

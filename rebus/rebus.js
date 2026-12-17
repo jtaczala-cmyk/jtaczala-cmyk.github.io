@@ -477,7 +477,9 @@
   }
   function shareBody(id) {
     var cheer = pick(progress.won ? T.shareWin : T.shareMiss, 3);
-    return cheer + "\n" + L.shareText(T.title, num, progress.won, progress.rows.length, progress.rows.map(function (r) { return r.fb; }), pageUrl(id));
+    var text = cheer + "\n" + L.shareText(T.title, num, progress.won, progress.rows.length, progress.rows.map(function (r) { return r.fb; }), pageUrl(id));
+    if (window.S60Retention) text = S60Retention.decorateCard(text, { name: T.title, url: pageUrl(id), slug: "rebus" });
+    return text;
   }
   function ensureChallenge() {
     var have = todayChallenge();
