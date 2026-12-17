@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """stop60.no home page generator (redesign 2026-10-11) (NO / EN / PL).
 Adding a game = one entry in GAMES. Output: prototype/{index.html,en/,pl/,sitemap.xml}.
+
+The live homes (index.html, en/index.html, pl/index.html) now carry the quick-start
+panel and the mood groups. Do not regenerate those three files from here until
+page() includes that panel and the current feature blocks.
 © 2026 stop60.no"""
 import json, html, os, datetime
 BASE = os.environ.get("STOP60_BASE", "https://stop60.no/")

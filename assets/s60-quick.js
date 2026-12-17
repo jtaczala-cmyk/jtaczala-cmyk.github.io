@@ -1,0 +1,332 @@
+/* Home quick-start for /, /pl/ and /en/.
+   Uses /assets/s60-retention.js for the Oslo day, streak, records and recent games.
+   No second copy of that storage. */
+(function () {
+  "use strict";
+  if (window.S60Quick) return;
+  var R = window.S60Retention;
+  if (!R) return;
+  if (R.ready) R.ready();
+
+  var SKIP = { strom: 1, power: 1, prad: 1, eddie: 1, "eddie-dice": 1 };
+  var GRANDMA = {
+    nostekurv: ["nostekurv.v1", "2026-10-31"],
+    pepperkaketarn: ["pepperkaketarn.v1", "2026-10-31"],
+    kakeboksen: ["kakeboksen.v1", "2026-11-23"],
+    "mormors-hage": ["mormors-hage.v1", "2026-11-23"],
+    syltetoyhylla: ["syltetoy.v1", "2026-11-23"],
+    sokkeskuffen: ["sokkeskuffen.v1", "2026-11-23"]
+  };
+  var LOWER = { echo: 1 };
+  var COPY = {
+    no: { more: "Mer", less: "Mindre", play: "Spill", best: "Rekorden din: {name} · {n}", done: "✓", wait: "venter" },
+    en: { more: "More", less: "Less", play: "Play", best: "Your best: {name} · {n}", done: "✓", wait: "waiting" },
+    pl: { more: "Więcej", less: "Zwiń", play: "Graj", best: "Twój rekord: {name} · {n}", done: "✓", wait: "czeka" }
+  };
+  var STARTERS = ["nostekurv", "kakeboksen", "aximore"];
+
+  function lang() { return R.lang(); }
+  function c() { return COPY[lang()] || COPY.en; }
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dayNum(epoch, iso) {
+    var a = epoch.split("-"), b = iso.split("-");
+    var da = Date.UTC(+a[0], +a[1] - 1, +a[2]);
+    var db = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+    return Math.round((db - da) / 86400000);
+  }
+  function localIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function allowedSlug(slug) {
+    if (!slug || SKIP[slug]) return false;
+    var g = R.game(slug);
+    return !!(g && R.ok(g, lang()));
+  }
+
+  /* true = finished today, false = still waiting, null = this game has no daily we can read. */
+  function doneToday(slug) {
+    if (!allowedSlug(slug)) return null;
+    var iso = R.osloDate();
+    if (GRANDMA[slug]) {
+      var row = GRANDMA[slug];
+      var saved = read(row[0]);
+      if (!saved || !saved.daily) return false;
+      return saved.daily.day === dayNum(row[1], iso);
+    }
+    if (slug === "lavakule") {
+      var key = "lavakule_daily_" + R.osloKey();
+      var n = parseInt(localStorage.getItem(key) || "0", 10);
+      return n > 0;
+    }
+    if (slug === "echo") {
+      var echo = read("echo.v1");
+      var ep = echo && echo.progress;
+      return !!(ep && ep.date === iso && ep.over);
+    }
+    if (slug === "rebus") {
+      var rebus = read("rebus.v1");
+      var bag = rebus && rebus.byLang && rebus.byLang[lang()];
+      var rp = bag && bag.progress;
+      return !!(rp && rp.date === iso && rp.over);
+    }
+    if (slug === "tall") {
+      var tall = read("tall.v1");
+      var tp = tall && tall.progress;
+      return !!(tp && tp.date === iso && tp.phase === "done");
+    }
+    if (slug === "trening") {
+      var tr = read("trening.v1");
+      var run = tr && tr.byDate && tr.byDate[iso];
+      return !!(run && run.finished);
+    }
+    if (slug === "logikk") {
+      var stats = read("logikk_stats_v1");
+      if (!stats || !stats.daily) return false;
+      var local = localIso();
+      return !!(stats.daily[iso] || (local !== iso && stats.daily[local]));
+    }
+    return null;
+  }
+
+  function paintStatus(root) {
+    var box = root || document;
+    var nodes = box.querySelectorAll("[data-daily]");
+    var ui = c();
+    for (var i = 0; i < nodes.length; i++) {
+      var slug = nodes[i].getAttribute("data-daily");
+      var st = nodes[i].querySelector("[data-st]");
+      if (!st) continue;
+      var done = doneToday(slug);
+      if (done === null) {
+        st.textContent = "";
+        continue;
+      }
+      st.textContent = done ? ui.done : ui.wait;
+      st.classList.toggle("done", !!done);
+    }
+  }
+
+  function bestLine() {
+    var book = R.recordBook ? R.recordBook() : {};
+    var best = null;
+    Object.keys(book).forEach(function (slug) {
+      if (!allowedSlug(slug) || LOWER[slug]) return;
+      var g = book[slug] || {};
+      var sc = g.normal && g.normal.score;
+      if (!sc) sc = g.daily && g.daily.score;
+      sc = sc | 0;
+      if (sc <= 0) return;
+      if (!best || sc > best.sc) {
+        var game = R.game(slug);
+        best = { sc: sc, name: game ? game.title[lang()] : slug };
+      }
+    });
+    if (!best) return "";
+    return c().best.replace("{name}", best.name).replace("{n}", String(best.sc));
+  }
+
+  function paintStats() {
+    var line = document.querySelector("[data-s60-line]");
+    var best = document.querySelector("[data-s60-best]");
+    if (line) line.textContent = R.homeLine ? R.homeLine() : "";
+    if (best) best.textContent = bestLine();
+  }
+
+  function paintContinue() {
+    var wrap = document.querySelector("[data-s60-next]");
+    var ul = wrap && wrap.querySelector("ul");
+    if (!wrap || !ul) return;
+    var slugs = (R.recent ? R.recent() : []).filter(allowedSlug).slice(0, 3);
+    ul.textContent = "";
+    if (!slugs.length) {
+      wrap.classList.remove("on");
+      return;
+    }
+    slugs.forEach(function (slug) {
+      var g = R.game(slug);
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = g.path[lang()];
+      var img = document.createElement("img");
+      img.src = R.cardImage(g, lang());
+      img.alt = "";
+      img.width = 160;
+      img.height = 48;
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = g.title[lang()];
+      var rec = R.recordLine ? R.recordLine(slug) : "";
+      if (rec) {
+        var small = document.createElement("small");
+        small.textContent = rec;
+        nm.appendChild(small);
+      }
+      var play = document.createElement("span");
+      play.className = "play";
+      play.textContent = c().play;
+      a.appendChild(img);
+      a.appendChild(nm);
+      a.appendChild(play);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    wrap.classList.add("on");
+  }
+
+  function paintCards() {
+    var ui = c();
+    var cards = document.querySelectorAll(".card[data-slug]");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var slug = card.getAttribute("data-slug");
+      if (!allowedSlug(slug)) continue;
+      var bits = [];
+      var rec = R.recordLine ? R.recordLine(slug) : "";
+      if (rec) bits.push(rec);
+      var done = doneToday(slug);
+      if (done === true) bits.push(ui.done);
+      else if (done === false) bits.push(ui.wait);
+      var host = card.querySelector(".s60-rec");
+      if (!bits.length) {
+        if (host) host.remove();
+        continue;
+      }
+      if (!host) {
+        host = document.createElement("p");
+        host.className = "s60-rec";
+        var sub = card.querySelector(".sub");
+        if (sub && sub.parentNode) sub.parentNode.insertBefore(host, sub.nextSibling);
+        else card.querySelector(".body").appendChild(host);
+      }
+      host.textContent = bits.join(" · ");
+    }
+  }
+
+  function paintChallenge() {
+    var a = document.querySelector("[data-s60-challenge]");
+    if (!a || document.documentElement.classList.contains("s60-played")) return;
+    var pool = ["echo", "lavakule", "logikk", "nostekurv"].filter(allowedSlug);
+    if (!pool.length) return;
+    var slug = pool[(R.seed("home-start") || 0) % pool.length];
+    var g = R.game(slug);
+    if (!g) return;
+    var href = g.path[lang()];
+    if (slug === "lavakule" || slug === "logikk") href += "?daily=1";
+    a.href = href;
+    a.setAttribute("data-daily", slug);
+    var name = a.querySelector("b");
+    if (name) name.textContent = g.title[lang()];
+  }
+
+  function paint() {
+    paintChallenge();
+    paintStats();
+    paintContinue();
+    paintStatus(document);
+    paintCards();
+  }
+
+  function bindLang() {
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest && e.target.closest("ul.lang a");
+      if (!a) return;
+      var hl = a.getAttribute("hreflang") || "";
+      var code = hl === "pl" ? "pl" : hl === "en" ? "en" : "no";
+      var y = window.scrollY || 0;
+      try { localStorage.setItem("s60-lang", code); } catch (err) {}
+      if (y < 24) {
+        try {
+          sessionStorage.removeItem("s60-anchor");
+          sessionStorage.removeItem("s60-anchor-off");
+        } catch (err2) {}
+        return;
+      }
+      var heads = document.querySelectorAll("#s60-you h2, #spill h2");
+      var best = null;
+      var bestTop = 0;
+      for (var i = 0; i < heads.length; i++) {
+        if (!heads[i].id || heads[i].offsetHeight === 0) continue;
+        var top = heads[i].getBoundingClientRect().top + window.scrollY;
+        if (top <= y + 40) { best = heads[i]; bestTop = top; }
+      }
+      if (!best) return;
+      try {
+        sessionStorage.setItem("s60-anchor", best.id);
+        sessionStorage.setItem("s60-anchor-off", String(y - bestTop));
+      } catch (err3) {}
+    });
+  }
+
+  var anchor = null;
+  function readAnchor() {
+    if (anchor) return anchor;
+    try {
+      var id = sessionStorage.getItem("s60-anchor") || "";
+      var off = +(sessionStorage.getItem("s60-anchor-off") || 0);
+      if (!id) return null;
+      sessionStorage.removeItem("s60-anchor");
+      sessionStorage.removeItem("s60-anchor-off");
+      anchor = { id: id, off: off };
+    } catch (e) { return null; }
+    return anchor;
+  }
+  function restore() {
+    var a = readAnchor();
+    if (!a) return;
+    var el = document.getElementById(a.id);
+    if (!el || el.offsetHeight === 0) return;
+    var docTop = el.getBoundingClientRect().top + window.scrollY;
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, docTop + a.off));
+    root.style.scrollBehavior = prev;
+    placed = window.scrollY;
+  }
+  var placed = -1;
+  function armRestore() {
+    if (!anchor || !window.ResizeObserver) return;
+    var stopAt = Date.now() + 1200;
+    var obs = new ResizeObserver(function () {
+      if (Date.now() > stopAt || (placed >= 0 && Math.abs(window.scrollY - placed) > 140)) {
+        obs.disconnect();
+        return;
+      }
+      restore();
+      placed = window.scrollY;
+    });
+    obs.observe(document.body);
+    setTimeout(function () { obs.disconnect(); }, 1300);
+  }
+  try {
+    if (sessionStorage.getItem("s60-anchor")) history.scrollRestoration = "manual";
+  } catch (e) {}
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(".s60-more");
+    if (!b) return;
+    var card = b.closest(".card");
+    if (!card) return;
+    e.preventDefault();
+    var open = card.classList.toggle("is-open");
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.textContent = open ? c().less : c().more;
+  });
+
+  bindLang();
+  paint();
+  function settle() { paint(); restore(); armRestore(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", settle);
+  else settle();
+  window.addEventListener("load", function () {
+    restore();
+    setTimeout(restore, 60);
+  });
+  window.addEventListener("pageshow", restore);
+
+  window.S60Quick = { doneToday: doneToday, paint: paint };
+})();
