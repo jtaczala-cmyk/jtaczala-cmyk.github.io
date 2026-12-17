@@ -14,12 +14,37 @@
       again: "En gang til",
       challenge: "Utfordre",
       home: "stop60.no",
-      win: "ECHO • {date} — Nivå {level} ({score} poeng) på 60s",
-      zero: "Fin start. Øret er alt i gang — neste runde sitter.",
       share: "Echo: {score} poeng på 60 s (nivå {level}). Klarer du å slå det? {url}",
-      shareZero: "Echo: øret er alt i gang. Klarer du den første rekken? {url}",
+      shareZero: "Echo: 0 poeng. Klarer du bedre? {url}",
       time: "Tiden rant ut. Rekken satt nesten.",
-      ended: "slutt"
+      ended: "slutt",
+      tiers: {
+        zero: [
+          "Fin start. Neste runde går lettere.",
+          "Null nå. Det kommer seg.",
+          "Bare en start. Kjør en gang til!"
+        ],
+        low: [
+          "God oppvarming!",
+          "Nå er du i gang.",
+          "Fin flyt så langt."
+        ],
+        medium: [
+          "Fin serie!",
+          "Du er i siget.",
+          "Dette sitter bra."
+        ],
+        high: [
+          "Sterkt resultat!",
+          "Du er i slag!",
+          "Sånn skal det låte."
+        ],
+        top: [
+          "For en serie!",
+          "Kjempesterk runde!",
+          "Få kommer så langt."
+        ]
+      }
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
@@ -30,12 +55,37 @@
       again: "Once more",
       challenge: "Challenge",
       home: "stop60.no",
-      win: "ECHO • {date} — Level {level} ({score} pts) in 60s",
-      zero: "A fine start. Your ear is already in it — the next round will sit.",
       share: "Echo: {score} points in 60 s (level {level}). Can you beat it? {url}",
-      shareZero: "Echo: the ear is already in it. Can you land the first row? {url}",
+      shareZero: "Echo: 0 points. Can you do better? {url}",
       time: "Time ran out. The row was so close.",
-      ended: "ended"
+      ended: "ended",
+      tiers: {
+        zero: [
+          "Nice start. The next round will feel easier.",
+          "Zero for now. You're just getting going.",
+          "That's the warm-up. Have another go."
+        ],
+        low: [
+          "Nice warm-up!",
+          "You're finding the tune.",
+          "Good start. Keep it rolling."
+        ],
+        medium: [
+          "Lovely run!",
+          "You're on a roll.",
+          "That one really flowed."
+        ],
+        high: [
+          "Strong score!",
+          "You're in great form!",
+          "That's a seriously good run."
+        ],
+        top: [
+          "What a run!",
+          "A brilliant series!",
+          "Not many get that far."
+        ]
+      }
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
@@ -46,12 +96,37 @@
       again: "Jeszcze raz",
       challenge: "Rzuć wyzwanie",
       home: "stop60.no",
-      win: "ECHO • {date} — Poziom {level} ({score} pkt) w 60s",
-      zero: "Dobry początek. Ucho już łapie rytm — kolejna runda siądzie.",
       share: "Echo: {score} pkt w 60 s (poziom {level}). Pobijesz to? {url}",
-      shareZero: "Echo: ucho już łapie rytm. Złapiesz pierwszy rząd? {url}",
+      shareZero: "Echo: 0 pkt. Dasz radę lepiej? {url}",
       time: "Czas minął. Rząd był tuż-tuż.",
-      ended: "koniec"
+      ended: "koniec",
+      tiers: {
+        zero: [
+          "Dobry start! Następna runda pójdzie gładko.",
+          "Spokojnie. Od tego się zaczyna.",
+          "Zero na liczniku. Następna będzie Twoja."
+        ],
+        low: [
+          "Niezła rozgrzewka!",
+          "Dobra passa!",
+          "Coraz lepiej Ci idzie."
+        ],
+        medium: [
+          "Ładna seria!",
+          "Forma dopisuje!",
+          "Tak trzymać!"
+        ],
+        high: [
+          "Jesteś w formie!",
+          "Mocny wynik!",
+          "Idzie Ci świetnie!"
+        ],
+        top: [
+          "Ale seria!",
+          "Mistrzowska seria!",
+          "Mało kto tyle powtórzy."
+        ]
+      }
     }
   };
   var T = COPY[LANG];
@@ -68,6 +143,24 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fill(s, map) {
     return s.replace(/\{(\w+)\}/g, function (_, k) { return map[k] != null ? map[k] : ""; });
+  }
+  /* Cleared row L scores 2*L, or 2*L+3 when it was fast.
+     Running total with no bonus is N*(N+1): one row 2–5, four rows 20,
+     six rows from 42, nine rows from 90. */
+  function tierOf(points) {
+    var n = points | 0;
+    if (n <= 0) return "zero";
+    if (n < 12) return "low";
+    if (n < 42) return "medium";
+    if (n < 90) return "high";
+    return "top";
+  }
+  function verdictLine(points, variant) {
+    var list = T.tiers[tierOf(points)];
+    var i = variant == null
+      ? ((Math.random() * list.length) | 0)
+      : ((variant % list.length) + list.length) % list.length;
+    return list[i];
   }
   function longSeq(iso) {
     var out = [];
@@ -213,6 +306,7 @@
     clockEl.textContent = "60";
     clockEl.classList.remove("final");
     clockEl.removeAttribute("data-end");
+    clockEl.removeAttribute("aria-label");
     document.body.classList.remove("sprint-panic");
     document.body.classList.remove("echo-sprint-over");
     clearInterval(timer);
@@ -300,11 +394,6 @@
   function bar() {
     return squares.map(function (s) { return s === "ok" ? "🟩" : "🟥"; }).join("");
   }
-  function dateLabel() {
-    var iso = L.osloDate(new Date());
-    var p = iso.split("-");
-    return p[2] + "." + p[1];
-  }
   function cleared() {
     return squares.filter(function (s) { return s === "ok"; }).length;
   }
@@ -314,31 +403,32 @@
     if (window.S60Retention) text = S60Retention.decorateCard(text, { name: "Echo", url: url, slug: "echo", score: score });
     return text;
   }
-  function finish() {
+  function finish(variant) {
     if (phase === "over") return;
     phase = "over";
     clearInterval(timer);
     left = Math.max(0, left | 0);
+    score = Math.max(0, score | 0);
     document.body.classList.remove("sprint-panic");
     document.body.classList.add("echo-sprint-over");
     var clockEl = $("sprintClock");
-    clockEl.textContent = String(left);
+    clockEl.textContent = String(score);
     clockEl.classList.add("final");
     clockEl.setAttribute("data-end", T.ended);
+    clockEl.setAttribute("aria-label", fill(T.score, { n: score }));
     $("sprintPads").hidden = true;
     var how = document.querySelector(".sprint-how");
     if (how) how.hidden = true;
     var hard = document.querySelector(".sprint-hard");
     if (hard) hard.hidden = true;
-    var shownLevel = cleared();
     var card = $("sprintCard");
     var url = pageUrl(score);
     card.hidden = false;
     card.innerHTML = "";
     var h = document.createElement("h2");
-    h.textContent = score
-      ? fill(T.win, { date: dateLabel(), level: shownLevel, score: score })
-      : T.zero;
+    h.id = "sprintVerdict";
+    h.dataset.tier = tierOf(score);
+    h.textContent = verdictLine(score, variant);
     var squaresEl = document.createElement("p");
     squaresEl.className = "sprint-bar";
     squaresEl.textContent = bar() || "🟩";
@@ -392,14 +482,26 @@
     }
   }
 
-  function boot() {
-    mount();
-    if (!$("sprint")) return;
-    startRound();
+  function forceScore(points, variant) {
+    var n = parseInt(points, 10);
+    if (!isFinite(n) || n < 0) n = 0;
+    score = n;
+    squares = [];
+    var remain = n;
+    var step = 1;
+    while (remain >= step * 2 && step < 30) {
+      remain -= step * 2;
+      squares.push("ok");
+      step++;
+    }
+    overReason = "";
+    phase = "input";
+    finish(variant == null ? undefined : variant);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
   window.EchoSprint = {
+    tierOf: tierOf,
+    forceScore: forceScore,
+    tiers: function () { return T.tiers; },
     start: function () {
       var dlg = document.getElementById("end");
       if (dlg && dlg.open && dlg.close) dlg.close();
@@ -408,4 +510,12 @@
       startRound();
     }
   };
+
+  function boot() {
+    mount();
+    if (!$("sprint")) return;
+    startRound();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
