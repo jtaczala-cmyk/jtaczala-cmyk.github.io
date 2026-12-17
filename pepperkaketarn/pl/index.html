@@ -45,9 +45,15 @@ button.big:active{transform:translateY(3px);box-shadow:0 3px 0 #C4861F,0 8px 18p
 .langs[hidden]{display:none}
 .langs button{min-width:44px;min-height:44px;padding:4px;font-size:1.3rem;background:transparent;border:2px solid transparent;opacity:.5;box-shadow:none;border-radius:12px}
 .langs button.cur{opacity:1;border-color:var(--gold);background:rgba(255,255,255,.7)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,400px);max-height:88vh;max-height:calc(100dvh - 104px - env(safe-area-inset-top));overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:center;border-radius:28px;padding:22px 20px 16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 50px rgba(120,60,30,.22);color:var(--ink)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,400px);max-height:88vh;max-height:calc(100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:center;border-radius:28px;padding:22px 20px 16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 50px rgba(120,60,30,.22);color:var(--ink)}
 #menu,#over{top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%)}
-body[data-m=menu] .s60b,body[data-m=over] .s60b{top:calc(6px + env(safe-area-inset-top))!important}
+body[data-m=menu] .s60b,body[data-m=over] .s60b,body[data-m=play] .s60b,body[data-m=pause] .s60b{top:calc(8px + env(safe-area-inset-top))!important}
+a.s60b img.s60-mark,a.s60B img.s60-mark{width:18px;height:18px;flex:none;display:block;object-fit:cover;border-radius:50%;pointer-events:none}
+a.s60b.s60c img.s60-mark{width:20px;height:20px}
+body[data-m=over] #s60rt-dock:not(.s60rt-in){visibility:hidden}
+#over #s60rt-dock.s60rt-in{background:#FFF4E6;border-radius:16px;padding:10px 10px 8px;margin:4px 0 8px;box-shadow:none;color:var(--ink)}
+#over #s60rt-dock .s60rt-alt{color:var(--ink)}
+#over #s60rt-dock .s60rt-again{letter-spacing:.01em;animation:none;max-width:none;text-transform:none}
 .card[hidden],#hud[hidden]{display:none}
 .brand{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;letter-spacing:.22em;color:#D93A3A;font-size:.78rem}
 .brand img{width:28px;height:28px}
@@ -78,7 +84,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 .chips span{flex:1;max-width:110px;background:#FFF4E6;border-radius:14px;padding:6px 4px}
 .chips small{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips b{font-size:1.2rem;font-variant-numeric:tabular-nums}
-#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(6px + env(safe-area-inset-top)) 8px 0;pointer-events:none;display:flex;gap:6px;align-items:flex-start}
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(6px + env(safe-area-inset-top)) 8px 0 54px;pointer-events:none;display:flex;gap:6px;align-items:flex-start}
 #hud div.v{display:flex;flex-direction:column;align-items:center;background:rgba(255,251,246,.9);border:1px solid var(--line);border-radius:12px;padding:3px 10px 4px;box-shadow:0 2px 8px rgba(120,60,30,.15);min-width:54px}
 #hud small{font-size:.62rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 #hud b{font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -87,7 +93,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 #muteBtn,#pauseBtn{pointer-events:auto;min-width:44px;min-height:44px;padding:6px;font-size:1.15rem;background:rgba(255,251,246,.9);border-radius:12px}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:40;background:var(--ink);color:#FFF6EA;padding:9px 16px;border-radius:20px;font-weight:700;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
-#overGrid{display:block;margin:12px auto 0;padding:10px 12px;max-width:min(17em,100%);background:#FFF4E6;border:1px dashed #E2BF9C;border-radius:14px;font:600 16px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;text-align:center;cursor:pointer;color:var(--ink);-webkit-user-select:text;user-select:text}
+#overGrid{display:block;margin:12px auto 0;padding:10px 12px;max-width:min(17em,100%);background:#FFF4E6;border:1px dashed #E2BF9C;border-radius:14px;font:600 16px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;cursor:pointer;color:var(--ink);-webkit-user-select:text;user-select:text}
 #overGrid[hidden],#oStreak[hidden],#oCd[hidden],#mStreak[hidden],#sxOverD[hidden],#sxOver[hidden],#oBestRow[hidden],#oNew[hidden],#mDaily[hidden]{display:none}
 /* shared widgets on the light card */
 .card .s60w{background:#FFF4E6!important;color:var(--ink)!important;border-color:#F0D4A8!important;box-shadow:none!important;margin:16px auto 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -331,10 +337,31 @@ function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
   var hud = $("hud"); HUDH = 58 + (hud ? Math.max(0, parseFloat(getComputedStyle(hud).paddingTop) - 6) : 0);
-  var pw = Math.min(W - 8, 480); S = pw/120; X0 = (W - pw)/2 + 10*S;
-  CNT = clamp(H*.17, 100, 160); baseY = H - CNT;
-  gS = clamp(CNT/170, .62, 1); gX = 6 + 52*gS; gY = baseY - 30*gS;
-  mS = clamp(CNT/80, 1.2, 2.1); mX = Math.min(W - 10 - 30*mS, X0 + 96*S); mY = baseY - 19*mS;
+  var wide = W >= 900;
+  /* Keep a real margin for Grandma and Magic so the tower is a board, not a thin strip, and neither character sits on the cookies. */
+  var leftNeed = wide ? Math.max(150, Math.min(240, W * .15)) : 8;
+  var rightNeed = wide ? Math.max(140, Math.min(210, W * .13)) : 8;
+  var pw = Math.min(W - leftNeed - rightNeed, wide ? 980 : W - 12);
+  pw = Math.max(Math.min(W - 12, 260), pw);
+  S = pw / 120; X0 = (W - pw) / 2 + 10 * S;
+  CNT = wide ? clamp(H * .22, 130, 210) : clamp(H * .17, 96, 156);
+  baseY = H - CNT;
+  if (wide){
+    gS = clamp(Math.min(CNT / 150, S / 4.6), .9, 1.45);
+    mS = clamp(Math.min(CNT / 82, S / 3.6), 1.35, 2.25);
+    var travelL = X0 - 8 * S, travelR = X0 + 108 * S;
+    if (travelL < 168 * gS + 16) gS = Math.max(.72, (travelL - 16) / 168);
+    if (W - travelR < 84 * mS + 12) mS = Math.max(1.05, (W - travelR - 12) / 84);
+    var gLo = 80 * gS + 12, gHi = Math.max(gLo, travelL - 76 * gS - 12);
+    gX = clamp(travelL * .46, gLo, gHi);
+    mX = clamp(travelR + (W - travelR) * .58, travelR + 34 * mS + 8, W - 32 * mS - 4);
+    gY = baseY - 4; mY = baseY - 2;
+  } else {
+    gS = clamp(CNT / 200, .52, .86);
+    gX = Math.max(74 * gS + 6, 12 + 36 * gS); gY = baseY - 22 * gS;
+    mS = clamp(CNT / 96, 1, 1.55);
+    mX = Math.min(W - 32 * mS - 6, X0 + 102 * S); mY = baseY - 8 * mS;
+  }
   mkBG();
   flakes = []; for (var i = 0; i < 26; i++) flakes.push({x: Math.random(), y: Math.random(), z: rnd(.5, 1.2), p: Math.random()*6.28});
 }
@@ -652,7 +679,7 @@ function paintOver(){
   $("overSub").textContent = daily ? t("daily") + " #" + P.daily.day : t("free");
   $("oScore").textContent = fmtN(d.score); $("oMerges").textContent = d.perf; $("oBig").textContent = daily ? d.floors + "/" + DAILY_N : d.floors;
   $("oBestRow").hidden = !!daily; $("oNew").hidden = daily || !newBest;
-  var st = curStreak(); $("oStreak").hidden = !((window.S60Retention && S60Retention.streak().n) || s)t; $("oStreak").textContent = (window.S60Retention && S60Retention.streakLine()) || streakTxt(st);
+  var st = curStreak(); $("oStreak").hidden = !((window.S60Retention && S60Retention.streak().n) || st); $("oStreak").textContent = (window.S60Retention && S60Retention.streakLine()) || streakTxt(st);
   var gr = t("gran"); $("oGran").textContent = gr[(d.score/5 + d.floors) % gr.length];
   $("retryBtn").textContent = (window.S60Retention && ("↻ " + S60Retention.t("again"))) || (daily ? "▶ " + t("free").replace(/^\S+\s/, "") : "↻ " + t("retry"));
   $("oCd").hidden = !daily; $("overGrid").hidden = false; $("overGrid").textContent = shareText();
@@ -842,5 +869,40 @@ window.__pk = {
 <script src="/assets/s60-start.js?v=1" defer></script>
 <script src="/assets/s60-retention.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
+<script>
+/* House icon on the shared back-to-games control becomes the stop60.no round mark, at the same size.
+   The end-screen replay bar is tucked into the card so it cannot cover the board or Magic. */
+(function(){
+  var LOGO = "/assets/logo-round.svg";
+  function brandHomes(){
+    var nodes = document.querySelectorAll("a.s60b, a.s60B");
+    for (var i = 0; i < nodes.length; i++){
+      var a = nodes[i], svg = a.querySelector("svg");
+      if (!svg) continue;
+      var size = a.classList.contains("s60c") ? 20 : 18;
+      var img = document.createElement("img");
+      img.className = "s60-mark"; img.src = LOGO; img.alt = ""; img.width = size; img.height = size;
+      svg.replaceWith(img);
+    }
+  }
+  function tuckDock(){
+    if (document.body.dataset.m !== "over") return;
+    var dock = document.getElementById("s60rt-dock"), over = document.getElementById("over");
+    if (!dock || !over || over.hidden) return;
+    dock.classList.add("s60rt-in");
+    if (dock.parentNode === over) return;
+    var row = document.getElementById("overRow");
+    if (row && row.parentNode === over) over.insertBefore(dock, row);
+    else over.appendChild(dock);
+  }
+  var queued = 0;
+  function kick(){
+    if (queued) return; queued = 1;
+    requestAnimationFrame(function(){ queued = 0; brandHomes(); tuckDock(); });
+  }
+  new MutationObserver(kick).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "data-m"]});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kick); else kick();
+})();
+</script>
 </body>
 </html>
