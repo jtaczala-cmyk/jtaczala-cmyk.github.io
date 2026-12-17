@@ -16,14 +16,14 @@
     ["stjernestorm", "Stjernestorm|Star Storm|Gwiezdna burza", "/stjernestorm/|/stjernestorm/en/|/stjernestorm/pl/", "/stjernestorm/card.jpg"],
     ["aspheris", "Aspheris|Aspheris|Aspheris", "/aspheris/|/aspheris/en/|/aspheris/pl/", "/aspheris/card.jpg"],
     ["lavakule", "Lavakule|Lava Marble|Lawowa kulka", "/lavakule/|/lavakule/en/|/lavakule/pl/", "/lavakule/card.jpg"],
-    ["redning", "Redning|Sky Rescue|Redning", "/redning/|/redning/en/|/redning/pl/", "/redning/og-no.jpg"],
+    ["redning", "Redning|Sky Rescue|Redning", "/redning/|/redning/en/|/redning/pl/", "/assets/games/redning-card.webp"],
     ["ufobang", "Ufobang|Ufobang|Ufobang", "/ufobang/|/ufobang/en/|/ufobang/pl/", "/assets/games/ufobang-card.webp"],
     ["logikk", "Ren logikk|Pure Logic|Czysta logika", "/logikk/|/logikk/en/|/logikk/pl/", "/assets/logikk-tile-no-800.webp"],
     ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg"],
     ["rebus", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg"],
     ["tall", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg"],
     ["trening", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg"],
-    ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/hefau/og-no.jpg"],
+    ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/assets/games/hefau-cobra.webp"],
     ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/hero-bug.webp"],
     ["kometknus", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg"],
     ["kattesprang", "Kattesprang|Cat Leap|Koci Skok", "/kattesprang/|/kattesprang/en/|/kattesprang/pl/", "/kattesprang/card.jpg"],
@@ -35,7 +35,7 @@
   var UI = {
     no: {
       title: "En til, hvis du vil",
-      lead: "Disse ligner den du nettopp spilte. Ett trykk, så er du i gang. I morgen ligger et nytt brett klart.",
+      lead: "Disse spillene kan du også like. Ett trykk, så er du i gang.",
       today: "I dag",
       beat: "Klarer du å slå meg? Jeg heier på deg. Ny runde i morgen.",
       share: "Del resultatet",
@@ -50,7 +50,7 @@
     },
     en: {
       title: "One more with Magic?",
-      lead: "These sit beside the one you just played. One tap and you're in. A fresh little round is here tomorrow.",
+      lead: "You might enjoy these too. One tap and you're in.",
       today: "Today",
       beat: "Want to beat my score? I'll be glad if you try. A new round tomorrow.",
       share: "Share result",
@@ -65,7 +65,7 @@
     },
     pl: {
       title: "Jeszcze jedna, jeśli masz ochotę",
-      lead: "Te pasują do tej, którą właśnie udało się dokończyć. Jedno stuknięcie i grasz. Jutro czeka nowa zagadka.",
+      lead: "Te gry też mogą Ci się spodobać. Jedno stuknięcie i grasz.",
       today: "Dziś",
       beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
       share: "Udostępnij wynik",
@@ -228,6 +228,11 @@
     if (url.indexOf("ref=share") < 0) {
       url += (url.indexOf("?") >= 0 ? "&" : "?") + "ref=share";
     }
+    if (opts.text) {
+      var text = String(opts.text);
+      if (text.indexOf(url) < 0) text = text.replace(/\s+$/, "") + " " + url;
+      return { name: name, text: text, url: url };
+    }
     lines.push(url);
     return { name: name, text: lines.join("\n"), url: url };
   }
@@ -376,11 +381,13 @@
     var preview = document.createElement("pre");
     preview.className = "s60nx-preview";
     var built = build({
+      text: (opts && opts.text) || (root && root.getAttribute && root.getAttribute("data-s60-share")) || "",
+      url: (opts && opts.url) || (root && root.getAttribute && root.getAttribute("data-s60-url")) || "",
       score: opts && opts.score != null ? opts.score : (root ? readScore(root) : ""),
       grid: opts && opts.grid != null ? opts.grid : (root ? readGrid(root) : ""),
       name: opts && opts.name
     });
-    var hasShare = root && root.querySelector("#scoreShare, #shareBtn, #endShare, #menuShare, [data-t='shareScore'], [data-t='share'], .s60sc-share, .s6s-sh");
+    var hasShare = root && root.querySelector("#scoreShare, #shareBtn, #endShare, #chalBtn, #menuShare, [data-t='shareScore'], [data-t='share'], .s60sc-share, .s6s-sh");
     if (!(opts && opts.ownShare)) {
       preview.textContent = built.text;
       box.appendChild(preview);

@@ -152,3 +152,20 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
   pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.22);
 }
 #s60-guide .s60g-hint[hidden]{display:none}
+/* End screens: keep Magic in the corner and lift the greeting off the result buttons. */
+body:has(dialog[open]) #s60-guide .s60g-say,
+body:has(#endOv:not([hidden])) #s60-guide .s60g-say,
+body:has(#over:not([hidden])) #s60-guide .s60g-say,
+body:has(#end:not([hidden])) #s60-guide .s60g-say{
+  max-width:min(150px,38vw) !important;
+  left:8px !important;
+  bottom:calc(var(--s60g-cat, 120px) * 0.72) !important;
+  font-size:12px !important;
+  line-height:1.25 !important;
+  padding:5px 8px 6px !important;
+}
+body:has(dialog[open]) #s60-guide .s60g-launch,
+body:has(#endOv:not([hidden])) #s60-guide .s60g-launch{
+  width:92px !important;
+  height:92px !important;
+}

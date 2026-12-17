@@ -1905,7 +1905,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=14";
+      css.href = "/assets/s60-guide.css?v=15";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
