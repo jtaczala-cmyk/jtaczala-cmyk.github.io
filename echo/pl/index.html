@@ -32,16 +32,20 @@
 <link rel="apple-touch-icon" href="/echo/apple-touch-icon.png">
 <link rel="manifest" href="/echo/pl/manifest.webmanifest">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/echo/echo.css?v=4">
+<link rel="stylesheet" href="/echo/echo.css?v=5">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="stop60.no"><span>stop60.no</span></a>
+  <a class="brand" href="/pl/"><img src="/assets/logo-round.svg" width="18" height="18" alt=""><span>stop60.no</span></a>
   <nav class="langs" aria-label="Język"><a href="/echo/" hreflang="nb" lang="nb">NO</a><a href="/echo/en/" hreflang="en" lang="en">EN</a><a href="/echo/pl/" hreflang="pl" lang="pl" aria-current="page">PL</a></nav>
 </header>
 <main>
+  <div class="echo-play">
+  <section class="echo-sprint-col">
   <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
   <h1>Echo</h1>
+  </section>
+  <section class="echo-daily">
   <p class="tag" id="tag"></p>
   <div id="banner" class="banner" hidden></div>
   <div id="board" class="board" role="grid"></div>
@@ -55,6 +59,9 @@
   </div>
   <p class="keys" id="keys"></p>
   </div>
+  </section>
+  </div>
+  <div class="echo-more">
   <section class="stats" id="stats" aria-label="stats"></section>
   <div class="bars" id="bars"></div>
   <div class="tools">
@@ -66,7 +73,8 @@
   <section class="tips" id="tips"><h2>Małe podpowiedzi</h2><ul><li>Zacznij od różnych kolorów, żeby zobaczyć, które są w rzędzie.</li><li>Tego dnia wszyscy mają ten sam rząd. Nowy przychodzi o północy, czasu norweskiego.</li><li>Możesz cofnąć ostatni wybór, zanim sprawdzisz.</li></ul></section>
   <section class="faq" id="faq"><h2>Pytania</h2><details><summary>Kiedy jest nowy rząd?</summary><p>O północy, czasu norweskiego. Tego dnia wszyscy mają ten sam rząd.</p></details><details><summary>Ile mam prób?</summary><p>Sześć. Rząd ma pięć kolorów, a kolory mogą się powtarzać.</p></details><details><summary>Czy potrzebuję konta?</summary><p>Nie. Postęp i statystyki zostają na tym urządzeniu.</p></details><details><summary>Co się dzieje, gdy wyzwę znajomego?</summary><p>Dostajesz link. Znajomy gra w rząd dnia, a wynik widzisz w Moje wyzwania. Puste imię to Gracz 1.</p></details></section>
   <p class="seo">Echo to darmowa codzienna gra bez reklam. Odgadujesz rząd pięciu kolorów i masz sześć prób. Wybrany kolor zostaje na kafelku. Zielony znaczek to dobre miejsce, żółty znaczy, że kolor jest gdzie indziej, a szary krzyżyk, że koloru nie ma w rzędzie. Tego dnia wszyscy dostają tę samą zagadkę. Bez konta.</p>
-  <footer><a href="/echo/prywatnosc/">Prywatność</a> · <a href="/">stop60.no</a> · © 2026 stop60.no</footer>
+  <footer><a href="/echo/prywatnosc/">Prywatność</a> · <a href="/pl/">stop60.no</a> · © 2026 stop60.no</footer>
+  </div>
 </main>
 <dialog id="help">
   <div class="sheet">
@@ -93,7 +101,7 @@
     <p id="endCd" class="soft"></p>
     <section class="stats" id="endStats"></section>
     <p class="love" id="overLove"></p>
-    <p class="soft"><a href="/pl/">stop60.no</a></p>
+    <p class="soft"><a class="echo-home" href="/pl/"><img src="/assets/logo-round.svg" width="18" height="18" alt=""><span>stop60.no</span></a></p>
     <button type="button" id="endClose" class="ghost"></button>
   </div>
 </dialog>
@@ -108,7 +116,7 @@
 <p id="toast" hidden role="status"></p>
 <script>window.ECHO_LANG="pl";</script>
 <script src="/echo/logic.js?v=1" defer></script>
-<script src="/echo/sprint.js?v=4" defer></script>
+<script src="/echo/sprint.js?v=5" defer></script>
 <script src="/assets/s60-retention.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
 <script src="/assets/s60-guide.js?v=14" defer></script>

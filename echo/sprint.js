@@ -14,6 +14,7 @@
       again: "En gang til",
       challenge: "Utfordre",
       home: "stop60.no",
+      sharePreview: "Tekst du kan dele",
       share: "Echo: {score} poeng på 60 s (nivå {level}). Klarer du å slå det? {url}",
       shareZero: "Echo: 0 poeng. Klarer du bedre? {url}",
       time: "Tiden rant ut. Rekken satt nesten.",
@@ -55,6 +56,7 @@
       again: "Once more",
       challenge: "Challenge",
       home: "stop60.no",
+      sharePreview: "Text to share",
       share: "Echo: {score} points in 60 s (level {level}). Can you beat it? {url}",
       shareZero: "Echo: 0 points. Can you do better? {url}",
       time: "Time ran out. The row was so close.",
@@ -96,6 +98,7 @@
       again: "Jeszcze raz",
       challenge: "Rzuć wyzwanie",
       home: "stop60.no",
+      sharePreview: "Tekst do wysłania",
       share: "Echo: {score} pkt w 60 s (poziom {level}). Pobijesz to? {url}",
       shareZero: "Echo: 0 pkt. Dasz radę lepiej? {url}",
       time: "Czas minął. Rząd był tuż-tuż.",
@@ -397,6 +400,23 @@
   function cleared() {
     return squares.filter(function (s) { return s === "ok"; }).length;
   }
+  function tuckShare(card) {
+    var pre = card && card.querySelector(".s60nx-preview");
+    if (!pre || pre.closest("details")) return;
+    var details = document.createElement("details");
+    details.className = "sprint-share";
+    var summary = document.createElement("summary");
+    summary.textContent = T.sharePreview;
+    pre.parentNode.insertBefore(details, pre);
+    details.appendChild(summary);
+    details.appendChild(pre);
+  }
+  function tuckDock(card) {
+    var dock = document.getElementById("s60rt-dock");
+    if (!dock || !card) return;
+    dock.classList.add("s60rt-in");
+    if (dock.parentNode !== card) card.appendChild(dock);
+  }
   function shareText() {
     var url = pageUrl(score);
     var text = !score ? fill(T.shareZero, { url: url }) : fill(T.share, { score: score, level: cleared(), url: url });
@@ -433,6 +453,7 @@
     squaresEl.className = "sprint-bar";
     squaresEl.textContent = bar() || "🟩";
     var note = document.createElement("p");
+    note.className = "sprint-note";
     note.textContent = overReason === "time" ? T.time : "";
     var row = document.createElement("div");
     row.className = "row";
@@ -456,7 +477,15 @@
     var home = document.createElement("a");
     home.className = "home";
     home.href = HOME;
-    home.textContent = T.home;
+    var mark = document.createElement("img");
+    mark.src = "/assets/logo-round.svg";
+    mark.width = 18;
+    mark.height = 18;
+    mark.alt = "";
+    var homeLabel = document.createElement("span");
+    homeLabel.textContent = T.home;
+    home.appendChild(mark);
+    home.appendChild(homeLabel);
     row.appendChild(again);
     row.appendChild(chal);
     row.appendChild(home);
@@ -474,10 +503,12 @@
       card.setAttribute("data-s60-url", url);
       S60Next.show({ root: card, text: shareText(), url: url, score: score, name: "Echo" });
     }
+    tuckShare(card);
+    setTimeout(function () { tuckDock(card); tuckShare(card); }, 0);
     var sprint = $("sprint");
-    if (sprint) {
+    if (sprint && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
       var header = document.querySelector("header.top");
-      var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 8;
+      var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 4;
       window.scrollTo(0, Math.max(0, y));
     }
   }

@@ -10,6 +10,8 @@
   var ds = (s && s.dataset) || {};
   var game = ds.game || (location.pathname.split('/')[1] || 'game');
   var pos = ds.pos || 'tl', dx = +ds.dx || 0, dy = +ds.dy || 0, compact = ds.compact === '1';
+  var cornerOn = ds.corner !== '0';
+  var hideSel = ds.hide || '';
   var ends = (ds.end || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean);
   var TXT = { no: 'Alle spill', en: 'All games', pl: 'Wszystkie gry' };
   var HOME = { no: '/', en: '/en/', pl: '/pl/' };
@@ -28,15 +30,16 @@
     if (/\/en\//.test(p) || /^\/power\//.test(p)) return 'en';
     return 'no';
   }
-  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* Same box as the old house glyph: 18px beside a label, 20px in the round corner button. */
+  var ICON = '<img src="/assets/logo-round.svg" alt="" width="18" height="18" decoding="async">';
   var css = '' +
     '.s60b{position:fixed;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;height:40px;min-width:40px;padding:0 13px 0 10px;border-radius:20px;' +
     'background:rgba(12,16,26,.72);color:#fff;border:1.5px solid rgba(255,255,255,.55);font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;' +
     'text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 2px 8px rgba(0,0,0,.35);' +
     '-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:.9;cursor:pointer}' +
     '.s60b:hover,.s60b:focus-visible{opacity:1;background:rgba(12,16,26,.9)}.s60b:active{transform:scale(.96)}' +
-    '.s60b svg,.s60B svg{width:18px;height:18px;flex:none}' +
-    '.s60b.s60c{width:40px;padding:0;justify-content:center;border-radius:50%}.s60b.s60c span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.s60b.s60c svg{width:20px;height:20px}' +
+    '.s60b img,.s60B img{width:18px;height:18px;flex:none;display:block;border-radius:50%;object-fit:cover}' +
+    '.s60b.s60c{width:40px;padding:0;justify-content:center;border-radius:50%}.s60b.s60c span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.s60b.s60c img{width:20px;height:20px}' +
     '.s60B{display:flex!important;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;max-width:340px;min-height:48px;margin:10px auto 4px!important;padding:10px 16px;' +
     'border-radius:12px;background:#fff;color:#111;border:2px solid #111;font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;' +
     'box-shadow:0 2px 0 rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;position:relative;z-index:2}' +
@@ -125,20 +128,45 @@
     bigs = bigs.filter(function (b) { return b.isConnected; });
     rows = rows.filter(function (r) { return r.isConnected; });
   }
+  function cornerHidden() {
+    if (!hideSel) return false;
+    var el; try { el = document.querySelector(hideSel); } catch (e) { return false; }
+    if (!el) return false;
+    if (el.hidden || el.getAttribute('hidden') != null) return false;
+    var st = getComputedStyle(el);
+    return st.display !== 'none' && st.visibility !== 'hidden';
+  }
+  function placeCorner() {
+    if (!corner) return;
+    var hide = cornerHidden();
+    if (corner.hidden !== hide) corner.hidden = hide;
+    if (!corner.isConnected) document.body.appendChild(corner);
+  }
   function init() {
     if (!document.body || document.getElementById('s60back')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    corner = make(compact ? 's60b s60c' : 's60b'); corner.id = 's60back';
-    var v = pos.charAt(0) === 'b' ? 'bottom' : 'top', h = pos.charAt(1) === 'r' ? 'right' : 'left';
-    corner.style[v] = off(dy, v); corner.style[h] = off(dx, h);
-    document.body.appendChild(corner);
+    if (cornerOn) {
+      corner = make(compact ? 's60b s60c' : 's60b'); corner.id = 's60back';
+      var v = pos.charAt(0) === 'b' ? 'bottom' : 'top', h = pos.charAt(1) === 'r' ? 'right' : 'left';
+      corner.style[v] = off(dy, v); corner.style[h] = off(dx, h);
+      document.body.appendChild(corner);
+      placeCorner();
+    }
     injectEnds();
     var q = 0;
     new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) if (muts[i].type === 'attributes') { relabel(); break; }
-      if (ends.length && !q) { q = 1; requestAnimationFrame(function () { q = 0; injectEnds(); }); }
-      if (corner && !corner.isConnected) document.body.appendChild(corner);
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['lang', 'data-lang'] });
+      var langChanged = false, vis = false, inject = false;
+      for (var i = 0; i < muts.length; i++) {
+        var a = muts[i].attributeName;
+        if (muts[i].type === 'childList') inject = true;
+        if (a === 'lang' || a === 'data-lang') langChanged = true;
+        if (a === 'hidden') { vis = true; inject = true; }
+        if (a === 'class') vis = true;
+      }
+      if (langChanged) relabel();
+      if (vis) placeCorner();
+      if (inject && ends.length && !q) { q = 1; requestAnimationFrame(function () { q = 0; injectEnds(); }); }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['lang', 'data-lang', 'hidden', 'class'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
