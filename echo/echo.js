@@ -142,7 +142,7 @@
       need: ["Pięć kolorów, i już świeci. Jesteś tak blisko.", "Dopełnij ostatnie. Styl już masz.", "Prawie cały rząd. Ostatnie kolory czekają na ciebie."],
       warm: ["Prawie. Zielone już są twoje.", "Czujesz wzór. Jeszcze jedna runda.", "Tak blisko. Rząd zaczyna cię lubić."],
       got: ["To właśnie to. Udało się!", "Pięknie. Kolory ułożyły się.", "Jest. Dzień dostał porządny początek."],
-      miss: ["Prawie! Twój mózg dopiero się rozgrzewa — jutro go nie poznasz. Sekwencja to:", "Jutro poznasz ten rząd od drzwi. Sekwencja to:", "Oko już się budzi. Sekwencja to:"],
+      miss: ["Prawie! Dopiero rozgrzewka — jutro ten rząd będzie znajomy. Sekwencja to:", "Jutro ten rząd da się poznać od drzwi. Sekwencja to:", "Oko już się budzi. Sekwencja to:"],
       shareWin: ["Popatrz. Echo ułożyło się ładnie.", "Tym warto się pochwalić.", "Kolory usiadły, i to twoja robota."],
       shareMiss: ["Prawie Echo. Jutro jest moje.", "Tak blisko. Oko już pracuje.", "Jeszcze jeden poranek, i siądzie."],
       share: "Udostępnij wynik", challenge: "Wyzwij znajomego",
@@ -180,10 +180,10 @@
       they1: "Szybko poszło. Krok w krok, i to pasuje.",
       they: "Szybko poszło. Krok w krok, i to pasuje.",
       they5: "Szybko poszło. Krok w krok, i to pasuje.",
-      tie: "Wylądowaliście w tym samym miejscu. Miło patrzeć.",
+      tie: "To samo miejsce. Miło patrzeć.",
       youSolved: "Tobie się udało. Miło patrzeć.",
-      theySolved: "Znajomej osobie się udało. Tuż obok, i to pasuje.",
-      neither: "Oboje byliście tak blisko. Jutro poznacie ten rząd.",
+      theySolved: "Komuś się udało. Tuż obok, i to pasuje.",
+      neither: "Obie próby były tak blisko! Jutro ten rząd da się poznać.",
       sentFail: "Wynik nie został wysłany. Znajomy może go nie zobaczyć.",
       love: "Gry tworzone z pasji",
       newResults: "Nowe wyniki"
@@ -882,7 +882,7 @@
     $("endClose").addEventListener("click", function () { if ($("end").open) $("end").close(); });
     document.addEventListener("keydown", onKey);
     setInterval(renderMeta, 1000);
-    if (!state.helpSeen) openHelp();
+    /* No ready screen: the 60 s round starts on its own. Help stays one tap away. */
     if (progress.over) openEnd();
     Object.keys(state.submitted || {}).forEach(function (id) {
       if (state.submitted[id] === "pending" && !(state.pending && state.pending.challenge_id === id)) delete state.submitted[id];

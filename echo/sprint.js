@@ -1,0 +1,395 @@
+/* Echo 60 s — original pentatonic Web Audio (no samples). © 2026 Stop60. */
+(function () {
+  "use strict";
+  var L = window.EchoLogic;
+  if (!L) return;
+  var LANG = window.ECHO_LANG === "en" || window.ECHO_LANG === "pl" ? window.ECHO_LANG : "no";
+  var COPY = {
+    no: {
+      how: "Hør rekkefølgen og gjenta den. 60 sekunder. Første signal kommer med en gang.",
+      hard: "Vanskelig Echo",
+      beat: "Mål å slå: {n} poeng",
+      level: "Nivå {n}",
+      score: "{n} poeng",
+      again: "En gang til",
+      challenge: "Utfordre",
+      home: "stop60.no",
+      win: "ECHO • {date} — Nivå {level} ({score} poeng) på 60s",
+      zero: "Fin start. Øret er alt i gang — neste runde sitter.",
+      share: "Echo: {score} poeng på 60 s (nivå {level}). Klarer du å slå det? {url}",
+      shareZero: "Echo: øret er alt i gang. Klarer du den første rekken? {url}",
+      time: "Tiden rant ut. Rekken satt nesten.",
+      ended: "slutt"
+    },
+    en: {
+      how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
+      hard: "Hard Echo",
+      beat: "Score to beat: {n}",
+      level: "Level {n}",
+      score: "{n} points",
+      again: "Once more",
+      challenge: "Challenge",
+      home: "stop60.no",
+      win: "ECHO • {date} — Level {level} ({score} pts) in 60s",
+      zero: "A fine start. Your ear is already in it — the next round will sit.",
+      share: "Echo: {score} points in 60 s (level {level}). Can you beat it? {url}",
+      shareZero: "Echo: the ear is already in it. Can you land the first row? {url}",
+      time: "Time ran out. The row was so close.",
+      ended: "ended"
+    },
+    pl: {
+      how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
+      hard: "Trudne Echo",
+      beat: "Cel do pobicia: {n} pkt",
+      level: "Poziom {n}",
+      score: "{n} pkt",
+      again: "Jeszcze raz",
+      challenge: "Rzuć wyzwanie",
+      home: "stop60.no",
+      win: "ECHO • {date} — Poziom {level} ({score} pkt) w 60s",
+      zero: "Dobry początek. Ucho już łapie rytm — kolejna runda siądzie.",
+      share: "Echo: {score} pkt w 60 s (poziom {level}). Pobijesz to? {url}",
+      shareZero: "Echo: ucho już łapie rytm. Złapiesz pierwszy rząd? {url}",
+      time: "Czas minął. Rząd był tuż-tuż.",
+      ended: "koniec"
+    }
+  };
+  var T = COPY[LANG];
+  var HEX = ["#E23B3B", "#2F6BFF", "#1FA971", "#F5C518", "#9B4DCA", "#F0741A"];
+  var INK = ["#fff", "#fff", "#fff", "#2A1606", "#fff", "#2A1606"];
+  var NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  var HOME = LANG === "en" ? "/en/" : LANG === "pl" ? "/pl/" : "/";
+  var AC = null, muted = false;
+  var phase = "wait", level = 1, seq = [], cursor = 0, score = 0, left = 60;
+  var squares = [], inputAt = 0, timer = 0, tickAt = 0, mirror = false, beat = 0, overReason = "";
+  var reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fill(s, map) {
+    return s.replace(/\{(\w+)\}/g, function (_, k) { return map[k] != null ? map[k] : ""; });
+  }
+  function longSeq(iso) {
+    var out = [];
+    for (var i = 0; i < 16; i++) out = out.concat(L.sequenceFor(L.shiftDate(iso, i * 3)));
+    return out;
+  }
+  function audio() {
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!AC) {
+      try { AC = new Ctor(); } catch (e) { return null; }
+    }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(freq, dur, type, vol, slide) {
+    var ctx = audio();
+    if (!ctx || muted) return;
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    var now = ctx.currentTime;
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(freq, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), now + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(now);
+    o.stop(now + dur + 0.02);
+  }
+  function playNote(id, step) {
+    var oct = step >= 8 ? 2 : step >= 4 ? 1 : 0;
+    var f = NOTES[(+id - 1 + 6) % 6] * Math.pow(2, oct);
+    tone(f, 0.2, "triangle", 0.11);
+    tone(f * 2, 0.08, "sine", 0.028);
+  }
+  function playMiss() { tone(92, 0.32, "sine", 0.16, 52); }
+  function gap() { return level >= 8 ? 280 : level >= 4 ? 380 : 500; }
+  function $(id) { return document.getElementById(id); }
+  function gc(path) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: path, title: path, event: true });
+      }
+    } catch (e) {}
+  }
+  function pageUrl(points) {
+    var u = new URL(location.href);
+    u.hash = "";
+    u.search = "";
+    u.searchParams.set("beat", String(points));
+    u.searchParams.set("ref", "share");
+    return u.toString().replace(location.origin, "https://stop60.no");
+  }
+  function expectedIndex() {
+    return mirror ? (level - 1 - cursor) : cursor;
+  }
+
+  function mount() {
+    var h1 = document.querySelector("main h1");
+    if (!h1 || $("sprint")) return;
+    var box = document.createElement("section");
+    box.id = "sprint";
+    box.className = "sprint";
+    box.innerHTML =
+      '<p class="sprint-clock" id="sprintClock">60</p>' +
+      '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
+      '<p class="sprint-how"></p>' +
+      '<div class="sprint-pads" id="sprintPads"></div>' +
+      '<label class="sprint-hard"><input type="checkbox" id="sprintHard"> <span></span></label>' +
+      '<div class="sprint-card" id="sprintCard" hidden></div>';
+    h1.insertAdjacentElement("afterend", box);
+    box.querySelector(".sprint-how").textContent = T.how;
+    box.querySelector(".sprint-hard span").textContent = T.hard;
+    var pads = $("sprintPads");
+    for (var i = 0; i < 6; i++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.id = String(i + 1);
+      b.style.background = HEX[i];
+      b.style.color = INK[i];
+      b.textContent = String(i + 1);
+      b.setAttribute("aria-label", String(i + 1));
+      var wave = document.createElement("i");
+      wave.className = "wave";
+      b.appendChild(wave);
+      b.addEventListener("pointerdown", onPad);
+      pads.appendChild(b);
+    }
+    try { mirror = localStorage.getItem("echo-hard") === "1"; } catch (e) {}
+    $("sprintHard").checked = mirror;
+    $("sprintHard").addEventListener("change", function () {
+      mirror = $("sprintHard").checked;
+      try { localStorage.setItem("echo-hard", mirror ? "1" : "0"); } catch (e) {}
+    });
+    var q = 0;
+    try { q = parseInt(new URLSearchParams(location.search).get("beat"), 10) || 0; } catch (e2) {}
+    beat = q;
+    if (beat > 0) {
+      var banner = $("sprintBeat");
+      banner.hidden = false;
+      banner.textContent = fill(T.beat, { n: beat });
+    }
+    document.addEventListener("pointerdown", function () { audio(); }, { once: true });
+  }
+
+  function padEl(id) { return document.querySelector('#sprintPads button[data-id="' + id + '"]'); }
+  function light(id, dim) {
+    var el = padEl(id);
+    if (!el) return;
+    el.classList.add("on");
+    if (dim) el.classList.add("dim");
+    setTimeout(function () { el.classList.remove("on", "dim"); }, Math.max(180, gap() - 80));
+  }
+  function wave(id) {
+    var el = padEl(id);
+    if (!el || reduce) return;
+    var w = el.querySelector(".wave");
+    w.classList.remove("go");
+    void w.offsetWidth;
+    w.classList.add("go");
+  }
+
+  function startRound() {
+    phase = "play";
+    level = 1;
+    score = 0;
+    left = 60;
+    squares = [];
+    cursor = 0;
+    overReason = "";
+    seq = longSeq(L.osloDate(new Date()));
+    $("sprintCard").hidden = true;
+    $("sprintPads").hidden = false;
+    var how = document.querySelector(".sprint-how");
+    if (how) how.hidden = false;
+    var hard = document.querySelector(".sprint-hard");
+    if (hard) hard.hidden = false;
+    var clockEl = $("sprintClock");
+    clockEl.textContent = "60";
+    clockEl.classList.remove("final");
+    clockEl.removeAttribute("data-end");
+    document.body.classList.remove("sprint-panic");
+    document.body.classList.remove("echo-sprint-over");
+    clearInterval(timer);
+    setTimeout(function () {
+      if (phase === "over") return;
+      left = 60;
+      tickAt = Date.now();
+      timer = setInterval(clock, 200);
+      playback();
+    }, 500);
+  }
+
+  function clock() {
+    if (phase === "over") return;
+    var now = Date.now();
+    if (now - tickAt >= 1000) {
+      tickAt += 1000;
+      left -= 1;
+      if (left < 0) left = 0;
+      $("sprintClock").textContent = String(left);
+      document.body.classList.toggle("sprint-panic", left <= 10 && left > 0 && !reduce);
+      if (left <= 10 && left > 0) tone(180, 0.04, "square", 0.02);
+      if (left <= 0) {
+        overReason = "time";
+        finish();
+      }
+    }
+  }
+
+  function playback() {
+    if (phase === "over") return;
+    phase = "play";
+    cursor = 0;
+    var i = 0;
+    var dim = level >= 9;
+    function step() {
+      if (phase === "over") return;
+      if (i >= level) {
+        phase = "input";
+        cursor = 0;
+        inputAt = performance.now();
+        return;
+      }
+      var id = seq[i];
+      light(id, dim);
+      playNote(id, level);
+      i++;
+      setTimeout(step, gap());
+    }
+    step();
+  }
+
+  function onPad(e) {
+    audio();
+    var id = e.currentTarget.dataset.id;
+    if (phase !== "input") return;
+    wave(id);
+    var want = seq[expectedIndex()];
+    if (id === want) {
+      playNote(id, level);
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+      cursor++;
+      if (cursor >= level) {
+        var fast = (performance.now() - inputAt) < level * 420;
+        score += level * 2 + (fast ? 3 : 0);
+        if (fast && left < 60) left += 1;
+        squares.push("ok");
+        level++;
+        $("sprintClock").textContent = String(left);
+        setTimeout(playback, 320);
+      }
+      return;
+    }
+    playMiss();
+    var correct = padEl(want);
+    if (correct) {
+      correct.classList.add("bad");
+      setTimeout(function () { correct.classList.remove("bad"); }, 420);
+    }
+    squares.push("bad");
+    overReason = "miss";
+    finish();
+  }
+
+  function bar() {
+    return squares.map(function (s) { return s === "ok" ? "🟩" : "🟥"; }).join("");
+  }
+  function dateLabel() {
+    var iso = L.osloDate(new Date());
+    var p = iso.split("-");
+    return p[2] + "." + p[1];
+  }
+  function cleared() {
+    return squares.filter(function (s) { return s === "ok"; }).length;
+  }
+  function shareText() {
+    var url = pageUrl(score);
+    if (!score) return fill(T.shareZero, { url: url });
+    return fill(T.share, { score: score, level: cleared(), url: url });
+  }
+  function finish() {
+    if (phase === "over") return;
+    phase = "over";
+    clearInterval(timer);
+    left = Math.max(0, left | 0);
+    document.body.classList.remove("sprint-panic");
+    document.body.classList.add("echo-sprint-over");
+    var clockEl = $("sprintClock");
+    clockEl.textContent = String(left);
+    clockEl.classList.add("final");
+    clockEl.setAttribute("data-end", T.ended);
+    $("sprintPads").hidden = true;
+    var how = document.querySelector(".sprint-how");
+    if (how) how.hidden = true;
+    var hard = document.querySelector(".sprint-hard");
+    if (hard) hard.hidden = true;
+    var shownLevel = cleared();
+    var card = $("sprintCard");
+    var url = pageUrl(score);
+    card.hidden = false;
+    card.innerHTML = "";
+    var h = document.createElement("h2");
+    h.textContent = score
+      ? fill(T.win, { date: dateLabel(), level: shownLevel, score: score })
+      : T.zero;
+    var squaresEl = document.createElement("p");
+    squaresEl.className = "sprint-bar";
+    squaresEl.textContent = bar() || "🟩";
+    var note = document.createElement("p");
+    note.textContent = overReason === "time" ? T.time : "";
+    var row = document.createElement("div");
+    row.className = "row";
+    var again = document.createElement("button");
+    again.type = "button";
+    again.textContent = T.again;
+    again.addEventListener("click", function () { gc("replay-echo"); startRound(); });
+    var chal = document.createElement("button");
+    chal.type = "button";
+    chal.id = "chalBtn";
+    chal.textContent = T.challenge;
+    chal.addEventListener("click", function () {
+      gc("challenge-echo");
+      var text = shareText();
+      if (navigator.share) {
+        navigator.share({ title: "Echo", text: text }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+      }
+    });
+    var home = document.createElement("a");
+    home.className = "home";
+    home.href = HOME;
+    home.textContent = T.home;
+    row.appendChild(again);
+    row.appendChild(chal);
+    row.appendChild(home);
+    card.appendChild(h);
+    card.appendChild(squaresEl);
+    if (note.textContent) card.appendChild(note);
+    card.appendChild(row);
+    if (window.S60Next && S60Next.show) {
+      card.setAttribute("data-s60-share", shareText());
+      card.setAttribute("data-s60-url", url);
+      S60Next.show({ root: card, text: shareText(), url: url, score: score, name: "Echo" });
+    }
+    var sprint = $("sprint");
+    if (sprint) {
+      var header = document.querySelector("header.top");
+      var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 8;
+      window.scrollTo(0, Math.max(0, y));
+    }
+  }
+
+  function boot() {
+    mount();
+    if (!$("sprint")) return;
+    startRound();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
