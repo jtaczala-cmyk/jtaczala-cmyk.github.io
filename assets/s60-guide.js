@@ -97,7 +97,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     pl: {
       launch: "Magic, znajdź grę", close: "Zamknij",
       disclaimer: "Przerwa na grę, nie porada medyczna ani psychologiczna.",
-      placeholder: "Napisz do Magica…", send: "Wyślij", play: "Zagraj",
+      placeholder: "Napisz do Magica…", send: "Wyślij", play: "Graj",
       greeting: "Cześć, jestem Magic! Miau!",
       next: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa.",
       install: "Jeśli chcesz, mogę zamieszkać na ekranie głównym. Tylko gdy masz ochotę.",
@@ -222,9 +222,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
   function inviteLine(game) {
     var name = game.title[lang];
-    if (lang === "pl") return "Cześć, jestem Magic! Zagrasz dziś ze mną w " + name + "? Miau!";
-    if (lang === "en") return "Hi, I'm Magic! Fancy a quick round of " + name + " today? Meow!";
-    return "Hei, jeg er Magic! Blir du med på " + name + " i dag? Mjau!";
+    if (lang === "pl") return "Moja rekomendacja na dziś to " + name + ". Miau!";
+    if (lang === "en") return "My pick for today is " + name + ". Meow!";
+    return "Min anbefaling i dag er " + name + ". Mjau!";
   }
 
   function bySlug(slug) {
@@ -1181,7 +1181,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var bx = 12;
         if (bx + bw > stageW - 8) bx = Math.max(8, stageW - bw - 8);
         say.style.left = Math.round(bx) + "px";
-        say.style.bottom = Math.round(metrics.h + 12) + "px";
+        say.style.bottom = Math.round(metrics.narrow ? metrics.h * 0.36 : metrics.h + 8) + "px";
         say.style.setProperty("--s60g-tail", "22%");
       } else if (!say.hidden) say.hidden = true;
       var showBall = P.on && P.alpha > 0.01 && !S.gone && !S.tucked;
@@ -1971,7 +1971,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=17";
+      css.href = "/assets/s60-guide.css?v=18";
       document.head.appendChild(css);
     }
     document.body.classList.add("s60g-pad");
