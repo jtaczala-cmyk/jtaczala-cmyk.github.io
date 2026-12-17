@@ -495,6 +495,11 @@
     }
   }
   function shareBody(id) {
+    var raw = shareBodyRaw(id);
+    if (window.S60Retention) return S60Retention.decorateCard(raw, { name: T.title, url: pageUrl(id), slug: "tall" });
+    return raw;
+  }
+  function shareBodyRaw(id) {
     var cheer = pick(progress.eqSolved ? T.shareWin : T.shareMiss, 3);
     return cheer + "\n" + L.shareText(T.title, num, progress.seqSolved, progress.seqGuesses.length, progress.eqSolved, progress.eqRows.map(function (r) { return r.fb; }), pageUrl(id));
   }

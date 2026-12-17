@@ -176,7 +176,16 @@ var lang = T[LANG0] ? LANG0 : "no";
 /* ---------- day + season ---------- */
 function today(){
   var d = new Date();
-  if (DEBUG && /^\d{4}-\d\d-\d\d$/.test(QS.get("date") || "")){ var p = QS.get("date").split("-"); d = new Date(+p[0], +p[1] - 1, +p[2], d.getHours(), d.getMinutes(), d.getSeconds()); }
+  if (DEBUG && /^\d{4}-\d\d-\d\d$/.test(QS.get("date") || "")){ var p = QS.get("date").split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0); }
+  var iso = "";
+  try {
+    var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit" });
+    var o = {};
+    fmt.formatToParts(d).forEach(function (x) { if (x.type !== "literal") o[x.type] = x.value; });
+    if (o.year && o.month && o.day) iso = o.year + "-" + o.month + "-" + o.day;
+  } catch (e) {}
+  if (window.S60Retention && S60Retention.osloDate) iso = S60Retention.osloDate(d);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) { var q = iso.split("-"); return new Date(+q[0], +q[1] - 1, +q[2], 12, 0, 0); }
   return d;
 }
 function dayNum(d){ d = d || today(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 10, 23))/864e5); }
@@ -595,7 +604,10 @@ function afterSettle(){
 
 /* ---------- daily result, streak ---------- */
 function limit(){ return playMode === "daily" ? DAILY_N : FREE_N + bonusMoves; }
-function curStreak(){ var d = dayNum(); return (P.lastDay === d || P.lastDay === d - 1) ? P.streak : 0; }
+function curStreak(){
+  if (window.S60Retention && S60Retention.streak) { var s = S60Retention.streak(); if (s && s.n) return s.n; }
+  var d = dayNum(); return (P.lastDay === d || P.lastDay === d - 1) ? P.streak : 0;
+}
 function rowStr(r){ return (r || []).map(function(v, i){ return v ? SQ[v] : "▫️"; }).join(""); }
 function saveDailyProgress(){ if (playMode !== "daily" || finished) return; P.daily = {day: dayNum(), score: score, merges: merges, top: topL, row: row.slice(), why: "partial", moves: moves}; save(); }
 addEventListener("pagehide", function(){ if (mode === "play" || mode === "pause") saveDailyProgress(); });
@@ -618,17 +630,17 @@ function endRun(why){
 var lastShown = "daily";
 function shareText(){
   if (lastShown === "daily" && P.daily){ var dd = P.daily, s = curStreak();
-    return t("name") + " #" + dd.day + " 🍪 " + fmtN(dd.score) + "\n" + rowStr(dd.row) + "\n" + t("biggest") + ": " + EMO(dd.top) + (s > 0 ? " · " + t("streakW") + " " + s + "🔥" : "") + "\nstop60.no"; }
-  return t("name") + " · " + t("freeName") + " 🍪 " + fmtN(score) + "\n" + t("biggest") + ": " + EMO(topL) + " · " + t("merges") + ": " + merges + "\nstop60.no";
+    return t("name") + " #" + dd.day + " 🍪 " + fmtN(dd.score) + "\n" + rowStr(dd.row) + "\n" + t("biggest") + ": " + EMO(dd.top) + (s > 0 ? " · " + t("streakW") + " " + s + "🔥" : "") + "\n" + (window.S60Retention ? S60Retention.cardFoot() : "stop60.no"); }
+  return t("name") + " · " + t("freeName") + " 🍪 " + fmtN(score) + "\n" + t("biggest") + ": " + EMO(topL) + " · " + t("merges") + ": " + merges + "\n" + (window.S60Retention ? S60Retention.cardFoot() : "stop60.no");
 }
 function paintOver(){
   var daily = lastShown === "daily" && P.daily, d = daily ? P.daily : {score: score, merges: merges, top: topL, why: endWhy};
   $("overTitle").textContent = daily ? (d.why === "stuck" ? t("overStuck") : t("overDone")) + " #" + d.day : (d.why === "stuck" ? t("overStuck") : t("overFree"));
   $("oScore").textContent = fmtN(d.score); $("oMerges").textContent = d.merges; $("oBig").textContent = EMO(d.top) + " " + t("items")[d.top];
   $("oBestRow").hidden = !!daily; $("oNew").hidden = daily || !newBest;
-  var s = curStreak(); $("oStreak").hidden = !daily || !s; $("oStreak").textContent = t("streak").replace("{n}", s);
+  var s = curStreak(); $("oStreak").hidden = !((window.S60Retention && S60Retention.streak().n) || s); $("oStreak").textContent = (window.S60Retention && S60Retention.streakLine()) || t("streak").replace("{n}", s);
   var gr = t("gran"); $("oGran").textContent = gr[(d.score + d.merges) % gr.length]; if (window.S60Bestefar) S60Bestefar.overLine($("oBestefar"), (newBest ? "win" : "over"), d.score);
-  $("retryBtn").textContent = daily ? t("free") : t("retry");
+  $("retryBtn").textContent = (window.S60Retention && S60Retention.t("again")) || (daily ? t("free") : t("retry"));
   $("oCd").hidden = !daily; $("overGrid").textContent = shareText();
   $("sxOver").hidden = !!daily || kodyUsed; $("sxOverD").hidden = !daily; $("oKody").hidden = !!daily || !kodyUsed; if (window.S60Kody) $("oKody").textContent = "❤️ " + S60Kody.t(lang).flag;
   refreshStats(); tickCd();
@@ -649,7 +661,7 @@ function refreshMenu(){
   pb.textContent = t("play"); pb.classList.toggle("done", false);
   $("mDone").hidden = !done; if (done) $("mDone").textContent = t("dailyDone").replace("{s}", fmtN(P.daily.score));
   $("mCd").hidden = !done;
-  var s = curStreak(); $("mStreak").hidden = !s; $("mStreak").textContent = t("streak").replace("{n}", s);
+  var s = curStreak(); $("mStreak").hidden = !s; $("mStreak").textContent = (window.S60Retention && S60Retention.streakLine()) || t("streak").replace("{n}", s);
   tickCd();
 }
 function cdStr(){ var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n)/1000)); return Math.floor(s/3600) + ":" + String(Math.floor(s/60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
@@ -663,6 +675,7 @@ function setMode(m){
 }
 /* START always says START; if today's tin is already played it shows the saved result, otherwise starts today's tin */
 function start(m){
+  if (window.S60Retention) S60Retention.markPlayed();
   audio();
   if (m === "daily" && dailyDoneToday()){ lastShown = "daily"; newBest = false; setMode("over"); return; }
   newRun(m); lastShown = playMode; setMode("play");  BF("start");
@@ -826,6 +839,7 @@ window.__kb = {
 <script src="/assets/s60-cameo.js?v=4" data-game="kakeboksen" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 <script src="/assets/s60-start.js?v=1" defer></script>
-<script src="/assets/s60-next.js?v=6" defer></script>
+<script src="/assets/s60-retention.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=7" defer></script>
 </body>
 </html>

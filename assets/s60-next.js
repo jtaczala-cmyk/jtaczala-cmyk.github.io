@@ -117,7 +117,11 @@
   }
   function t() { return UI[langOf()] || UI.en; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function dayStamp(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dayStamp(d) {
+    if (window.S60Retention && S60Retention.osloDate) return S60Retention.osloDate(d || new Date());
+    d = d || new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
   function readStreak() {
     try { return JSON.parse(localStorage.getItem("s60-streak") || "null"); } catch (e) { return null; }
   }
@@ -125,16 +129,21 @@
     try { localStorage.setItem("s60-streak", JSON.stringify(o)); } catch (e) {}
   }
   function markPlayed() {
+    if (window.S60Retention && S60Retention.markPlayed) {
+      var r = S60Retention.markPlayed(currentSlug());
+      return r && r.n ? r.n : 1;
+    }
     var today = dayStamp(new Date());
     var prev = readStreak() || {};
     if (prev.last === today) return prev.n || 1;
     var y = new Date();
     y.setDate(y.getDate() - 1);
     var n = prev.last === dayStamp(y) ? (prev.n || 1) + 1 : 1;
-    writeStreak({ last: today, n: n });
+    writeStreak({ last: today, n: n, best: Math.max(prev.best || 0, n), v: 2 });
     return n;
   }
   function streakText() {
+    if (window.S60Retention && S60Retention.homeLine) return S60Retention.homeLine();
     var o = readStreak();
     if (!o || !o.n) return "";
     var ui = t();
@@ -257,7 +266,11 @@
       return { name: name, text: text, url: url };
     }
     lines.push(url);
-    return { name: name, text: lines.join("\n"), url: url };
+    var text = lines.join("\n");
+    if (window.S60Retention && S60Retention.decorateCard) {
+      text = S60Retention.decorateCard(text, { name: name, url: url, score: score, slug: (g && g.slug) || currentSlug() });
+    }
+    return { name: name, text: text, url: url };
   }
   function css() {
     if (document.getElementById("s60nx-css")) return;
@@ -583,6 +596,17 @@
   }
   window.S60Next = { show: show, suggestions: suggestions, markPlayed: markPlayed };
   window.S60Share = { build: build, text: function (o) { return build(o).text; }, url: shareURL };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  function start() {
+    if (window.S60Retention || document.querySelector('script[src*="s60-retention.js"]')) {
+      boot();
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = "/assets/s60-retention.js?v=1";
+    s.onload = boot;
+    s.onerror = boot;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();

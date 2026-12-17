@@ -21,19 +21,19 @@
       share: "Del", download: "Last ned kort (PNG)", copied: "Kopiert!",
       fail: "Kunne ikke kopiere", score: "Poeng", beat: "Klarer du å slå meg?",
       heading: "Delbart resultatkort",
-      challenge: "Jeg fikk {n} poeng i {g} — klarer du å slå meg på stop60.no?"
+      challenge: "Jeg fikk {n} poeng i {g} ({d}). Klarer du å slå det?"
     },
     pl: {
       share: "Udostępnij", download: "Pobierz kartę (PNG)", copied: "Skopiowano!",
       fail: "Nie udało się skopiować", score: "Punkty", beat: "Pobij mój wynik!",
       heading: "Karta wyniku do udostępnienia",
-      challenge: "Zdobyłem {n} pkt w {g} — pobij mój wynik na stop60.no!"
+      challenge: "Mam {n} pkt w {g} ({d}). Pobijesz ten wynik?"
     },
     en: {
       share: "Share", download: "Download card (PNG)", copied: "Copied!",
       fail: "Could not copy", score: "Score", beat: "Can you beat me?",
       heading: "Shareable score card",
-      challenge: "I scored {n} in {g} — can you beat me on stop60.no?"
+      challenge: "I scored {n} in {g} ({d}). Can you beat it?"
     }
   };
   var THEME = {
@@ -57,6 +57,7 @@
     ".s60sc-card:before{content:\"\";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--s60sc-accent)}" +
     ".s60sc-brand{font:800 11px/1 " + FONT + ";letter-spacing:.22em;color:var(--s60sc-accent)}" +
     ".s60sc-game{margin-top:3px;font:800 1.15rem/1.15 " + FONT + ";color:var(--s60sc-ink)}" +
+    ".s60sc-date{margin-top:2px;font:700 .78rem/1.2 " + FONT + ";color:var(--s60sc-ink)}" +
     ".s60sc-score{margin-top:1px;font:800 2.35rem/1 " + FONT + ";font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--s60sc-accent)}" +
     ".s60sc-meta{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:2px;" +
     "font:700 .72rem/1.2 " + FONT + ";letter-spacing:.08em;text-transform:uppercase;color:var(--s60sc-ink)}" +
@@ -103,7 +104,10 @@
     o = o || {};
     var l = langOf(o.lang);
     var name = o.gameName || (NAMES[o.game] && NAMES[o.game][l]) || "stop60.no";
-    return UI[l].challenge.replace("{n}", fmt(o.score, l)).replace("{g}", name);
+    var date = (window.S60Retention && S60Retention.dateLabel) ? S60Retention.dateLabel(l) : "";
+    var line = UI[l].challenge.replace("{n}", fmt(o.score, l)).replace("{g}", name);
+    if (!date) return line.replace(" ({d})", "").replace("{d}", "");
+    return line.replace("{d}", date);
   }
   function track(game, action) {
     try {
@@ -175,6 +179,7 @@
     return {
       l: l, ui: UI[l], name: String(name), score: sc, scoreText: fmt(sc, l),
       url: url, host: hostOf(url),
+      date: (window.S60Retention && S60Retention.dateLabel) ? S60Retention.dateLabel(l) : "",
       challenge: custom || sentence({ lang: l, score: sc, gameName: name, game: opts.game }),
       theme: themeOf(opts, opts.game)
     };
@@ -211,10 +216,16 @@
     var titlePx = fit(g, state.name, W - 150, 54, "800");
     g.font = "800 " + titlePx + "px " + FONT;
     g.fillText(state.name, 64, 148);
+    if (state.date) {
+      g.globalAlpha = 0.92;
+      g.font = "700 28px " + FONT;
+      g.fillText(state.date, 64, 188);
+      g.globalAlpha = 1;
+    }
     g.fillStyle = th.accent;
     var scorePx = fit(g, state.scoreText, W - 150, 132, "800");
     g.font = "800 " + scorePx + "px " + FONT;
-    var scoreBase = 168 + scorePx * 0.78;
+    var scoreBase = (state.date ? 210 : 168) + scorePx * 0.78;
     g.fillText(state.scoreText, 64, scoreBase);
     g.fillStyle = th.ink;
     g.globalAlpha = 0.92;
@@ -286,6 +297,7 @@
     }
     card.appendChild(line("s60sc-brand", "stop60.no"));
     card.appendChild(line("s60sc-game", state.name));
+    if (state.date) card.appendChild(line("s60sc-date", state.date));
     var sc = line("s60sc-score", state.scoreText);
     sc.setAttribute("data-s60sc", "score");
     card.appendChild(sc);
