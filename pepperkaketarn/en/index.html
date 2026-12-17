@@ -45,13 +45,15 @@ button.big:active{transform:translateY(3px);box-shadow:0 3px 0 #C4861F,0 8px 18p
 .langs[hidden]{display:none}
 .langs button{min-width:44px;min-height:44px;padding:4px;font-size:1.3rem;background:transparent;border:2px solid transparent;opacity:.5;box-shadow:none;border-radius:12px}
 .langs button.cur{opacity:1;border-color:var(--gold);background:rgba(255,255,255,.7)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,520px);max-height:calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:center;border-radius:28px;padding:22px 20px 16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 50px rgba(120,60,30,.22);color:var(--ink)}
-#menu,#over{top:calc(56px + env(safe-area-inset-top));max-height:calc(100dvh - 68px - var(--s60-dock, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));transform:translateX(-50%)}
-body:has(.s60f) #menu,body:has(.s60f) #over{max-height:calc(100dvh - 148px - var(--s60-dock, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-body:has(#s60-guide) #menu,body:has(#s60-guide) #over{max-height:calc(100dvh - var(--s60g-pad, 168px) - 64px - var(--s60-dock, 0px) - env(safe-area-inset-top))}
-#s60rt-dock{max-width:100vw}
-#s60rt-dock .s60rt-again{max-width:none}
-body[data-m=menu] .s60b,body[data-m=over] .s60b{top:calc(6px + env(safe-area-inset-top))!important}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,400px);max-height:88vh;max-height:calc(100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:center;border-radius:28px;padding:22px 20px 16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 50px rgba(120,60,30,.22);color:var(--ink)}
+#menu,#over{top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%)}
+body[data-m=menu] .s60b,body[data-m=over] .s60b,body[data-m=play] .s60b,body[data-m=pause] .s60b{top:calc(8px + env(safe-area-inset-top))!important}
+a.s60b img.s60-mark,a.s60B img.s60-mark{width:18px;height:18px;flex:none;display:block;object-fit:cover;border-radius:50%;pointer-events:none}
+a.s60b.s60c img.s60-mark{width:20px;height:20px}
+body[data-m=over] #s60rt-dock:not(.s60rt-in){visibility:hidden}
+#over #s60rt-dock.s60rt-in{background:#FFF4E6;border-radius:16px;padding:10px 10px 8px;margin:4px 0 8px;box-shadow:none;color:var(--ink)}
+#over #s60rt-dock .s60rt-alt{color:var(--ink)}
+#over #s60rt-dock .s60rt-again{letter-spacing:.01em;animation:none;max-width:none;text-transform:none}
 .card[hidden],#hud[hidden]{display:none}
 .brand{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;letter-spacing:.22em;color:#D93A3A;font-size:.78rem}
 .brand img{width:28px;height:28px}
@@ -82,7 +84,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 .chips span{flex:1;max-width:110px;background:#FFF4E6;border-radius:14px;padding:6px 4px}
 .chips small{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips b{font-size:1.2rem;font-variant-numeric:tabular-nums}
-#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(6px + env(safe-area-inset-top)) 8px 0;pointer-events:none;display:flex;gap:6px;align-items:flex-start}
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(6px + env(safe-area-inset-top)) 8px 0 54px;pointer-events:none;display:flex;gap:6px;align-items:flex-start}
 #hud div.v{display:flex;flex-direction:column;align-items:center;background:rgba(255,251,246,.9);border:1px solid var(--line);border-radius:12px;padding:3px 10px 4px;box-shadow:0 2px 8px rgba(120,60,30,.15);min-width:54px}
 #hud small{font-size:.62rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 #hud b{font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -91,7 +93,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 #muteBtn,#pauseBtn{pointer-events:auto;min-width:44px;min-height:44px;padding:6px;font-size:1.15rem;background:rgba(255,251,246,.9);border-radius:12px}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:40;background:var(--ink);color:#FFF6EA;padding:9px 16px;border-radius:20px;font-weight:700;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
-#overGrid{display:block;margin:12px auto 0;padding:10px 12px;max-width:min(17em,100%);background:#FFF4E6;border:1px dashed #E2BF9C;border-radius:14px;font:600 16px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;text-align:center;cursor:pointer;color:var(--ink);-webkit-user-select:text;user-select:text}
+#overGrid{display:block;margin:12px auto 0;padding:10px 12px;max-width:min(17em,100%);background:#FFF4E6;border:1px dashed #E2BF9C;border-radius:14px;font:600 16px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;cursor:pointer;color:var(--ink);-webkit-user-select:text;user-select:text}
 #overGrid[hidden],#oStreak[hidden],#oCd[hidden],#mStreak[hidden],#sxOverD[hidden],#sxOver[hidden],#oBestRow[hidden],#oNew[hidden],#mDaily[hidden]{display:none}
 /* shared widgets on the light card */
 .card .s60w{background:#FFF4E6!important;color:var(--ink)!important;border-color:#F0D4A8!important;box-shadow:none!important;margin:16px auto 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -344,26 +346,33 @@ function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
   var hud = $("hud"); HUDH = 58 + (hud ? Math.max(0, parseFloat(getComputedStyle(hud).paddingTop) - 6) : 0);
-  var lift = bottomLift(), wide = W >= 900, margin = wide ? 28 : 10;
-  /* Cookie travels x=-8..108. Scale that span to a real stage: phones stay edge-to-edge, desktops are not a 480px slit. */
-  var sFit = (W - margin * 2) / 116, sCap = wide ? Math.min(7.1, Math.max(5.1, H / 128)) : 4.35;
-  S = Math.max(2.35, Math.min(sFit, sCap));
-  X0 = (W - 120 * S) / 2;
-  if (X0 - 8 * S < margin) X0 += margin - (X0 - 8 * S);
-  if (X0 + 108 * S > W - margin) X0 -= (X0 + 108 * S) - (W - margin);
-  CNT = clamp(H * (wide ? .2 : .17), wide ? 118 : 92, wide ? 210 : 156);
+  var wide = W >= 900;
+  /* Keep a real margin for Grandma and Magic so the tower is a board, not a thin strip, and neither character sits on the cookies. */
+  var leftNeed = wide ? Math.max(150, Math.min(240, W * .15)) : 8;
+  var rightNeed = wide ? Math.max(140, Math.min(210, W * .13)) : 8;
+  var pw = Math.min(W - leftNeed - rightNeed, wide ? 980 : W - 12);
+  pw = Math.max(Math.min(W - 12, 260), pw);
+  S = pw / 120; X0 = (W - pw) / 2 + 10 * S;
+  CNT = wide ? clamp(H * .22, 130, 210) : clamp(H * .17, 96, 156);
+  var lift = bottomLift();
   baseY = H - CNT - Math.min(lift, wide ? 96 : 72);
   if (baseY < HUDH + 200) baseY = Math.max(HUDH + 170, H - 88 - Math.min(lift, 72));
-  gS = clamp(CNT / (wide ? 150 : 170), wide ? .9 : .58, wide ? 1.28 : 1);
-  mS = clamp(CNT / (wide ? 88 : 80), wide ? 1.4 : 1.12, wide ? 2.2 : 2.05);
   if (wide){
-    gX = Math.max(gS * 68, (X0 - 8 * S) - 48 * gS);
-    mX = Math.min(W - mS * 36, X0 + 108 * S + 52 * mS);
+    gS = clamp(Math.min(CNT / 150, S / 4.6), .9, 1.45);
+    mS = clamp(Math.min(CNT / 82, S / 3.6), 1.35, 2.25);
+    var travelL = X0 - 8 * S, travelR = X0 + 108 * S;
+    if (travelL < 168 * gS + 16) gS = Math.max(.72, (travelL - 16) / 168);
+    if (W - travelR < 84 * mS + 12) mS = Math.max(1.05, (W - travelR - 12) / 84);
+    var gLo = 80 * gS + 12, gHi = Math.max(gLo, travelL - 76 * gS - 12);
+    gX = clamp(travelL * .46, gLo, gHi);
+    mX = clamp(travelR + (W - travelR) * .58, travelR + 34 * mS + 8, W - 32 * mS - 4);
+    gY = baseY - 4; mY = baseY - 2;
   } else {
-    gX = 8 + 46 * gS;
-    mX = Math.min(W - 12 - 26 * mS, X0 + 102 * S);
+    gS = clamp(CNT / 200, .52, .86);
+    gX = Math.max(74 * gS + 6, 12 + 36 * gS); gY = baseY - 22 * gS;
+    mS = clamp(CNT / 96, 1, 1.55);
+    mX = Math.min(W - 32 * mS - 6, X0 + 102 * S); mY = baseY - 8 * mS;
   }
-  gY = baseY - 26 * gS; mY = baseY - 16 * mS;
   mkBG();
   flakes = []; for (var i = 0; i < 26; i++) flakes.push({x: Math.random(), y: Math.random(), z: rnd(.5, 1.2), p: Math.random()*6.28});
 }
@@ -871,37 +880,40 @@ window.__pk = {
 <script src="/assets/s60-start.js?v=1" defer></script>
 <script src="/assets/s60-retention.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
-<script>/* house icon on the return-to-home control becomes the stop60.no round logo, at the same pixel size */
+<script>
+/* House icon on the shared back-to-games control becomes the stop60.no round mark, at the same size.
+   The end-screen replay bar is tucked into the card so it cannot cover the board or Magic. */
 (function(){
-  var SRC = "/assets/logo-round.svg";
-  function sizeOf(svg){
-    var cs = getComputedStyle(svg), w = parseFloat(cs.width), h = parseFloat(cs.height);
-    if (w >= 8 && h >= 8) return {w: Math.round(w), h: Math.round(h)};
-    return (svg.closest && svg.closest(".s60c")) ? {w: 20, h: 20} : {w: 18, h: 18};
-  }
-  function swap(){
-    var list = document.querySelectorAll("a.s60b > svg, a.s60B > svg");
-    for (var i = 0; i < list.length; i++){
-      var svg = list[i], box = sizeOf(svg), img = document.createElement("img");
-      img.src = SRC; img.alt = ""; img.width = box.w; img.height = box.h;
-      img.style.width = box.w + "px"; img.style.height = box.h + "px"; img.style.flex = "none";
-      img.setAttribute("data-s60logo", "1");
+  var LOGO = "/assets/logo-round.svg";
+  function brandHomes(){
+    var nodes = document.querySelectorAll("a.s60b, a.s60B");
+    for (var i = 0; i < nodes.length; i++){
+      var a = nodes[i], svg = a.querySelector("svg");
+      if (!svg) continue;
+      var size = a.classList.contains("s60c") ? 20 : 18;
+      var img = document.createElement("img");
+      img.className = "s60-mark"; img.src = LOGO; img.alt = ""; img.width = size; img.height = size;
       svg.replaceWith(img);
     }
   }
-  var dockH = -1;
-  function syncDock(){
-    var dock = document.getElementById("s60rt-dock");
-    var h = 0;
-    if (dock && !dock.hidden && dock.offsetHeight && !dock.classList.contains("s60rt-in")) h = dock.offsetHeight;
-    if (h === dockH) return;
-    dockH = h;
-    document.documentElement.style.setProperty("--s60-dock", (h ? h + 12 : 0) + "px");
-    if (typeof resize === "function") resize();
+  function tuckDock(){
+    if (document.body.dataset.m !== "over") return;
+    var dock = document.getElementById("s60rt-dock"), over = document.getElementById("over");
+    if (!dock || !over || over.hidden) return;
+    dock.classList.add("s60rt-in");
+    if (dock.parentNode === over) return;
+    var row = document.getElementById("overRow");
+    if (row && row.parentNode === over) over.insertBefore(dock, row);
+    else over.appendChild(dock);
   }
-  function tick(){ swap(); syncDock(); }
-  function arm(){ tick(); if (window.__s60logo) return; window.__s60logo = 1; new MutationObserver(tick).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"]}); }
-  if (document.body) arm(); else document.addEventListener("DOMContentLoaded", arm);
-})();</script>
+  var queued = 0;
+  function kick(){
+    if (queued) return; queued = 1;
+    requestAnimationFrame(function(){ queued = 0; brandHomes(); tuckDock(); });
+  }
+  new MutationObserver(kick).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "data-m"]});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kick); else kick();
+})();
+</script>
 </body>
 </html>

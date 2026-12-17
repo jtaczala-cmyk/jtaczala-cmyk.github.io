@@ -32,16 +32,20 @@
 <link rel="apple-touch-icon" href="/echo/apple-touch-icon.png">
 <link rel="manifest" href="/echo/manifest.webmanifest">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/echo/echo.css?v=4">
+<link rel="stylesheet" href="/echo/echo.css?v=5">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="stop60.no"><span>stop60.no</span></a>
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="18" height="18" alt=""><span>stop60.no</span></a>
   <nav class="langs" aria-label="Språk"><a href="/echo/" hreflang="nb" lang="nb" aria-current="page">NO</a><a href="/echo/en/" hreflang="en" lang="en">EN</a><a href="/echo/pl/" hreflang="pl" lang="pl">PL</a></nav>
 </header>
 <main>
+  <div class="echo-play">
+  <section class="echo-sprint-col">
   <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
   <h1>Echo</h1>
+  </section>
+  <section class="echo-daily">
   <p class="tag" id="tag"></p>
   <div id="banner" class="banner" hidden></div>
   <div id="board" class="board" role="grid"></div>
@@ -55,6 +59,9 @@
   </div>
   <p class="keys" id="keys"></p>
   </div>
+  </section>
+  </div>
+  <div class="echo-more">
   <section class="stats" id="stats" aria-label="stats"></section>
   <div class="bars" id="bars"></div>
   <div class="tools">
@@ -67,6 +74,7 @@
   <section class="faq" id="faq"><h2>Spørsmål</h2><details><summary>Når kommer en ny rekke?</summary><p>Ved midnatt, norsk tid. Alle får den samme rekken den dagen.</p></details><details><summary>Hvor mange forsøk?</summary><p>Seks. En rekke har fem farger, og farger kan gjenta seg.</p></details><details><summary>Må jeg ha en konto?</summary><p>Nei. Fremgangen og statistikken lagres på denne enheten.</p></details><details><summary>Hva skjer når jeg utfordrer en venn?</summary><p>Du får en lenke. Vennen spiller dagens rekke, og du ser hvordan det gikk under Mine utfordringer. Et tomt navn vises som Spiller 1.</p></details></section>
   <p class="seo">Echo er et gratis daglig spill uten reklame. Du gjetter en rekke på fem farger, med seks forsøk. Fargen du valgte blir stående på ruten. Et grønt merke betyr rett plass, et gult merke betyr at fargen finnes et annet sted, og et grått kryss betyr at fargen ikke er med. Oppgaven er den samme for alle den dagen. Ingen konto.</p>
   <footer><a href="/echo/personvern/">Personvern</a> · <a href="/">stop60.no</a> · © 2026 stop60.no</footer>
+  </div>
 </main>
 <dialog id="help">
   <div class="sheet">
@@ -93,7 +101,7 @@
     <p id="endCd" class="soft"></p>
     <section class="stats" id="endStats"></section>
     <p class="love" id="overLove"></p>
-    <p class="soft"><a href="/">stop60.no</a></p>
+    <p class="soft"><a class="echo-home" href="/"><img src="/assets/logo-round.svg" width="18" height="18" alt=""><span>stop60.no</span></a></p>
     <button type="button" id="endClose" class="ghost"></button>
   </div>
 </dialog>
@@ -108,7 +116,7 @@
 <p id="toast" hidden role="status"></p>
 <script>window.ECHO_LANG="no";</script>
 <script src="/echo/logic.js?v=1" defer></script>
-<script src="/echo/sprint.js?v=4" defer></script>
+<script src="/echo/sprint.js?v=5" defer></script>
 <script src="/assets/s60-retention.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
 <script src="/assets/s60-guide.js?v=14" defer></script>

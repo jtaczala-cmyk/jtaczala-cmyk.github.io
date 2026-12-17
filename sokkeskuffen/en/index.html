@@ -44,7 +44,7 @@ button.alt{font-weight:800;font-size:1.02rem;padding:12px 26px;background:linear
 .langs[hidden]{display:none}
 .langs button{padding:4px 7px;font-size:1.25rem;background:rgba(42,22,38,.6);border-color:transparent;opacity:.55;box-shadow:none}
 .langs button.cur{opacity:1;border-color:var(--gold)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(92,44,72,.9),rgba(38,18,34,.95));border:1px solid rgba(255,214,170,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(255,159,178,.16),0 24px 70px rgba(0,0,0,.7)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,640px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(92,44,72,.9),rgba(38,18,34,.95));border:1px solid rgba(255,214,170,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(255,159,178,.16),0 24px 70px rgba(0,0,0,.7)}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(255,200,150,.14),transparent 60%)}
 .card[hidden],#hud[hidden]{display:none}
 .logo{width:64px;height:64px;display:block;margin:0 auto 4px}
@@ -301,8 +301,10 @@ var gX = 70, gY = 300, gS = .8, trX = 330, trY = 300, trS = .8, BG = null, SPR =
 function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
-  var band = clamp(H*.2, 110, 190), bottom = 24;
-  CS = Math.floor(Math.max(34, Math.min(84, (Math.min(W, 520) - 34)/COLS, (H - HUDH - band - bottom)/ROWS)));
+  var wide = W >= 1000;
+  var band = wide ? 36 : clamp(H*.2, 110, 190), bottom = 24;
+  var cap = wide ? Math.min(W - 260, 980) : Math.min(W, 520);
+  CS = Math.floor(Math.max(34, Math.min(wide ? 130 : 84, (cap - 34)/COLS, (H - HUDH - band - bottom)/ROWS)));
   TX = Math.round((W - CS*COLS)/2); TY = Math.round(H - bottom - CS*ROWS);
   side = TX > 170;
   if (side){ gS = clamp(CS/60, .8, 1.25); gX = TX - 100*gS; gY = TY + CS*ROWS - 80*gS; trS = gS; trX = TX + CS*COLS + 90*trS; trY = TY + CS*ROWS - 70*trS; }
@@ -865,11 +867,11 @@ if (DEBUG){
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
-<script src="/assets/s60-back.js?v=3" data-game="sokkeskuffen" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
+<script src="/assets/s60-back.js?v=4" data-game="sokkeskuffen" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="sokkeskuffen" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 <script src="/assets/s60-start.js?v=1" defer></script>
-<script src="/assets/s60-retention.js?v=1" defer></script>
-<script src="/assets/s60-next.js?v=7" defer></script>
+<script src="/assets/s60-retention.js?v=2" defer></script>
+<script src="/assets/s60-next.js?v=8" defer></script>
 </body>
 </html>
