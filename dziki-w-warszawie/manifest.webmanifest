@@ -1,0 +1,14 @@
+{
+  "name": "Odyniec atakuje",
+  "short_name": "Odyniec",
+  "start_url": "/dziki-w-warszawie/",
+  "scope": "/dziki-w-warszawie/",
+  "display": "standalone",
+  "lang": "pl",
+  "background_color": "#16382C",
+  "theme_color": "#16382C",
+  "icons": [
+    { "src": "/assets/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/pwa/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

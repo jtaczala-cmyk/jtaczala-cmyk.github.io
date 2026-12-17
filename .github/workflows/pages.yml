@@ -15,7 +15,8 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # cancel-in-progress dropped a pages artifact mid-upload ("No artifacts named github-pages were found").
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest

@@ -181,7 +181,7 @@
       "Szef jeszcze śpi, a zespół już grzeje",
       "Razem nawet poniedziałek jest do ogarnięcia",
       "Cztery zagadki, jedna kawa, zero pośpiechu",
-      "Dziś liczy się, że w ogóle wstaliście",
+      "Dziś liczy się, że w ogóle jesteście",
       "Łańcuch trzyma, nawet gdy budzik marudzi",
       "Mały zestaw, duże „udało się”",
       "Ktoś już grzeje czajnik za cały zespół",
@@ -192,11 +192,11 @@
       "Łańcuch nie gryzie. On tylko czeka",
       "Śniadanie może poczekać, zespół już kiwa",
       "Razem te cztery kroki są krótsze",
-      "Kto przyniósł dobry humor, ten już ogarnął poranek",
+      "Dobry humor w zestawie? Poranek już ogarnięty",
       "Dziś bez pośpiechu. Dziś z uśmiechem",
       "Zespół zbiera się szybciej niż skarpetki do pary",
       "Poranna zmiana: cztery łamigłówki i jedno „cześć”",
-      "Nawet zaspany liczy się w składzie",
+      "Nawet w wersji zaspanej liczysz się w składzie",
       "Łańcuch lubi, gdy ktoś mówi dzień dobry",
       "Dziś gramy na luzie, jak w kapciach",
       "Cztery zadania, jeden zespół, żadnego pośpiechu",
@@ -303,9 +303,9 @@
   };
   var CHEERS = {
     pl: [
-      "Świetnie zaczynasz dzień — od wsparcia i rozwoju swojej doskonałej inteligencji",
+      "Świetny początek dnia — Twój umysł już się rozgrzał!",
       "Twój mózg właśnie wypił poranną kawę",
-      "Dziś myślisz szybciej, niż szef zdąży powiedzieć »spotkanie«",
+      "Dziś jesteś w ruchu, zanim szef zdąży powiedzieć »spotkanie«",
       "Cztery zagadki za tobą, a dzień dopiero się przeciąga",
       "Poranek dostał od ciebie porządne dzień dobry",
       "Gdyby skupienie miało fanfarę, właśnie by zagrała",
@@ -314,7 +314,7 @@
       "Twoje myśli już mają lepszy humor niż skrzynka maili",
       "Cztery kroki, zero zamieszania, jeden ładny poranek",
       "Szef jeszcze szuka kubka, a ty już jesteś po zestawie",
-      "Dziś myślisz tak klarownie, że kawa może tylko klaskać",
+      "Dziś idzie tak składnie, że kawa może tylko klaskać",
       "Poranek zapisuje cię na liście tych, co wstali z pomysłem",
       "Zestaw skończony, a dzień jeszcze nawet nie zdjął kapci",
       "Twoja głowa właśnie otworzyła okno i wpuściła światło",
@@ -335,9 +335,9 @@
       "Dziś nawet liczba kiwa ci na powitanie"
     ],
     no: [
-      "Du starter dagen så fint at selv kaffen blir stolt",
+      "Fin start på dagen — hodet er alt i gang!",
       "Hodet ditt har alt fått morgenkoppen sin",
-      "I dag tenker du raskere enn sjefen rekker å si «møte»",
+      "I dag er du i gang før sjefen rekker å si «møte»",
       "Fire nøtter unnagjort, og dagen har knapt strukket seg",
       "Morgenen fikk et skikkelig «god morgen» av deg",
       "Hvis fokus hadde en fanfare, hadde den spilt nå",
@@ -367,9 +367,9 @@
       "Selv et tall nikker god morgen til deg i dag"
     ],
     en: [
-      "You have started the day so well the coffee is taking notes",
+      "A fine start to the day — your mind is already warmed up!",
       "Your head has already had its morning cup",
-      "Today you think faster than a boss can say “meeting”",
+      "Today you are underway before a boss can say “meeting”",
       "Four puzzles done, and the day has barely stretched",
       "The morning just got a proper good morning from you",
       "If focus had a fanfare, it would be playing now",

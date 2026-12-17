@@ -122,8 +122,8 @@ test("a team streak counts days when at least half have played", function () {
   assert.equal(L.CHEERS.pl.length, 30);
   assert.equal(L.CHEERS.no.length, 30);
   assert.equal(L.CHEERS.en.length, 30);
-  assert.equal(L.complimentFor("pl", "2026-12-15"), "Świetnie zaczynasz dzień — od wsparcia i rozwoju swojej doskonałej inteligencji");
-  assert.equal(L.complimentFor("no", "2026-12-15"), "Du starter dagen så fint at selv kaffen blir stolt");
+  assert.equal(L.complimentFor("pl", "2026-12-15"), "Świetny początek dnia — Twój umysł już się rozgrzał!");
+  assert.equal(L.complimentFor("no", "2026-12-15"), "Fin start på dagen — hodet er alt i gang!");
   assert.equal(L.complimentFor("en", "2026-12-16"), L.CHEERS.en[1]);
   assert.notEqual(L.complimentFor("pl", "2026-12-15"), L.complimentFor("pl", "2026-12-16"));
   var shared = L.shareText({ title: "T", number: 1, seconds: 0, streakLine: "s", tomorrow: "i morgen", cheer: "Hurra", rows: [], url: "https://stop60.no/trening/" });
