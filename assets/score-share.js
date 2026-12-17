@@ -35,7 +35,7 @@
   function sentence(o) {
     o = o || {};
     var l = langOf(o.lang);
-    return TXT[l].replace("{n}", o.score).replace("{g}", o.gameName || "Stop60");
+    return TXT[l].replace("{n}", o.score).replace("{g}", o.gameName || "stop60.no");
   }
   function isMobile() {
     try {

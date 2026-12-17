@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stop60 home page generator (redesign 2026-10-11) (NO / EN / PL).
+"""stop60.no home page generator (redesign 2026-10-11) (NO / EN / PL).
 Adding a game = one entry in GAMES. Output: prototype/{index.html,en/,pl/,sitemap.xml}.
-© 2026 Stop60"""
+© 2026 stop60.no"""
 import json, html, os, datetime
 BASE = os.environ.get("STOP60_BASE", "https://stop60.no/")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +9,8 @@ OUT = os.environ.get("STOP60_OUT") or (os.path.dirname(HERE) if os.path.basename
 import sys; sys.path.insert(0, HERE); import art
 TODAY = datetime.date(2026, 10, 11)
 e = html.escape
+FAST_IDS = {"stjernestorm", "lavakule", "redning", "ufobang", "kometknus", "kattesprang", "musepote", "echo", "pepperkaketarn", "julegaver", "dziki-w-warszawie", "robaki"}
+CALM_LABEL_IDS = {"sjakk", "logikk", "rebus", "tall", "trening", "aximore", "aspheris", "midnight-whispers-ar"}
 LANGS = ["no", "en", "pl"]
 PATH = {"no": "", "en": "en/", "pl": "pl/"}
 HREFLANG = {"no": "nb", "en": "en", "pl": "pl"}
@@ -22,19 +24,21 @@ T = {
   tagline="spill laget av lidenskap",
   motto=("Du har nådd enden av internett. Bortenfor meg er det bare verdensrommet.",
          "Ikke let etter noe mer – bli her og finn noe for deg."),
-  title="Stop60 – gratis spill uten reklame i nettleseren",
+  title="stop60.no – gratis spill uten reklame i nettleseren",
   desc="Gratis spill uten reklame, rett i nettleseren: brettspill, logikk, action og læring. Laget av lidenskap – uten konto og uten app. På norsk, engelsk og polsk.",
   navlang="Språk", nav_games="Spill", nav_about="Om", menu="Hovedmeny",
   h1="Gratis spill rett i nettleseren",
   lead="Små spill laget av lidenskap – gratis for alle, på mobil og PC.",
   trust=["Gratis", "Ingen reklame", "Ingen konto", "Ingen app å installere"],
   k_games="Spillene", h_games="Velg et spill", filt="Filtrer etter kategori", all="Alle",
+  fast_h="Raske og spreke", calm_h="Rolige og logiske", calm="Rolig modus, uten hast",
+  starter_h="Start her", starter_p="Echo åpner med en gang. 60 sekunder, ingen konto.",
   cats={"board": "Brettspill", "logic": "Logikk", "action": "Action", "learning": "Læring"},
   new="Ny", langs="Språk", play="Spill", modes="Spillemåter",
-  intro=["Stop60 er en liten samling gratis spill som du spiller rett i nettleseren, på norsk, engelsk og polsk. Spillene starter på sekunder, fungerer på mobil både på høykant og liggende, og trenger verken konto, nedlasting eller reklame.",
+  intro=["stop60.no er en liten samling gratis spill som du spiller rett i nettleseren, på norsk, engelsk og polsk. Spillene starter på sekunder, fungerer på mobil både på høykant og liggende, og trenger verken konto, nedlasting eller reklame.",
          "Begynn med dagens oppgave i Ren logikk – samme brett for alle, så du kan sammenligne emoji-resultatet med venner. Eller ta en rask runde Ufobang, styr Lavakule over lavaen, spill brettspillet Hefau mot datamaskinen eller en venn, eller knus robaki i Sneaky Bugs på ett minutt. Nye spill og forbedringer kommer ofte, så det lønner seg å komme tilbake."],
-  other_h="Stop60 på andre språk:", other={"en": "Stop60 in English – free browser games", "pl": "Stop60 po polsku – darmowe gry w przeglądarce"},
-  k_about="Om Stop60", h_about="Laget av lidenskap, gratis for alle",
+  other_h="stop60.no på andre språk:", other={"en": "stop60.no in English – free browser games", "pl": "stop60.no po polsku – darmowe gry w przeglądarce"},
+  k_about="Om stop60.no", h_about="Laget av lidenskap, gratis for alle",
   about=[("Gratis for alle", "Alle spillene er helt gratis. Ingen reklame, ingen kjøp i spillet og ingen konto."),
          ("Rett i nettleseren", "Åpne lenken og spill – på mobil, nettbrett eller PC. Vil du ha spillet som app, velg «Legg til på Hjem-skjerm»."),
          ("Tre språk", "Sidene og de fleste spillene finnes på norsk, engelsk og polsk.")],
@@ -46,19 +50,21 @@ T = {
   tagline="games made out of passion",
   motto=("You've just reached the end of the internet. Beyond me, there's only space.",
          "Don't look any further – stay and find something for you."),
-  title="Free browser games with no ads or sign-up – Stop60 in English",
+  title="Free browser games with no ads or sign-up – stop60.no in English",
   desc="Play free browser games in English on your phone or computer: the daily Pure Logic puzzle, Sneaky Bugs, Ufobang, the Hefau board game and more. No ads, no account, nothing to install.",
   navlang="Language", nav_games="Games", nav_about="About", menu="Main menu",
   h1="Free games, right in your browser",
   lead="Small games made out of passion – free for everyone, on phone and computer.",
   trust=["Free", "No ads", "No account", "Nothing to install"],
   k_games="The games", h_games="Pick a game", filt="Filter by category", all="All",
+  fast_h="Fast and lively", calm_h="Calm and logical", calm="Calm mode, no rush",
+  starter_h="Start here", starter_p="Echo opens straight away. 60 seconds, no account.",
   cats={"board": "Board", "logic": "Logic", "action": "Action", "learning": "Learning"},
   new="New", langs="Languages", play="Play", modes="Modes",
-  intro=["Stop60 is a small collection of free games you play straight in your browser, in English, Norwegian and Polish. Every game starts in seconds, works on a phone held upright or sideways, and needs no account, no download and no ads.",
+  intro=["stop60.no is a small collection of free games you play straight in your browser, in English, Norwegian and Polish. Every game starts in seconds, works on a phone held upright or sideways, and needs no account, no download and no ads.",
          "Start with today’s Pure Logic puzzle – the same board for everyone, so you can compare emoji results with friends. Or try a quick round of Ufobang, steer the Lava Marble over the lava, play the Hefau board game against the computer or a friend, or squash bugs for one minute in Sneaky Bugs. New games and updates arrive often, so it is worth coming back."],
-  other_h="Stop60 in other languages:", other={"no": "Stop60 på norsk – gratis spill i nettleseren", "pl": "Stop60 po polsku – darmowe gry w przeglądarce"},
-  k_about="About Stop60", h_about="Made out of passion, free for everyone",
+  other_h="stop60.no in other languages:", other={"no": "stop60.no på norsk – gratis spill i nettleseren", "pl": "stop60.no po polsku – darmowe gry w przeglądarce"},
+  k_about="About stop60.no", h_about="Made out of passion, free for everyone",
   about=[("Free for everyone", "Every game is completely free. No ads, no in-game purchases and no account."),
          ("Right in your browser", "Open the link and play – on a phone, tablet or computer. Want it as an app? Choose “Add to Home Screen”."),
          ("Three languages", "The site and most games are available in Norwegian, English and Polish.")],
@@ -70,19 +76,21 @@ T = {
   tagline="gry tworzone z pasji",
   motto=("Właśnie dotarłeś do kresu internetu. Poza mną jest tylko kosmos.",
          "Nie szukaj niczego więcej, zostań i znajdź coś dla siebie."),
-  title="Darmowe gry online bez reklam i logowania – Stop60 po polsku",
+  title="Darmowe gry online bez reklam i logowania – stop60.no po polsku",
   desc="Darmowe gry po polsku na telefon i komputer: codzienna Czysta logika, Robaki, Ufobang, planszowe Hefau i inne. Bez reklam, bez konta i bez instalacji – grasz od razu w przeglądarce.",
   navlang="Język", nav_games="Gry", nav_about="O nas", menu="Menu główne",
   h1="Darmowe gry prosto w przeglądarce",
   lead="Małe gry tworzone z pasji – darmowe dla wszystkich, na telefonie i komputerze.",
   trust=["Za darmo", "Bez reklam", "Bez konta", "Bez instalacji"],
   k_games="Gry", h_games="Wybierz grę", filt="Filtruj według kategorii", all="Wszystkie",
+  fast_h="Szybkie i dynamiczne", calm_h="Spokojne i logiczne", calm="Tryb spokojny, bez pośpiechu",
+  starter_h="Zacznij tutaj", starter_p="Echo otwiera się od razu. 60 sekund, bez konta.",
   cats={"board": "Planszowe", "logic": "Logiczne", "action": "Akcja", "learning": "Nauka"},
   new="Nowość", langs="Języki", play="Graj", modes="Tryby",
-  intro=["Stop60 to mała kolekcja darmowych gier, w które grasz od razu w przeglądarce – po polsku, angielsku i norwesku. Każda gra startuje w kilka sekund, działa na telefonie w pionie i w poziomie i nie wymaga konta, pobierania ani oglądania reklam.",
+  intro=["stop60.no to mała kolekcja darmowych gier, w które grasz od razu w przeglądarce – po polsku, angielsku i norwesku. Każda gra startuje w kilka sekund, działa na telefonie w pionie i w poziomie i nie wymaga konta, pobierania ani oglądania reklam.",
          "Zacznij od dzisiejszej planszy w Czystej logice – ta sama dla wszystkich, więc możesz porównać wynik w emoji ze znajomymi. Albo zagraj szybką rundę w Ufobang, poprowadź Lawową kulkę nad lawą, zagraj w planszowe Hefau z komputerem lub z kimś obok, albo przez minutę rozjeżdżaj czarne robaki w Robakach. Nowe gry i poprawki pojawiają się często, więc warto tu wracać."],
-  other_h="Stop60 w innych językach:", other={"no": "Stop60 på norsk – gratis spill i nettleseren", "en": "Stop60 in English – free browser games"},
-  k_about="O Stop60", h_about="Tworzone z pasji, darmowe dla wszystkich",
+  other_h="stop60.no w innych językach:", other={"no": "stop60.no på norsk – gratis spill i nettleseren", "en": "stop60.no in English – free browser games"},
+  k_about="O stop60.no", h_about="Tworzone z pasji, darmowe dla wszystkich",
   about=[("Za darmo dla wszystkich", "Wszystkie gry są całkowicie darmowe. Bez reklam, bez zakupów w grze i bez konta."),
          ("Prosto w przeglądarce", "Otwórz link i graj – na telefonie, tablecie lub komputerze. Chcesz mieć grę jak aplikację? Wybierz „Dodaj do ekranu początkowego”."),
          ("Trzy języki", "Strona i większość gier są po norwesku, angielsku i polsku.")],
@@ -297,7 +305,7 @@ CODE = {"no": "NO", "en": "EN", "pl": "PL"}
 VEST = {"no": "STRØM", "en": "POWER", "pl": "PRĄD"}  # label on the STRØM player's vest in each language version
 
 # Kode / Kod / Code card (assets/s60-kody.js) – inserted before the motto line
-KODY_CARD = {'no': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Dagens kode</h2><p>Følg <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">Stop60 på Facebook</a> – der deler vi koder som gir ekstra liv og gullhatt til katten Magic.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Virker i <a href="/nostekurv/">Nøstekurv</a> og <a href="/pepperkaketarn/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"no",hint:false});</script>\n', 'en': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Code of the day</h2><p>Follow <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">Stop60 on Facebook</a> – we share codes there that give an extra life and a gold hat for Magic the cat.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Works in <a href="/nostekurv/en/">Nøstekurv</a> and <a href="/pepperkaketarn/en/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"en",hint:false});</script>\n', 'pl': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Kod dnia</h2><p>Obserwuj <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">Stop60 na Facebooku</a> – udostępniamy tam kody, które dają dodatkowe życie i złoty kapelusz dla kota Magica.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Działa w grach <a href="/nostekurv/pl/">Nøstekurv</a> i <a href="/pepperkaketarn/pl/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"pl",hint:false});</script>\n'}
+KODY_CARD = {'no': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Dagens kode</h2><p>Følg <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no på Facebook</a> – der deler vi koder som gir ekstra liv og gullhatt til katten Magic.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Virker i <a href="/nostekurv/">Nøstekurv</a> og <a href="/pepperkaketarn/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"no",hint:false});</script>\n', 'en': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Code of the day</h2><p>Follow <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no on Facebook</a> – we share codes there that give an extra life and a gold hat for Magic the cat.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Works in <a href="/nostekurv/en/">Nøstekurv</a> and <a href="/pepperkaketarn/en/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"en",hint:false});</script>\n', 'pl': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Kod dnia</h2><p>Obserwuj <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no na Facebooku</a> – udostępniamy tam kody, które dają dodatkowe życie i złoty kapelusz dla kota Magica.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Działa w grach <a href="/nostekurv/pl/">Nøstekurv</a> i <a href="/pepperkaketarn/pl/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"pl",hint:false});</script>\n'}
 def kody_card(l):
     return KODY_CARD.get(l, "")
 
@@ -305,7 +313,7 @@ def is_new(g): return "new_until" in g and TODAY <= datetime.date.fromisoformat(
 
 def lockup(t, rel, cls):
     return (f'<span class="lockup {cls}"><img src="{rel}assets/logo-round.svg" alt="" width="40" height="40"/>'
-            f'<span class="wm"><b>STOP60</b><i lang="{HREFLANG[t["_l"]]}">{e(t["tagline"])}</i></span></span>')
+            f'<span class="wm"><b>stop60.no</b><i lang="{HREFLANG[t["_l"]]}">{e(t["tagline"])}</i></span></span>')
 
 def hl(href):
     """Robaki has no Norwegian page; live home pages always mark /robaki/en/ with hreflang=en."""
@@ -315,6 +323,8 @@ def card(g, l, t, rel):
     cats = " ".join(g["cats"])
     nm, url = g["name"][l], g["url"][l]
     badges = f'<span class="badge new">{e(t["new"])}</span>' if is_new(g) else ""
+    if g["id"] in CALM_LABEL_IDS:
+        badges += f'<span class="badge calm">{e(t["calm"])}</span>'
     langs = ", ".join(LANGNAME[l][x] for x in g["langs"])
     catlbl = " · ".join(t["cats"][c] for c in g["cats"])
     vs = sorted(g["versions"], key=lambda v: (v[0] != l, v[0] != "en"))
@@ -353,8 +363,8 @@ def jsonld(l, t):
             "isAccessibleForFree": "warn" not in g, "publisher": {"@id": BASE + "#org"}}})
         if "warn" not in g: items[-1]["item"]["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}
     d = {"@context": "https://schema.org", "@graph": [
-        {"@type": "Organization", "@id": BASE + "#org", "name": "Stop60", "url": BASE, "logo": BASE + "assets/apple-touch-icon.png"},
-        {"@type": "WebSite", "@id": BASE + "#site", "name": "Stop60", "url": BASE, "inLanguage": ["nb", "en", "pl"]},
+        {"@type": "Organization", "@id": BASE + "#org", "name": "stop60.no", "url": BASE, "logo": BASE + "assets/apple-touch-icon.png"},
+        {"@type": "WebSite", "@id": BASE + "#site", "name": "stop60.no", "url": BASE, "inLanguage": ["nb", "en", "pl"]},
         {"@type": "ItemList", "name": t["title"], "url": BASE + PATH[l], "itemListElement": items}]}
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
@@ -379,7 +389,7 @@ def head_common(l, t, rel, title, desc, canonical=True):
 def header(l, t, rel, langlinks=True):
     lang = "".join(f'<li><a href="{rel}{PATH[x] or ("" if rel == "/" else "./")}" hreflang="{HREFLANG[x]}" lang="{HREFLANG[x]}" title="{e(LANGNAME[x][x].capitalize())}"{" aria-current=\"page\"" if x==l else ""}>{FLAG[x]}<span>{CODE[x]}</span></a></li>' for x in LANGS)
     return (f'<header class="top"><div class="wrap">'
-            f'<a class="brand" href="{rel or "./"}" aria-label="Stop60 – {e(t["tagline"])}">{lockup(t, rel, "sm")}</a>'
+            f'<a class="brand" href="{rel or "./"}" aria-label="stop60.no – {e(t["tagline"])}">{lockup(t, rel, "sm")}</a>'
             f'<nav class="mnav" aria-label="{e(t["menu"])}"><a href="{rel}#spill">{e(t["nav_games"])}</a><a href="{rel}#om">{e(t["nav_about"])}</a></nav>'
             f'<nav aria-label="{e(t["navlang"])}"><ul class="lang">{lang}</ul></nav></div></header>')
 
@@ -395,7 +405,7 @@ def footer(t):
 <p>{e(t["priv_links"])} {priv}</p>
 <p>{e(hub[0])} <a href="{hub[2]}">{e(hub[1])}</a></p>
 {other}
-<div class="row"><span>© 2026 Stop60</span><span>{e(t["contact"])} <a class="em" href="#" data-u="kontakt" data-d="stop60.no" rel="nofollow">kontakt&#64;stop60.no</a></span></div>
+<div class="row"><span>© 2026 stop60.no</span><span>{e(t["contact"])} <a class="em" href="#" data-u="kontakt" data-d="stop60.no" rel="nofollow">kontakt&#64;stop60.no</a></span></div>
 </div></footer>'''
 
 def hero_art(t, rel):
@@ -450,7 +460,14 @@ def page(l):
     filt = f'<button type="button" data-c="all" aria-pressed="true">{e(t["all"])}<span>{len(GAMES)}</span></button>' + "".join(
         f'<button type="button" data-c="{c}" aria-pressed="false">{e(t["cats"][c])}<span>{sum(c in g["cats"] for g in GAMES)}</span></button>' for c in used)
     games = sorted(GAMES, key=lambda g: not is_new(g))
-    cards = "".join(card(g, l, t, rel) for g in games)
+    fast = [g for g in games if g["id"] in FAST_IDS or "action" in g["cats"]]
+    calm = [g for g in games if g not in fast]
+    cards_fast = "".join(card(g, l, t, rel) for g in fast)
+    cards_calm = "".join(card(g, l, t, rel) for g in calm)
+    echo = {"no": "/echo/", "en": "/echo/en/", "pl": "/echo/pl/"}[l]
+    starter = (f'<section class="starter" aria-label="{e(t["starter_h"])}">'
+               f'<a class="starter-go" href="{echo}">START · Echo</a>'
+               f'<p>{e(t["starter_p"])}</p></section>')
     trust = "".join(f"<li>{e(x)}</li>" for x in t["trust"])
     about = "".join(f'<div class="box"><h3>{e(h)}</h3><p>{e(p)}</p></div>' for h, p in t["about"])
     intro = "".join(f'<p class="lead">{e(p)}</p>' for p in t["intro"])
@@ -460,7 +477,7 @@ def page(l):
 <html lang="{HREFLANG[l]}">
 <head>
 {head_common(l, t, rel, t["title"], t["desc"])}<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="Stop60"/>
+<meta property="og:site_name" content="stop60.no"/>
 <meta property="og:title" content="{e(t["title"])}"/>
 <meta property="og:description" content="{e(t["desc"])}"/>
 <meta property="og:url" content="{BASE}{PATH[l]}"/>
@@ -470,7 +487,7 @@ def page(l):
 <meta property="og:image:type" content="image/jpeg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="Stop60 – {e(t["tagline"])}"/>
+<meta property="og:image:alt" content="stop60.no – {e(t["tagline"])}"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="{e(t["title"])}"/>
 <meta name="twitter:description" content="{e(t["desc"])}"/>
@@ -487,6 +504,7 @@ def page(l):
 <a class="skip" href="#spill">↓</a>
 {header(l, t, rel)}
 <main>
+{starter}
 {kody_card(l)}<div class="motto"><p>{html.escape(t["motto"][0], quote=False)}</p><p>{html.escape(t["motto"][1], quote=False)}</p></div>
 {today_strip(l)}
 <section class="hero"><div class="wrap">
@@ -500,7 +518,10 @@ def page(l):
 <p class="k">{e(t["k_games"])} · {e(t["count"].format(n=len(GAMES)))}</p>
 <h2>{e(t["h_games"])}</h2>
 <div class="filters" role="group" aria-label="{e(t["filt"])}" hidden>{filt}</div>
-<ul class="cards">{cards}</ul>
+<h2>{e(t["fast_h"])}</h2>
+<ul class="cards">{cards_fast}</ul>
+<h2>{e(t["calm_h"])}</h2>
+<ul class="cards">{cards_calm}</ul>
 </div></section>
 <section class="s about" id="om"><div class="wrap">
 <p class="k">{e(t["k_about"])}</p>
@@ -529,7 +550,7 @@ def page404():
 <!-- Copyright (c) 2026 Stop60. Generated by src/build.py. Absolute paths: served for any missing URL. -->
 <html lang="nb">
 <head>
-{head_common("no", t, "/", "404 – Stop60", NF["no"][1], canonical=False)}<script>
+{head_common("no", t, "/", "404 – stop60.no", NF["no"][1], canonical=False)}<script>
 /* 14.12.2026: send visitors who hit a broken link on to the right game (GitHub Pages has no server redirects). */
 (function () {{
   var p = location.pathname || "/";

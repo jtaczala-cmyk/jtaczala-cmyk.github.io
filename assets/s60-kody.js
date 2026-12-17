@@ -16,17 +16,17 @@ var DATA = {"v":1,"dr":{"life":1,"hat":1},"d":{"2026-11-19":"5f59dbe4766594d20c2
 /*DATA-END*/
 var KEY = "s60kody.v1", MAXL = 3, ls = [];
 var TX = {
-  no: {btn: "🎁 Kode", title: "Har du en kode?", ph: "Skriv koden", ok: "OK", hint: "Nye koder deles på Stop60 på Facebook.",
+  no: {btn: "🎁 Kode", title: "Har du en kode?", ph: "Skriv koden", ok: "OK", hint: "Nye koder deles på stop60.no på Facebook.",
     okLife: "Koden virket! +1 ekstra liv ❤️", okHat: "Koden virket! Magic har fått gullhatt 🎩", okBoth: "Koden virket! +1 ekstra liv og gullhatt til Magic 🎩❤️",
     used: "Denne koden er allerede brukt på denne enheten", bad: "Ukjent eller utløpt kode", empty: "Skriv inn en kode først", full: "Du har allerede maks ekstra liv (3)",
     lives: "Ekstra liv", hatL: "Gullhatt", on: "på", off: "av", freeOnly: "Ekstra liv brukes i fritt spill – dagens utfordring er lik for alle.",
     q: "Bruke et ekstra liv?", qSub: "Ekstra liv igjen: {n}. Runden fortsetter, men teller ikke på topplisten.", yes: "❤️ Ja, fortsett", no: "Nei takk", flag: "Runde med ekstra liv – ikke sendt til topplisten", rev: "Magic hjalp deg – fortsett! ❤️"},
-  pl: {btn: "🎁 Kod", title: "Masz kod?", ph: "Wpisz kod", ok: "OK", hint: "Nowe kody pojawiają się na Stop60 na Facebooku.",
+  pl: {btn: "🎁 Kod", title: "Masz kod?", ph: "Wpisz kod", ok: "OK", hint: "Nowe kody pojawiają się na stop60.no na Facebooku.",
     okLife: "Kod działa! +1 dodatkowe życie ❤️", okHat: "Kod działa! Magic dostał złoty kapelusz 🎩", okBoth: "Kod działa! +1 dodatkowe życie i złoty kapelusz dla Magica 🎩❤️",
     used: "Ten kod został już użyty na tym urządzeniu", bad: "Nieznany lub wygasły kod", empty: "Najpierw wpisz kod", full: "Masz już maksimum dodatkowych żyć (3)",
     lives: "Dodatkowe życia", hatL: "Złoty kapelusz", on: "wł.", off: "wył.", freeOnly: "Dodatkowe życie działa w grze swobodnej – wyzwanie dnia jest równe dla wszystkich.",
     q: "Użyć dodatkowego życia?", qSub: "Pozostałe dodatkowe życia: {n}. Gra toczy się dalej, ale wynik nie trafi do rankingu.", yes: "❤️ Tak, gram dalej", no: "Nie, dziękuję", flag: "Gra z dodatkowym życiem – wynik nie trafił do rankingu", rev: "Magic pomógł – graj dalej! ❤️"},
-  en: {btn: "🎁 Code", title: "Got a code?", ph: "Enter code", ok: "OK", hint: "New codes are shared on Stop60 on Facebook.",
+  en: {btn: "🎁 Code", title: "Got a code?", ph: "Enter code", ok: "OK", hint: "New codes are shared on stop60.no on Facebook.",
     okLife: "Code accepted! +1 extra life ❤️", okHat: "Code accepted! Magic got a gold hat 🎩", okBoth: "Code accepted! +1 extra life and a gold hat for Magic 🎩❤️",
     used: "This code was already used on this device", bad: "Unknown or expired code", empty: "Type a code first", full: "You already have the max extra lives (3)",
     lives: "Extra lives", hatL: "Gold hat", on: "on", off: "off", freeOnly: "Extra lives work in free play – the daily challenge is the same for everyone.",

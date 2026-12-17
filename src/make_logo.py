@@ -1,4 +1,4 @@
-# Generates Stop60 SVG logo (text converted to paths, Oswald 700, SIL OFL 1.1)
+# Generates stop60.no SVG logo (text converted to paths, Oswald 700, SIL OFL 1.1)
 import math, io
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -30,8 +30,8 @@ gap=8; cx=xend+gap+R; cy=H/2
 w60=width("60",44,1); d60,_=text_path("60", cx-w60/2, cy+22, 44, 1)
 W=cx+R
 def svg(stop_col, extra=""):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.1f} {H}" width="{W*2:.0f}" height="{H*2}" role="img" aria-label="Stop60">
-<title>Stop60</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.1f} {H}" width="{W*2:.0f}" height="{H*2}" role="img" aria-label="stop60.no">
+<title>stop60.no</title>
 <path fill="{stop_col}" d="{stop_d}"/>
 <path fill="#e11d2a" d="{octagon(cx,cy,R)}"/>
 <path fill="none" stroke="#fff" stroke-width="3.5" d="{octagon(cx,cy,R-5.5)}"/>

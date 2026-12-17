@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # LEGACY (pre-2026-10-11 landing). Superseded by src/build.py (home redesign). Kept for reference/rollback; do NOT run – it would overwrite the new home pages. Its template still names assets/logo.svg and assets/hero-*.webp, which were removed on 2026-11-29.
-"""Builds the Stop60 landing pages (NO at /, EN at /en/, PL at /pl/).
+"""Builds the stop60.no landing pages (NO at /, EN at /en/, PL at /pl/).
 Edit BASE when moving to the stop60.no domain, then re-run: python3 src/build.py"""
 import json, html, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,15 +22,15 @@ PICK = ["stop", "lock", "meter", "helmet", "ruh"]
 
 T = {
 "no": dict(htmllang="nb", ogloc="nb_NO", path="",
-  title="Stop60 – et spill som støtter HMS på byggeplassen",
-  desc="Stop60 er et kort nettleserspill som støtter HMS på byggeplassen: 60 sekunder per runde med korte huskeregler om sikkerhet, for alle fag. Norsk, engelsk og polsk.",
+  title="stop60.no – et spill som støtter HMS på byggeplassen",
+  desc="stop60.no er et kort nettleserspill som støtter HMS på byggeplassen: 60 sekunder per runde med korte huskeregler om sikkerhet, for alle fag. Norsk, engelsk og polsk.",
   tag="Stopp. Tenk. Jobb trygt – 60 sekunder.",
   lead="Et spill som støtter HMS på byggeplassen.",
   ogsub="Et spill som støtter HMS på byggeplassen",
   btns=[("no","Spill","STRØM · norsk · HMS / FSE"),("en","Play","POWER · English · Health & Safety / EWR"),("pl","Graj","PRĄD · polski · BHP")],
   playlabel="Velg språkversjon",
   km="Oppdrag", mh="Et kort spill om trygt arbeid",
-  mp=["Stop60 er en serie korte mobilspill om arbeid der HMS-regler er en viktig del av å jobbe trygt.",
+  mp=["stop60.no er en serie korte mobilspill om arbeid der HMS-regler er en viktig del av å jobbe trygt.",
       "Spillet har som mål å minne spillerne på disse reglene gjennom korte slagord og informasjon underveis i spillet.",
       "Det kan bidra til å øke bevisstheten om risiko på jobben, men erstatter ikke HMS-opplæring eller instrukser på arbeidsplassen."],
   smis="Spillet har som mål å minne om HMS-regler gjennom korte slagord og informasjon underveis – det erstatter ikke opplæring.", sponsorline="Sponsorer og bedrifter:", contactline="Kontakt:",
@@ -40,30 +40,30 @@ T = {
          ("Rask repetisjon","Ett minutt før eller etter jobb, eller i pausen."),
          ("Samtalestarter","Spill en runde på morgenmøtet eller i en sikkerhetsprat, og snakk om huskereglene.")],
   chipsh="Eksempler fra spillet:",
-  note="Stop60 erstatter ikke FSE-kurs, HMS-opplæring eller bedriftens egne rutiner.",
+  note="stop60.no erstatter ikke FSE-kurs, HMS-opplæring eller bedriftens egne rutiner.",
   k3="Se hvordan det ser ut", h3="Ekte opptak fra spillet",
   vlead="Korte opptak fra ekte runder på mobil: bevegelse på byggeplassen, travle kollegaer, en huskeregel som dukker opp – og sluttkortet etter 60 sekunder. Uten lyd.",
   stillh="Huskeregler slik de vises i spillet", swipe="Sveip for flere →", vplay="Spill", valt="Opptak fra spillet {g} (uten lyd)",
   k2="For bedrifter og sponsorer", h2="Sikkerhetskampanje på byggeplassen",
-  biz=["Bruk Stop60 i HMS-arbeidet: en enkel kampanje for egne ansatte og underentreprenører på byggeplassen.",
+  biz=["Bruk stop60.no i HMS-arbeidet: en enkel kampanje for egne ansatte og underentreprenører på byggeplassen.",
        "Egen versjon med bedriftens navn, logo, farger og egne huskeregler.",
        "Del lenken på oppslagstavla, i brakkeriggen eller på morgenmøtet."],
   demo="Se sponsordemo", contact="Ta kontakt", demonote="Eksempelsponsoren i demoen er oppdiktet.",
-  mailsubj="Stop60 – sikkerhetskampanje", mailline="Kontakt:",
+  mailsubj="stop60.no – sikkerhetskampanje", mailline="Kontakt:",
   ph="Personvern",
   priv="Denne siden bruker ingen informasjonskapsler (cookies). Besøk telles anonymt med GoatCounter (selvhostet skript): bare samlet statistikk lagres. IP-adresse og nettleser holdes kun i serverens minne i inntil 8 timer for å telle unike besøk, og lagres ikke. Spillene har egne personvernsider.",
   privlink="Personvern i spillet (STRØM)",
   langs="Språk"),
 "en": dict(htmllang="en", ogloc="en_GB", path="en/",
-  title="Stop60 – a game that supports health and safety on construction sites",
-  desc="Stop60 is a short browser game that supports health and safety on construction sites: 60-second rounds with short safety reminders, for every trade. In Norwegian, English and Polish.",
+  title="stop60.no – a game that supports health and safety on construction sites",
+  desc="stop60.no is a short browser game that supports health and safety on construction sites: 60-second rounds with short safety reminders, for every trade. In Norwegian, English and Polish.",
   tag="Stop. Think. Work safe – in 60 seconds.",
   lead="A game that supports health and safety on construction sites.",
   ogsub="A game that supports health and safety on construction sites",
   btns=[("en","Play","POWER · English · Health & Safety / EWR"),("no","Spill","STRØM · norsk · HMS / FSE"),("pl","Graj","PRĄD · polski · BHP")],
   playlabel="Choose a language version",
   km="Mission", mh="A short game about working safely",
-  mp=["Stop60 is a series of short mobile games about work where health and safety rules are a key part of working safely.",
+  mp=["stop60.no is a series of short mobile games about work where health and safety rules are a key part of working safely.",
       "The game aims to remind players of these rules through short slogans and information shown during play.",
       "It can help raise awareness of risks at work, but it does not replace health and safety training or workplace instructions."],
   smis="The game aims to remind players of health and safety rules through short slogans and in-game information – it does not replace training.", sponsorline="Sponsors and companies:", contactline="Contact:",
@@ -73,30 +73,30 @@ T = {
          ("A quick refresher","One minute before or after work, or during a break."),
          ("A conversation starter","Play a round at a toolbox talk or morning meeting, then talk about the reminders.")],
   chipsh="Examples from the game:",
-  note="Stop60 does not replace EWR training, Health & Safety induction or your company's own procedures.",
+  note="stop60.no does not replace EWR training, Health & Safety induction or your company's own procedures.",
   k3="See it in action", h3="Real footage from the game",
   vlead="Short clips from real rounds on a phone: moving around the site, busy co-workers, a safety slogan popping up – and the end card after 60 seconds. No sound.",
   stillh="Safety slogans as they appear in the game", swipe="Swipe for more →", vplay="Play", valt="Gameplay clip from {g} (no sound)",
   k2="For companies and sponsors", h2="A site safety campaign",
-  biz=["Use Stop60 in your health and safety work: a simple campaign for your own staff and subcontractors on site.",
+  biz=["Use stop60.no in your health and safety work: a simple campaign for your own staff and subcontractors on site.",
        "Your own version with your company name, logo, colours and your own safety reminders.",
        "Share the link on the notice board, in the welfare cabin or at the morning briefing."],
   demo="View sponsor demo", contact="Get in touch", demonote="The demo is in Norwegian; the example sponsor is fictional.",
-  mailsubj="Stop60 – site safety campaign", mailline="Contact:",
+  mailsubj="stop60.no – site safety campaign", mailline="Contact:",
   ph="Privacy",
   priv="This page sets no cookies. Visits are counted anonymously with GoatCounter (self-hosted script): only aggregate statistics are stored. IP address and browser are kept only in the server's memory for up to 8 hours to count unique visits, and are not stored. The games have their own privacy pages.",
   privlink="Privacy in the game (POWER)",
   langs="Language"),
 "pl": dict(htmllang="pl", ogloc="pl_PL", path="pl/",
-  title="Stop60 – gra wspierająca bezpieczeństwo i higienę pracy na budowie",
-  desc="Stop60 to krótka gra w przeglądarce wspierająca bezpieczeństwo i higienę pracy na budowie: 60-sekundowe rundy z krótkimi hasłami BHP, dla każdej branży. Po polsku, norwesku i angielsku.",
+  title="stop60.no – gra wspierająca bezpieczeństwo i higienę pracy na budowie",
+  desc="stop60.no to krótka gra w przeglądarce wspierająca bezpieczeństwo i higienę pracy na budowie: 60-sekundowe rundy z krótkimi hasłami BHP, dla każdej branży. Po polsku, norwesku i angielsku.",
   tag="Stop. Pomyśl. Pracuj bezpiecznie – 60 sekund.",
   lead="Gra wspierająca bezpieczeństwo i higienę pracy na budowie.",
   ogsub="Gra wspierająca bezpieczeństwo i higienę pracy na budowie",
   btns=[("pl","Graj","PRĄD · polski · BHP"),("no","Spill","STRØM · norsk · HMS / FSE"),("en","Play","POWER · English · Health & Safety / EWR")],
   playlabel="Wybierz wersję językową",
   km="Misja", mh="Krótka gra o bezpiecznej pracy",
-  mp=["Stop60 to seria krótkich gier na telefon o pracy w miejscach, gdzie zasady BHP są ważną częścią bezpiecznej pracy.",
+  mp=["stop60.no to seria krótkich gier na telefon o pracy w miejscach, gdzie zasady BHP są ważną częścią bezpiecznej pracy.",
       "Gra ma na celu przypominać o tych zasadach przez krótkie hasła i informacje pokazywane w trakcie gry.",
       "Może pomóc podnieść świadomość zagrożeń w pracy, ale nie zastępuje szkolenia BHP ani instrukcji na stanowisku pracy."],
   smis="Gra ma na celu przypominać o zasadach BHP przez krótkie hasła i informacje w trakcie gry – nie zastępuje szkolenia.", sponsorline="Sponsorzy i firmy:", contactline="Kontakt:",
@@ -106,16 +106,16 @@ T = {
          ("Szybka powtórka","Minuta przed pracą lub po niej, albo w przerwie."),
          ("Początek rozmowy","Zagrajcie rundę na odprawie lub porannym spotkaniu i porozmawiajcie o hasłach.")],
   chipsh="Przykłady z gry:",
-  note="Stop60 nie zastępuje szkolenia BHP ani procedur Twojej firmy.",
+  note="stop60.no nie zastępuje szkolenia BHP ani procedur Twojej firmy.",
   k3="Zobacz, jak to wygląda", h3="Prawdziwe nagrania z gry",
   vlead="Krótkie nagrania z prawdziwych rund na telefonie: ruch na budowie, zabiegani koledzy, hasło BHP, które się pojawia – i karta końcowa po 60 sekundach. Bez dźwięku.",
   stillh="Hasła BHP tak, jak pojawiają się w grze", swipe="Przesuń, aby zobaczyć więcej →", vplay="Graj", valt="Nagranie z gry {g} (bez dźwięku)",
   k2="Dla firm i sponsorów", h2="Kampania bezpieczeństwa na budowie",
-  biz=["Wykorzystaj Stop60 w działaniach BHP: prosta kampania dla własnych pracowników i podwykonawców na budowie.",
+  biz=["Wykorzystaj stop60.no w działaniach BHP: prosta kampania dla własnych pracowników i podwykonawców na budowie.",
        "Własna wersja z nazwą, logo, kolorami firmy i własnymi hasłami BHP.",
        "Udostępnij link na tablicy ogłoszeń, w kontenerze socjalnym lub na porannej odprawie."],
   demo="Zobacz demo sponsorskie", contact="Napisz do nas", demonote="Demo jest po norwesku; przykładowy sponsor jest fikcyjny.",
-  mailsubj="Stop60 – kampania BHP", mailline="Kontakt:",
+  mailsubj="stop60.no – kampania BHP", mailline="Kontakt:",
   ph="Prywatność",
   priv="Ta strona nie używa plików cookie. Wizyty są liczone anonimowo przez GoatCounter (skrypt hostowany lokalnie): zapisywane są tylko zbiorcze statystyki. Adres IP i przeglądarka są trzymane wyłącznie w pamięci serwera do 8 godzin, aby policzyć unikalne wizyty, i nie są zapisywane. Gry mają własne strony o prywatności.",
   privlink="Prywatność w grze (PRĄD)",
@@ -132,15 +132,15 @@ from urllib.parse import quote
 
 # ---- Hefau tile (added at the Hefau launch; free game made with passion – no business wording) ----
 HEFAU_TILE = {
- "no": dict(k="Flere spill fra Stop60", h="Hefau – Slangespiralen", href="/hefau/",
+ "no": dict(k="Flere spill fra stop60.no", h="Hefau – Slangespiralen", href="/hefau/",
    p="Et brettspill inspirert av oldtidens Egypt: brettet er en kveilet gullkobra, og du fører tre løver fra halen til hodet. Spill mot datamaskinen, to på én telefon eller online med en venn.",
    p2="Laget av lidenskap og helt gratis for alle – rett i nettleseren, uten app og uten konto.", b="Spill Hefau", s="Brettspill · norsk, polsk, engelsk",
    alt="Hefau – spillbrettet er en kveilet gullkobra"),
- "pl": dict(k="Więcej gier od Stop60", h="Hefau – Spirala Węża", href="/hefau/pl/",
+ "pl": dict(k="Więcej gier od stop60.no", h="Hefau – Spirala Węża", href="/hefau/pl/",
    p="Gra planszowa inspirowana starożytnym Egiptem: plansza to zwinięta złota kobra, a Ty prowadzisz trzy lwy od ogona do głowy. Graj z komputerem, we dwoje na jednym telefonie lub online ze znajomym.",
    p2="Powstała z pasji i jest całkowicie darmowa dla wszystkich – od razu w przeglądarce, bez aplikacji i bez konta.", b="Zagraj w Hefau", s="Gra planszowa · polski, norweski, angielski",
    alt="Hefau – plansza to zwinięta złota kobra"),
- "en": dict(k="More games from Stop60", h="Hefau – The Serpent Spiral", href="/hefau/en/",
+ "en": dict(k="More games from stop60.no", h="Hefau – The Serpent Spiral", href="/hefau/en/",
    p="A board game inspired by ancient Egypt: the board is a coiled golden cobra, and you lead three lions from its tail to its head. Play the computer, two on one phone, or online with a friend.",
    p2="Made out of passion and completely free for everyone – right in your browser, no app and no account.", b="Play Hefau", s="Board game · English, Norwegian, Polish",
    alt="Hefau – the board is a coiled golden cobra"),
@@ -159,15 +159,15 @@ def hefau_tile(L, up):
 
 # ---- Ren logikk tile (added at the Ren logikk launch; free game made with passion – no business wording) ----
 LOGIKK_TILE = {
- "no": dict(k="Nytt spill fra Stop60", h="Ren logikk", href="/logikk/",
+ "no": dict(k="Nytt spill fra stop60.no", h="Ren logikk", href="/logikk/",
    p="Et rolig tallpuslespill: fyll inn tallene 1 til 9 slik at ingen gjentas i noen rad, kolonne eller 3×3-rute. Ingen tilfeldigheter og ikke noe tidspress – lette brett tar vanligvis 2–5 minutter. Med notater, hint og dagens brett.",
    p2="Laget av lidenskap og helt gratis for alle – rett i nettleseren, uten app, uten reklame og uten konto.", b="Spill Ren logikk", s="Tallpuslespill · norsk, polsk, engelsk",
    alt="Ren logikk – et 9×9-brett med tall og notater"),
- "pl": dict(k="Nowa gra od Stop60", h="Czysta logika", href="/logikk/pl/",
+ "pl": dict(k="Nowa gra od stop60.no", h="Czysta logika", href="/logikk/pl/",
    p="Spokojna łamigłówka liczbowa: wpisz cyfry od 1 do 9 tak, aby nie powtarzały się w żadnym wierszu, kolumnie ani kwadracie 3×3. Bez elementu losowego i bez presji czasu – łatwe plansze zajmują zazwyczaj 2–5 minut. Z notatkami, podpowiedziami i planszą dnia.",
    p2="Powstała z pasji i jest całkowicie darmowa dla wszystkich – od razu w przeglądarce, bez aplikacji, bez reklam i bez konta.", b="Zagraj w Czystą logikę", s="Łamigłówka liczbowa · polski, norweski, angielski",
    alt="Czysta logika – plansza 9×9 z cyframi i notatkami"),
- "en": dict(k="New from Stop60", h="Pure Logic", href="/logikk/en/",
+ "en": dict(k="New from stop60.no", h="Pure Logic", href="/logikk/en/",
    p="A calm number puzzle: fill in the digits 1 to 9 so that none repeats in any row, column or 3×3 box. No luck and no time pressure – easy boards usually take 2–5 minutes. With pencil notes, hints and a daily puzzle.",
    p2="Made out of passion and completely free for everyone – right in your browser, no app, no ads and no account.", b="Play Pure Logic", s="Number puzzle · English, Norwegian, Polish",
    alt="Pure Logic – a 9×9 board with digits and pencil notes"),
@@ -248,7 +248,7 @@ def page(L):
 <link rel="stylesheet" href="{up}fonts/fonts.css"/>
 <link rel="stylesheet" href="{up}assets/style.css"/>
 <meta property="og:type" content="website"/>
-<meta property="og:site_name" content="Stop60"/>
+<meta property="og:site_name" content="stop60.no"/>
 <meta property="og:title" content="{e(t["title"])}"/>
 <meta property="og:description" content="{e(t["desc"])}"/>
 <meta property="og:url" content="{url}"/>
@@ -258,7 +258,7 @@ def page(L):
 <meta property="og:image:type" content="image/jpeg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="Stop60 – {e(t["tag"])}"/>
+<meta property="og:image:alt" content="stop60.no – {e(t["tag"])}"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="{e(t["title"])}"/>
 <meta name="twitter:description" content="{e(t["desc"])}"/>
@@ -270,14 +270,14 @@ def page(L):
 <body>
 <a class="skip" href="#main">↓</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="./" aria-label="Stop60"><img src="{up}assets/favicon.svg" alt="Stop60" width="36" height="36"/></a>
+<a class="brand" href="./" aria-label="stop60.no"><img src="{up}assets/favicon.svg" alt="stop60.no" width="36" height="36"/></a>
 <nav aria-label="{e(t["langs"])}"><ul class="lang">{lang}</ul></nav>
 </div></header>
 <main id="main">
 <section class="hero">
 <picture><img src="{up}assets/hero-800.webp" srcset="{up}assets/hero-800.webp 800w, {up}assets/hero-1280.webp 1280w, {up}assets/hero-1792.webp 1792w" sizes="100vw" alt="" width="1792" height="1008" fetchpriority="high" decoding="async"/></picture>
 <div class="wrap">
-<h1><img src="{up}assets/logo.svg" alt="Stop60" width="281" height="100"/></h1>
+<h1><img src="{up}assets/logo.svg" alt="stop60.no" width="281" height="100"/></h1>
 <p class="tag">{e(t["tag"])}</p>
 <p class="lead">{e(t["lead"])}</p>
 <nav class="play" aria-label="{e(t["playlabel"])}">
@@ -316,7 +316,7 @@ def page(L):
 <h2>{e(t["ph"])}</h2>
 <p>{e(t["priv"])}</p>
 <p><a href="{PRIV[L]}">{e(t["privlink"])}</a></p>
-<div class="row"><span>© 2026 Stop60</span><span>{e(t["contactline"])} {em("kontakt", t)}</span></div>
+<div class="row"><span>© 2026 stop60.no</span><span>{e(t["contactline"])} {em("kontakt", t)}</span></div>
 </div></footer>
 </body>
 </html>

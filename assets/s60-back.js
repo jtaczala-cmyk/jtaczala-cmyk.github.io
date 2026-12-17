@@ -17,7 +17,7 @@
   var FB = 'https://www.facebook.com/profile.php?id=61595192884017', XURL = 'https://x.com/stop60_games';
   var DURL = { no: '/daily/', en: '/en/daily/', pl: '/pl/daily/' };
   var DTXT = { no: '🎯 Dagens utfordring', en: '🎯 Today’s challenge', pl: '🎯 Dzisiejsze wyzwanie' };
-  var FTXT = { no: 'Følg Stop60 – ny utfordring hver dag', en: 'Follow Stop60 – a new challenge every day', pl: 'Obserwuj Stop60 – nowe wyzwanie codziennie' };
+  var FTXT = { no: 'Følg stop60.no – ny utfordring hver dag', en: 'Follow stop60.no – a new challenge every day', pl: 'Obserwuj stop60.no – nowe wyzwanie codziennie' };
   function lang() {
     var l = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || '').toLowerCase();
     if (/^pl/.test(l)) return 'pl';
@@ -96,7 +96,7 @@
       a.addEventListener('click', function (e) {
         e.stopPropagation();
         var n = a.getAttribute('data-n');
-        try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n === 'daily' ? 'daily-from-end-' + game : 'follow-' + n + '-end-' + game, title: n === 'daily' ? 'Daily challenge from end screen' : 'Follow Stop60', event: true }); } catch (x) {}
+        try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n === 'daily' ? 'daily-from-end-' + game : 'follow-' + n + '-end-' + game, title: n === 'daily' ? 'Daily challenge from end screen' : 'Follow stop60.no', event: true }); } catch (x) {}
       });
     })(as[i]);
   }

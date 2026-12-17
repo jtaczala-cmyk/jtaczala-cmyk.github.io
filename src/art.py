@@ -1,10 +1,10 @@
-"""Stop60 vector art in the games' own palettes (inline SVG, no external fonts needed except page fonts).
+"""stop60.no vector art in the games' own palettes (inline SVG, no external fonts needed except page fonts).
 Palettes taken from the live games' CSS:
  Hefau  : gold #f2c14e/#ffe39a/#b8862b, turquoise #3fe0d0, lapis #1d47b8, temple dark #0a0805/#120e07, papyrus #e8d3a0
  STRØM  : electric teal #2dd4bf, concrete #1c1917, safety yellow #f5c542, rose #e11d48, cream #f5f1e8
  Robaki : ink #1c1518, wine #351b20, venom #8cff3a, eye red #ff1a1a, gold #ffc94a, pink #ed354b
  Logikk : bg #12110f, teal #2dd4bf, teal2 #99f6e4, red #e11d2a, ink #f5f1e8
-© 2026 Stop60"""
+© 2026 stop60.no"""
 import math, random
 
 ACCENT = {"aximore": "#E8B33C", "stjernestorm": "#f59e0b", "aspheris": "#c084fc", "lavakule": "#fb923c", "redning": "#2dd4bf", "ufobang": "#4ade80", "hefau": "#f2c14e", "strom": "#f5c542", "robaki": "#8cff3a", "logikk": "#2dd4bf", "echo": "#F2C14E", "rebus": "#F2C14E", "tall": "#F2C14E", "trening": "#F2C14E"}

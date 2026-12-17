@@ -23,8 +23,8 @@ def text_path(s, box):
     return sp.getCommands()
 stop=text_path('STOP',(125,197,596,350)); sixty=text_path('60',(225,365,495,518))
 def svg(bg=False, title=True):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-label="Stop60">'
-            + ('<title>Stop60</title>' if title else '') + ('<rect width="720" height="720" fill="#12110f"/>' if bg else '')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-label="stop60.no">'
+            + ('<title>stop60.no</title>' if title else '') + ('<rect width="720" height="720" fill="#12110f"/>' if bg else '')
             + '<circle cx="360" cy="360" r="350" fill="#fff"/><circle cx="360" cy="360" r="302" fill="#e11d2a"/>'
             + f'<path fill="#fff" d="{stop}{sixty}"/></svg>')
 import sys
