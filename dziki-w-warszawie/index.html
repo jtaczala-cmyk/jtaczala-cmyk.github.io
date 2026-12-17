@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Przebij się przez zakręty, pasy i ronda Warszawy, uważając na szarżujące dziki. Rzuć bułkę i schowaj się za ławką. Bez reklam, bez konta.">
 <meta name="twitter:image" content="https://stop60.no/dziki-w-warszawie/og.jpg?v=2">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Odyniec atakuje", "url": "https://stop60.no/dziki-w-warszawie/", "description": "Przebij się przez zakręty, pasy, ronda i ruch uliczny między punktami Warszawy, uważając na szarżujących odyńców, lochy i hałaśliwe warchlaki – w razie kłopotów rzuć bułkę i schowaj się za ławką, barierą, koszem albo wiatą.", "image": "https://stop60.no/dziki-w-warszawie/og.jpg?v=2", "inLanguage": "pl", "genre": ["Action", "Arcade"], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "isAccessibleForFree": true, "publisher": {"@type": "Organization", "name": "stop60.no", "url": "https://stop60.no/"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Czy gra jest darmowa i bez reklam?","acceptedAnswer":{"@type":"Answer","text":"Tak. Odyniec atakuje działa w przeglądarce. Nie ma reklam, konta ani opłat."}},{"@type":"Question","name":"Czy trzeba coś instalować?","acceptedAnswer":{"@type":"Answer","text":"Nie. Wystarczy otworzyć stronę na telefonie albo na komputerze."}},{"@type":"Question","name":"Jak sterować na telefonie i na komputerze?","acceptedAnswer":{"@type":"Answer","text":"Na telefonie jest drążek i przycisk Bułka. Na komputerze: WASD albo strzałki, a spacja albo E rzuca kajzerkę."}},{"@type":"Question","name":"Kim są odyniec, locha i warchlaki?","acceptedAnswer":{"@type":"Answer","text":"To sympatyczne miejskie gwiazdy, które lubią przekąski i uwagę. Odyniec i locha są więksi: wpadnięcie na nich zabiera jedno serce i kończy się śmiesznym boing. Warchlaki kwiczą, rozpraszają się i wołają lochę."}},{"@type":"Question","name":"Do czego służy kajzerka?","acceptedAnswer":{"@type":"Answer","text":"Rzut bułką ściąga watahę na przekąskę i daje chwilę, żeby spokojnie przejść. Ławka, bariera, kosz i wiata na moment zatrzymują wesoły bieg."}},{"@type":"Question","name":"Jak wyłączyć muzykę albo cały dźwięk?","acceptedAnswer":{"@type":"Answer","text":"Obok siebie są dwa przyciski. Nutka wycisza tylko poleczkę, głośnik wycisza wszystko. Muzyka pamięta wybór w przeglądarce, a dźwięk przy kolejnej wizycie startuje włączony."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Czy gra jest darmowa i bez reklam?","acceptedAnswer":{"@type":"Answer","text":"Tak. Odyniec atakuje działa w przeglądarce. Nie ma reklam, konta ani opłat."}},{"@type":"Question","name":"Czy trzeba coś instalować?","acceptedAnswer":{"@type":"Answer","text":"Nie. Wystarczy otworzyć stronę na telefonie albo na komputerze."}},{"@type":"Question","name":"Jak sterować na telefonie i na komputerze?","acceptedAnswer":{"@type":"Answer","text":"Na telefonie palec albo drążek prowadzi postać, szybkie machnięcie w bok daje unik, a przycisk Zryw daje krótkie przyspieszenie. Bułka ma osobny przycisk. Na komputerze: WASD albo strzałki (przytrzymanie rozpędza bieg), Spacja albo Shift uruchamia zryw, a E rzuca kajzerkę."}},{"@type":"Question","name":"Kim są odyniec, locha i warchlaki?","acceptedAnswer":{"@type":"Answer","text":"To sympatyczne miejskie gwiazdy, które lubią przekąski i uwagę. Odyniec i locha są więksi: wpadnięcie na nich zabiera jedno serce i kończy się śmiesznym boing. Warchlaki kwiczą, rozpraszają się i wołają lochę."}},{"@type":"Question","name":"Do czego służy kajzerka?","acceptedAnswer":{"@type":"Answer","text":"Rzut bułką ściąga watahę na przekąskę i daje chwilę, żeby spokojnie przejść. Ławka, bariera, kosz i wiata na moment zatrzymują wesoły bieg."}},{"@type":"Question","name":"Jak wyłączyć muzykę albo cały dźwięk?","acceptedAnswer":{"@type":"Answer","text":"Obok siebie są dwa przyciski. Nutka wycisza tylko poleczkę, głośnik wycisza wszystko. Muzyka pamięta wybór w przeglądarce, a dźwięk przy kolejnej wizycie startuje włączony."}}]}</script>
 <meta name="theme-color" content="#16382C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Odyniec atakuje – gra o dzikach w Warszawie | darmowa gra bez reklam</title>
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="manifest" href="/dziki-w-warszawie/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/pwa/icon-192.png">
-<link rel="stylesheet" href="game.css?v=11">
+<link rel="stylesheet" href="game.css?v=12">
 </head>
 <body>
 <canvas id="c" hidden aria-label="Odyniec atakuje"></canvas>
@@ -88,7 +88,7 @@
           </li>
           <li>
             <h3>Idź chodnikiem</h3>
-            <p>WASD, strzałki albo przeciągnięcie palcem. Na telefonie jest drążek. Ulica wije się zakrętami, przez pasy i ronda.</p>
+            <p>WASD albo strzałki: przytrzymanie rozpędza bieg, od żwawego kroku aż po szybsze tempo dalej na trasie. Spacja albo Shift to krótki zryw z odnowieniem widocznym w HUD. Na telefonie palec albo drążek prowadzi postać bez martwej strefy, a szybkie machnięcie w bok daje unik. Ulica wije się zakrętami, przez pasy i ronda.</p>
           </li>
           <li>
             <h3>Spotkaj miejskie gwiazdy</h3>
@@ -96,7 +96,7 @@
           </li>
           <li>
             <h3>Rzuć kajzerkę</h3>
-            <p>Spacja, E albo przycisk „Bułka” rzuca kajzerkę. Wataha zbiega się na przekąskę i daje chwilę, żeby przejść. Ławka, bariera, kosz i wiata na moment zatrzymują wesoły bieg.</p>
+            <p>E albo przycisk „Bułka” rzuca kajzerkę. Wataha zbiega się na przekąskę i daje chwilę, żeby przejść. Ławka, bariera, kosz i wiata na moment zatrzymują wesoły bieg — zryw pomaga zejść z linii szarży.</p>
           </li>
           <li>
             <h3>Tramwaj i autobus</h3>
@@ -107,6 +107,8 @@
       <section class="guide" id="porady" aria-labelledby="poradyH">
         <h2 id="poradyH">Porady</h2>
         <ul>
+          <li><b>Zryw na szarżę.</b> Przycisk Zryw, Spacja albo Shift daje krótki zryw. Pasek przy przycisku i napis w HUD pokazują, kiedy znów można.</li>
+          <li><b>Tempo rośnie w nogach.</b> Krok startuje żwawo, przytrzymanie kierunku rozpędza bieg, a dalej na trasie ten sam kierunek niesie jeszcze szybciej.</li>
           <li><b>Bułka przed wąskim gardłem.</b> Rzuć bułkę nieco przed siebie, aby odciągnąć watahę od przejścia zamiast rzucać ją pod własne nogi.</li>
           <li><b>Osłona z małej architektury.</b> Ławka, bariera, kosz lub wiata potrafią zatrzymać szarżę dzika, jeśli ustawisz przeszkodę między sobą a zwierzakiem.</li>
           <li><b>Warchlak to alarm.</b> Warchlak szybko wzywa posiłki – lepiej ominąć go z zapasem albo użyć bułki z bezpiecznego dystansu.</li>
@@ -130,7 +132,7 @@
         </div>
         <div class="qa">
           <h3>Jak sterować na telefonie i na komputerze?</h3>
-          <p>Na telefonie jest drążek i przycisk Bułka. Na komputerze: WASD albo strzałki, a spacja albo E rzuca kajzerkę.</p>
+          <p>Na telefonie palec albo drążek prowadzi postać, szybkie machnięcie w bok daje unik, a przycisk Zryw daje krótkie przyspieszenie. Bułka ma osobny przycisk. Na komputerze: WASD albo strzałki (przytrzymanie rozpędza bieg), Spacja albo Shift uruchamia zryw, a E rzuca kajzerkę.</p>
         </div>
         <div class="qa">
           <h3>Kim są odyniec, locha i warchlaki?</h3>
@@ -170,6 +172,7 @@
     <div class="hearts" id="hearts" aria-label="Życia">♥♥♥</div>
     <div class="stat" title="Uniknięte dziki">🐗 <b id="hudDodged">0</b></div>
     <div class="stat" title="Bułki z piekarni">🍞 <b id="hudRolls">0</b></div>
+    <div class="stat" id="hudDash" title="Zryw">⚡ <b id="hudDashCd">teraz</b></div>
   </div>
   <div class="track" aria-hidden="true"><i id="trackFill"></i></div>
   <p id="hudBeat" class="hud-beat" hidden></p>
@@ -180,6 +183,11 @@
 <div id="stick" hidden aria-hidden="true">
   <div id="knob"></div>
 </div>
+<button id="dashBtn" type="button" hidden aria-label="Zryw">
+  <span class="dash-ico" aria-hidden="true">⚡</span>
+  <small>Zryw</small>
+  <i class="cool" aria-hidden="true"><i id="dashCool"></i></i>
+</button>
 <button id="rollBtn" type="button" hidden aria-label="Rzuć bułkę">
   <span class="roll-ico" aria-hidden="true">🍞</span>
   <small>Bułka</small>
@@ -216,7 +224,7 @@
 </div>
 
 <noscript><p class="noscript">Ta gra potrzebuje włączonego JavaScriptu w przeglądarce.</p></noscript>
-<script src="game.js?v=12"></script>
+<script src="game.js?v=13"></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-next.js?v=6" defer></script>
 <script src="/assets/s60-guide.js?v=13" defer></script>
