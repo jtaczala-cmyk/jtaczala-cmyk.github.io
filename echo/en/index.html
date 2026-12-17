@@ -32,16 +32,20 @@
 <link rel="apple-touch-icon" href="/echo/apple-touch-icon.png">
 <link rel="manifest" href="/echo/en/manifest.webmanifest">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/echo/echo.css?v=4">
+<link rel="stylesheet" href="/echo/echo.css?v=6">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="40" height="40" alt="stop60.no"><span>stop60.no</span></a>
+  <a class="brand" href="/en/"><img src="/assets/logo-round.svg" width="26" height="26" alt=""><span>stop60.no</span></a>
   <nav class="langs" aria-label="Language"><a href="/echo/" hreflang="nb" lang="nb">NO</a><a href="/echo/en/" hreflang="en" lang="en" aria-current="page">EN</a><a href="/echo/pl/" hreflang="pl" lang="pl">PL</a></nav>
 </header>
 <main>
+  <div class="echo-play">
+  <section class="echo-sprint-col">
   <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
   <h1>Echo</h1>
+  </section>
+  <section class="echo-daily">
   <p class="tag" id="tag"></p>
   <div id="banner" class="banner" hidden></div>
   <div id="board" class="board" role="grid"></div>
@@ -55,6 +59,9 @@
   </div>
   <p class="keys" id="keys"></p>
   </div>
+  </section>
+  </div>
+  <div class="echo-more">
   <section class="stats" id="stats" aria-label="stats"></section>
   <div class="bars" id="bars"></div>
   <div class="tools">
@@ -66,7 +73,8 @@
   <section class="tips" id="tips"><h2>A few tips</h2><ul><li>Start with different colours, so you learn which ones are in the row.</li><li>Everyone has the same row that day. A new one arrives at midnight, Norway time.</li><li>You can undo the last pick before you check.</li></ul></section>
   <section class="faq" id="faq"><h2>Questions</h2><details><summary>When does a new row arrive?</summary><p>At midnight, Norway time. Everyone gets the same row that day.</p></details><details><summary>How many tries?</summary><p>Six. A row has five colours, and colours may repeat.</p></details><details><summary>Do I need an account?</summary><p>No. Your progress and stats stay on this device.</p></details><details><summary>What happens if I challenge a friend?</summary><p>You get a link. Your friend plays today's row, and you can see how they did under My challenges. An empty name is shown as Player 1.</p></details></section>
   <p class="seo">Echo is a free daily puzzle with no ads. You guess a row of five colours, with six tries. The colour you picked stays on the tile. A green mark means the right place, a yellow mark means the colour is elsewhere, and a grey cross means it is not in the row. Everyone gets the same puzzle that day. No account.</p>
-  <footer><a href="/echo/en/privacy/">Privacy</a> · <a href="/">stop60.no</a> · © 2026 stop60.no</footer>
+  <footer><a href="/echo/en/privacy/">Privacy</a> · <a href="/en/">stop60.no</a> · © 2026 stop60.no</footer>
+  </div>
 </main>
 <dialog id="help">
   <div class="sheet">
@@ -93,7 +101,7 @@
     <p id="endCd" class="soft"></p>
     <section class="stats" id="endStats"></section>
     <p class="love" id="overLove"></p>
-    <p class="soft"><a href="/en/">stop60.no</a></p>
+    <p class="soft"><a class="echo-home" href="/en/"><img src="/assets/logo-round.svg" width="26" height="26" alt=""><span>stop60.no</span></a></p>
     <button type="button" id="endClose" class="ghost"></button>
   </div>
 </dialog>
@@ -108,7 +116,7 @@
 <p id="toast" hidden role="status"></p>
 <script>window.ECHO_LANG="en";</script>
 <script src="/echo/logic.js?v=1" defer></script>
-<script src="/echo/sprint.js?v=4" defer></script>
+<script src="/echo/sprint.js?v=5" defer></script>
 <script src="/assets/s60-retention.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
 <script src="/assets/s60-guide.js?v=15" defer></script>

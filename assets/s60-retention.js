@@ -121,7 +121,9 @@
     "#s60rt-dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:40;width:min(440px,100%);box-sizing:border-box;" +
     "padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(18,12,10,.94);box-shadow:0 -8px 24px rgba(0,0,0,.35)}" +
     "#s60rt-dock[hidden]{display:none}" +
-    "#s60rt-dock.s60rt-in{position:relative;left:auto;bottom:auto;transform:none;width:100%;margin-top:10px;background:transparent;box-shadow:none;padding:8px 0 0}" +
+    "#s60rt-dock.s60rt-in{position:relative;left:auto;bottom:auto;transform:none;width:100%;max-width:100%;min-width:0;flex:1 1 100%;margin:10px 0 0;background:transparent;box-shadow:none;padding:8px 0 0;z-index:2}" +
+    "body:has(#s60rt-dock:not([hidden]):not(.s60rt-in)) .ov{padding-bottom:calc(96px + env(safe-area-inset-bottom))}" +
+    "body:has(#s60rt-dock:not([hidden]):not(.s60rt-in)) .card{max-height:calc(100dvh - 112px)}" +
     "#s60rt-dock .s60rt-again{display:block;width:100%;min-height:52px;margin:0;border:0;border-radius:14px;cursor:pointer;" +
     "background:#f2c14e;color:#3a1208;font:800 1.05rem/1.2 system-ui,sans-serif;text-transform:none;letter-spacing:0;touch-action:manipulation}" +
     ".s60rt-alt{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:#fff6ea;text-decoration:none;font:700 .92rem/1.2 system-ui,sans-serif}" +
@@ -615,6 +617,17 @@
       nodes[i].textContent = lines.join(" · ");
     }
   }
+  function endHost(root) {
+    if (!root) return document.body;
+    if (root.tagName === "DIALOG") return root.querySelector(".sheet") || root;
+    if (root.closest && root.closest("dialog")) {
+      var d = root.closest("dialog");
+      return d.querySelector(".sheet") || d;
+    }
+    if (root.classList && (root.classList.contains("card") || root.classList.contains("sheet"))) return root;
+    var card = root.querySelector(":scope > .card, :scope > .sheet") || root.querySelector(".card, .sheet");
+    return card || root;
+  }
   function attach(root, opts) {
     opts = opts || {};
     var slug = opts.slug || currentSlug();
@@ -624,18 +637,23 @@
       root.dataset.s60rtRound = "1";
       bumpRounds(slug);
     }
-    var dialog = root.tagName === "DIALOG" || (root.closest && root.closest("dialog"));
-    dock.classList.toggle("s60rt-in", !!dialog);
-    var host = dialog ? ((root.querySelector && (root.querySelector(".sheet") || root)) || root) : document.body;
-    if (dialog) {
-      var anchor = host.querySelector && host.querySelector("h2");
-      if (anchor && anchor.nextSibling) host.insertBefore(dock, anchor.nextSibling);
-      else host.insertBefore(dock, host.firstChild);
-    } else if (dock.parentNode !== document.body) {
-      document.body.appendChild(dock);
-    }
+    /* Keep the rematch row inside the result card. A viewport-fixed bar
+       covered the board, the result buttons and the next-game links. */
+    var host = endHost(root);
+    dock.classList.add("s60rt-in");
     dock.hidden = false;
     var btn = findRematch(root) || findRematch(dock);
+    if (!host.contains(dock)) {
+      var dialog = root.tagName === "DIALOG" || (root.closest && root.closest("dialog"));
+      var title = host.querySelector && host.querySelector("h2, h1");
+      if (dialog && title && title.parentNode === host) host.insertBefore(dock, title.nextSibling);
+      else if (btn && btn.parentNode && !dock.contains(btn)) btn.parentNode.insertBefore(dock, btn);
+      else {
+        var love = host.querySelector("#overLove, .love");
+        if (love && love.parentNode) love.parentNode.insertBefore(dock, love);
+        else host.appendChild(dock);
+      }
+    }
     var extras = dock.querySelectorAll(".s60rt-alt, .s60rt-made");
     for (var ei = 0; ei < extras.length; ei++) extras[ei].remove();
     var label = rematchLabel || (btn && btn.textContent) || ui("again");

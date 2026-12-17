@@ -1162,9 +1162,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var stageW = stage.clientWidth || window.innerWidth || 320;
       var catTop = stageH - metrics.h + hopY;
       var tuckW = 36;
-      var left = stageW - tuckW - 8;
-      var top = catTop - tuckW - 12;
+      /* Sit on the cat, not at the far edge of the screen where the
+         keyboard and end-screen buttons live. */
+      var left = S.x + metrics.w - Math.round(tuckW * 0.55);
+      var top = catTop + 6;
       if (top < 4) top = 4;
+      if (left + tuckW > stageW - 4) left = stageW - tuckW - 4;
       if (left < 4) left = 4;
       tuck.style.left = Math.round(left) + "px";
       tuck.style.top = Math.round(top) + "px";

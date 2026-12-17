@@ -67,6 +67,8 @@ canvas#c[hidden] { display: none !important; }
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
 }
 .logo { display: block; flex: 0 0 auto; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25)); }
+a.logo-home { display: block; flex: 0 0 auto; line-height: 0; border-radius: 50%; }
+a.logo-home:focus-visible { outline: 3px solid #ffe36b; outline-offset: 3px; }
 .titles { flex: 1; min-width: 0; }
 h1 {
   font-family: Oswald, "IBM Plex Sans", sans-serif;
@@ -309,15 +311,25 @@ h1 {
 .qa p { margin: 0; }
 
 .actions {
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: 4px 12px calc(8px + env(safe-area-inset-bottom));
   display: flex;
+  flex-direction: column;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
   align-items: center;
 }
+.route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+}
 .disclaimer {
-  flex: 1 0 100%;
+  width: 100%;
+  flex: 0 0 auto;
   margin: 2px 8px 0;
   text-align: center;
   font-size: 0.8rem;
@@ -326,7 +338,8 @@ h1 {
   color: rgba(255, 246, 228, 0.92);
 }
 .fine {
-  flex: 1 0 100%;
+  width: 100%;
+  flex: 0 0 auto;
   text-align: center;
   font-size: 0.72rem;
   color: rgba(255, 236, 210, 0.78);
@@ -383,7 +396,7 @@ h1 {
   left: 0;
   right: 0;
   z-index: 10;
-  padding: calc(6px + env(safe-area-inset-top)) 10px 8px;
+  padding: calc(6px + env(safe-area-inset-top)) 10px 8px 54px;
   color: #fffaf0;
   background: linear-gradient(180deg, rgba(12, 22, 28, 0.78), rgba(12, 22, 28, 0));
   pointer-events: none;

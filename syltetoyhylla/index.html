@@ -44,7 +44,7 @@ button.alt{font-weight:800;font-size:1.02rem;padding:12px 26px;background:linear
 .langs[hidden]{display:none}
 .langs button{padding:4px 7px;font-size:1.25rem;background:rgba(42,22,38,.6);border-color:transparent;opacity:.55;box-shadow:none}
 .langs button.cur{opacity:1;border-color:var(--gold)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(92,44,72,.9),rgba(38,18,34,.95));border:1px solid rgba(255,214,170,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(255,159,178,.16),0 24px 70px rgba(0,0,0,.7)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,640px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(92,44,72,.9),rgba(38,18,34,.95));border:1px solid rgba(255,214,170,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(255,159,178,.16),0 24px 70px rgba(0,0,0,.7)}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(255,200,150,.14),transparent 60%)}
 .card[hidden],#hud[hidden]{display:none}
 .logo{width:64px;height:64px;display:block;margin:0 auto 4px}
@@ -90,7 +90,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
 #sxOverD[hidden],#sxOver[hidden],#oKody[hidden],#topDayBtn[hidden]{display:none}
 #oKody[hidden],#sxOver[hidden],#sxOverD[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="/assets/s60-start.css?v=1">
+<link rel="stylesheet" href="/assets/s60-start.css?v=2">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -338,9 +338,11 @@ function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function rnd(a, b){ return a + Math.random()*(b - a); }
 function layout(){
   var n = jars.length || 8; NCOL = Math.ceil(n/2);
-  var wLim = (Math.min(W, 720) - 16)/NCOL, gap = Math.max(8, Math.min(18, wLim*.14));
-  JW = Math.min((wLim - gap)*1, 112); var avail = H - HUDH - 24 - 120;
-  var jhFromH = (avail/2 - 30); JH = Math.min(JW*2.15, jhFromH, 250); JW = Math.min(JW, JH/2.0);
+  var wide = W >= 1000;
+  var shelf = wide ? Math.min(W - 220, 1080) : Math.min(W, 720);
+  var wLim = (shelf - 16)/NCOL, gap = Math.max(8, Math.min(wide ? 28 : 18, wLim*.14));
+  JW = Math.min(wLim - gap, wide ? 170 : 112); var avail = H - HUDH - (wide ? 16 : 24) - (wide ? 48 : 120);
+  var jhFromH = (avail/2 - 30); JH = Math.min(JW*2.15, jhFromH, wide ? 360 : 250); JW = Math.min(JW, JH/2.0);
   JH = Math.round(JW*2.15); if (JH > jhFromH){ JH = Math.round(jhFromH); JW = Math.round(JH/2.15); }
   var total = NCOL*JW + (NCOL - 1)*gap, x0 = Math.round((W - total)/2), blockH = 2*(JH + 30);
   var y0 = Math.round(H - 20 - blockH);
@@ -834,11 +836,11 @@ window.__sy = {
 <script src="https://stop60.no/assets/wisdom.js?v=3" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
-<script src="/assets/s60-back.js?v=3" data-game="syltetoyhylla" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="syltetoyhylla" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="syltetoyhylla" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
-<script src="/assets/s60-start.js?v=1" defer></script>
-<script src="/assets/s60-retention.js?v=1" defer></script>
-<script src="/assets/s60-next.js?v=7" defer></script>
+<script src="/assets/s60-start.js?v=2" defer></script>
+<script src="/assets/s60-retention.js?v=2" defer></script>
+<script src="/assets/s60-next.js?v=8" defer></script>
 </body>
 </html>

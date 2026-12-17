@@ -53,9 +53,9 @@ h1 .gold { color: var(--gold); }
 .boss, .next { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: center; margin: 8px 0; border: 0; border-radius: 16px; background: var(--gold); color: #2a1606; cursor: pointer; text-decoration: none; }
 .boss[hidden], .next[hidden] { display: none; }
 #startBtn.go { min-height: 76px; flex-direction: column; gap: 1px; font-size: 1.35rem; background: #F6C445; box-shadow: 0 8px 22px rgba(246,196,69,.35); }
-#startBtn .paw { font-size: 1.35rem; line-height: 1; }
+#startSub { margin: 0 0 6px; text-align: center; }
 #startBtn small, .next small { display: block; font-weight: 650; font-size: 13px; }
-#bossBtn { min-height: 56px; font-size: 1.05rem; background: #3a2154; color: #F6C445; border: 2px solid #F6C445; }
+#bossBtn { width: auto; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 18px; border-radius: 999px; min-height: 44px; font-size: 1rem; background: #3a2154; color: #F6C445; border: 2px solid #F6C445; }
 .ghost { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .row .ghost, .row .boss { flex: 1; }
