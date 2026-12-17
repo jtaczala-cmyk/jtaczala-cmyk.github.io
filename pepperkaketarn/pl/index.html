@@ -104,6 +104,9 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 .card .s60B{border-color:var(--ink)!important;color:var(--ink)!important}
 @media (max-height:700px){h1{font-size:2rem}button.big{margin-top:12px;padding:15px}.tag{margin-top:8px}.how{margin-top:12px}}
 .how-top{margin:6px 0 8px;padding:0;list-style:none;text-align:left;display:grid;gap:4px;font-size:.85rem;font-weight:600;line-height:1.3}.how-top li{background:rgba(120,60,20,.1);border:1px solid rgba(120,60,20,.25);border-radius:10px;padding:5px 9px}
+@media (min-width:1000px){.card{width:min(600px,42vw);padding:26px 28px 20px}}
+@media (max-width:400px){#hud{gap:4px;padding-left:4px;padding-right:4px}#hud div.v{min-width:0;padding:3px 6px}h1{font-size:1.7rem}.chips span{max-width:none;min-width:0}}
+@media (max-height:640px){.card{padding:14px 14px 12px}h1{font-size:1.7rem}.bigscore b{font-size:2.4rem}button.big{margin-top:10px;padding:12px 16px}}
 </style>
 <link rel="stylesheet" href="/assets/s60-start.css?v=1">
 </head>
@@ -333,6 +336,12 @@ var gX = 60, gY = 700, gS = .8, mX = 330, mY = 700, mS = 1.4;
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function rnd(a, b){ return a + Math.random()*(b-a); }
 var BG = null, flakes = [];
+function bottomLift(){
+  var lift = 0, bar = document.querySelector(".s60f"), guide = document.getElementById("s60-guide");
+  if (bar && bar.offsetHeight) lift = bar.offsetHeight;
+  if (guide){ var cat = guide.querySelector(".s60g-launch"); if (cat){ var cr = cat.getBoundingClientRect(); if (cr.height > 8 && cr.top < H) lift = Math.max(lift, H - cr.top); } }
+  return lift;
+}
 function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
@@ -345,7 +354,9 @@ function resize(){
   pw = Math.max(Math.min(W - 12, 260), pw);
   S = pw / 120; X0 = (W - pw) / 2 + 10 * S;
   CNT = wide ? clamp(H * .22, 130, 210) : clamp(H * .17, 96, 156);
-  baseY = H - CNT;
+  var lift = bottomLift();
+  baseY = H - CNT - Math.min(lift, wide ? 96 : 72);
+  if (baseY < HUDH + 200) baseY = Math.max(HUDH + 170, H - 88 - Math.min(lift, 72));
   if (wide){
     gS = clamp(Math.min(CNT / 150, S / 4.6), .9, 1.45);
     mS = clamp(Math.min(CNT / 82, S / 3.6), 1.35, 2.25);
@@ -679,7 +690,7 @@ function paintOver(){
   $("overSub").textContent = daily ? t("daily") + " #" + P.daily.day : t("free");
   $("oScore").textContent = fmtN(d.score); $("oMerges").textContent = d.perf; $("oBig").textContent = daily ? d.floors + "/" + DAILY_N : d.floors;
   $("oBestRow").hidden = !!daily; $("oNew").hidden = daily || !newBest;
-  var st = curStreak(); $("oStreak").hidden = !((window.S60Retention && S60Retention.streak().n) || st); $("oStreak").textContent = (window.S60Retention && S60Retention.streakLine()) || streakTxt(st);
+  var st = curStreak(); var liveN = 0; try { liveN = (window.S60Retention && S60Retention.streak && (S60Retention.streak().n || 0)) || 0; } catch (e) { liveN = 0; } $("oStreak").hidden = !(liveN || st); $("oStreak").textContent = (window.S60Retention && S60Retention.streakLine && S60Retention.streakLine()) || streakTxt(st);
   var gr = t("gran"); $("oGran").textContent = gr[(d.score/5 + d.floors) % gr.length];
   $("retryBtn").textContent = (window.S60Retention && ("↻ " + S60Retention.t("again"))) || (daily ? "▶ " + t("free").replace(/^\S+\s/, "") : "↻ " + t("retry"));
   $("oCd").hidden = !daily; $("overGrid").hidden = false; $("overGrid").textContent = shareText();
