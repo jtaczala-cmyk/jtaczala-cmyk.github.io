@@ -55,7 +55,15 @@
   function cleanURL(game, lang) {
     var slug = String(game || "").replace(/^\/+|\/+$/g, "");
     var path = "/" + slug + "/";
-    if (lang === "en" || lang === "pl") path += lang + "/";
+    if (slug === "robaki") path = lang === "en" ? "/robaki/en/" : "/robaki/";
+    else if (lang === "en" || lang === "pl") path += lang + "/";
+    try {
+      var here = location.pathname.replace(/index\.html$/, "");
+      if (here && here !== "/" && here.indexOf("/" + slug) === 0) {
+        path = here;
+        if (!/\/$/.test(path)) path += "/";
+      }
+    } catch (e) {}
     return withChallenge("https://stop60.no" + path);
   }
   function sentence(o) {

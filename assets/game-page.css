@@ -28,7 +28,10 @@ ul{padding-left:1.15rem}
 .near a{display:block;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .near small{display:block;color:var(--gold);margin-top:4px}
 .note{color:var(--mut);font-size:.95rem}
-footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--mut);font-size:.92rem}
+footer{border-top:1px solid var(--line);padding:14px 0 20px;color:var(--mut);font-size:.92rem}
+details.priv-games{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+details.priv-games summary{cursor:pointer;color:var(--gold);font-weight:700}
+details.priv-games p{margin:10px 0 0}
 .hub{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
 .hub a{display:flex;justify-content:space-between;gap:12px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 @media(max-width:560px){.near{grid-template-columns:1fr}}

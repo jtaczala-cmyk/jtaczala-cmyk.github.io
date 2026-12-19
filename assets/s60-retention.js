@@ -54,8 +54,8 @@
   var COPY = {
     no: {
       recent: "Nylig spilt",
-      again: "En gang til",
-      sprint: "En runde til: 60 sekunder",
+      again: "Spill igjen",
+      sprint: "Spill igjen: 60 sekunder",
       calm: "En rolig runde: {name}",
       lively: "En rask runde: {name}",
       record: "Ny rekord!",
@@ -73,8 +73,8 @@
     },
     en: {
       recent: "Recently played",
-      again: "Once more",
-      sprint: "Once more: 60 seconds",
+      again: "Play again",
+      sprint: "Play again: 60 seconds",
       calm: "A calmer round: {name}",
       lively: "A quicker round: {name}",
       record: "New personal best!",

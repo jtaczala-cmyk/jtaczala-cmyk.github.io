@@ -46,7 +46,10 @@
       ios: "Safari: Del → Legg til på Hjem-skjerm.",
       streak1: "Du spilte i dag. I morgen venter en ny utfordring.",
       streak: "{n} dager på rad. I morgen ligger et nytt brett klart.",
-      magic: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett."
+      magic: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett.",
+      again: "Spill igjen",
+      next: "Neste spill",
+      home: "Til forsiden"
     },
     en: {
       title: "One more with Magic?",
@@ -61,7 +64,10 @@
       ios: "Safari: Share → Add to Home Screen.",
       streak1: "You played today. Tomorrow there's a new little round.",
       streak: "{n} days in a row. Tomorrow there's a fresh round waiting.",
-      magic: "Want to try another one with me? There's a fresh one tomorrow."
+      magic: "Want to try another one with me? There's a fresh one tomorrow.",
+      again: "Play again",
+      next: "Next game",
+      home: "Home"
     },
     pl: {
       title: "Jeszcze jedna, jeśli masz ochotę",
@@ -76,7 +82,10 @@
       ios: "Safari: Udostępnij → Dodaj do ekranu głównego.",
       streak1: "Dziś już grane. Jutro nowa zagadka, bez pośpiechu.",
       streak: "{n} dni z rzędu. Jutro czeka coś nowego.",
-      magic: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa."
+      magic: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa.",
+      again: "Zagraj ponownie",
+      next: "Następna gra",
+      home: "Strona główna"
     }
   };
   var LANGS = ["no", "en", "pl"];
@@ -105,7 +114,13 @@
     ".s60nx-install button{min-height:40px;margin:0 6px 0 0;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font:700 .9rem system-ui,sans-serif}" +
     ".s60nx-add{background:#f2c14e;color:#3a1208}.s60nx-later{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.35)!important}" +
     ".s60nx-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10002;" +
-    "background:#1c1612;color:#fff8ee;padding:10px 14px;border-radius:12px;font:600 14px/1.3 system-ui,sans-serif;max-width:88vw;text-align:center}";
+    "background:#1c1612;color:#fff8ee;padding:10px 14px;border-radius:12px;font:600 14px/1.3 system-ui,sans-serif;max-width:88vw;text-align:center}" +
+    ".s60nx-end{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px auto 4px;max-width:420px}" +
+    ".s60nx-end a,.s60nx-end button{min-height:44px;padding:10px 14px;border-radius:12px;border:0;cursor:pointer;font:800 .92rem/1.2 system-ui,sans-serif;text-decoration:none}" +
+    ".s60nx-again{background:#f2c14e;color:#3a1208}" +
+    ".s60nx-next{background:#2a1620;color:#fff6ea;border:1px solid rgba(242,193,78,.55)!important}" +
+    ".s60nx-home{display:inline-flex;align-items:center;gap:8px;background:transparent;color:inherit}" +
+    ".s60nx-home img{width:36px;height:36px;border-radius:50%}";
 
   function langOf() {
     var path = location.pathname;
@@ -213,7 +228,13 @@
   function shareURL(score) {
     var u = new URL(location.href);
     u.hash = "";
+    var path = (u.pathname || "/").replace(/index\.html$/, "");
+    if (!/\/$/.test(path)) path += "/";
+    u.pathname = path;
     u.searchParams.set("ref", "share");
+    if (!u.searchParams.get("challenge") && !u.searchParams.get("seed")) {
+      u.searchParams.set("challenge", dayStamp(new Date()));
+    }
     var n = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
     if (isFinite(n) && n >= 0 && !u.searchParams.get("beat")) u.searchParams.set("beat", String(n));
     return u.toString();
@@ -422,13 +443,47 @@
     box.appendChild(h);
     box.appendChild(lead);
     box.appendChild(ul);
-    if (root && !root.querySelector("a[href='/'], a[href='/en/'], a[href='/pl/'], a[data-home], a.home")) {
-      var home = document.createElement("a");
-      home.href = lang === "pl" ? "/pl/" : lang === "en" ? "/en/" : "/";
-      home.textContent = "stop60.no";
-      home.style.cssText = "display:inline-block;margin-top:8px;font:700 .9rem/1.2 system-ui,sans-serif";
-      box.appendChild(home);
+    var actions = document.createElement("div");
+    actions.className = "s60nx-end";
+    var againBtn = (root && root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]")) || document.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]");
+    if (againBtn) {
+      againBtn.classList.add("s60nx-again");
+      if (!againBtn.textContent || /jeszcze raz|once more|en gang til/i.test(againBtn.textContent)) againBtn.textContent = ui.again;
     }
+    var madeAgain = document.createElement("button");
+    madeAgain.type = "button";
+    madeAgain.className = "s60nx-again";
+    madeAgain.textContent = ui.again;
+    madeAgain.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (againBtn) againBtn.click();
+      else location.reload();
+    });
+    actions.appendChild(madeAgain);
+    var nextItem = suggestions()[0];
+    if (nextItem) {
+      var nextA = document.createElement("a");
+      nextA.className = "s60nx-next";
+      nextA.href = nextItem.href;
+      nextA.textContent = ui.next;
+      actions.appendChild(nextA);
+    }
+    var home = document.createElement("a");
+    home.className = "s60nx-home";
+    home.href = lang === "pl" ? "/pl/" : lang === "en" ? "/en/" : "/";
+    home.setAttribute("data-home", "1");
+    var logo = document.createElement("img");
+    logo.src = "/assets/logo-round.svg";
+    logo.alt = "";
+    logo.width = 36;
+    logo.height = 36;
+    var homeTxt = document.createElement("span");
+    homeTxt.textContent = "stop60.no";
+    home.appendChild(logo);
+    home.appendChild(homeTxt);
+    actions.appendChild(home);
+    box.appendChild(actions);
     var gap = gapLine(opts && opts.score != null ? opts.score : (root ? readScore(root) : ""));
     if (gap) {
       var gapEl = document.createElement("p");
