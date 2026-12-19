@@ -99,7 +99,7 @@
       beat: "Cel do pobicia: {n} pkt",
       level: "Poziom {n}",
       score: "{n} pkt",
-      again: "Zagraj jeszcze raz",
+      again: "Zagraj ponownie",
       mute: "Wycisz",
       unmute: "Włącz dźwięk",
       challenge: "Rzuć wyzwanie",
@@ -274,6 +274,7 @@
     u.hash = "";
     u.search = "";
     u.searchParams.set("beat", String(points));
+    u.searchParams.set("challenge", String(points));
     u.searchParams.set("ref", "share");
     return u.toString().replace(location.origin, "https://stop60.no");
   }

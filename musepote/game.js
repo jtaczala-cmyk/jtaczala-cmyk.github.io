@@ -4,9 +4,9 @@
 var MH = window.MH || {}, A = window.MHArt, LANG = MH.lang || 'no', BASE = MH.base || '/', PLUM = A.PLUM, TAU = Math.PI * 2;
 var BKEY = 's60_musepote_best', MKEY = 's60_musepote_mute';
 var T = {
-  no: {gold: 'Gullmus! +50', cheese: 'Ost! +4 s', trap: 'Felle! −10', thief: 'Nøstetyv! −15', fast: 'Raskere!', share: 'Jeg fikk {n} poeng i Musepote – klarer du mer? stop60.no'},
-  pl: {gold: 'Złota mysz! +50', cheese: 'Ser! +4 s', trap: 'Pułapka! −10', thief: 'Złodziej włóczki! −15', fast: 'Szybciej!', share: 'Mam {n} punktów w Mysich Łapkach – pobijesz mnie? stop60.no'},
-  en: {gold: 'Golden mouse! +50', cheese: 'Cheese! +4 s', trap: 'Trap! −10', thief: 'Yarn thief! −15', fast: 'Faster!', share: 'I scored {n} points in Mouse Paws – can you beat me? stop60.no'}
+  no: {gold: 'Gullmus! +50', cheese: 'Ost! +4 s', trap: 'Felle! −10', thief: 'Nøstetyv! −15', fast: 'Raskere!', share: 'Jeg fikk {n} poeng i Musepote – klarer du mer? https://stop60.no/musepote/'},
+  pl: {gold: 'Złota mysz! +50', cheese: 'Ser! +4 s', trap: 'Pułapka! −10', thief: 'Złodziej włóczki! −15', fast: 'Szybciej!', share: 'Mam {n} punktów w Mysich Łapkach – pobijesz mnie? https://stop60.no/musepote/pl/'},
+  en: {gold: 'Golden mouse! +50', cheese: 'Cheese! +4 s', trap: 'Trap! −10', thief: 'Yarn thief! −15', fast: 'Faster!', share: 'I scored {n} points in Mouse Paws – can you beat me? https://stop60.no/musepote/en/'}
 };
 var TX = T[LANG] || T.en;
 function $(id) { return document.getElementById(id); }

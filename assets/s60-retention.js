@@ -92,8 +92,8 @@
     },
     pl: {
       recent: "Ostatnio grane",
-      again: "Zagraj jeszcze raz",
-      sprint: "Zagraj jeszcze raz: 60 sekund",
+      again: "Zagraj ponownie",
+      sprint: "Zagraj ponownie: 60 sekund",
       calm: "Na spokojnie: {name}",
       lively: "Na rozruszanie: {name}",
       record: "Masz nowy rekord!",

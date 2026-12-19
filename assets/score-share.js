@@ -1,12 +1,12 @@
-/* Stop60 "share your score" – native share on phones, otherwise Facebook, WhatsApp and copy.
-   The shared URL is the clean game address (language path allowed). No UTM, no query string.
+/* stop60.no "share your score" – native share on phones, otherwise Facebook, WhatsApp and copy.
+   The shared URL is the specific game address plus today's challenge seed.
    Fires GoatCounter "<game>-share" when the counter is already on the page. */
 (function () {
   "use strict";
   var TXT = {
-    no: "Jeg fikk {n} poeng i {g} – klarer du mer? stop60.no",
-    pl: "Mam {n} punktów w {g} – pobijesz mój wynik? stop60.no",
-    en: "I scored {n} points in {g} – can you beat me? stop60.no"
+    no: "Jeg fikk {n} poeng i {g} – klarer du mer? {u}",
+    pl: "Mam {n} punktów w {g} – pobijesz mój wynik? {u}",
+    en: "I scored {n} points in {g} – can you beat me? {u}"
   };
   var UI = {
     no: { fb: "Facebook", wa: "WhatsApp", copy: "Kopier tekst", copied: "Teksten er kopiert" },
@@ -26,16 +26,43 @@
     if (l === "nb" || l === "nn") l = "no";
     return TXT[l] ? l : "en";
   }
+  function dailySeed() {
+    try {
+      if (window.S60Challenge && S60Challenge.dailySeed) return S60Challenge.dailySeed();
+      if (window.S60Retention && S60Retention.osloDate) return S60Retention.osloDate();
+    } catch (e) {}
+    try {
+      var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit" });
+      var o = {};
+      fmt.formatToParts(new Date()).forEach(function (p) { if (p.type !== "literal") o[p.type] = p.value; });
+      if (o.year && o.month && o.day) return o.year + "-" + o.month + "-" + o.day;
+    } catch (e2) {}
+    var d = new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function withChallenge(url) {
+    try {
+      var u = new URL(url, "https://stop60.no");
+      if (!u.searchParams.get("challenge") && !u.searchParams.get("seed")) {
+        u.searchParams.set("challenge", dailySeed());
+      }
+      return u.toString();
+    } catch (e) {
+      return url;
+    }
+  }
   function cleanURL(game, lang) {
     var slug = String(game || "").replace(/^\/+|\/+$/g, "");
     var path = "/" + slug + "/";
     if (lang === "en" || lang === "pl") path += lang + "/";
-    return "https://stop60.no" + path;
+    return withChallenge("https://stop60.no" + path);
   }
   function sentence(o) {
     o = o || {};
     var l = langOf(o.lang);
-    return TXT[l].replace("{n}", o.score).replace("{g}", o.gameName || "stop60.no");
+    var url = o.url || "";
+    return TXT[l].replace("{n}", o.score).replace("{g}", o.gameName || "stop60.no").replace("{u}", url);
   }
   function isMobile() {
     try {
@@ -106,14 +133,15 @@
     var name = typeof opts.gameName === "function" ? opts.gameName() : opts.gameName;
     var sc = typeof opts.score === "function" ? opts.score() : opts.score;
     var url = opts.url ? (typeof opts.url === "function" ? opts.url() : opts.url) : cleanURL(opts.game, l);
-    url = String(url).split("#")[0].split("?")[0];
+    url = withChallenge(String(url).split("#")[0]);
     if (window.S60Share && S60Share.build) {
       var built = S60Share.build({ name: name, score: sc, url: url });
       return { l: l, name: name, text: built.text, url: built.url };
     }
     var custom = opts.text ? (typeof opts.text === "function" ? opts.text() : opts.text) : "";
     custom = String(custom || "").replace(/^\s+|\s+$/g, "");
-    return { l: l, name: name, text: custom || sentence({ lang: l, score: sc, gameName: name }), url: url };
+    if (custom && custom.indexOf("http") < 0) custom = custom + " " + url;
+    return { l: l, name: name, text: custom || sentence({ lang: l, score: sc, gameName: name, url: url }), url: url };
   }
   function bind(button, opts) {
     if (!button || !opts) return;
