@@ -91,7 +91,8 @@ footer details summary{cursor:pointer;color:var(--teal)}
   .motto{padding:.28rem .7rem!important}
 }
 .s60-core{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0;list-style:none}
-.s60-core a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:8px 10px;border-radius:12px;background:#2a1620;color:#fff6ea;text-decoration:none;font:700 .8rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.s60-core a{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-height:48px;padding:8px 10px;border-radius:12px;background:#2a1620;color:#fff6ea;text-decoration:none;font:700 .8rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.s60-core a .nm,.s60-days a .nm{margin-right:auto;min-width:0}
 .s60-core small{display:block;color:#f2c14e;font:600 .68rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
 .s60-langbadge{display:inline-flex;align-items:center;margin:6px 0 0;padding:3px 8px;border-radius:999px;border:1px solid rgba(242,193,78,.7);color:#f2c14e;font:800 .72rem/1.2 system-ui,sans-serif;letter-spacing:.04em}
 .games .s60-langbadge,.cta-lang{margin-left:8px}
@@ -114,6 +115,7 @@ html.s60-played .s60feat-streak{display:none!important}
 .s60-go,.s60-days{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .s60-go{grid-template-columns:repeat(3,minmax(0,1fr))}
 .s60-go a,.s60-days a,.s60-chips a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:6px 10px;border-radius:12px;background:#2a1620;font:700 .8rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.s60-days a{justify-content:flex-start}
 .s60-go a{flex-direction:column;align-items:flex-start;justify-content:center}
 .s60-go .play,.s60-days .play{background:#f2c14e;color:#3a1208}
 .s60-go small,.s60-chips small,.s60-days small,.s60-cont small{display:block;color:#f2c14e;font:600 .68rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
@@ -122,6 +124,7 @@ html.s60-played .s60feat-streak{display:none!important}
 .s60-days{grid-template-columns:1fr;margin:0 0 8px}
 @media(min-width:640px){.s60-days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){.s60-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.s60-sep{flex:0 0 auto;color:#f2c14e;font:800 .75rem/1 system-ui,sans-serif;opacity:.85;padding:0 1px}
 .s60-st{flex:0 0 auto;color:#f2c14e;font:800 .75rem/1 system-ui,sans-serif}
 .s60-st.done{color:#86efac}
 .s60-next{display:none}

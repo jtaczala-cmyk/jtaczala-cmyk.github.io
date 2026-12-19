@@ -127,6 +127,36 @@ def check_catalog():
             err(f"{rel}: daily/season split missing")
         if "Lawowa kula" in html:
             err(f"{rel}: mixed Lawowa kula")
+        slugs = [slug for slug, _ in cards]
+        if len(slugs) != len(set(slugs)):
+            err(f"{rel}: duplicate catalog card slugs")
+        if 'class="xm"' in html or "xm-pk" in html or "xm-hero" in html:
+            err(f"{rel}: repeated full Christmas game cards still present")
+        if '</small></span><span class="s60-st"' in html:
+            err(f"{rel}: status badge glued to the preceding label")
+        if 'class="s60-sep"' not in html:
+            err(f"{rel}: missing status separator")
+        naive = re.sub(r"<script[\s\S]*?</script>", "", html, flags=re.I)
+        naive = re.sub(r"<style[\s\S]*?</style>", "", naive, flags=re.I)
+        naive = re.sub(r"<[^>]+>", "", naive)
+        for glued in (
+            "dniaczeka",
+            "czekaczeka",
+            "brettventer",
+            "løpventer",
+            "puzzlewaiting",
+            "runwaiting",
+            "Wieża dniaczeka",
+            "Plansza dniaczeka",
+        ):
+            if glued in naive:
+                err(f"{rel}: glued status text {glued!r}")
+        if rel == "pl/index.html":
+            visible = re.sub(r'\stitle="[^"]*"', "", html)
+            if "Pepperkaketårn" in visible:
+                err("pl/index.html: Pepperkaketårn still in visible text, footer, or alt")
+            if "Babcine pierniki" not in html:
+                err("pl/index.html: missing Babcine pierniki")
 
 
 def check_polish_names():
@@ -145,6 +175,11 @@ def check_polish_names():
             err(f"{os.path.relpath(path, ROOT)}: Lawowa kula leftover")
         if "po polsku też Robaki" in text or "Sneaky Bugs (po polsku" in text:
             err(f"{os.path.relpath(path, ROOT)}: mixed Sneaky Bugs label")
+        rel = os.path.relpath(path, ROOT)
+        if rel in ("pl/index.html", "pl/prywatnosc/index.html"):
+            visible = re.sub(r'\stitle="[^"]*"', "", text)
+            if "Pepperkaketårn" in visible:
+                err(f"{rel}: Pepperkaketårn leftover")
 
 
 def check_share_end():
