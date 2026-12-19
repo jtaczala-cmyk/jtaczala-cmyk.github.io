@@ -80,6 +80,14 @@ window.addEventListener("resize", resize);
 var BKEY = "s60_julegaver_best", MKEY = "s60_julegaver_mute";
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function vib(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} }
+function gapText(now, pb){
+  if (window.S60Retention && S60Retention.liveGapText) return S60Retention.liveGapText(now, pb, false);
+  if (!pb) return "";
+  if (now > pb) return LANG === "pl" ? "Rekord pobity!" : LANG === "en" ? "Best beaten!" : "Rekorden er slått!";
+  var n = pb - now;
+  return LANG === "pl" ? ("Do rekordu brakuje " + n) : LANG === "en" ? (n + " to beat your best") : (n + " igjen til rekorden");
+}
 var best = +lsGet(BKEY) || 0, mute = lsGet(MKEY) === "1";
 
 /* ---------- audio: everything is synthesized in the browser (Web Audio), no files ---------- */
@@ -569,13 +577,21 @@ function start(){
 function finish(why){
   if (mode !== "play") return;
   mode = "over"; musicStop(); SFX.over(); pops = []; items = []; calls = []; banner = null; spHold = 0;
+  var prevBest = best;
   var rec = score > best && score > 0; if (rec){ best = score; lsSet(BKEY, best); }
+  if (rec) vib([30, 50, 30]);
   var s = STG[stageReached], where = (s.bonus ? T.bonusW : T.stageW.replace("{n}", stageNum(stageReached))) + ": " + T.st[s.k][0];
   $("overSub").textContent = why === "hearts" ? T.overDark + " – " + where : T.out;
   $("finalV").firstChild.textContent = fmt(score);
   $("recB").hidden = !rec; $("bestO").textContent = fmt(best); $("delV").textContent = delivered; $("strV").textContent = bestStreak;
   $("bestM").textContent = fmt(best);
+  var gapEl = $("gapHook");
+  if (gapEl){
+    var gapMsg = rec ? "" : (prevBest > 0 && score < prevBest ? (LANG === "pl" ? ("Brakuje " + (prevBest - score) + " do rekordu") : LANG === "en" ? ("Only " + (prevBest - score) + " from your best") : ("Bare " + (prevBest - score) + " unna rekorden")) : "");
+    gapEl.hidden = !gapMsg; gapEl.textContent = gapMsg;
+  }
   $("hud").hidden = true; $("pauseBtn").hidden = true; $("ctl").hidden = true; $("over").hidden = false; $("over").scrollTop = 0;
+  if ($("liveGap")) $("liveGap").hidden = true;
   try { window.goatcounter && goatcounter.count && goatcounter.count({path: "julegaver-over", title: "julegaver over " + why, event: true}); } catch(e){}
 }
 function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "en" ? "," : "\u00a0"); }
@@ -584,6 +600,11 @@ function hud(){
   $("scoreV").textContent = fmt(score); $("giftV").textContent = ST().bonus && mode === "play" && stTrans <= 0 ? "∞" : gifts;
   $("heartV").textContent = hearts > 0 ? "❤️".repeat(hearts) : "–";
   $("multV").textContent = "×" + mult();
+  var live = $("liveGap");
+  if (live){
+    var txt = mode === "play" ? gapText(score, best) : "";
+    live.hidden = !txt; live.textContent = txt;
+  }
 }
 
 var hintT = 0, COARSE = false; try { COARSE = matchMedia("(pointer: coarse)").matches; } catch(e){}
@@ -760,7 +781,7 @@ function deliver(g, h){
   g.st = "in"; g.t = 0; h.glow = 1;
   var c = h.ch, cx = c.x + c.w / 2, half = c.w / 2 - c.lip, perfect = Math.abs(g.x - cx) < half * .38;
   if (h.kind === "dark"){
-    hearts--; streak = 0; marks.push({x: cx, y: c.top, ok: 0, t: 0}); SFX.dark(); SFX.heart(); shake = .3; pop(cx, c.top - 20, "−❤️", "#FF8A8A", true);
+    hearts--; streak = 0; marks.push({x: cx, y: c.top, ok: 0, t: 0}); SFX.dark(); SFX.heart(); shake = .3; pop(cx, c.top - 20, "−❤️", "#FF8A8A", true); vib([40, 30, 40]);
     if (hearts <= 0){ endWhy = "hearts"; endT = .9; }
     hud(); return;
   }
@@ -784,7 +805,7 @@ function deliver(g, h){
 }
 function missed(g, text, stolen){
   if (g.bounced < 0) return;
-  streak = 0; marks.push({x: g.x, y: g.y, ok: 0, t: 0});  if (stolen) SFX.steal(); else SFX.miss(); hud(); g.bounced = -1;
+  streak = 0; marks.push({x: g.x, y: g.y, ok: 0, t: 0});  if (stolen) SFX.steal(); else SFX.miss(); vib([40, 30, 40]); hud(); g.bounced = -1;
 }
 function bounce(g, dir, txt){ g.vx = dir * rnd(60, 140); g.vy = -Math.abs(g.vy) * .35 - 60; g.vr = rnd(-9, 9); if (g.bounced >= 0) g.bounced++; SFX.bounce();  }
 
