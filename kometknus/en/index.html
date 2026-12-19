@@ -40,9 +40,9 @@ button.big{background:linear-gradient(180deg,#FFE08A,#F2C14E 55%,#D39A22);color:
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,236,180,.18),0 8px 36px rgba(242,193,78,.7),inset 0 1px 0 rgba(255,255,255,.6)}}
 .langs{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:30;display:flex;gap:4px}
 .langs[hidden]{display:none}
-.langs button{padding:4px 7px;font-size:1.25rem;background:rgba(11,16,48,.6);border-color:transparent;opacity:.55;box-shadow:none}
+.langs button{min-width:44px;min-height:44px;padding:4px 7px;font-size:1.25rem;background:rgba(11,16,48,.6);border-color:transparent;opacity:.55;box-shadow:none}
 .langs button.cur{opacity:1;border-color:var(--gold)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(36,30,92,.88),rgba(10,14,40,.94));border:1px solid rgba(159,216,255,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(89,227,160,.14),0 24px 70px rgba(0,0,0,.7)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(36,30,92,.88),rgba(10,14,40,.94));border:1px solid rgba(159,216,255,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(89,227,160,.14),0 24px 70px rgba(0,0,0,.7)}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(89,227,160,.14),transparent 60%)}
 .card[hidden],#hud[hidden]{display:none}
 .logo{width:64px;height:64px;display:block;margin:0 auto 4px}
@@ -66,7 +66,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
 @keyframes blink{50%{opacity:.45}}
 #hLives{font-size:.95rem;letter-spacing:1px;margin-top:2px}
 #hud .sp{flex:1}
-#muteBtn,#pauseBtn{pointer-events:auto;padding:6px 10px;font-size:1.1rem;background:rgba(11,16,48,.6);border:1px solid rgba(159,216,255,.3)}
+#muteBtn,#pauseBtn{pointer-events:auto;min-width:44px;min-height:44px;padding:6px 10px;font-size:1.1rem;background:rgba(11,16,48,.6);border:1px solid rgba(159,216,255,.3)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:40;background:var(--cream);color:#1A1240;padding:8px 16px;border-radius:20px;font-weight:700;transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .s60w{text-align:left}
@@ -89,6 +89,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
   <button id="muteBtn" aria-label="Sound">🔊</button>
   <button id="pauseBtn" aria-label="Pause">⏸</button>
 </div>
+<p id="liveGap" hidden style="position:fixed;left:8px;right:8px;top:calc(52px + env(safe-area-inset-top));z-index:10;margin:0;text-align:center;font:800 .78rem/1.2 system-ui,sans-serif;color:#F2C14E;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,20,.7)"></p>
 
 <section id="menu" class="card">
   <img class="logo" src="/assets/logo-round.svg" alt="stop60.no" width="64" height="64">
@@ -180,6 +181,8 @@ function audio(){
   startMusic();
 }
 ["touchstart", "touchend", "pointerdown", "mousedown", "keydown"].forEach(function(ev){ addEventListener(ev, audio, {capture: true, passive: true}); });
+["gesturestart", "gesturechange", "dblclick"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.cancelable) e.preventDefault(); }, {passive: false}); });
+document.addEventListener("touchmove", function(e){ if (typeof mode !== "undefined" && mode === "play" && e.cancelable) e.preventDefault(); }, {passive: false});
 document.addEventListener("visibilitychange", function(){ if (!AC) return; if (document.hidden){ try { AC.suspend(); } catch(e){} } else { try { AC.resume(); } catch(e){} } });
 addEventListener("pageshow", function(){ if (AC) try { AC.resume(); } catch(e){} });
 function setMute(m){ mute = P.mute = m; save(); refreshToggles(); if (master) master.gain.setTargetAtTime(mute ? 0 : .8, AC.currentTime, .03); }
@@ -342,6 +345,7 @@ function setMode(m){
   mode = m;
   $("menu").hidden = m !== "menu"; $("pause").hidden = m !== "pause"; $("over").hidden = m !== "over";
   $("hud").hidden = !(m === "play" || m === "pause" || m === "dying");
+  if ($("liveGap") && m !== "play") $("liveGap").hidden = true;
   $("langs").hidden = m !== "menu";
   refreshStats();
   if (m === "menu"){ SX.fortune($("s60After"), true); attract(); }
@@ -420,7 +424,7 @@ function fire(){
   ship.cd = ship.triple > 0 ? .15 : .17; SFX.shot();
 }
 function finishRun(){
-  var nb = score > P.best; if (nb){ P.best = score; P.bestW = wave; } save(); return nb;
+  var nb = score > P.best; if (nb){ P.best = score; P.bestW = wave; vib([30, 50, 30]); } save(); return nb;
 }
 function endRun(why){
   overWhy = why; var nb = finishRun();
@@ -475,6 +479,15 @@ function setTxt(id, v){ if (hudCache[id] !== v){ hudCache[id] = v; $(id).textCon
 function updHud(force){
   if (force) hudCache = {};
   setTxt("hScore", score); setTxt("hWave", wave); setTxt("hTime", Math.ceil(timeLeft));
+  var live = $("liveGap");
+  if (live){
+    var gapTxt = "";
+    if (mode === "play" && P.best > 0){
+      if (window.S60Retention && S60Retention.liveGapText) gapTxt = S60Retention.liveGapText(score, P.best, false);
+      else gapTxt = score > P.best ? "" : String(P.best - score);
+    }
+    live.hidden = !gapTxt; live.textContent = gapTxt;
+  }
   var hl = ""; for (var i = 0; i < Math.max(lives, 0); i++) hl += "❤️"; setTxt("hLives", hl || "–");
   var warn = timeLeft <= 10; if (hudCache.warn !== warn){ hudCache.warn = warn; $("hTime").classList.toggle("warn", warn); }
 }
@@ -709,7 +722,7 @@ if (DEBUG && QS.get("start") === "1") newRun();
 <script src="/assets/s60-cameo.js?v=4" data-game="kometknus" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 <script src="/assets/s60-start.js?v=2" defer></script>
-<script src="/assets/s60-retention.js?v=2" defer></script>
+<script src="/assets/s60-retention.js?v=3" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
 </body>
 </html>

@@ -42,9 +42,9 @@ button.alt{font-weight:800;font-size:1.02rem;padding:12px 26px;background:linear
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,236,180,.18),0 8px 36px rgba(242,193,78,.7),inset 0 1px 0 rgba(255,255,255,.6)}}
 .langs{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:30;display:flex;gap:4px}
 .langs[hidden]{display:none}
-.langs button{padding:4px 7px;font-size:1.25rem;background:rgba(42,22,38,.6);border-color:transparent;opacity:.55;box-shadow:none}
+.langs button{min-width:44px;min-height:44px;padding:4px 7px;font-size:1.25rem;background:rgba(42,22,38,.6);border-color:transparent;opacity:.55;box-shadow:none}
 .langs button.cur{opacity:1;border-color:var(--gold)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,640px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(92,44,72,.9),rgba(38,18,34,.95));border:1px solid rgba(255,214,170,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(255,159,178,.16),0 24px 70px rgba(0,0,0,.7)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,640px);max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(92,44,72,.9),rgba(38,18,34,.95));border:1px solid rgba(255,214,170,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(255,159,178,.16),0 24px 70px rgba(0,0,0,.7)}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(255,200,150,.14),transparent 60%)}
 .card[hidden],#hud[hidden]{display:none}
 .logo{width:64px;height:64px;display:block;margin:0 auto 4px}
@@ -70,7 +70,7 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
 #hNext{width:24px;height:24px;display:block}
 @keyframes blink{50%{opacity:.45}}
 #hud .sp{flex:1}
-#muteBtn,#pauseBtn{pointer-events:auto;padding:6px 10px;font-size:1.1rem;background:rgba(42,22,38,.6);border:1px solid rgba(255,214,170,.3)}
+#muteBtn,#pauseBtn{pointer-events:auto;min-width:44px;min-height:44px;padding:6px 10px;font-size:1.1rem;background:rgba(42,22,38,.6);border:1px solid rgba(255,214,170,.3)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:40;background:var(--cream);color:#3A1630;padding:8px 16px;border-radius:20px;font-weight:700;transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .s60w{text-align:left}
@@ -220,6 +220,8 @@ function audio(){
   startMusic();
 }
 ["touchstart", "touchend", "pointerdown", "mousedown", "keydown"].forEach(function(ev){ addEventListener(ev, audio, {capture: true, passive: true}); });
+["gesturestart", "gesturechange", "dblclick"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.cancelable) e.preventDefault(); }, {passive: false}); });
+document.addEventListener("touchmove", function(e){ if (typeof mode !== "undefined" && mode === "play" && e.cancelable) e.preventDefault(); }, {passive: false});
 document.addEventListener("visibilitychange", function(){
   if (document.hidden && mode === "play") setMode("pause");
   if (!AC) return; if (document.hidden){ try { AC.suspend(); } catch(e){} } else { try { AC.resume(); } catch(e){} }
@@ -840,7 +842,7 @@ window.__sy = {
 <script src="/assets/s60-cameo.js?v=4" data-game="syltetoyhylla" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 <script src="/assets/s60-start.js?v=2" defer></script>
-<script src="/assets/s60-retention.js?v=2" defer></script>
+<script src="/assets/s60-retention.js?v=3" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
 </body>
 </html>

@@ -12,6 +12,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--cream); }
+html { overscroll-behavior-y: contain; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
@@ -36,7 +37,7 @@ button { cursor: pointer; }
 .langs { display: flex; gap: 6px; }
 .langs a {
   min-width: 44px;
-  min-height: 36px;
+  min-height: 44px;
   display: grid;
   place-items: center;
   text-decoration: none;
@@ -262,7 +263,17 @@ dialog::backdrop { background: rgba(8, 4, 12, .72); }
 .sprint-pads[hidden], .sprint-hard[hidden], .sprint-card[hidden], .sprint-how[hidden] { display: none !important; }
 .sprint-pads button {
   min-height: 72px; border: 0; border-radius: 16px; font-weight: 800; position: relative; overflow: hidden;
+  touch-action: manipulation;
 }
+.sprint-tools { display: flex; justify-content: center; margin: 4px 0 2px; }
+.sprint-mute {
+  min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .06); color: var(--cream); font-weight: 800; touch-action: manipulation;
+}
+.sprint-gap { margin: 2px 0 4px; color: var(--gold); font-weight: 800; font-size: .92rem; min-height: 1.2em; }
+.sprint-gap[hidden] { display: none; }
+body.echo-sprint-live .sprint-pads,
+body.echo-sprint-live .sprint-pads button { touch-action: none; }
 .sprint-pads button.on { filter: brightness(1.35); box-shadow: 0 0 0 3px #fff; }
 .sprint-pads button.dim { opacity: .38; }
 .sprint-pads button.bad { box-shadow: 0 0 0 3px #ff8d8d; }
@@ -352,12 +363,19 @@ body.sprint-panic { animation: sprint-pulse 1s ease-in-out infinite; }
     --s60g-cat: 64px !important;
     --s60g-catw: 64px !important;
     --s60g-lift: 6px !important;
-    --s60g-pad: 78px !important;
+    --s60g-pad: 112px !important;
     --echo-lift: 0px;
   }
   #s60-guide .s60g-say { display: none !important; }
-  .playdock { position: static; padding-bottom: 0; background: none; }
-  .echo-play { padding-bottom: 76px; }
+  .playdock {
+    position: sticky;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    z-index: 6;
+    padding: 6px 0 8px;
+    background: var(--bg);
+  }
+  .echo-play { padding-bottom: 88px; }
+  .sprint-how { display: none; }
   .top { padding: 6px 12px; }
   .meta { font-size: .8rem; margin: 0; }
   .sprint { margin: 2px 0 6px; }

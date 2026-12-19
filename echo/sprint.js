@@ -12,6 +12,8 @@
       level: "Nivå {n}",
       score: "{n} poeng",
       again: "En gang til",
+      mute: "Lyd av",
+      unmute: "Lyd på",
       challenge: "Utfordre",
       home: "stop60.no",
       sharePreview: "Tekst du kan dele",
@@ -54,6 +56,8 @@
       level: "Level {n}",
       score: "{n} points",
       again: "Once more",
+      mute: "Mute",
+      unmute: "Unmute",
       challenge: "Challenge",
       home: "stop60.no",
       sharePreview: "Text to share",
@@ -95,7 +99,9 @@
       beat: "Cel do pobicia: {n} pkt",
       level: "Poziom {n}",
       score: "{n} pkt",
-      again: "Jeszcze raz",
+      again: "Zagraj jeszcze raz",
+      mute: "Wycisz",
+      unmute: "Włącz dźwięk",
       challenge: "Rzuć wyzwanie",
       home: "stop60.no",
       sharePreview: "Tekst do wysłania",
@@ -138,6 +144,8 @@
   var NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   var HOME = LANG === "en" ? "/en/" : LANG === "pl" ? "/pl/" : "/";
   var AC = null, muted = false;
+  try { muted = localStorage.getItem("echo-mute") === "1"; } catch (eMute) {}
+  var SNAP = "echo-sprint-snap";
   var phase = "wait", level = 1, seq = [], cursor = 0, score = 0, left = 60;
   var squares = [], inputAt = 0, timer = 0, tickAt = 0, mirror = false, beat = 0, overReason = "";
   var reduce = false;
@@ -203,6 +211,55 @@
     tone(f * 2, 0.08, "sine", 0.028);
   }
   function playMiss() { tone(92, 0.32, "sine", 0.16, 52); }
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
+  }
+  function bestNow() {
+    try {
+      if (window.S60Retention && S60Retention.records) {
+        var rec = S60Retention.records("echo");
+        return rec && rec.normal && rec.normal.score ? rec.normal.score : 0;
+      }
+    } catch (e) {}
+    return 0;
+  }
+  function paintGap() {
+    var el = $("sprintGap");
+    if (!el) return;
+    var best = bestNow();
+    var text = "";
+    if (window.S60Retention && S60Retention.liveGapText) text = S60Retention.liveGapText(score, best, false);
+    else if (best > 0) text = score > best ? "" : String(best - score);
+    el.hidden = !text || phase === "over" || phase === "wait";
+    el.textContent = text;
+  }
+  function setLive(on) {
+    document.body.classList.toggle("echo-sprint-live", !!on);
+  }
+  function saveSnap() {
+    if (phase === "wait") return;
+    try {
+      sessionStorage.setItem(SNAP, JSON.stringify({
+        t: Date.now(), phase: phase, level: level, seq: seq, cursor: cursor,
+        score: score, left: left, squares: squares, mirror: mirror, overReason: overReason
+      }));
+    } catch (e) {}
+  }
+  function readSnap() {
+    try {
+      var o = JSON.parse(sessionStorage.getItem(SNAP) || "null");
+      sessionStorage.removeItem(SNAP);
+      if (!o || !o.t || Date.now() - o.t > 120000) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function paintMute() {
+    var b = $("sprintMute");
+    if (!b) return;
+    b.textContent = muted ? "🔇" : "🔊";
+    b.setAttribute("aria-pressed", muted ? "true" : "false");
+    b.setAttribute("aria-label", muted ? T.unmute : T.mute);
+  }
   function gap() { return level >= 8 ? 280 : level >= 4 ? 380 : 500; }
   function $(id) { return document.getElementById(id); }
   function gc(path) {
@@ -232,6 +289,8 @@
     box.className = "sprint";
     box.innerHTML =
       '<p class="sprint-clock" id="sprintClock">60</p>' +
+      '<p class="sprint-gap" id="sprintGap" hidden></p>' +
+      '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button></div>' +
       '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
       '<p class="sprint-how"></p>' +
       '<div class="sprint-pads" id="sprintPads"></div>' +
@@ -269,7 +328,22 @@
       banner.hidden = false;
       banner.textContent = fill(T.beat, { n: beat });
     }
+    paintMute();
+    $("sprintMute").addEventListener("click", function () {
+      muted = !muted;
+      try { localStorage.setItem("echo-mute", muted ? "1" : "0"); } catch (e) {}
+      paintMute();
+      if (!muted) audio();
+    });
     document.addEventListener("pointerdown", function () { audio(); }, { once: true });
+    document.querySelectorAll(".langs a").forEach(function (a) {
+      a.addEventListener("click", function () { saveSnap(); });
+    });
+    ["gesturestart", "gesturechange"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (document.body.classList.contains("echo-sprint-live") && e.cancelable) e.preventDefault();
+      }, { passive: false });
+    });
   }
 
   function padEl(id) { return document.querySelector('#sprintPads button[data-id="' + id + '"]'); }
@@ -312,6 +386,8 @@
     clockEl.removeAttribute("aria-label");
     document.body.classList.remove("sprint-panic");
     document.body.classList.remove("echo-sprint-over");
+    setLive(true);
+    paintGap();
     clearInterval(timer);
     setTimeout(function () {
       if (phase === "over") return;
@@ -330,6 +406,7 @@
       left -= 1;
       if (left < 0) left = 0;
       $("sprintClock").textContent = String(left);
+      paintGap();
       document.body.classList.toggle("sprint-panic", left <= 10 && left > 0 && !reduce);
       if (left <= 10 && left > 0) tone(180, 0.04, "square", 0.02);
       if (left <= 0) {
@@ -363,6 +440,7 @@
   }
 
   function onPad(e) {
+    if (e.cancelable) e.preventDefault();
     audio();
     var id = e.currentTarget.dataset.id;
     if (phase !== "input") return;
@@ -370,7 +448,7 @@
     var want = seq[expectedIndex()];
     if (id === want) {
       playNote(id, level);
-      try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+      buzz(15);
       cursor++;
       if (cursor >= level) {
         var fast = (performance.now() - inputAt) < level * 420;
@@ -379,11 +457,13 @@
         squares.push("ok");
         level++;
         $("sprintClock").textContent = String(left);
+        paintGap();
         setTimeout(playback, 320);
       }
       return;
     }
     playMiss();
+    buzz([40, 30, 40]);
     var correct = padEl(want);
     if (correct) {
       correct.classList.add("bad");
@@ -431,6 +511,8 @@
     score = Math.max(0, score | 0);
     document.body.classList.remove("sprint-panic");
     document.body.classList.add("echo-sprint-over");
+    setLive(false);
+    paintGap();
     var clockEl = $("sprintClock");
     clockEl.textContent = String(score);
     clockEl.classList.add("final");
@@ -449,6 +531,9 @@
     h.id = "sprintVerdict";
     h.dataset.tier = tierOf(score);
     h.textContent = verdictLine(score, variant);
+    var scoreLine = document.createElement("p");
+    scoreLine.className = "sprint-note";
+    scoreLine.textContent = fill(T.score, { n: score });
     var squaresEl = document.createElement("p");
     squaresEl.className = "sprint-bar";
     squaresEl.textContent = bar() || "🟩";
@@ -490,12 +575,23 @@
     row.appendChild(chal);
     row.appendChild(home);
     card.appendChild(h);
+    card.appendChild(scoreLine);
     card.appendChild(squaresEl);
     if (note.textContent) card.appendChild(note);
     card.appendChild(row);
     if (window.S60Retention) {
       S60Retention.onRematch(null, "");
-      S60Retention.noteScore("echo", "normal", score, { root: card, silent: !score });
+      var noted = S60Retention.noteScore("echo", "normal", score, { root: card, silent: !score });
+      if (noted && noted.isBest) buzz([30, 50, 30]);
+      if (!score) {
+        var prevBest = bestNow();
+        if (prevBest > 0) {
+          var gapP = document.createElement("p");
+          gapP.className = "s60rt-record";
+          gapP.textContent = S60Retention.t("gap").replace("{n}", String(prevBest));
+          card.insertBefore(gapP, card.firstChild);
+        }
+      }
       S60Retention.attach(card, { skipScore: true });
     }
     if (window.S60Next && S60Next.show) {
@@ -507,9 +603,11 @@
     setTimeout(function () { tuckDock(card); tuckShare(card); }, 0);
     var sprint = $("sprint");
     if (sprint && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
-      var header = document.querySelector("header.top");
-      var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 4;
-      window.scrollTo(0, Math.max(0, y));
+      setTimeout(function () {
+        var header = document.querySelector("header.top");
+        var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 4;
+        window.scrollTo(0, Math.max(0, y));
+      }, 380);
     }
   }
 
@@ -542,9 +640,50 @@
     }
   };
 
+  function restoreSnap(snap) {
+    if (!snap || !snap.seq || !snap.seq.length) return false;
+    seq = snap.seq;
+    level = snap.level || 1;
+    score = snap.score || 0;
+    left = snap.left == null ? 60 : snap.left;
+    squares = Array.isArray(snap.squares) ? snap.squares : [];
+    cursor = snap.cursor || 0;
+    mirror = !!snap.mirror;
+    overReason = snap.overReason || "";
+    if ($("sprintHard")) $("sprintHard").checked = mirror;
+    if (snap.phase === "over") {
+      phase = "input";
+      finish();
+      return true;
+    }
+    phase = "play";
+    $("sprintCard").hidden = true;
+    $("sprintPads").hidden = false;
+    var how = document.querySelector(".sprint-how");
+    if (how) how.hidden = false;
+    var hard = document.querySelector(".sprint-hard");
+    if (hard) hard.hidden = false;
+    $("sprintClock").textContent = String(left);
+    $("sprintClock").classList.remove("final");
+    document.body.classList.remove("echo-sprint-over");
+    setLive(true);
+    paintGap();
+    clearInterval(timer);
+    tickAt = Date.now();
+    timer = setInterval(clock, 200);
+    if (snap.phase === "input") {
+      phase = "input";
+      inputAt = performance.now();
+    } else {
+      playback();
+    }
+    return true;
+  }
+
   function boot() {
     mount();
     if (!$("sprint")) return;
+    if (restoreSnap(readSnap())) return;
     startRound();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
