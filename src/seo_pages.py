@@ -108,29 +108,29 @@ GAMES = [
         "id": "lavakule",
         "slug": {"no": "lavakule", "en": "lava-ball", "pl": "lawowa-kula"},
         "play": {"no": "/lavakule/", "en": "/lavakule/en/", "pl": "/lavakule/pl/"},
-        "name": {"no": "Lavakule", "en": "Lava Ball", "pl": "Lawowa kula"},
+        "name": {"no": "Lavakule", "en": "Lava Marble", "pl": "Lawowa kulka"},
         "img": "/lavakule/card.jpg",
         "og": {"no": "/lavakule/og-no.jpg", "en": "/lavakule/og-en.jpg", "pl": "/lavakule/og-pl.jpg"},
         "genre": "Arcade",
         "title": {
             "no": "Lavakule – rull over lavaen på stop60.no",
-            "en": "Lava Ball – roll over the lava on stop60.no",
-            "pl": "Lawowa kula – tocz się nad lawą na stop60.no",
+            "en": "Lava Marble – roll over the lava on stop60.no",
+            "pl": "Lawowa kulka – tocz się nad lawą na stop60.no",
         },
         "desc": {
             "no": "Vipp mobilen og styr glasskulen langs en smal bane over lava. Dagens løp, mynter og ingen reklame.",
             "en": "Tilt your phone and steer a glass marble along a narrow track over lava. Daily run, coins, no ads.",
-            "pl": "Przechyl telefon i prowadź szklaną kulę wąskim torem nad lawą. Codzienny bieg, monety, bez reklam.",
+            "pl": "Przechyl telefon i prowadź szklaną kulkę wąskim torem nad lawą. Codzienny bieg, monety, bez reklam.",
         },
         "lead": {
             "no": "Lavakule er det daglige løpet på stop60.no. Hold farten, ta myntene og ikke la lavaen ta deg igjen.",
-            "en": "Lava Ball is the daily run on stop60.no. Keep moving, grab the coins and stay ahead of the lava.",
-            "pl": "Lawowa kula to codzienny bieg na stop60.no. Nie zwalniaj, zbieraj monety i nie daj się dogonić lawie.",
+            "en": "Lava Marble is the daily run on stop60.no. Keep moving, grab the coins and stay ahead of the lava.",
+            "pl": "Lawowa kulka to codzienny bieg na stop60.no. Nie zwalniaj, zbieraj monety i nie daj się dogonić lawie.",
         },
         "how": {
             "no": "Kulen ruller langs en smal bane. Unngå hindringer, samle mynter og hold deg foran lavaen som stiger bak deg. Dagens løype er lik for alle.",
             "en": "The marble rolls along a narrow track. Dodge obstacles, collect coins and stay ahead of the lava rising behind you. Today’s course is the same for everyone.",
-            "pl": "Kula toczy się wąskim torem. Omijaj przeszkody, zbieraj monety i trzymaj się przed lawą, która rośnie z tyłu. Dzisiejsza trasa jest taka sama dla wszystkich.",
+            "pl": "Kulka toczy się wąskim torem. Omijaj przeszkody, zbieraj monety i trzymaj się przed lawą, która rośnie z tyłu. Dzisiejsza trasa jest taka sama dla wszystkich.",
         },
         "pc": {
             "no": "Bruk piltaster eller A/D, eller knappene på skjermen.",
@@ -505,7 +505,7 @@ def head(lang, title, desc, canonical, alts, og_image):
 <link rel="icon" href="/favicon.ico" sizes="48x48"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3"/>
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"/>
-<link rel="stylesheet" href="/assets/game-page.css?v=1"/>
+<link rel="stylesheet" href="/assets/game-page.css?v=2"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="stop60.no"/>
 <meta property="og:title" content="{e(title)}"/>
@@ -673,7 +673,7 @@ PRIVACY = {
         "about_h": "About stop60.no",
         "about": [
             "stop60.no is a small collection of free games you play straight in your browser, in English, Norwegian and Polish. Every game starts in seconds, works on a phone held upright or sideways, and needs no account, no download and no ads.",
-            "Start with today’s Pure Logic puzzle, a Lava Ball run, the Hefau board game, or a round of Star Storm and Echo. New games and updates arrive often.",
+            "Start with today’s Pure Logic puzzle, a Lava Marble run, the Hefau board game, or a round of Star Storm and Echo. New games and updates arrive often.",
             "Every game is completely free. No ads, no in-game purchases and no account. Want a game as an app? Choose “Add to Home Screen”.",
         ],
         "priv_h": "Privacy",
@@ -685,7 +685,7 @@ PRIVACY = {
             ("Sneaky Bugs", "/robaki/en/privacy/"),
             ("Ufobang", "/ufobang/en/privacy/"),
             ("Sky Rescue", "/redning/en/privacy/"),
-            ("Lava Ball", "/lavakule/en/privacy/"),
+            ("Lava Marble", "/lavakule/en/privacy/"),
             ("Aspheris", "/aspheris/en/privacy/"),
             ("Echo", "/echo/en/privacy/"),
         ],
@@ -693,11 +693,11 @@ PRIVACY = {
     "pl": {
         "title": "Prywatność i o stop60.no",
         "desc": "O stop60.no i prywatności: bez cookies, bez konta, anonimowe statystyki i dane gier tylko na urządzeniu.",
-        "h1": "O stop60.no i prywatność",
+        "h1": "O stop60.no i prywatności",
         "about_h": "O stop60.no",
         "about": [
             "stop60.no to mała kolekcja darmowych gier, w które grasz od razu w przeglądarce – po polsku, angielsku i norwesku. Każda gra startuje w kilka sekund, działa na telefonie w pionie i w poziomie i nie wymaga konta, pobierania ani reklam.",
-            "Zacznij od dzisiejszej Czystej logiki, biegu w Lawowej kuli, planszowego Hefau albo rundy w Gwiezdnej burzy i Echo. Nowe gry i poprawki pojawiają się często.",
+            "Zacznij od dzisiejszej Czystej logiki, biegu w Lawowej kulce, planszowego Hefau albo rundy w Gwiezdnej burzy i Echo. Nowe gry i poprawki pojawiają się często.",
             "Wszystkie gry są całkowicie darmowe. Bez reklam, bez zakupów w grze i bez konta. Chcesz mieć grę jak aplikację? Wybierz „Dodaj do ekranu początkowego”.",
         ],
         "priv_h": "Prywatność",
@@ -709,7 +709,7 @@ PRIVACY = {
             ("Sneaky Bugs", "/robaki/prywatnosc/"),
             ("Ufobang", "/ufobang/prywatnosc/"),
             ("Redning", "/redning/prywatnosc/"),
-            ("Lawowa kula", "/lavakule/prywatnosc/"),
+            ("Lawowa kulka", "/lavakule/prywatnosc/"),
             ("Aspheris", "/aspheris/prywatnosc/"),
             ("Echo", "/echo/prywatnosc/"),
         ],
@@ -723,6 +723,10 @@ def privacy_page(lang):
     urls = PRIV
     about = "".join(f"<p>{e(p)}</p>" for p in t["about"])
     links = " · ".join(f'<a href="{u}">{e(n)}</a>' for n, u in t["links"])
+    details = (
+        f'<details class="priv-games"><summary>{e(t["games_h"])}</summary>'
+        f"<p>{links}</p></details>"
+    )
     html_page = f"""{head(lang, t["title"] + " – stop60.no", t["desc"], PRIV[lang], urls, "/assets/og-home-" + lang + ".jpg")}
 </head>
 <body>
@@ -734,8 +738,7 @@ def privacy_page(lang):
 {about}
 <h2>{e(t["priv_h"])}</h2>
 <p>{e(t["priv"])}</p>
-<h2>{e(t["games_h"])}</h2>
-<p>{links}</p>
+{details}
 <p class="note"><a href="{HOME[lang]}">{e(ui["home"])}</a> · <a href="{HUB[lang]}">{e(ui["hub_h"])}</a></p>
 </div></main>
 <footer><div class="wrap">© 2026 stop60.no · kontakt&#64;stop60.no</div></footer>

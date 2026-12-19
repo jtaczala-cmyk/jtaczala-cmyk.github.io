@@ -215,7 +215,39 @@
     }
   }
 
+  function osloParts() {
+    var iso = R.osloDate ? R.osloDate() : "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) {
+      var d = new Date();
+      return { month: d.getMonth() + 1, day: d.getDate() };
+    }
+    return { month: +m[2], day: +m[3] };
+  }
+  function inSeason() {
+    var p = osloParts();
+    return p.month === 12 && p.day <= 26;
+  }
+  function applySeason() {
+    var on = inSeason();
+    document.documentElement.classList.toggle("s60-season", on);
+    document.documentElement.classList.toggle("s60-offseason", !on);
+    var nodes = document.querySelectorAll("[data-season]");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      el.hidden = !on;
+      if (el.classList.contains("card")) {
+        el.setAttribute("data-season-off", on ? "0" : "1");
+        if (!on) el.hidden = true;
+      }
+    }
+    var seasonal = document.querySelector("[data-season-block]");
+    if (seasonal) seasonal.hidden = !on;
+    if (window.S60Catalog && S60Catalog.paintCounts) S60Catalog.paintCounts();
+  }
+
   function paint() {
+    applySeason();
     paintStats();
     paintContinue();
     paintStatus(document);
