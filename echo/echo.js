@@ -284,7 +284,8 @@
     return Math.round(100 * state.stats.wins / state.stats.played);
   }
   function pageUrl(id) {
-    var q = id ? ("?c=" + encodeURIComponent(id) + "&ref=share") : "?ref=share";
+    var seed = (window.S60Retention && S60Retention.osloDate) ? S60Retention.osloDate() : "";
+    var q = id ? ("?c=" + encodeURIComponent(id) + "&challenge=" + encodeURIComponent(id) + "&ref=share") : ("?challenge=" + encodeURIComponent(seed || "daily") + "&ref=share");
     return "https://stop60.no" + PATH + q;
   }
   function shareBody(id) {
