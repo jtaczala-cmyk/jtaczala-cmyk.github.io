@@ -294,6 +294,10 @@ function resize(){
 }
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
 function rnd(a, b){ return a + Math.random()*(b-a); }
+var RUN_SEEDED = false, runSeedState = 1;
+function hashSeed(s){ var h = 2166136261; s = String(s || ""); for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) || 1; }
+function srand(){ if (!RUN_SEEDED) return Math.random(); runSeedState |= 0; runSeedState = runSeedState + 0x6D2B79F5 | 0; var t = Math.imul(runSeedState ^ runSeedState >>> 15, 1 | runSeedState); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function srnd(a, b){ return a + srand()*(b-a); }
 
 var stars = [];
 function initStars(){
@@ -363,6 +367,9 @@ function addPow(n){
 function magR(){ return 46 + P.up.mag*28; }
 
 function newRun(){
+  var ch = window.S60Challenge ? S60Challenge.read() : {seed:""};
+  if (ch && ch.seed){ RUN_SEEDED = true; runSeedState = hashSeed(ch.seed); }
+  else { RUN_SEEDED = false; }
   player = {x: W/2, y: H*.78, hp: maxHp(), wpn: P.up.wpn, cd: 0, inv: 0, shield: 0, magnet: 0, bank: 0, tilt: 0, pow: 0, pk: 0, powFx: 0};
   enemies = []; pb = []; eb = []; drops = []; parts = []; texts = []; boss = null;
   score = 0; runCoins = 0; wave = DEBUG ? 4 : 0; runT0 = Date.now(); SX.start();
@@ -383,9 +390,9 @@ function startWave(){
     banner = {txt: t("stage") + " " + wave, t: 1.5, col: "#E8B33C", small: true}; SFX.whoosh();
     var groups = 2 + Math.min(6, Math.floor(wave*.7)), at = 1.2, pats = ["arc","vee","swirl","dive"];
     for (var g = 0; g < groups; g++){
-      var pat = pats[(g + wave) % 4]; if (Math.random() < .35) pat = pats[Math.floor(Math.random()*4)];
+      var pat = pats[(g + wave) % 4]; if (srand() < .35) pat = pats[Math.floor(srand()*4)];
       var n = pat === "vee" ? 5 + (wave > 6 ? 2 : 0) : pat === "dive" ? 3 + Math.min(4, wave >> 1) : 5 + Math.min(3, wave >> 2);
-      var side = Math.random() < .5 ? 0 : 1, seed = Math.random();
+      var side = srand() < .5 ? 0 : 1, seed = srand();
       for (var k = 0; k < n; k++) waveQ.push({at: at + (pat === "vee" ? 0 : k*(pat === "dive" ? .45 : .28)), pat: pat, i: k, n: n, side: side, seed: seed, type: pickType()});
       at += Math.max(1.4, 3.2 - wave*.12);
     }
@@ -393,12 +400,12 @@ function startWave(){
   updHud();
 }
 function pickType(){
-  var r = Math.random(), shooter = Math.min(.55, .1 + wave*.05), tank = wave >= 3 ? Math.min(.2, .03*wave) : 0;
+  var r = srand(), shooter = Math.min(.55, .1 + wave*.05), tank = wave >= 3 ? Math.min(.2, .03*wave) : 0;
   return r < tank ? "tank" : r < tank + shooter ? "gun" : "scout";
 }
 function spawnEnemy(q){
   var sp = 1 + Math.min(.6, wave*.035), hpB = {scout: 1 + wave*.3, gun: 2 + wave*.45, tank: 7 + wave*.9}[q.type];
-  var e = {pat: q.pat, i: q.i, n: q.n, side: q.side, seed: q.seed, type: q.type, a: 0, sp: sp, hp: hpB, hpMax: hpB, x: -99, y: -99, r: q.type === "tank" ? 20 : 14, fire: rnd(1, 2.5), hitT: 0, px: player.x, sx: rnd(40, W-40)};
+  var e = {pat: q.pat, i: q.i, n: q.n, side: q.side, seed: q.seed, type: q.type, a: 0, sp: sp, hp: hpB, hpMax: hpB, x: -99, y: -99, r: q.type === "tank" ? 20 : 14, fire: srnd(1, 2.5), hitT: 0, px: player.x, sx: srnd(40, W-40)};
   enemies.push(e);
 }
 function pathPos(e){
@@ -519,6 +526,7 @@ function gameOver(){
   if (!DEBUG) SX.result({score: score, ko: 0, wave: wave, secs: Math.round((Date.now() - runT0) / 1000)});
   $("oScore").textContent = score; $("oWave").textContent = wave; $("oCoins").textContent = runCoins;
   paintOverGrid();
+  if (window.S60Challenge) S60Challenge.mountEnd($("over"), { seed: (S60Challenge.read().seed || S60Challenge.dailySeed()), score: score, name: t("name") });
   if (window.S60ScoreCard) S60ScoreCard.refresh();
   setTimeout(function(){ setMode("over"); }, 200);
   mode = "dying";
@@ -586,10 +594,10 @@ function killEnemy(e){
   addPow(e.type === "tank" ? 4 : e.type === "gun" ? 2 : 1);
   var nc = e.type === "tank" ? 4 : e.type === "gun" ? 2 : 1;
   for (var i = 0; i < nc; i++) drops.push({k: "c", x: e.x + rnd(-8, 8), y: e.y, vx: rnd(-50, 50), vy: rnd(-90, -20), r: 6});
-  if (Math.random() < (e.type === "tank" ? .35 : .075)) dropPU(e.x, e.y);
+  if (srand() < (e.type === "tank" ? .35 : .075)) dropPU(e.x, e.y);
 }
 function dropPU(x, y, k){
-  if (!k){ var r = Math.random(); k = r < .42 ? "w" : r < .62 ? "s" : r < .82 ? "m" : "b"; }
+  if (!k){ var r = srand(); k = r < .42 ? "w" : r < .62 ? "s" : r < .82 ? "m" : "b"; }
   drops.push({k: k, x: x, y: y, vx: rnd(-30, 30), vy: -60, r: 11, ph: Math.random()*6});
 }
 function bomb(){
@@ -930,6 +938,7 @@ if (DEBUG && QS.get("start") === "1") newRun();
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 <script src="/assets/s60-start.js?v=2" defer></script>
 <script src="/assets/s60-retention.js?v=2" defer></script>
-<script src="/assets/s60-next.js?v=8" defer></script>
+<script src="/assets/s60-challenge.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=9" defer></script>
 </body>
 </html>

@@ -58,7 +58,8 @@
     }
     if (slug === "lavakule") {
       var key = "lavakule_daily_" + R.osloKey();
-      var n = parseInt(localStorage.getItem(key) || "0", 10);
+      var n = 0;
+      try { n = parseInt(localStorage.getItem(key) || "0", 10); } catch (e) { n = 0; }
       return n > 0;
     }
     if (slug === "echo") {
@@ -135,11 +136,25 @@
     if (best) best.textContent = bestLine();
   }
 
+  function starterSlugs() {
+    var daily = doneToday("logikk") ? (doneToday("lavakule") ? "echo" : "lavakule") : "logikk";
+    var easy = lang() === "pl" ? ["nostekurv", "echo", "musepote"] : ["nostekurv", "echo", "musepote"];
+    var out = [daily];
+    easy.forEach(function (slug) {
+      if (out.length < 3 && out.indexOf(slug) < 0 && allowedSlug(slug)) out.push(slug);
+    });
+    return out.filter(allowedSlug).slice(0, 3);
+  }
   function paintContinue() {
     var wrap = document.querySelector("[data-s60-next]");
     var ul = wrap && wrap.querySelector("ul");
     if (!wrap || !ul) return;
     var slugs = (R.recent ? R.recent() : []).filter(allowedSlug).slice(0, 3);
+    if (slugs.length < 2) {
+      starterSlugs().forEach(function (slug) {
+        if (slugs.length < 3 && slugs.indexOf(slug) < 0) slugs.push(slug);
+      });
+    }
     ul.textContent = "";
     if (!slugs.length) {
       wrap.classList.remove("on");
@@ -147,9 +162,11 @@
     }
     slugs.forEach(function (slug) {
       var g = R.game(slug);
+      if (!g) return;
       var li = document.createElement("li");
       var a = document.createElement("a");
-      a.href = g.path[lang()];
+      var daily = slug === "logikk" || slug === "lavakule";
+      a.href = g.path[lang()] + (daily ? "?daily=1" : "");
       var img = document.createElement("img");
       img.src = R.cardImage(g, lang());
       img.alt = "";

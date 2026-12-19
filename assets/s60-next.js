@@ -40,10 +40,10 @@
       beat: "Klarer du å slå meg? Jeg heier på deg. Ny runde i morgen.",
       share: "Del resultatet",
       copied: "Kopiert. Lim det inn hos en venn.",
-      add: "Legg til",
+      add: "Legg til på hjemskjermen",
       later: "Ikke nå",
-      install: "Vil du ha stop60.no på hjemskjermen? Bare hvis du har lyst.",
-      ios: "På iPhone: trykk Del, deretter Legg til på Hjem-skjerm.",
+      install: "Legg til på hjemskjermen",
+      ios: "Safari: Del → Legg til på Hjem-skjerm.",
       streak1: "Du spilte i dag. I morgen venter en ny utfordring.",
       streak: "{n} dager på rad. I morgen ligger et nytt brett klart.",
       magic: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett."
@@ -55,10 +55,10 @@
       beat: "Want to beat my score? I'll be glad if you try. A new round tomorrow.",
       share: "Share result",
       copied: "Copied. Paste it to a friend.",
-      add: "Add",
+      add: "Add to Home Screen",
       later: "Not now",
-      install: "Want stop60.no on your home screen? Only if you'd like.",
-      ios: "On iPhone: tap Share, then Add to Home Screen.",
+      install: "Add to Home Screen",
+      ios: "Safari: Share → Add to Home Screen.",
       streak1: "You played today. Tomorrow there's a new little round.",
       streak: "{n} days in a row. Tomorrow there's a fresh round waiting.",
       magic: "Want to try another one with me? There's a fresh one tomorrow."
@@ -70,10 +70,10 @@
       beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
       share: "Udostępnij wynik",
       copied: "Skopiowane. Wklej to znajomemu.",
-      add: "Dodaj",
+      add: "Dodaj do ekranu głównego",
       later: "Nie teraz",
-      install: "Chcesz mieć stop60.no na ekranie głównym? Tylko jeśli masz ochotę.",
-      ios: "Na iPhonie: stuknij Udostępnij, potem Dodaj do ekranu głównego.",
+      install: "Dodaj do ekranu głównego",
+      ios: "Safari: Udostępnij → Dodaj do ekranu głównego.",
       streak1: "Dziś już grane. Jutro nowa zagadka, bez pośpiechu.",
       streak: "{n} dni z rzędu. Jutro czeka coś nowego.",
       magic: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa."
@@ -353,39 +353,38 @@
     try { if (localStorage.getItem("s60-install-asked")) return; } catch (e) {}
     var ios = iosHint();
     if (!deferred && !ios) return;
+    var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    if (standalone) return;
     var ui = t();
     var box = document.createElement("div");
     box.className = "s60nx-install";
     var p = document.createElement("p");
     p.textContent = ios && !deferred ? ui.ios : ui.install;
     box.appendChild(p);
+    function done() {
+      try { localStorage.setItem("s60-install-asked", "1"); } catch (e) {}
+      box.remove();
+    }
     if (deferred) {
       var add = document.createElement("button");
       add.type = "button";
       add.className = "s60nx-add";
       add.textContent = ui.add;
-      var later = document.createElement("button");
-      later.type = "button";
-      later.className = "s60nx-later";
-      later.textContent = ui.later;
-      function done() {
-        try { localStorage.setItem("s60-install-asked", "1"); } catch (e) {}
-        box.remove();
-      }
       add.addEventListener("click", function () {
         done();
         if (!deferred) return;
         deferred.prompt();
         deferred.userChoice.then(function () { deferred = null; });
       });
-      later.addEventListener("click", done);
       box.appendChild(add);
-      box.appendChild(later);
-    } else {
-      try { localStorage.setItem("s60-install-asked", "1"); } catch (e) {}
     }
+    var later = document.createElement("button");
+    later.type = "button";
+    later.className = "s60nx-later";
+    later.textContent = ui.later;
+    later.addEventListener("click", done);
+    box.appendChild(later);
     parent.appendChild(box);
-    if (window.S60Magic && S60Magic.say) S60Magic.say(ios && !deferred ? ui.ios : ui.install);
   }
   function card(root, opts) {
     css();
@@ -525,7 +524,7 @@
     tellSet(opts);
     markPlayed();
     paintStreak();
-    var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay") || document.getElementById("endOv");
+    var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay") || document.getElementById("endOv") || document.getElementById("win");
     if (root && seen.indexOf(root) < 0) seen.push(root);
     var built = card(root || document.body, opts || {});
     if (!(opts && opts.ownShare)) upgrade(root, built);
@@ -585,7 +584,7 @@
   }
   function boot() {
     showBeatBanner();
-    ["over", "end", "end-overlay", "endOv"].forEach(function (id) { var el = document.getElementById(id); if (el) watch(el); });
+    ["over", "end", "end-overlay", "endOv", "win"].forEach(function (id) { var el = document.getElementById(id); if (el) watch(el); });
     paintStreak();
     trackRef();
     document.addEventListener("click", function (e) {
