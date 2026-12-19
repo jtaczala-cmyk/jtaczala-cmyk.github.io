@@ -60,7 +60,8 @@ const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; });
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BEST_KEY = 'lavakule_best_v1';
-let best = +(localStorage.getItem(BEST_KEY) || 0);
+let best = 0;
+try { best = +(localStorage.getItem(BEST_KEY) || 0); } catch (e) { best = 0; }
 $('bestVal').textContent = best;
 
 /* ---------- analytics (GoatCounter, count.js honours skipgc / #toggle-goatcounter) ---------- */
@@ -462,7 +463,7 @@ function shatterFx(pos) { for (let i = 0; i < 22; i++) { const m = new THREE.Mes
 /* ---------- skins / shop / missions (localStorage) ---------- */
 const SKINS = [{ c: 0x9fe8ff, k: 0x2dd4bf, p: 0 }, { c: 0xff4060, k: 0xffd0a0, p: 150 }, { c: 0x40ff90, k: 0x0f5132, p: 300 },
   { c: 0xffc830, k: 0xfff3b0, p: 600 }, { c: 0x302838, k: 0xff3a10, p: 1000 }, { c: 0xffffff, k: 0xff00ff, p: 2000, rainbow: true }];
-const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let bank = LS('lavakule_bank_v1', 0), owned = LS('lavakule_skins_v1', [0]), skin = LS('lavakule_skin_v1', 0), ach = LS('lavakule_ach_v1', {}), runs = LS('lavakule_runs_v1', 0);
 function applySkin() { const sk = SKINS[skin] || SKINS[0]; glassMat.attenuationColor.set(sk.c); coreMat.color.set(sk.k); coreMat.emissive.set(sk.k).multiplyScalar(0.6); }
 applySkin();
@@ -729,8 +730,25 @@ function clearWorld() {
   for (const it of items) scene.remove(it.m); items.length = 0; for (const c of chunks) dropChunk(c); chunks.length = 0; movers.length = 0;
   for (const k in TR) TR[k].length = 0; segLeft = 0; segK = 0; curK = 0; curW = 3.4; segW = 3.4; chunkNext = 0; itemsUpTo = 0; fLeft = 40; fCur = 0; fQueue.length = 0;
 }
+function challengeInfo() {
+  try {
+    if (window.S60Challenge) return S60Challenge.read();
+    var q = new URLSearchParams(location.search);
+    return { seed: (q.get("challenge") || "").trim(), score: parseInt(q.get("score") || "0", 10) || 0 };
+  } catch (e) { return { seed: "", score: 0 }; }
+}
+function seedFromChallenge(seed) {
+  seed = String(seed || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(seed)) return (+seed.replace(/-/g, "")) >>> 0;
+  if (/^\d{1,10}$/.test(seed)) return (+seed) >>> 0;
+  var h = 2166136261;
+  for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) || 1;
+}
 function reset() {
-  seedState = daily ? todayKey() * 2654435761 : (Math.random() * 4294967296) | 0;
+  var ch = challengeInfo();
+  if (ch.seed && /^\d{4}-\d{2}-\d{2}$/.test(ch.seed) && ch.seed.replace(/-/g, "") === String(todayKey())) daily = true;
+  seedState = daily ? todayKey() * 2654435761 : (ch.seed ? seedFromChallenge(ch.seed) * 2654435761 : (Math.random() * 4294967296) | 0);
   clearWorld();
   for (const sh of shards) scene.remove(sh.m); shards.length = 0;
   setCracks(0); shellMesh.visible = false; halo.visible = false; bubble.visible = false; glass.visible = true; marble.visible = true; marble.scale.setScalar(1);
@@ -818,13 +836,16 @@ function paintOverGrid(sc, streakCur) {
 let overShowT = 0;
 function gameOver(reason) {
   if (state !== 'play') return; state = 'over'; releaseInput();
-  const sc = score(); const nb = sc > best; if (nb) { best = sc; localStorage.setItem(BEST_KEY, best); }
+  const sc = score(); const nb = sc > best; if (nb) { best = sc; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
   bank += S.coins; SV('lavakule_bank_v1', bank);
   let dTxt = '';
   let streakCur = 0;
   if (daily) {
-    const k = 'lavakule_daily_' + todayKey(), db = Math.max(sc, +(localStorage.getItem(k) || 0));
-    localStorage.setItem(k, db);
+    const k = 'lavakule_daily_' + todayKey();
+    let prevDaily = 0;
+    try { prevDaily = +(localStorage.getItem(k) || 0); } catch (e) { prevDaily = 0; }
+    const db = Math.max(sc, prevDaily);
+    try { localStorage.setItem(k, db); } catch (e) {}
     dTxt = T.dailyBest + ': ' + db;
     const st = bumpDailyStreak();
     streakCur = (st && st.cur) || 0;
@@ -834,6 +855,10 @@ function gameOver(reason) {
   $('ovReason').textContent = T[reason]; $('ovScore').textContent = sc; $('ovDist').textContent = Math.floor(S.s) + ' m'; $('ovCoins').textContent = S.coins;
   $('ovBest').textContent = best; $('newBest').hidden = !nb; $('bestVal').textContent = best; $('ovExtra').textContent = (dTxt ? dTxt + ' · ' : '') + T.bank + ': ' + bank + ' 🪙';
   paintOverGrid(sc, streakCur);
+  if (window.S60Challenge) {
+    var chSeed = daily ? (String(todayKey()).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")) : (challengeInfo().seed || String(seedState >>> 0));
+    S60Challenge.mountEnd($("over"), { seed: chSeed, score: sc, name: T.title });
+  }
   clearTimeout(overShowT);
   const revealOver = () => { if (state !== 'over') return; show('over', true); show('hud', false); };
   overShowT = setTimeout(revealOver, 200);
@@ -1074,6 +1099,8 @@ try {
   if (/(?:[?&]daily=1(?:&|$))|(?:#daily(?:\b|$))/.test((location.search || '') + (location.hash || ''))) {
     var db = $('dailyBtn');
     if (db) setTimeout(function () { db.click(); }, 0);
+  } else if (challengeInfo().seed && /^\d{4}-\d{2}-\d{2}$/.test(challengeInfo().seed) && challengeInfo().seed.replace(/-/g, "") === String(todayKey())) {
+    daily = true;
   }
 } catch (e) {}
 requestAnimationFrame(frame);
