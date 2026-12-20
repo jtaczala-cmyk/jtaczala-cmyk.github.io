@@ -104,6 +104,16 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 .card .s60B{border-color:var(--ink)!important;color:var(--ink)!important}
 @media (max-height:700px){h1{font-size:2rem}button.big{margin-top:12px;padding:15px}.tag{margin-top:8px}.how{margin-top:12px}}
 .how-top{margin:6px 0 8px;padding:0;list-style:none;text-align:left;display:grid;gap:4px;font-size:.85rem;font-weight:600;line-height:1.3}.how-top li{background:rgba(120,60,20,.1);border:1px solid rgba(120,60,20,.25);border-radius:10px;padding:5px 9px}
+
+.hero{display:block;width:min(86%,300px);height:auto;margin:4px auto 2px;filter:drop-shadow(0 8px 14px rgba(120,60,30,.18))}
+#menu .tag{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:.95rem}
+#menu .how-top{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.card{padding-bottom:calc(16px + env(safe-area-inset-bottom));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+button,.langs button,#muteBtn,#pauseBtn,.pill{touch-action:manipulation}
+#c.err{animation:s60err .28s ease}
+@keyframes s60err{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+#oTower{display:block;margin:8px auto 4px;width:min(200px,64vw);height:auto}
+@media (prefers-reduced-motion:reduce){#c.err{animation:none}}
 </style>
 <link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
@@ -124,6 +134,22 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
   <div class="brand"><img src="/assets/logo-round.svg" alt="" width="28" height="28">stop60.no</div>
   <h1 data-t="name">Pepperkaketårn</h1>
   <p class="sub" data-t="sub">Mormors pepperkaker</p>
+  <svg class="hero" viewBox="0 0 280 118" aria-hidden="true">
+    <ellipse cx="140" cy="110" rx="88" ry="7" fill="rgba(120,60,30,.18)"/>
+    <rect x="78" y="86" width="124" height="16" rx="4" fill="#C9843A"/>
+    <rect x="86" y="70" width="108" height="16" rx="4" fill="#B8682C"/>
+    <path d="M90 76c10 6 20-6 30 0s20-6 30 0 20-6 30 0" fill="none" stroke="#FFF6EA" stroke-width="2.2"/>
+    <rect x="96" y="54" width="88" height="16" rx="4" fill="#C9843A"/>
+    <path d="M100 60c10 6 18-6 28 0s18-6 28 0 16-6 24 0" fill="none" stroke="#FFF6EA" stroke-width="2.2"/>
+    <rect x="108" y="38" width="64" height="16" rx="4" fill="#B8682C"/>
+    <path d="M112 44c8 6 16-6 24 0s16-6 24 0" fill="none" stroke="#FFF6EA" stroke-width="2.2"/>
+    <rect x="120" y="22" width="40" height="16" rx="4" fill="#C9843A"/>
+    <circle cx="132" cy="30" r="2" fill="#FF8FA3"/><circle cx="148" cy="30" r="2" fill="#9FE3B4"/>
+    <circle cx="196" cy="28" r="11" fill="#9A6A3E"/>
+    <path d="M188 22l4-10 6 8M204 22l-2-10-6 8" fill="#9A6A3E"/>
+    <circle cx="192" cy="28" r="2.2" fill="#00C417"/><circle cx="200" cy="28" r="2.2" fill="#00C417"/>
+    <path d="M186 36c8 4 16 4 22 0" fill="#D3263A"/>
+  </svg>
   <p class="tag" data-t="tag">Mormor baker, Magic passer på. Slipp pepperkakene og bygg et så høyt tårn du klarer!</p>
   <button id="playBtn" class="big s60-start" data-t="start">START</button>
   <ul class="how how-top" id="howList"><li data-t="how1">👆 Trykk når pepperkaken er over tårnet</li><li data-t="how2">✂️ Det som stikker utenfor, brekker av</li><li data-t="how3">✨ Treffer du midt på, får du glasur og bonus</li></ul>
@@ -154,6 +180,7 @@ h2{font-size:1.55rem;line-height:1.15;color:var(--brown);margin:2px 0 2px}
 </section>
 
 <section id="over" class="card" hidden>
+  <canvas id="oTower" width="200" height="120" aria-hidden="true"></canvas>
   <h2 id="overTitle"></h2>
   <p id="overSub" class="cd"></p>
   <div class="bigscore"><b id="oScore">0</b><small data-t="score">Poeng</small></div>
@@ -382,20 +409,22 @@ function flake(c, x, y, r, col){ c.save(); c.translate(x, y); c.strokeStyle = co
 var DECO = ["#FFFFFF", "#FF8FA3", "#9FE3B4", "#FFE08A", "#A8D8FF"];
 function drawSlab(c, x, y, w, h, deco, glow, faceOn){
   if (w <= 0.5) return;
-  var r = Math.min(h*.35, w*.3);
-  c.fillStyle = "#7A3F17"; c.beginPath(); c.roundRect(x, y + 1.5, w, h, r); c.fill();
-  var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#D98A45"); g.addColorStop(.55, "#B8682C"); g.addColorStop(1, "#8F4C1D");
+  var r = Math.min(h*.38, w*.28);
+  c.fillStyle = "rgba(60,24,8,.28)"; c.beginPath(); c.roundRect(x + 1.2, y + 2.4, w, h, r); c.fill();
+  c.fillStyle = "#6A3412"; c.beginPath(); c.roundRect(x, y + 1.6, w, h, r); c.fill();
+  var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#E8A05A"); g.addColorStop(.42, "#C97838"); g.addColorStop(1, "#8A4518");
   c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h - 1, r); c.fill();
-  // icing zigzag
-  var ic = glow ? "#FFFFFF" : "rgba(255,250,240,.92)", zz = Math.max(4, h*.55), n = Math.max(1, Math.floor((w - 4)/zz));
-  c.beginPath(); var sx = x + (w - n*zz)/2;
-  for (var i = 0; i <= n; i++){ var px = sx + i*zz, py = y + h*(i % 2 ? .5 : .24); if (i) c.lineTo(px, py); else c.moveTo(px, py); }
-  c.strokeStyle = ic; c.lineWidth = Math.max(1.2, h*.13); c.lineCap = "round"; c.lineJoin = "round"; c.stroke();
-  // candy dots
+  c.fillStyle = "rgba(255,220,160,.18)"; c.beginPath(); c.roundRect(x + 1.5, y + 1, Math.max(0, w - 3), h*.28, r*.6); c.fill();
+  c.strokeStyle = "rgba(255,236,200,.55)"; c.lineWidth = Math.max(1.2, h*.1); c.beginPath(); c.roundRect(x + .8, y + .6, w - 1.6, h - 2.2, r); c.stroke();
+  var ic = glow ? "#FFFFFF" : "rgba(255,250,240,.95)", zz = Math.max(4, h*.55), n = Math.max(1, Math.floor((w - 4)/zz));
+  c.beginPath(); var sx0 = x + (w - n*zz)/2;
+  for (var i = 0; i <= n; i++){ var px = sx0 + i*zz, py = y + h*(i % 2 ? .52 : .22); if (i) c.lineTo(px, py); else c.moveTo(px, py); }
+  c.strokeStyle = ic; c.lineWidth = Math.max(1.4, h*.15); c.lineCap = "round"; c.lineJoin = "round"; c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = Math.max(.8, h*.06); c.stroke();
   var col = DECO[deco % DECO.length], k = Math.floor(w/(h*2.2));
-  for (i = 0; i < k; i++){ var cx = x + (i + .5)*w/k; if (faceOn && Math.abs(cx - (x + w/2)) < h*1.6) continue; circ(c, cx, y + h*.74, Math.max(1, h*.1), col); }
+  for (i = 0; i < k; i++){ var cx = x + (i + .5)*w/k; if (faceOn && Math.abs(cx - (x + w/2)) < h*1.6) continue; circ(c, cx, y + h*.74, Math.max(1.1, h*.11), col); circ(c, cx - h*.03, y + h*.71, Math.max(.5, h*.04), "rgba(255,255,255,.55)"); }
   if (faceOn && w > h*3.2){ var fx0 = x + w/2, fy = y + h*.55; dotEye(c, fx0 - h*.36, fy - h*.08, Math.max(1, h*.09)); dotEye(c, fx0 + h*.36, fy - h*.08, Math.max(1, h*.09)); smile(c, fx0, fy, h*.2, "#FFF6EA", Math.max(1, h*.07)); }
-  if (glow){ c.save(); c.globalAlpha = glow; c.shadowColor = "#FFF2B0"; c.shadowBlur = 18; c.strokeStyle = "rgba(255,245,200,.9)"; c.lineWidth = 2; c.beginPath(); c.roundRect(x, y, w, h - 1, r); c.stroke(); c.restore(); }
+  if (glow){ c.save(); c.globalAlpha = glow; c.shadowColor = "#FFF2B0"; c.shadowBlur = 20; c.strokeStyle = "rgba(255,245,200,.95)"; c.lineWidth = 2.2; c.beginPath(); c.roundRect(x, y, w, h - 1, r); c.stroke(); c.restore(); }
 }
 
 /* ---------- kitchen background (cached) ---------- */
@@ -538,7 +567,7 @@ function drawUfo(x, y, s, tm){
 var mode = "menu", playMode = "daily", layers = [], base = {x: 25, w: BASEW}, slab = null, plan = null;
 var score = 0, floors = 0, perfects = 0, combo = 0, maxCombo = 0, missAt = -1, winPlaced = [], winPerf = [];
 var finished = false, endWhy = "", tNow = 0, runT0 = 0, ufo = null, debris = [], parts = [], texts = [], banner = null;
-var flash = 0, cam = 0, shake = 0, hop = 0, granLift = 0, magicLook = 0, heart = 0, newBest = false;
+var flash = 0, cam = 0, shake = 0, hop = 0, granLift = 0, magicLook = 0, heart = 0, newBest = false, landPop = 0, lean = 0;
 function topLayer(){ return layers.length ? layers[layers.length - 1] : base; }
 function topH(){ return floors*LH; }
 function spec(i){ return playMode === "daily" ? plan[i] : freeLayer(i); }
@@ -547,7 +576,7 @@ function newRun(m){ kodyUsed = false; kodyAsked = false;
   plan = playMode === "daily" ? dailyPlan(dayNum()) : null;
   layers = []; slab = null; score = 0; floors = 0; perfects = 0; combo = 0; maxCombo = 0; missAt = -1;
   winPlaced = [0, 0, 0, 0, 0, 0, 0, 0]; winPerf = [0, 0, 0, 0, 0, 0, 0, 0];
-  finished = false; endWhy = ""; tNow = 0; runT0 = Date.now(); ufo = null; debris = []; parts = []; texts = []; banner = null; cam = 0; shake = 0; hop = 0; heart = 0; newBest = false;
+  finished = false; endWhy = ""; tNow = 0; runT0 = Date.now(); ufo = null; debris = []; parts = []; texts = []; banner = null; cam = 0; shake = 0; hop = 0; heart = 0; newBest = false; landPop = 0; lean = 0;
   spawn();
 }
 function xmax(w){ return 108 - w; }
@@ -577,20 +606,20 @@ function drop(){
     perf = true; x = tp.x; combo++; perfects++; maxCombo = Math.max(maxCombo, combo);
     var pts = 10 + 25 + 5*Math.min(combo - 1, 10); addPts(pts, x + w/2, h + LH);
     if (combo % 3 === 0 && w < BASEW){ var nw = Math.min(BASEW, w + GROW); x -= (nw - w)/2; w = nw;  SFX.grow(); } else SFX.perfect(combo);
-    sparkle(x, w, h); heart = 1.2; hop = 1; vib(18);
+    sparkle(x, w, h); heart = 1.2; hop = 1; landPop = 1; vib(18);
     if (combo >= 2) texts.push({s: "×" + combo, x: x + w/2, h: h + LH*4.2, l: 1.1, big: 1}); flash = .35;
   } else {
     var l = Math.max(x, tp.x), r = Math.min(x + w, tp.x + tp.w);
     if (r - l <= 0.3){
       debris.push({x: x, w: w, h: h + LH*1.6, vx: off < 0 ? -14 : 14, vh: 0, rot: 0, vr: off < 0 ? -2.4 : 2.4, deco: s.deco});
-      combo = 0; missAt = floors; slab = null; shake = 1; SFX.miss(); crumbs(off < 0 ? tp.x : tp.x + tp.w, h, 10);
+      combo = 0; missAt = floors; slab = null; shake = 1; landPop = 0; cv.classList.remove("err"); void cv.offsetWidth; cv.classList.add("err"); SFX.miss(); crumbs(off < 0 ? tp.x : tp.x + tp.w, h, 10);
       endRun("miss"); return true;
     }
     var px0 = x < l ? x : r, pw = x < l ? l - x : x + w - r;
     debris.push({x: px0, w: pw, h: h, vx: x < l ? -10 : 10, vh: 8, rot: 0, vr: x < l ? -3 : 3, deco: s.deco});
-    crumbs(x < l ? l : r, h, 7); x = l; w = r - l; combo = 0; addPts(10, x + w/2, h + LH); SFX.crack(); SFX.thud(w); vib(10);
+    crumbs(x < l ? l : r, h, 7); x = l; w = r - l; combo = 0; addPts(10, x + w/2, h + LH); SFX.crack(); SFX.thud(w); vib(10); shake = Math.max(shake, .45); lean = clamp((x + w/2 - 50)/16, -1, 1);
   }
-  layers.push({x: x, w: w, deco: s.deco, perf: perf, land: 1, glow: perf ? 1 : 0});
+  layers.push({x: x, w: w, deco: s.deco, perf: perf, land: 1, glow: perf ? 1 : 0}); landPop = Math.max(landPop, perf ? 1 : .55);
   floors++; if (win < 8){ winPlaced[win]++; if (perf) winPerf[win]++; }
   if (!P.tut && floors >= 2){ P.tut = 1; save(); }
   magicLook = 0;
@@ -675,6 +704,15 @@ function shareText(){
   return t("name") + " ♾️ 🍪 " + fmtN(score) + "\n" + t("floors") + ": " + floors + " · " + t("perfects") + ": " + perfects + "\n" + (window.S60Retention ? S60Retention.cardFoot() : "stop60.no");
 }
 var lastShown = "daily";
+function paintTower(cvn, floorsN){
+  if (!cvn) return; var g = cvn.getContext("2d"), w = cvn.width, h = cvn.height; g.clearRect(0, 0, w, h);
+  g.fillStyle = "#CDBBA3"; g.fillRect(28, h - 16, w - 56, 8);
+  var n = Math.max(1, Math.min(8, floorsN || 1));
+  for (var i = 0; i < n; i++){
+    var ww = 120 - i*8, x = w/2 - ww/2 + ((i % 2) ? 3 : -3), y = h - 28 - i*11;
+    drawSlab(g, x, y, ww, 12, i % 5, i === n - 1 ? .8 : 0, i % 3 === 1);
+  }
+}
 function paintOver(){
   var daily = lastShown === "daily" && P.daily, d = daily ? P.daily : {score: score, perf: perfects, floors: floors, why: endWhy};
   $("overTitle").textContent = daily ? (d.why === "done" ? t("overDone") : d.why === "miss" ? t("overMissD") : t("overQuitD")) : t("overMiss");
@@ -683,6 +721,7 @@ function paintOver(){
   $("oBestRow").hidden = !!daily; $("oNew").hidden = daily || !newBest;
   var st = curStreak(); $("oStreak").hidden = !((window.S60Retention && S60Retention.streak().n) || st); $("oStreak").textContent = (window.S60Retention && S60Retention.streakLine()) || streakTxt(st);
   var gr = t("gran"); $("oGran").textContent = gr[(d.score/5 + d.floors) % gr.length];
+  paintTower($("oTower"), d.floors);
   $("retryBtn").textContent = (window.S60Retention && ("↻ " + S60Retention.t("again"))) || (daily ? "▶ " + t("free").replace(/^\S+\s/, "") : "↻ " + t("retry"));
   $("oCd").hidden = !daily; $("overGrid").hidden = false; $("overGrid").textContent = shareText();
   $("sxOver").hidden = !!daily || kodyUsed; $("sxOverD").hidden = !daily; $("oKody").hidden = !!daily || !kodyUsed; if (window.S60Kody) $("oKody").textContent = "❤️ " + S60Kody.t(lang).flag;
@@ -780,13 +819,13 @@ function render(){
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(BG, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   var tm = performance.now()/1000;
   if (XMAS){ ctx.fillStyle = "rgba(255,255,255,.5)"; for (var f = 0; f < flakes.length; f++){ var fl = flakes[f]; var fy = ((fl.y + tm*.02*fl.z) % 1)*H, fxp = fl.x*W + Math.sin(tm*.6 + fl.p)*10; flake(ctx, fxp, fy, 2.2*fl.z, "rgba(150,170,215,.32)"); } }
-  ctx.save(); if (shake > 0) ctx.translate(Math.sin(tm*60)*shake*5, 0);
+  ctx.save(); if (shake > 0) ctx.translate(Math.sin(tm*60)*shake*5, 0); if (lean) ctx.translate(lean*3.2, 0);
   // tray
   var ty = sy(0); if (ty < H + 20){ ctx.fillStyle = "#8A90A0"; ctx.beginPath(); ctx.roundRect(sx(base.x - 6), ty, (base.w + 12)*S, 1.6*S, 3); ctx.fill(); ctx.fillStyle = "#C9CED8"; ctx.fillRect(sx(base.x - 5), ty, (base.w + 10)*S, .5*S); }
   // tower
   var lh = LH*S;
   for (var i = 0; i < layers.length; i++){ var L = layers[i], y = sy((i + 1)*LH + L.land*LH*1.6); if (y > H + 10 || y + lh < HUDH - 40) continue;
-    drawSlab(ctx, sx(L.x), y, L.w*S, lh, L.deco, L.glow, i % 4 === 1); }
+    var lp = (i === layers.length - 1 && landPop > 0) ? 1 + landPop*.08 : 1; ctx.save(); if (lp !== 1){ ctx.translate(sx(L.x + L.w/2), y + lh/2); ctx.scale(lp, 2 - lp); ctx.translate(-sx(L.x + L.w/2), -(y + lh/2)); } drawSlab(ctx, sx(L.x), y, L.w*S, lh, L.deco, L.glow, i % 4 === 1); ctx.restore(); }
   // moving slab + its shadow guide
   if (slab && mode !== "over"){
     var hy = sy(topH() + LH*2.6);
@@ -827,7 +866,7 @@ function fx(dt){
   if (banner){ banner.t -= dt; if (banner.t <= 0) banner = null; }
   var vu = (baseY - HUDH - 30)/S, ct = Math.max(0, topH() + LH*3.6 - vu*.62);
   cam += (ct - cam)*Math.min(1, dt*4);
-  flash = Math.max(0, flash - dt*1.6); shake = Math.max(0, shake - dt*2.5); hop = Math.max(0, hop - dt*2.2); heart = Math.max(0, heart - dt); granLift = Math.max(0, granLift - dt*2);
+  flash = Math.max(0, flash - dt*1.6); shake = Math.max(0, shake - dt*2.5); hop = Math.max(0, hop - dt*2.2); heart = Math.max(0, heart - dt); granLift = Math.max(0, granLift - dt*2); landPop = Math.max(0, landPop - dt*3.2); lean += ((layers.length ? clamp((topLayer().x + topLayer().w/2 - 50)/18, -1, 1) : 0) - lean)*Math.min(1, dt*3);
 }
 
 /* ---------- input: one tap anywhere drops ---------- */
