@@ -60,7 +60,7 @@ if(f){
       if(el.getAttribute('data-season-off')==='1'){el.hidden=true;return;}
       el.hidden=!(c==='all'||(el.dataset.cat||'').split(' ').indexOf(c)>-1);
     });
-    if(history.replaceState)history.replaceState(null,'',c==='all'?location.pathname:'#'+c);
+    if(history.replaceState)history.replaceState(null,'',location.pathname+location.search+(c==='all'?'':'#'+c));
   }
   f.addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(b.dataset.c);});
   var h=location.hash.slice(1);if(f.querySelector('[data-c="'+h+'"]'))set(h);
