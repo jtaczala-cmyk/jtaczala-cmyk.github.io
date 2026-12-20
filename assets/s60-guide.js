@@ -2048,7 +2048,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var startCss = document.createElement("link");
       startCss.id = "s60-start-css";
       startCss.rel = "stylesheet";
-      startCss.href = "/assets/s60-start.css?v=3";
+      startCss.href = "/assets/s60-start.css?v=4";
       document.head.appendChild(startCss);
     }
     document.body.classList.add("s60g-pad");
