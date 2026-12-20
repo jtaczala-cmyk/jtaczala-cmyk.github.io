@@ -35,7 +35,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/lavakule/favicon-32.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/lavakule/style.css?v=6">
+<link rel="stylesheet" href="/lavakule/style.css?v=7">
 <link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
 <body>
@@ -47,13 +47,17 @@
   <div class="brand">stop60.no</div>
   <h1 data-t="title">Lavakule</h1>
   <p class="tag" data-t="tag">Rull glasskula over lavaen. Ikke stopp – lavaen stiger!</p>
-  <button id="startBtn" class="big s60-start" data-t="start">START</button>
+  <button id="startBtn" class="s60-start" data-t="start">START</button>
   <p class="best"><span data-t="best">Rekord</span>: <b id="bestVal">0</b></p>
   <p class="howto" data-t="howShort">Vipp telefonen: venstre og høyre styrer, fremover gir fart.</p>
-  <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Lavakule er et gratis spill uten reklame i nettleseren. Vipp telefonen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom så langt du kan – uten konto og uten app, rett på stop60.no.</p>
+  <p class="seo-lead">Lavakule er et gratis spill uten reklame i nettleseren. Vipp telefonen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom så langt du kan – uten konto og uten app, rett på stop60.no.</p>
   <ul class="how how-top"><li data-t="howTilt">Vipp telefonen: venstre/høyre styrer, fremover gir fart, bakover bremser. Svinger du for fort, ryker du av banen.</li><li data-t="howKb">PC: piltaster / WASD. Mobil uten tilt: dra fingeren eller bruk knappene.</li><li data-t="pu">3 liv · sjekkpunkt hver 300 m · samle krafter: 🧲 magnet, 🪨 steinskall, 🫧 skjold, 🐢 sakte film, ✖2 doble mynter, 🎈 sveving, 🔹 minikule, ✚ reparasjon</li></ul>
   <span id="s60After" hidden></span>
-  <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
+  <div class="start-tools">
+    <button type="button" id="muteBtn" aria-pressed="false" aria-label="Lyd">🔊</button>
+    <button type="button" id="hapBtn" aria-pressed="true" aria-label="Vibrasjon">📳</button>
+    <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
+  </div>
   <div class="row"><button id="dailyBtn" data-t="daily">Dagens løp</button><button id="shopBtn" data-t="shop">Butikk</button><button id="missBtn" data-t="missions">Oppdrag</button></div>
   <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Mynter i banken</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
   <div id="miss" class="panel" hidden><ul id="missList"></ul></div>
@@ -61,29 +65,44 @@
   <p class="small"><span data-t="local">Rekord, mynter og skins lagres bare på denne enheten.</span> · <a href="/lavakule/personvern/">Personvern</a> · <a href="/lavakule/lisenser.html" data-t="lic">Lisenser</a> · <a href="/" data-home>stop60.no</a> · © 2026 stop60.no</p>
 </section>
 <div id="hud" hidden>
-  <div class="top"><div><small data-t="score">Poeng</small><b id="hScore">0</b></div><div><small data-t="dist">Distanse</small><b id="hDist">0</b></div><div><small data-t="coins">Mynter</small><b id="hCoins">0</b></div><div><b id="hp" class="hp">●●●</b></div></div>
+  <div class="top">
+    <div><small data-t="score">Poeng</small><b id="hScore">0</b></div>
+    <div class="clock"><small data-t="time">Tid</small><b id="hTimer">60</b></div>
+    <div><small data-t="best">Rekord</small><b id="hBest">0</b></div>
+    <div><small data-t="combo">Kombo</small><b id="hCombo">×1</b></div>
+    <div><b id="hp" class="hp">●●●</b></div>
+  </div>
   <div id="heat"><small data-t="heat">Lava</small><i><span id="heatBar"></span></i></div>
   <div class="pus" id="pus"></div>
-  <div class="tools"><button type="button" id="tiltHud" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button><button type="button" id="padToggle" hidden aria-pressed="false">◀▶</button><button id="calBtn" data-t="calib">Kalibrer</button><button id="pauseBtn" aria-label="Pause">❚❚</button></div>
+  <div class="tools">
+    <button type="button" id="muteHud" aria-pressed="false" aria-label="Lyd">🔊</button>
+    <button type="button" id="hapHud" aria-pressed="true" aria-label="Vibrasjon">📳</button>
+    <button type="button" id="tiltHud" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
+    <button type="button" id="padToggle" hidden aria-pressed="false">◀▶</button>
+    <button id="calBtn" data-t="calib">Kalibrer</button>
+    <button id="pauseBtn" aria-label="Pause">❚❚</button>
+  </div>
   <div class="pad"><button data-b="btnS:-1" aria-label="left">◀</button><button data-b="btnG:-1" aria-label="slower">▼</button><button data-b="btnG:1" aria-label="faster">▲</button><button data-b="btnS:1" aria-label="right">▶</button></div>
 </div>
-<section id="pauseBox" class="card" hidden><h2>❚❚</h2><button id="resumeBtn" class="big">▶</button></section>
+<section id="pauseBox" class="card" hidden><h2>❚❚</h2><button id="resumeBtn" class="s60-start">START</button></section>
 <section id="over" class="card" hidden>
-  <h2 data-t="over">Spillet er over</h2><p id="ovReason" class="tag"></p>
+  <h2 data-t="over">Runden er over</h2><p id="ovReason" class="tag"></p>
   <p id="newBest" class="nb" data-t="newbest" hidden>Ny rekord!</p>
   <p class="bigscore"><small data-t="score">Poeng</small><b id="ovScore"></b></p>
+  <p id="pbGap"></p>
   <div class="stats"><div><small data-t="dist">Distanse</small><b id="ovDist"></b></div><div><small data-t="coins">Mynter</small><b id="ovCoins"></b></div><div><small data-t="best">Rekord</small><b id="ovBest"></b></div></div>
   <p id="ovExtra" class="small"></p>
-  <button id="againBtn" class="big" data-t="again">Spill igjen</button>
+  <button id="againBtn" class="s60-start" data-t="again">IGJEN</button>
   <pre id="overGrid" hidden></pre>
   <button id="scoreShare" type="button" data-t="shareScore">Del poengsummen</button>
   <div id="scoreLinks"></div>
-  <p><button id="menuBtn" data-t="menu">Meny</button></p>
+  <a class="home-logo" href="/" data-home><img src="/assets/logo-round.svg" alt="" width="36" height="36"> stop60.no</a>
+  <p hidden><button id="menuBtn" data-t="menu">Meny</button></p>
 </section>
 <div id="pops"></div>
 <div id="toast"></div>
 <script src="/assets/score-share.js?v=3"></script>
-<script type="module" src="/lavakule/game.js?v=8"></script>
+<script type="module" src="/lavakule/game.js?v=9"></script>
 <script>S60ScoreShare.bind(document.getElementById("scoreShare"),{game:"lavakule",links:document.getElementById("scoreLinks"),lang:function(){return document.documentElement.dataset.lang||"no"},gameName:function(){var h=document.querySelector("h1");return (h&&h.textContent)||"Lavakule"},score:function(){return document.getElementById("ovScore").textContent||"0"},text:function(){var g=document.getElementById("overGrid");return (g&&g.textContent)||""}});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=2" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("startBtn")})});</script>

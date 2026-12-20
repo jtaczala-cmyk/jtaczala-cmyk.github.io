@@ -1,19 +1,22 @@
-/* Lavakule / Lawowa kulka / Lava Marble — Stop60 (c) 2026. Three.js (MIT) vendored, see lisenser.html */
+/* Lavakule / Lawowa kulka / Lava Marble — stop60.no (c) 2026. Three.js (MIT) vendored, see lisenser.html */
 import * as THREE from './three.module.min.js';
 import { createLand } from './land.js';
 
 const LANG = document.documentElement.dataset.lang || 'no';
 const T = {
-  no: { title:'Lavakule', tag:'Rull glasskula over lavaen. Ikke stopp – lavaen stiger!', start:'START', startKb:'START', calib:'Kalibrer', again:'Spill igjen', menu:'Meny',
-    best:'Rekord', score:'Poeng', dist:'Distanse', coins:'Mynter', over:'Spillet er over', newbest:'Ny rekord!',
-    howShort:'Vipp telefonen: venstre og høyre styrer, fremover gir fart.',
+  no: { title:'Lavakule', tag:'Rull glasskula over lavaen. Ikke stopp – lavaen stiger!', start:'START', startKb:'START', calib:'Kalibrer', again:'IGJEN', menu:'Meny',
+    best:'Rekord', score:'Poeng', dist:'Distanse', coins:'Mynter', over:'Runden er over', newbest:'Ny rekord!',
+    time:'Tid', challenge:'Utfordre en venn',
+    howShort:'Vipp, dra eller bruk piltastene. 60 sekunder.',
     howTilt:'Vipp telefonen: venstre/høyre styrer, fremover gir fart, bakover bremser. Svinger du for fort, ryker du av banen.',
     howKb:'PC: piltaster / WASD. Mobil uten tilt: dra fingeren eller bruk knappene.',
     shareScore:'Del poengsummen',
     pu:'3 liv · sjekkpunkt hver 300 m · samle krafter: 🧲 magnet, 🪨 steinskall, 🫧 skjold, 🐢 sakte film, ✖2 doble mynter, 🎈 sveving, 🔹 minikule, ✚ reparasjon',
     flash:'Advarsel: spillet har korte lysglimt og risting av skjermen.', noTilt:'Tilt ikke tilgjengelig – bruk dra/knapper.',
     tiltOn:'Tilt: på', tiltOff:'Tilt: av', padButtons:'Knapper',
-    denied:'Tilt ble ikke tillatt – bruk dra/knapper.', fell:'Du falt av banen', burnt:'Lavaen tok deg', shattered:'Kula knuste',
+    muteOn:'Lyd av', muteOff:'Lyd på', hapOn:'Vibrasjon av', hapOff:'Vibrasjon på',
+    pbNew:'Ny rekord! Forrige var {n}.', pbFirst:'Første rekord.', pbTie:'Samme som rekorden.', pbGap:'{n} poeng til rekorden.', pbClose:'Bare {n} unna rekorden!',
+    denied:'Tilt ble ikke tillatt – bruk dra/knapper.', fell:'Du falt av banen', burnt:'Lavaen tok deg', shattered:'Kula knuste', timed:'Tiden er ute',
     magnet:'MAGNET', shell:'STEINSKALL', crack:'Sprekk!', heat:'Lava', calibrated:'Kalibrert', test:'TEST', lic:'Lisenser', local:'Rekord, mynter og skins lagres bare på denne enheten.',
     cp:'Sjekkpunkt', repair:'Reparert', life:'Mistet et liv', healed:'Sprekken grodde', shield:'SKJOLD', slow:'SAKTE FILM', x2:'DOBLE MYNTER', hover:'SVEVING', mini:'MINIKULE', boost:'TURBO',
     near:'Nesten!', combo:'Kombo', daily:'Dagens løp', dailyBest:'Dagens rekord', shop:'Butikk', missions:'Oppdrag', bank:'Mynter i banken', buy:'Kjøp', use:'Bruk', inUse:'I bruk', rescue:'Reddet!',
@@ -21,16 +24,19 @@ const T = {
     t1:'Vipp til siden for å styre', t2:'Vipp fremover for fart – hopp trenger fart', t3:'Kjør gjennom portene: sjekkpunkt. Du har 3 liv',
     a_c50:'Samle 50 mynter i ett løp', a_d1000:'Kom 1000 m', a_nh:'1000 m uten treff', a_cb5:'Kombo ×5', a_nm10:'10 nesten-treff i ett løp', a_cp5:'5 sjekkpunkt i ett løp', a_d3000:'Kom 3000 m', a_pu6:'6 krafter i ett løp', achDone:'Oppdrag fullført! +100',
     s0:'Klassisk', s1:'Rubin', s2:'Smaragd', s3:'Gull', s4:'Obsidian', s5:'Regnbue' },
-  pl: { title:'Lawowa kulka', tag:'Tocz szklaną kulkę nad lawą. Nie zatrzymuj się – lawa rośnie!', start:'START', startKb:'START', calib:'Kalibruj', again:'Zagraj ponownie', menu:'Menu',
-    best:'Rekord', score:'Wynik', dist:'Dystans', coins:'Monety', over:'Koniec gry', newbest:'Nowy rekord!',
-    howShort:'Przechylaj telefon: lewo i prawo skręca, do przodu przyspiesza.',
-    howTilt:'Przechylaj telefon: lewo/prawo – skręt, do przodu – szybciej, do tyłu – hamowanie. Za szybko w zakręt = wypadasz z toru.',
+  pl: { title:'Lawowa kulka', tag:'Tocz szklaną kulkę nad lawą. Nie zatrzymuj się – lawa rośnie!', start:'START', startKb:'START', calib:'Kalibruj', again:'JESZCZE', menu:'Menu',
+    best:'Rekord', score:'Wynik', dist:'Dystans', coins:'Monety', over:'Koniec rundy', newbest:'Nowy rekord!',
+    time:'Czas', challenge:'Rzuć wyzwanie',
+    howShort:'Przechylaj, przeciągaj albo użyj strzałek. 60 sekund.',
+    howTilt:'Przechylaj telefon: lewo/prawo – skręt, do przodu – szybciej, do tyłu – hamowanie. Za szybko w zakręt = kulka wypada z toru.',
     howKb:'PC: strzałki / WASD. Telefon bez przechyłu: przeciągaj palcem albo użyj przycisków.',
     shareScore:'Udostępnij wynik',
     pu:'3 życia · punkt kontrolny co 300 m · ulepszenia: 🧲 magnes, 🪨 skorupa, 🫧 tarcza, 🐢 spowolnienie, ✖2 podwójne monety, 🎈 lewitacja, 🔹 mini kulka, ✚ naprawa',
     flash:'Uwaga: w grze występują krótkie błyski i drgania ekranu.', noTilt:'Przechył niedostępny – użyj przeciągania/przycisków.',
     tiltOn:'Przechył: włącz', tiltOff:'Przechył: wyłącz', padButtons:'Przyciski',
-    denied:'Brak zgody na przechył – użyj przeciągania/przycisków.', fell:'Spadłeś z toru', burnt:'Lawa cię dopadła', shattered:'Kulka pękła',
+    muteOn:'Dźwięk wyłączony', muteOff:'Dźwięk włączony', hapOn:'Wibracje wyłączone', hapOff:'Wibracje włączone',
+    pbNew:'Nowy rekord! Poprzedni: {n}.', pbFirst:'Pierwszy rekord.', pbTie:'Tyle samo co rekord.', pbGap:'Brakuje {n} pkt do rekordu.', pbClose:'Tylko {n} pkt do rekordu!',
+    denied:'Brak zgody na przechył – użyj przeciągania/przycisków.', fell:'Kulka wypadła z toru', burnt:'Lawa dopadła kulkę', shattered:'Kulka pękła', timed:'Czas minął',
     magnet:'MAGNES', shell:'SKORUPA', crack:'Pęknięcie!', heat:'Lawa', calibrated:'Skalibrowano', test:'TEST', lic:'Licencje', local:'Rekord, monety i skórki zapisują się tylko na tym urządzeniu.',
     cp:'Punkt kontrolny', repair:'Naprawiono', life:'Stracone życie', healed:'Pęknięcie zagojone', shield:'TARCZA', slow:'SPOWOLNIENIE', x2:'PODWÓJNE MONETY', hover:'LEWITACJA', mini:'MINI KULKA', boost:'TURBO',
     near:'O włos!', combo:'Kombo', daily:'Bieg dnia', dailyBest:'Rekord dnia', shop:'Sklep', missions:'Misje', bank:'Monety w banku', buy:'Kup', use:'Użyj', inUse:'W użyciu', rescue:'Uratowany!',
@@ -38,16 +44,19 @@ const T = {
     t1:'Przechyl na boki, by skręcać', t2:'Przechyl do przodu – skoki wymagają prędkości', t3:'Przejedź przez bramy = punkt kontrolny. Masz 3 życia',
     a_c50:'Zbierz 50 monet w jednym biegu', a_d1000:'Dojedź 1000 m', a_nh:'1000 m bez uderzenia', a_cb5:'Kombo ×5', a_nm10:'10 razy „o włos” w biegu', a_cp5:'5 punktów kontrolnych w biegu', a_d3000:'Dojedź 3000 m', a_pu6:'6 ulepszeń w biegu', achDone:'Misja wykonana! +100',
     s0:'Klasyczna', s1:'Rubin', s2:'Szmaragd', s3:'Złota', s4:'Obsydian', s5:'Tęcza' },
-  en: { title:'Lava Marble', tag:'Roll a glass marble over the lava. Don\u2019t stop – the lava is rising!', start:'START', startKb:'START', calib:'Calibrate', again:'Play again', menu:'Menu',
-    best:'Best', score:'Score', dist:'Distance', coins:'Coins', over:'Game over', newbest:'New best!',
-    howShort:'Tilt the phone: left and right steers, forward speeds up.',
+  en: { title:'Lava Marble', tag:'Roll a glass marble over the lava. Don\u2019t stop – the lava is rising!', start:'START', startKb:'START', calib:'Calibrate', again:'AGAIN', menu:'Menu',
+    best:'Best', score:'Score', dist:'Distance', coins:'Coins', over:'Round over', newbest:'New best!',
+    time:'Time', challenge:'Challenge a friend',
+    howShort:'Tilt, drag, or use the arrow keys. 60 seconds.',
     howTilt:'Tilt the phone: left/right steers, forward speeds up, back slows down. Take a corner too fast and you fly off.',
     howKb:'Desktop: arrow keys / WASD. Phone without tilt: drag your finger or use the buttons.',
     shareScore:'Share your score',
     pu:'3 lives · checkpoint every 300 m · power-ups: 🧲 magnet, 🪨 stone shell, 🫧 shield, 🐢 slow-mo, ✖2 double coins, 🎈 hover, 🔹 mini marble, ✚ repair',
     flash:'Warning: this game contains brief flashes and screen shake.', noTilt:'Tilt unavailable – use drag/buttons.',
     tiltOn:'Tilt: on', tiltOff:'Tilt: off', padButtons:'Buttons',
-    denied:'Tilt not allowed – use drag/buttons.', fell:'You fell off the track', burnt:'The lava got you', shattered:'The marble shattered',
+    muteOn:'Sound off', muteOff:'Sound on', hapOn:'Haptics off', hapOff:'Haptics on',
+    pbNew:'New best! Previous was {n}.', pbFirst:'First best score.', pbTie:'Tied with your best.', pbGap:'{n} points to your best.', pbClose:'Only {n} away from your best!',
+    denied:'Tilt not allowed – use drag/buttons.', fell:'You fell off the track', burnt:'The lava got you', shattered:'The marble shattered', timed:'Time is up',
     magnet:'MAGNET', shell:'STONE SHELL', crack:'Crack!', heat:'Lava', calibrated:'Calibrated', test:'TEST', lic:'Licences', local:'Best score, coins and skins are stored on this device only.',
     cp:'Checkpoint', repair:'Repaired', life:'Life lost', healed:'Crack healed', shield:'SHIELD', slow:'SLOW-MO', x2:'DOUBLE COINS', hover:'HOVER', mini:'MINI MARBLE', boost:'BOOST',
     near:'Near miss!', combo:'Combo', daily:'Daily run', dailyBest:'Daily best', shop:'Shop', missions:'Missions', bank:'Coins in bank', buy:'Buy', use:'Use', inUse:'In use', rescue:'Rescued!',
@@ -60,26 +69,65 @@ const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; });
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BEST_KEY = 'lavakule_best_v1';
+const ROUND = 60;
 let best = 0;
 try { best = +(localStorage.getItem(BEST_KEY) || 0); } catch (e) { best = 0; }
 $('bestVal').textContent = best;
+if ($('hBest')) $('hBest').textContent = best;
+
+/* keep UTM / query / hash when switching language */
+(function keepQuery() {
+  const q = (location.search || '') + (location.hash || '');
+  if (!q) return;
+  document.querySelectorAll('.langs a, a[data-home], a.home-logo').forEach(a => {
+    try { const u = new URL(a.getAttribute('href'), location.origin); a.href = u.pathname + q; } catch (e) {}
+  });
+})();
 
 /* ---------- analytics (GoatCounter, count.js honours skipgc / #toggle-goatcounter) ---------- */
 const base = location.pathname.replace(/index\.html$/, '').replace(/(pl|en)\/$/, '');
 window.goatcounter = { path: base + (LANG === 'no' ? '' : LANG + '/') };
 { const s = document.createElement('script'); s.async = true; s.src = base + 'count.js'; s.dataset.goatcounter = 'https://jtaczala-games.goatcounter.com/count'; document.head.appendChild(s); }
-function gc(n) { (window.__gcLog = window.__gcLog || []).push(n); setTimeout(() => { try { window.goatcounter.count && window.goatcounter.count({ path: 'lavakule-' + n, title: 'lavakule ' + n, event: true }); } catch (e) {} }, 300); }
+function gc(n, title) {
+  (window.__gcLog = window.__gcLog || []).push(n);
+  const path = n.indexOf('lavakule-') === 0 ? n : 'lavakule-' + n;
+  const t = title || ('lavakule ' + n);
+  const send = () => { try { window.goatcounter.count && window.goatcounter.count({ path, title: t, event: true }); } catch (e) {} };
+  setTimeout(send, 300);
+}
+function campaignName() {
+  try { return String(new URLSearchParams(location.search).get('utm_campaign') || '').replace(/[^\w.\-]+/g, '-').slice(0, 48); } catch (e) { return ''; }
+}
+let landingSent = false;
+function sendLanding() {
+  if (landingSent) return; landingSent = true;
+  const camp = campaignName();
+  gc('lavakule-landing-view', 'lavakule-landing-view · ' + LANG + (camp ? ' · ' + camp : ''));
+}
 let gcT0 = 0;
 function gcTime() { if (!gcT0) return; const m = (Date.now() - gcT0) / 60000; gcT0 = 0;
   gc('time-' + (m < 1 ? '0-1m' : m < 3 ? '1-3m' : m < 5 ? '3-5m' : m < 10 ? '5-10m' : m < 20 ? '10-20m' : '20m+')); }
 addEventListener('pagehide', gcTime); document.addEventListener('visibilitychange', () => { if (document.hidden) { gcTime(); releaseInput(); if (state === 'play') pause(true); } });
+sendLanding();
 
 /* ---------- audio (WebAudio, all generated) ---------- */
-let ac = null, master, rollG, rollF, sizzleG;
+let ac = null, master, rollG, rollF, sizzleG, audioUnlocked = false;
+let muted = false;
+try { muted = localStorage.getItem('lavakule-mute') === '1'; } catch (e) {}
+function applyMute() {
+  if (!master) return;
+  master.gain.value = (!audioUnlocked || muted) ? 0 : 0.7;
+}
+function unlockAudio() {
+  audioInit();
+  audioUnlocked = true;
+  if (ac && ac.state === 'suspended') ac.resume();
+  applyMute();
+}
 function audioInit() {
-  if (ac) { ac.resume(); return; }
+  if (ac) { ac.resume(); applyMute(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
+  master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
   const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0);
   for (let i = 0, b = 0; i < d.length; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 4; }
   const n = ac.createBufferSource(); n.buffer = nb; n.loop = true;
@@ -116,8 +164,49 @@ const sfx = {
 
 /* ---------- haptics: vibrate on Android; iOS -> shake + sound ---------- */
 const canVibrate = typeof navigator.vibrate === 'function';
+let hapticsOn = true;
+try {
+  const hapStored = localStorage.getItem('lavakule-haptics');
+  if (hapStored === '0') hapticsOn = false;
+  else if (hapStored === '1') hapticsOn = true;
+  else hapticsOn = canVibrate;
+} catch (e) { hapticsOn = true; }
 let shake = 0;
-function haptic(ms, strength) { if (canVibrate) { try { navigator.vibrate(ms); } catch (e) {} } if (!REDUCED) shake = Math.max(shake, strength * (canVibrate ? 0.4 : 1)); }
+function haptic(ms, strength) {
+  if (hapticsOn && canVibrate) { try { navigator.vibrate(ms); } catch (e) {} }
+  if (!REDUCED) shake = Math.max(shake, strength * (canVibrate && hapticsOn ? 0.4 : 1));
+}
+function paintMute() {
+  for (const id of ['muteBtn', 'muteHud']) {
+    const b = $(id); if (!b) continue;
+    b.textContent = muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? T.muteOff : T.muteOn);
+  }
+}
+function paintHaptics() {
+  for (const id of ['hapBtn', 'hapHud']) {
+    const b = $(id); if (!b) continue;
+    b.textContent = hapticsOn ? '📳' : '📴';
+    b.setAttribute('aria-pressed', hapticsOn ? 'true' : 'false');
+    b.setAttribute('aria-label', hapticsOn ? T.hapOn : T.hapOff);
+  }
+}
+function toggleMute(ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  muted = !muted;
+  try { localStorage.setItem('lavakule-mute', muted ? '1' : '0'); } catch (e) {}
+  paintMute();
+  if (!muted) unlockAudio();
+  else applyMute();
+}
+function toggleHaptics(ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  hapticsOn = !hapticsOn;
+  try { localStorage.setItem('lavakule-haptics', hapticsOn ? '1' : '0'); } catch (e) {}
+  paintHaptics();
+  if (hapticsOn) haptic(12, 0.1);
+}
 function flash(color, a) { if (REDUCED) a *= 0.3; const f = $('flash'); f.style.background = color; f.style.transition = 'none'; f.style.opacity = a;
   requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
 
@@ -166,7 +255,17 @@ const lava = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 1, 1), lavaMat); l
 const EMB = 160, embGeo = new THREE.BufferGeometry(), embPos = new Float32Array(EMB * 3);
 embGeo.setAttribute('position', new THREE.BufferAttribute(embPos, 3));
 const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ color: 0xffa040, size: 0.18, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-/* embers stay off the scene – the backdrop is the landscape, not a glow under the track */
+scene.add(embers);
+function updEmbers() {
+  const p = marble.position;
+  for (let i = 0; i < EMB; i++) {
+    const a = i * 2.399, r = 0.4 + (i % 7) * 0.18;
+    embPos[i * 3] = p.x + Math.cos(a + (S.t || menuT) * 1.4) * r;
+    embPos[i * 3 + 1] = p.y + 0.1 + ((i * 17) % 10) * 0.08 + Math.sin((S.t || menuT) * 3 + i) * 0.08;
+    embPos[i * 3 + 2] = p.z + Math.sin(a + (S.t || menuT) * 1.4) * r;
+  }
+  embGeo.attributes.position.needsUpdate = true;
+}
 
 /* ---------- seeded RNG (random run or daily seed) ---------- */
 let seedState = 1;
@@ -438,10 +537,34 @@ function animObst(it, t) {
 /* ---------- marble ---------- */
 const R = 0.35;
 const marble = new THREE.Group(); scene.add(marble);
-const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transmission: 1, thickness: 0.8, ior: 1.75, dispersion: 4, iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 700], clearcoat: 1, clearcoatRoughness: 0.01, specularIntensity: 1.5, attenuationColor: new THREE.Color(0x9fe8ff), attenuationDistance: 1.2, envMapIntensity: 1.5 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffb060, roughness: 0.08, metalness: 0.08, transmission: 0.28, thickness: 0.55, ior: 1.45, dispersion: 1.2, iridescence: 0.35, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 700], clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1.6, attenuationColor: new THREE.Color(0xff4a08), attenuationDistance: 0.35, envMapIntensity: 0.9, emissive: 0xff3a08, emissiveIntensity: 0.95 });
 const glass = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 28), glassMat); marble.add(glass);
-const coreMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0e6b60, emissiveIntensity: 2, roughness: .2 });
+const coreMat = new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff6a10, emissiveIntensity: 3.2, roughness: .15 });
 const core = new THREE.Mesh(new THREE.TorusKnotGeometry(0.11, 0.03, 64, 8), coreMat); glass.add(core);
+const rimGlow = new THREE.Mesh(new THREE.SphereGeometry(R * 1.18, 24, 16), new THREE.MeshBasicMaterial({ color: 0xff6a18, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+marble.add(rimGlow);
+const outline = new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 20, 14), new THREE.MeshBasicMaterial({ color: 0x1a0602, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false }));
+marble.add(outline);
+const trailN = 28, trailPos = new Float32Array(trailN * 3), trailLife = new Float32Array(trailN);
+const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({ color: 0xff8a20, size: 0.22, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+trail.frustumCulled = false; scene.add(trail); let trailI = 0;
+function emitTrail() {
+  if (REDUCED || !marble.visible) return;
+  const i = trailI++ % trailN;
+  trailPos[i * 3] = marble.position.x + fx(-0.06, 0.06);
+  trailPos[i * 3 + 1] = marble.position.y - 0.08;
+  trailPos[i * 3 + 2] = marble.position.z + fx(-0.06, 0.06);
+  trailLife[i] = 1;
+}
+function updTrail(dt) {
+  for (let i = 0; i < trailN; i++) {
+    if (trailLife[i] <= 0) { trailPos[i * 3 + 1] = -999; continue; }
+    trailLife[i] -= dt * 2.2;
+    trailPos[i * 3 + 1] += dt * 0.35;
+  }
+  trailGeo.attributes.position.needsUpdate = true;
+}
 const crackMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
 const cracks = new THREE.Group(); glass.add(cracks);
 function addCracks() { for (let c = 0; c < 4; c++) { const pts = []; let v = new THREE.Vector3().randomDirection();
@@ -461,11 +584,11 @@ function shatterFx(pos) { for (let i = 0; i < 22; i++) { const m = new THREE.Mes
   scene.add(m); shards.push({ m, v: new THREE.Vector3().randomDirection().multiplyScalar(fx(2, 6)).add(new THREE.Vector3(0, 3, 0)), life: 2 }); } }
 
 /* ---------- skins / shop / missions (localStorage) ---------- */
-const SKINS = [{ c: 0x9fe8ff, k: 0x2dd4bf, p: 0 }, { c: 0xff4060, k: 0xffd0a0, p: 150 }, { c: 0x40ff90, k: 0x0f5132, p: 300 },
+const SKINS = [{ c: 0xff8a28, k: 0xffe08a, p: 0 }, { c: 0xff4060, k: 0xffd0a0, p: 150 }, { c: 0x40ff90, k: 0x0f5132, p: 300 },
   { c: 0xffc830, k: 0xfff3b0, p: 600 }, { c: 0x302838, k: 0xff3a10, p: 1000 }, { c: 0xffffff, k: 0xff00ff, p: 2000, rainbow: true }];
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let bank = LS('lavakule_bank_v1', 0), owned = LS('lavakule_skins_v1', [0]), skin = LS('lavakule_skin_v1', 0), ach = LS('lavakule_ach_v1', {}), runs = LS('lavakule_runs_v1', 0);
-function applySkin() { const sk = SKINS[skin] || SKINS[0]; glassMat.attenuationColor.set(sk.c); coreMat.color.set(sk.k); coreMat.emissive.set(sk.k).multiplyScalar(0.6); }
+function applySkin() { const sk = SKINS[skin] || SKINS[0]; glassMat.color.set(sk.c); glassMat.attenuationColor.set(sk.c); glassMat.emissive.set(sk.c); coreMat.color.set(sk.k); coreMat.emissive.set(sk.k); rimGlow.material.color.set(sk.c); }
 applySkin();
 const ACH = [['a_c50', S => S.coins >= 50], ['a_d1000', S => S.s >= 1000], ['a_nh', S => S.s - S.lastHitS >= 1000], ['a_cb5', S => S.combo >= 5],
   ['a_nm10', S => S.nears >= 10], ['a_cp5', S => S.cps >= 5], ['a_d3000', S => S.s >= 3000], ['a_pu6', S => S.pus >= 6]];
@@ -752,9 +875,10 @@ function reset() {
   clearWorld();
   for (const sh of shards) scene.remove(sh.m); shards.length = 0;
   setCracks(0); shellMesh.visible = false; halo.visible = false; bubble.visible = false; glass.visible = true; marble.visible = true; marble.scale.setScalar(1);
-  S = { s: 2, x: 0, v: 5, vx: 0, t: 0, coins: 0, pts: 0, hp: MAXHP, lastCp: 0, cps: 0, inv: 0, healT: 0, edgeT: 0, rescue: 1, respawnT: 0, air: null, tile: -1, tileT: 0, boost: 0,
+  S = { s: 2, x: 0, v: 5, vx: 0, t: 0, left: ROUND, tick: 0, coins: 0, pts: 0, hp: MAXHP, lastCp: 0, cps: 0, inv: 0, healT: 0, edgeT: 0, rescue: 1, respawnT: 0, air: null, tile: -1, tileT: 0, boost: 0,
     pu: {}, cap: MAXHP, combo: 0, comboT: 0, nears: 0, pus: 0, lastHitS: 0, biome: 0, tip: 0,
     fall: null, dead: false, sway: 0, q: new THREE.Quaternion(), heatW: 0, lava: -9, gap: 9 };
+  document.body.classList.remove('final5');
   floatPop.last = 0;
   marble.quaternion.identity(); applyBiome(0, true);
   while (chunkNext * CH * DS < 140) buildChunk(chunkNext++ * CH);
@@ -765,13 +889,15 @@ function toast(msg, ms = 1600) { const t = $('toast'); t.textContent = msg; t.cl
 function show(id, on) { $(id).hidden = !on; }
 function launch(isDaily, permP) {
   const perm = requestTiltPermissionNow();
-  window.StopWisdom && StopWisdom.hide(); audioInit();
+  window.StopWisdom && StopWisdom.hide(); unlockAudio();
   if (typeof isDaily === 'boolean') daily = isDaily;
   if (window.S60Retention) S60Retention.markPlayed('lavakule');
   releaseInput();
   reset(); state = 'play'; show('menu', false); show('over', false); show('hud', true); show('pauseBox', false);
   runs++; SV('lavakule_runs_v1', runs);
-  armSettle(); gcT0 = Date.now(); gc(daily ? 'game-start-daily' : 'game-start');
+  armSettle(); gcT0 = Date.now();
+  gc(daily ? 'game-start-daily' : 'game-start');
+  gc('lavakule-game-start', 'lavakule-game-start · ' + LANG);
   Promise.resolve(permP || perm).then(result => {
     if (result === 'granted') listenOrient();
     if (state !== 'play' && state !== 'pause') return;
@@ -788,8 +914,11 @@ function bindRun(btn, mode) {
   if (!btn) return;
   const go = ev => {
     const permP = requestTiltPermissionNow();
+    unlockAudio();
     if (ev.type === 'click' && btn._touchGo && performance.now() - btn._touchGo < 900) return;
     if (ev.type === 'touchend') { btn._touchGo = performance.now(); if (ev.cancelable) ev.preventDefault(); }
+    if (btn.id === 'againBtn') gc('lavakule-replay-click', 'lavakule-replay-click · ' + LANG);
+    else gc('lavakule-cta-play-click', 'lavakule-cta-play-click · ' + (btn.id || 'start'));
     launch(mode === 'keep' ? daily : mode, permP);
   };
   btn.addEventListener('touchend', go, { passive: false });
@@ -836,7 +965,9 @@ function paintOverGrid(sc, streakCur) {
 let overShowT = 0;
 function gameOver(reason) {
   if (state !== 'play') return; state = 'over'; releaseInput();
-  const sc = score(); const nb = sc > best; if (nb) { best = sc; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+  const toastEl = $('toast'); if (toastEl) toastEl.classList.remove('show');
+  const sc = score(); const prevBest = best; const nb = sc > best; if (nb) { best = sc; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+  document.body.classList.remove('final5');
   bank += S.coins; SV('lavakule_bank_v1', bank);
   let dTxt = '';
   let streakCur = 0;
@@ -852,8 +983,19 @@ function gameOver(reason) {
     if (streakCur) dTxt += ' · 🔥 ' + streakCur;
   }
   const over = $('over'); if (over) over.dataset.s60Mode = daily ? 'daily' : 'normal';
-  $('ovReason').textContent = T[reason]; $('ovScore').textContent = sc; $('ovDist').textContent = Math.floor(S.s) + ' m'; $('ovCoins').textContent = S.coins;
-  $('ovBest').textContent = best; $('newBest').hidden = !nb; $('bestVal').textContent = best; $('ovExtra').textContent = (dTxt ? dTxt + ' · ' : '') + T.bank + ': ' + bank + ' 🪙';
+  $('ovReason').textContent = T[reason] || T.timed; $('ovScore').textContent = sc; $('ovDist').textContent = Math.floor(S.s) + ' m'; $('ovCoins').textContent = S.coins;
+  $('ovBest').textContent = best; $('newBest').hidden = !nb; $('bestVal').textContent = best; if ($('hBest')) $('hBest').textContent = best;
+  $('ovExtra').textContent = (dTxt ? dTxt + ' · ' : '') + T.bank + ': ' + bank + ' 🪙';
+  const gapEl = $('pbGap');
+  if (gapEl) {
+    const fill = (s, n) => String(s || '').replace('{n}', String(n));
+    if (nb && prevBest > 0) gapEl.textContent = fill(T.pbNew, prevBest);
+    else if (nb) gapEl.textContent = T.pbFirst;
+    else if (prevBest > 0 && sc === prevBest) gapEl.textContent = T.pbTie;
+    else if (prevBest > 0 && prevBest - sc <= 40) gapEl.textContent = fill(T.pbClose, prevBest - sc);
+    else if (prevBest > 0) gapEl.textContent = fill(T.pbGap, prevBest - sc);
+    else gapEl.textContent = '';
+  }
   paintOverGrid(sc, streakCur);
   if (window.S60Challenge) {
     var chSeed = daily ? (String(todayKey()).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")) : (challengeInfo().seed || String(seedState >>> 0));
@@ -862,7 +1004,10 @@ function gameOver(reason) {
   clearTimeout(overShowT);
   const revealOver = () => { if (state !== 'over') return; show('over', true); show('hud', false); };
   overShowT = setTimeout(revealOver, 200);
-  gc('game-finish'); gcTime();
+  gc('game-finish');
+  gc('lavakule-round-end', 'lavakule-round-end · score ' + sc + ' · delta ' + (sc - prevBest) + ' · ' + reason);
+  gcTime();
+  haptic(nb ? 40 : 18, nb ? 0.4 : 0.15);
 }
 
 (function bindOverGrid() {
@@ -892,6 +1037,10 @@ document.addEventListener('keydown', ev => {
 });
 $('menuBtn').onclick = () => { show('over', false); show('menu', true); state = 'menu'; renderMissions(); };
 $('pauseBtn').onclick = () => pause(true); $('resumeBtn').onclick = () => pause(false);
+for (const id of ['muteBtn', 'muteHud']) { const el = $(id); if (el) el.addEventListener('click', toggleMute); }
+for (const id of ['hapBtn', 'hapHud']) { const el = $(id); if (el) el.addEventListener('click', toggleHaptics); }
+paintMute(); paintHaptics();
+addEventListener('pointerdown', () => unlockAudio(), { once: true });
 $('shopBtn').onclick = () => { const o = $('shop').hidden; $('shop').hidden = !o; $('miss').hidden = true; renderShop(); };
 $('missBtn').onclick = () => { const o = $('miss').hidden; $('miss').hidden = !o; $('shop').hidden = true; renderMissions(); };
 $('bankVal').textContent = bank;
@@ -923,7 +1072,21 @@ function grabPU(type) { S.pus++; sfx.power(); haptic(40, 0.15);
 /* ---------- update ---------- */
 const tmpV = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), camPos = new THREE.Vector3(0, 3, 6), camLook = new THREE.Vector3();
 function update(dtReal) {
-  readInput(dtReal); S.t += dtReal;
+  readInput(dtReal);
+  if (state === 'play') {
+    S.t += dtReal;
+    S.left = Math.max(0, ROUND - S.t);
+    const leftN = Math.ceil(S.left);
+    if (leftN !== S.tick) {
+      S.tick = leftN;
+      if (leftN <= 5 && leftN > 0) { tone(880, 0.07, 'square', 0.08); haptic(16, 0.12); }
+    }
+    const urgent = S.left <= 5 && S.left > 0;
+    document.body.classList.toggle('final5', urgent);
+    const clock = $('hTimer');
+    if (clock) { clock.textContent = String(leftN); clock.classList.toggle('urgent', urgent); }
+    if (S.left <= 0 && !S.dead) { gameOver('timed'); return; }
+  }
   const slow = S.pu.slow > 0, dt = dtReal * (slow ? 0.65 : 1);   // slow-mo slows the world (and the marble)
   for (const k in S.pu) if (S.pu[k] > 0) S.pu[k] -= dtReal;
   S.inv = Math.max(0, S.inv - dtReal); S.boost = Math.max(0, S.boost - dt);
@@ -1043,7 +1206,9 @@ function update(dtReal) {
     sizzleG.gain.setTargetAtTime(state === 'play' ? 0.02 + S.heatW * 0.12 : 0, ac.currentTime, 0.2); }
   // HUD
   if (S.pts > (floatPop.last || 0)) { const d = S.pts - (floatPop.last || 0); floatPop.last = S.pts; if (state === 'play' && d > 0 && d < 400) floatPop('+' + d); }
-  $('hScore').textContent = score(); $('hCoins').textContent = S.coins; $('hDist').textContent = Math.floor(S.s) + ' m';
+  $('hScore').textContent = score(); if ($('hBest')) $('hBest').textContent = best;
+  const multNow = Math.min(5, 1 + Math.floor((S.combo || 0) / 5));
+  if ($('hCombo')) $('hCombo').textContent = '×' + multNow;
   $('heatBar').style.transform = `scaleX(${S.heatW.toFixed(3)})`; $('heat').classList.toggle('hot', S.heatW > 0.7);
   let pus = ''; for (const k in S.pu) if (S.pu[k] > 0) pus += `<span>${PU[k].e} ${Math.ceil(S.pu[k])}</span>`;
   const mult = Math.min(5, 1 + Math.floor(S.combo / 5)); if (mult > 1) pus += `<span class="combo">${T.combo} ×${mult}</span>`;
@@ -1058,13 +1223,15 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__lkFps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
   if (state === 'play' || state === 'over') update(state === 'over' ? dt * 0.5 : dt);
-  else if (state === 'menu') { menuT += dt; if (!S.q) reset(); S.s += dt * 6; const q = at(S.s); marble.position.set(q.x + Math.cos(q.h) * Math.sin(menuT * .6) * 0.8, q.y + R, q.z + Math.sin(q.h) * Math.sin(menuT * .6) * 0.8);
+  else if (state === 'menu') { menuT += dt; if (!S.q) reset(); S.s = 6 + Math.sin(menuT * 0.35) * 1.4; const q = at(S.s); marble.position.set(q.x + Math.cos(q.h) * Math.sin(menuT * .6) * 0.8, q.y + R, q.z + Math.sin(q.h) * Math.sin(menuT * .6) * 0.8);
     marble.rotateX(-dt * 6 / R); while (chunkNext * CH < S.s / DS + 260) buildChunk(chunkNext++ * CH); while (chunks.length && chunks[0].i0 + CH < S.s / DS - 40) dropChunk(chunks.shift());
     S.lava = q.y - 7; for (const it of items) if (OBST.has(it.type) && Math.abs(it.s - S.s) < 70) animObst(it, menuT);
-    const b = biomeOf(S.s); if (b !== S.biome) applyBiome(b); tintFog(Math.min(1, dt)); }
+    const b = biomeOf(S.s); if (b !== S.biome) applyBiome(b); tintFog(Math.min(1, dt)); emitTrail(); }
   const q = at(S.s + 0.0), ahead = at(S.s + 7), hd = q.h;
   const portrait = innerHeight > innerWidth;
-  const back = portrait ? 6.2 : 5.2, hgt = portrait ? 3.4 : 2.6;
+  const menuCam = state === 'menu';
+  const back = menuCam ? (portrait ? 3.8 : 3.4) : (portrait ? 6.2 : 5.2);
+  const hgt = menuCam ? (portrait ? 2.1 : 1.7) : (portrait ? 3.4 : 2.6);
   const target = tmpV.set(q.x - Math.sin(hd) * back + Math.cos(hd) * (S.x || 0) * 0.5, q.y + hgt, q.z + Math.cos(hd) * back + Math.sin(hd) * (S.x || 0) * 0.5);
   if (state === 'play' && S.inv > 2.4 && S.respawnT <= 0) camPos.copy(target);
   camPos.lerp(target, 1 - Math.exp(-dt * 6));
@@ -1074,7 +1241,11 @@ function frame(now) {
   camera.up.set(Math.sin(-(S.sway || 0) * 1.2) * Math.cos(hd), 1, Math.sin(-(S.sway || 0) * 1.2) * Math.sin(hd)).normalize();
   camera.lookAt(camLook);
   updSparks(dt);
+  if (state === 'play') emitTrail();
+  updTrail(dt);
+  updEmbers();
   lavaLight.position.set(marble.position.x, marble.position.y + 0.4, marble.position.z);
+  rimGlow.material.opacity = 0.32 + 0.18 * Math.sin((S.t || menuT) * 6);
   lavaLight.intensity = 1.2 + 18 * (S.heatW || 0);
   sun.position.set(marble.position.x - 6, marble.position.y + 14, marble.position.z + 4); sun.target.position.copy(marble.position);
   land.draw(S.s || 0, S.x || 0, dt);
@@ -1108,5 +1279,6 @@ window.__lava = {
   todayKey: todayKey,
   seed: function () { return seedState; },
   launch: launch,
-  over: function (reason) { state = 'play'; gameOver(reason || 'lava'); }
+  over: function (reason) { state = 'play'; gameOver(reason || 'timed'); },
+  left: function (n) { if (S) { S.t = ROUND - Math.max(0, n); S.left = Math.max(0, n); } }
 };
