@@ -46,6 +46,25 @@
     var i = ((n - 1) % list.length + list.length) % list.length;
     return { index: i, number: n, puzzle: list[i] };
   }
+  var ALPHA = {
+    en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    no: "ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ",
+    pl: "ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ"
+  };
+  function localeOf(lang) {
+    return lang === "pl" ? "pl" : lang === "no" ? "nb" : "en";
+  }
+  function lettersOnly(text, lang, max) {
+    lang = ALPHA[lang] ? lang : "en";
+    var up = String(text || "").toLocaleUpperCase(localeOf(lang));
+    var alpha = ALPHA[lang];
+    var out = "";
+    var limit = typeof max === "number" && max > 0 ? max : 24;
+    for (var i = 0; i < up.length && out.length < limit; i++) {
+      if (alpha.indexOf(up.charAt(i)) >= 0) out += up.charAt(i);
+    }
+    return out;
+  }
   function evaluate(guess, answer) {
     var n = answer.length;
     var fb = [];
@@ -73,6 +92,7 @@
   return {
     LAUNCH: LAUNCH, GUESSES: GUESSES, osloDate: osloDate, shiftDate: shiftDate,
     puzzleNumber: puzzleNumber, msUntilNext: msUntilNext, puzzleFor: puzzleFor,
-    evaluate: evaluate, emojiRow: emojiRow, shareText: shareText
+    evaluate: evaluate, emojiRow: emojiRow, shareText: shareText,
+    lettersOnly: lettersOnly, localeOf: localeOf
   };
 });

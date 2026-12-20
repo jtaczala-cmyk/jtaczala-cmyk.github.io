@@ -9,10 +9,14 @@
   --no: #5c5566;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--cream); }
+html, body { margin: 0; background: var(--bg); color: var(--cream); overflow-x: hidden; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .top {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
@@ -28,7 +32,7 @@ button { cursor: pointer; }
   color: var(--cream); font-weight: 800; font-size: .85rem;
 }
 .langs a[aria-current="page"] { background: var(--gold); color: #2a1606; border-color: var(--gold); }
-main { width: min(440px, 100%); margin: 0 auto; padding: 8px 16px calc(168px + env(safe-area-inset-bottom)); }
+main { width: min(440px, 100%); margin: 0 auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); overflow-x: hidden; }
 .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
 h1 { font-family: Oswald, system-ui, sans-serif; font-weight: 700; font-size: 2.1rem; line-height: 1.05; text-align: center; margin: 6px 0 4px; }
 .tag { text-align: center; color: var(--gold); margin: 0 0 8px; font-weight: 700; }
@@ -37,8 +41,9 @@ h1 { font-family: Oswald, system-ui, sans-serif; font-weight: 700; font-size: 2.
 .rebus .letters { font-size: 1.35rem; font-weight: 800; letter-spacing: .04em; background: rgba(255, 255, 255, .08); border-radius: 12px; padding: 6px 10px; }
 .hint, .explain, .faq p, .howto li, .tips li { color: var(--muted); line-height: 1.45; }
 .hint { text-align: center; margin: 0 0 10px; font-size: .95rem; }
-.board { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.board { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; cursor: text; }
 .guess { display: flex; gap: 4px; justify-content: center; }
+.guess.current .tile { border-color: rgba(242, 193, 78, .7); }
 .tile {
   flex: 1 1 0; max-width: 48px; aspect-ratio: 1;
   border: 2px solid var(--line); border-radius: 8px;
@@ -49,16 +54,20 @@ h1 { font-family: Oswald, system-ui, sans-serif; font-weight: 700; font-size: 2.
 .tile.present { background: var(--mid); color: #3a2a00; border-color: var(--mid); }
 .tile.absent { background: var(--no); color: #fff; border-color: var(--no); }
 .msg { min-height: 1.2em; text-align: center; font-weight: 700; }
-.keys { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 88px; }
-.keys .row { display: flex; gap: 4px; justify-content: center; }
-.key {
-  flex: 1 1 0; min-width: 0; min-height: 42px; border: 0; border-radius: 8px;
-  background: #5c4a62; font-weight: 800; font-size: .82rem; padding: 0 1px;
+.guess-form {
+  display: flex; gap: 8px; align-items: stretch; width: 100%;
+  margin: 8px 0 6px; scroll-margin-bottom: 16px;
 }
-.key.wide { flex: 1.5 1 0; font-size: .72rem; }
-.key.correct { background: var(--ok); color: #06321c; }
-.key.present { background: var(--mid); color: #3a2a00; }
-.key.absent { background: #3a3344; color: #b7aeb8; }
+.guess-form[hidden] { display: none; }
+.guess-input {
+  flex: 1 1 auto; min-width: 0; min-height: 48px;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(0, 0, 0, .25); padding: 8px 12px;
+  font-size: 18px; letter-spacing: .08em; text-transform: uppercase;
+}
+.guess-input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.guess-form .gold { flex: 0 0 auto; min-width: 92px; padding-left: 14px; padding-right: 14px; }
+.guess-form .gold:disabled, .guess-input:disabled { opacity: .55; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
 .stats div { background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 8px 4px; text-align: center; }
 .stats b { display: block; font-size: 1.1rem; color: var(--gold); }
@@ -109,8 +118,21 @@ dialog::backdrop { background: rgba(8, 4, 12, .72); }
 }
 #toast[hidden] { display: none; }
 button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+@media (max-width: 430px) {
+  .top { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+  .brand img { width: 36px; height: 36px; }
+  main { padding: 6px 12px calc(20px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 1.7rem; margin: 4px 0 2px; }
+  .tag { margin: 0 0 6px; }
+  .rebus { font-size: 1.9rem; min-height: 2.6rem; margin: 2px 0 4px; }
+  .hint { margin: 0 0 6px; font-size: .88rem; }
+  .board { gap: 3px; margin: 4px 0; }
+  .tile { max-width: 40px; font-size: .95rem; border-radius: 7px; }
+  .guess-form { margin: 6px 0 4px; }
+  .guess-form .gold { min-width: 84px; }
+}
 @media (max-width: 390px) {
-  h1 { font-size: 1.85rem; }
-  .rebus { font-size: 2.2rem; }
-  .key { min-height: 42px; font-size: .75rem; }
+  h1 { font-size: 1.6rem; }
+  .rebus { font-size: 1.8rem; }
+  .tile { max-width: 38px; }
 }
