@@ -78,6 +78,25 @@
     }
   }
 
+  function withQueryAndHash(path) {
+    return path + (location.search || "") + (location.hash || "");
+  }
+
+  function keepQueryOnLangLinks() {
+    var search = location.search || "";
+    var hash = location.hash || "";
+    if (!search && !hash) return;
+    var links = document.querySelectorAll(".langs a[href]");
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      try {
+        var u = new URL(a.getAttribute("href"), location.origin);
+        if (!echoLangFromPath(u.pathname)) continue;
+        a.setAttribute("href", u.pathname + search + hash);
+      } catch (err) {}
+    }
+  }
+
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest && e.target.closest("a[href]");
     if (!a) return;
@@ -92,6 +111,9 @@
     remember(code);
   }, true);
 
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keepQueryOnLangLinks);
+  else keepQueryOnLangLinks();
+
   try {
     var cur = echoLangFromPath(location.pathname);
     if (cur !== "en" && cur !== "no") return;
@@ -101,6 +123,11 @@
       return;
     }
     if (!polishPrimary()) return;
-    window.location.replace("/echo/pl/" + location.search + location.hash);
+    if (window.__echoLangRedirect) return;
+    window.__echoLangRedirect = 1;
+    var dest = withQueryAndHash("/echo/pl/");
+    var here = (location.pathname || "") + (location.search || "") + (location.hash || "");
+    if (here === dest) return;
+    window.location.replace(dest);
   } catch (e) {}
 })();

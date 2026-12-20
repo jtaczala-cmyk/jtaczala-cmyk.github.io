@@ -212,7 +212,15 @@
         try { window.goatcounter.count({ path: path, title: path, event: true }); } catch (e) {}
         return;
       }
-      if (tries++ < 20) setTimeout(send, 250);
+      if (tries++ < 40) {
+        setTimeout(send, 150);
+        return;
+      }
+      try {
+        var img = new Image();
+        img.src = "https://jtaczala-games.goatcounter.com/count?p=" + encodeURIComponent(path) +
+          "&t=" + encodeURIComponent(path) + "&e=true&rnd=" + Math.random().toString(36).slice(2, 7);
+      } catch (e2) {}
     }
     send();
   }
