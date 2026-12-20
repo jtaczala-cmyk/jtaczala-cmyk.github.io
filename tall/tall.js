@@ -259,7 +259,29 @@
     }
     var q = document.createElement("b");
     q.textContent = progress.phase === "seq" && progress.current ? progress.current : (progress.phase === "seq" ? "?" : String(seq.answer));
+    if (progress.phase !== "seq") q.classList.add(progress.seqSolved ? "ok" : "bad");
+    else if (progress.seqGuesses.length) {
+      var last = progress.seqGuesses[progress.seqGuesses.length - 1];
+      if (Math.abs(last - seq.answer) <= 3) q.classList.add("close");
+    }
     box.appendChild(q);
+    var chips = $("seqGuesses");
+    if (!chips) {
+      chips = document.createElement("div");
+      chips.id = "seqGuesses";
+      chips.className = "seq-tries";
+      box.parentNode.insertBefore(chips, box.nextSibling);
+    }
+    chips.innerHTML = "";
+    if (progress.phase === "seq" && progress.seqGuesses.length) {
+      progress.seqGuesses.forEach(function (g) {
+        var chip = document.createElement("span");
+        chip.textContent = String(g);
+        if (Math.abs(g - seq.answer) <= 3) chip.classList.add("close");
+        chips.appendChild(chip);
+      });
+      chips.hidden = false;
+    } else chips.hidden = true;
     var left = triesLeft();
     $("tries").textContent = progress.phase === "seq" ? (left === 1 ? T.try1 : T.tries.replace("{n}", left)) : "";
     var hint = $("hint");
@@ -273,13 +295,14 @@
       why.textContent = (progress.seqSolved ? pick(T.gotSeq) + " " : pick(T.missSeq).replace("{n}", seq.answer) + " ") + seq.why[LANG];
     } else why.hidden = true;
   }
-  function rowEl(letters, fb) {
+  function rowEl(letters, fb, current) {
     var row = document.createElement("div");
-    row.className = "guess";
+    row.className = "guess" + (current ? " current" : "");
+    var slotAt = current && !fb ? (letters ? letters.length : 0) : -1;
     for (var i = 0; i < L.EQ_LEN; i++) {
       var tile = document.createElement("div");
       var ch = letters && letters.charAt(i) ? letters.charAt(i) : "";
-      tile.className = "tile" + (ch ? " filled" : "") + (fb ? " " + fb[i] : "");
+      tile.className = "tile" + (ch ? " filled" : "") + (fb ? " " + fb[i] : "") + (i === slotAt ? " slot" : "");
       tile.textContent = ch;
       row.appendChild(tile);
     }
@@ -292,9 +315,10 @@
     board.hidden = false;
     for (var r = 0; r < 6; r++) {
       var letters = "", fb = null;
+      var current = r === progress.eqRows.length && progress.phase === "eq";
       if (r < progress.eqRows.length) { letters = progress.eqRows[r].guess; fb = progress.eqRows[r].fb; }
-      else if (r === progress.eqRows.length && progress.phase === "eq") letters = progress.current;
-      board.appendChild(rowEl(letters, fb));
+      else if (current) letters = progress.current;
+      board.appendChild(rowEl(letters, fb, current));
     }
   }
   function keyState() {
@@ -345,9 +369,11 @@
     var bot = document.createElement("div");
     bot.className = "row";
     bot.appendChild(keyBtn(T.del, "del", "", true));
-    bot.appendChild(keyBtn(T.enter, "enter", "", true));
+    var enter = keyBtn(T.enter, "enter", "", true);
+    enter.classList.add("go");
+    bot.appendChild(enter);
     box.appendChild(top);
-    box.appendChild(mid);
+    if (progress.phase !== "seq") box.appendChild(mid);
     box.appendChild(bot);
   }
   function renderStats(into) {
@@ -366,6 +392,7 @@
   function renderAll() {
     renderMeta();
     $("stage").textContent = progress.phase === "eq" || progress.phase === "done" ? T.stage2 : T.stage1;
+    document.body.classList.toggle("tall-eq", progress.phase === "eq" || progress.phase === "done");
     renderSeq();
     renderBoard();
     renderKeys();
@@ -389,8 +416,8 @@
       progress.current += ch;
     } else return;
     save();
-    if (progress.phase === "seq") renderSeq();
-    else renderBoard();
+    if (progress.phase === "seq") { renderSeq(); popSeq(); }
+    else { renderBoard(); popEqTile(); }
   }
   function undo() {
     if ((progress.phase !== "seq" && progress.phase !== "eq") || !progress.current) return;
@@ -398,6 +425,46 @@
     save();
     if (progress.phase === "seq") renderSeq();
     else renderBoard();
+  }
+  function popSeq() {
+    var box = $("seq");
+    var target = box && box.querySelector("b");
+    if (!target) return;
+    target.classList.remove("pop");
+    void target.offsetWidth;
+    target.classList.add("pop");
+  }
+  function popEqTile() {
+    var row = $("board") && $("board").querySelector(".guess.current");
+    if (!row) return;
+    var filled = row.querySelectorAll(".tile.filled");
+    var last = filled[filled.length - 1];
+    if (!last) return;
+    last.classList.remove("pop");
+    void last.offsetWidth;
+    last.classList.add("pop");
+  }
+  function shakeEl(el) {
+    if (!el) return;
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+  }
+  function setMsg(text, kind) {
+    var msg = $("message");
+    msg.textContent = text || "";
+    msg.className = "msg" + (kind ? " " + kind : "");
+  }
+  function juiceEq(kind) {
+    var rows = $("board") ? $("board").querySelectorAll(".guess") : [];
+    var row = rows[progress.eqRows.length - 1];
+    if (!row) return;
+    row.querySelectorAll(".tile").forEach(function (tile, i) {
+      tile.style.animationDelay = (i * 50) + "ms";
+      tile.classList.add("reveal");
+    });
+    if (kind === "win") row.classList.add("win");
+    else shakeEl(row);
   }
   function finishDay() {
     progress.phase = "done";
@@ -426,7 +493,7 @@
     sendResult();
   }
   function submitSeq() {
-    if (!progress.current) return;
+    if (!progress.current) { shakeEl($("seq")); return; }
     var guess = +progress.current;
     progress.current = "";
     if (guess === seq.answer) {
@@ -443,22 +510,44 @@
     }
     save();
     renderAll();
-    if (!progress.seqSolved && progress.phase === "seq") $("message").textContent = pick(T.warmSeq, progress.seqGuesses.length);
+    if (progress.seqSolved) {
+      setMsg(pick(T.gotSeq, 2), "ok");
+      popSeq();
+    } else if (progress.phase === "seq") {
+      var close = Math.abs(guess - seq.answer) <= 3;
+      setMsg(pick(T.warmSeq, progress.seqGuesses.length), close ? "close" : "bad");
+      shakeEl($("seq"));
+    } else {
+      shakeEl($("seq"));
+    }
   }
   function submitEq() {
-    if (progress.current.length !== L.EQ_LEN) { $("message").textContent = pick(T.need, 1); return; }
-    if (!L.isTrueEquation(progress.current)) { $("message").textContent = pick(T.badEq, 2); return; }
+    if (progress.current.length !== L.EQ_LEN) {
+      setMsg(pick(T.need, 1), "bad");
+      shakeEl($("board").querySelector(".guess.current"));
+      return;
+    }
+    if (!L.isTrueEquation(progress.current)) {
+      setMsg(pick(T.badEq, 2), "bad");
+      shakeEl($("board").querySelector(".guess.current"));
+      return;
+    }
     var guess = progress.current;
     var fb = L.evaluate(guess, equation);
     progress.eqRows.push({ guess: guess, fb: fb });
     progress.current = "";
     var won = fb.every(function (f) { return f === "correct"; });
     if (won) progress.eqSolved = true;
-    if (progress.eqSolved || progress.eqRows.length >= 6) finishDay();
-    else {
+    if (progress.eqSolved || progress.eqRows.length >= 6) {
       save();
       renderAll();
-      $("message").textContent = pick(T.warmEq, progress.eqRows.length);
+      juiceEq(won ? "win" : "miss");
+      setTimeout(finishDay, 420);
+    } else {
+      save();
+      renderAll();
+      juiceEq("miss");
+      setMsg(pick(T.warmEq, progress.eqRows.length), "close");
     }
   }
   function submit() {
