@@ -19,7 +19,7 @@
   ".s60f-it{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:14px;white-space:nowrap;will-change:transform}"+
   ".s60f-gr{font:600 13px/1 'Oswald',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2c14e;border:1px solid rgba(242,193,78,.6);border-radius:4px;padding:4px 6px}"+
   ".s60f-t{text-shadow:0 1px 2px rgba(0,0,0,.6)}"+
-  ".s60f-g{color:#12110f;background:#2dd4bf;border-radius:999px;padding:7px 14px;font:700 15px/1 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none}"+
+  ".s60f-g{flex:none;margin:0 4px}"+
   ".s60f-x,.s60f-n{flex:none;align-self:center;width:36px;height:36px;margin:0 8px 0 4px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:#1c1a17;color:#d6d3d1;font:600 20px/1 system-ui,sans-serif;cursor:pointer;padding:0}"+
   ".s60f-n{display:none;margin-right:0}"+
   ".s60f.rm .s60f-n{display:block}.s60f.rm .s60f-in{height:auto;flex-wrap:wrap;align-items:center}"+
@@ -49,7 +49,7 @@
       it.textContent = "";
       it.appendChild(el("span","s60f-gr", G[f.g] || ""));
       var tx = el("span","s60f-t", f.t); tx.title = U.src + ": " + f.s; it.appendChild(tx);
-      if (f.u) { var a = el("a","s60f-g","▶ " + U.play + ": " + f.n); a.href = f.u; it.appendChild(a); }
+      if (f.u) { var a = el("a","s60f-g s60-start s60-start-xs","Start"); a.href = f.u; a.setAttribute("aria-label", "Start: " + f.n); it.appendChild(a); }
       bar.setAttribute("data-i", idx); bar.setAttribute("data-k", k);
       tr.setAttribute("aria-label", f.t);
       if (!reduced) { w = it.scrollWidth; xpos = tr.clientWidth; place(); }
@@ -81,7 +81,7 @@
     window.__s60fApi = { paused: function(){ return paused; }, x: function(){ return xpos; }, w: function(){ return w; }, k: function(){ return k; }, count: F.length, next: fill };
   }
   function load(){
-    var src = (CS && CS.dataset.src) || ("/assets/facts/s60-facts-" + L + ".json?v=2");
+    var src = (CS && CS.dataset.src) || ("/assets/facts/s60-facts-" + L + ".json?v=3");
     fetch(src, { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) start(j); }).catch(function(){});
   }
   if (d.readyState === "complete") load(); else window.addEventListener("load", load);

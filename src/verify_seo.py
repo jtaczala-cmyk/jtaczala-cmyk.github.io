@@ -105,7 +105,7 @@ def check_page(path, expect_canon, expect_alts):
     except json.JSONDecodeError as e:
         err(f"{path}: JSON-LD invalid: {e}")
     if path in [x for trio in GAME_PAGES for x in trio]:
-        if 'class="play"' not in html or "/assets/logo-round.svg" not in html:
+        if 'class="play' not in html or "/assets/logo-round.svg" not in html:
             err(f"{path}: missing Play CTA or logo home link")
 
 

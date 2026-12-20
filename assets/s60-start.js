@@ -17,8 +17,8 @@
     return t.replace(/\s+/g, " ").trim();
   }
   function fit(b){ if (label(b).length > 9) b.setAttribute("data-wide", ""); else b.removeAttribute("data-wide"); }
-  document.querySelectorAll("button.s60-start").forEach(function(b){
-    if (!b.getAttribute("type")) b.setAttribute("type", "button");
+  document.querySelectorAll("button.s60-start, a.s60-start, span.s60-start").forEach(function(b){
+    if (b.tagName === "BUTTON" && !b.getAttribute("type")) b.setAttribute("type", "button");
     fit(b);
     try { new MutationObserver(function(){ fit(b); }).observe(b, {childList: true, characterData: true, subtree: true}); } catch(e){}
   });
