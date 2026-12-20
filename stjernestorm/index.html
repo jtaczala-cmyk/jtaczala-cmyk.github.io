@@ -89,11 +89,25 @@ button.big{background:linear-gradient(180deg,#FFD978,#E8B33C 55%,#C98A1E);box-sh
 #pauseBtn{border:1px solid rgba(232,179,60,.3)}
 #overGrid{display:block;margin:8px auto 10px;padding:10px 12px;max-width:min(16em,100%);min-width:0;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.22);border-radius:12px;font:600 18px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;text-align:center;letter-spacing:.04em;cursor:pointer;color:#fff8ee;-webkit-user-select:text;user-select:text}
 #overGrid[hidden]{display:none}
+
+.hero{display:block;width:min(86%,300px);height:auto;margin:2px auto 4px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+#menu .tag{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px;font-size:.9rem}
+#menu .how-top,#menu .seo-lead{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.card{padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow:auto;touch-action:pan-y}
+#hud{padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+#hud b.pop{animation:ssPop .28s ease}
+@keyframes ssPop{40%{transform:scale(1.16)}}
+#toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+.langs{right:calc(10px + env(safe-area-inset-right))}
+.langs button,#muteBtn,#pauseBtn{min-width:44px;min-height:44px;touch-action:manipulation}
+button{touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#hud b.pop{animation:none}}
 .how-top{margin:6px 0 8px;text-align:left;display:grid;gap:4px;color:var(--cream);font-size:.85rem;font-weight:600;line-height:1.3}.how-top li{background:rgba(20,10,28,.55);border:1px solid rgba(232,179,60,.2);border-radius:10px;padding:5px 9px}.seo-lead{font-size:.76rem!important;opacity:.8;margin:6px 0 2px!important;line-height:1.4!important}
 </style>
-<link rel="stylesheet" href="/assets/s60-start.css?v=2">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
 <body>
+<div id="sat" aria-hidden="true" style="position:fixed;left:0;top:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden"></div><div id="sab" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden"></div>
 <canvas id="c"></canvas>
 <nav class="langs" id="langs"><button data-l="no" aria-label="Norsk">🇳🇴</button><button data-l="pl" aria-label="Polski">🇵🇱</button><button data-l="en" aria-label="English">🇬🇧</button></nav>
 
@@ -112,6 +126,27 @@ button.big{background:linear-gradient(180deg,#FFD978,#E8B33C 55%,#C98A1E);box-sh
   <div class="brand">stop60.no</div>
   <h1 data-t="name">Stjernestorm</h1>
   <p class="tag" data-t="tag">Styr skipet med fingeren, skyt deg gjennom etappe etter etappe uten pause!</p>
+  <svg class="hero" viewBox="0 0 280 118" aria-hidden="true">
+    <rect width="280" height="118" rx="16" fill="#140A1C"/>
+    <circle cx="28" cy="18" r="1.2" fill="#F6EEDC"/><circle cx="90" cy="14" r="1" fill="#A66CFF"/><circle cx="240" cy="22" r="1.3" fill="#E8B33C"/><circle cx="200" cy="40" r="1" fill="#3FC7A8"/>
+    <ellipse cx="70" cy="36" rx="54" ry="18" fill="rgba(166,108,255,.18)"/><ellipse cx="210" cy="30" rx="50" ry="16" fill="rgba(215,38,46,.16)"/>
+    <g transform="translate(78,34)">
+      <path d="M0 16 L-16 -6 L-6 -2 L0 -14 L6 -2 L16 -6 Z" fill="#FF4A52" stroke="#FFD2C8" stroke-width="1.2"/>
+      <circle cx="0" cy="1" r="3.2" fill="#fff"/>
+    </g>
+    <g transform="translate(200,30)">
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#A66CFF" stroke="#E2CCFF" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="5" fill="#1A0A22"/><circle cx="0" cy="0" r="2.4" fill="#FFE08A"/>
+    </g>
+    <g transform="translate(140,86)">
+      <path d="M0 -22 C8 -8 10 6 7 16 L-7 16 C-10 6 -8 -8 0 -22Z" fill="#F6EEDC" stroke="#3a3328" stroke-width="1"/>
+      <path d="M0 -8 L-22 12 L-20 17 L0 9 L20 17 L22 12 Z" fill="#B8404E"/>
+      <ellipse cx="0" cy="-6" rx="3.4" ry="7" fill="#3FC7A8"/>
+      <path d="M-5 16 L0 28 L5 16" fill="#FFB43C"/>
+    </g>
+    <rect x="132" y="48" width="4" height="16" rx="2" fill="#FFE28A"/>
+    <rect x="144" y="42" width="4" height="16" rx="2" fill="#FFE28A"/>
+  </svg>
   <button id="playBtn" class="big s60-start" data-t="play">START</button>
   <p class="seo-lead" style="margin:12px 0 4px;line-height:1.55;font-size:0.95rem;max-width:36rem">Stjernestorm er et gratis romspill uten reklame i nettleseren. Styr skipet med fingeren mens det skyter selv, samle kuler og mynter, oppgrader i verkstedet og møt en sjef hver femte etappe. Åpne siden og spill på stop60.no.</p>
   <ul class="how how-top"><li data-t="how1">👆 Dra hvor som helst – skipet følger fingeren</li><li data-t="how2">🔫 Skipet skyter selv · samle kuler og mynter</li><li data-t="how3">👾 Hver 5. etapp kommer en sjef – uten pauser</li></ul>
@@ -301,15 +336,15 @@ function srnd(a, b){ return a + srand()*(b-a); }
 
 var stars = [];
 function initStars(){
-  stars = []; var n = Math.round(W*H/2600);
-  for (var i = 0; i < n; i++){ var l = Math.random(); stars.push({x: Math.random()*W, y: Math.random()*H, z: l < .6 ? 1 : l < .9 ? 2 : 3}); }
+  stars = []; var n = Math.round(W*H/1900);
+  for (var i = 0; i < n; i++){ var l = Math.random(); stars.push({x: Math.random()*W, y: Math.random()*H, z: l < .5 ? 1 : l < .82 ? 2 : l < .95 ? 3 : 4, tw: Math.random()*6.28}); }
 }
 var NEB = null, PLAN = null;
 function mkNebula(){
   var w = Math.max(256, Math.round(W*.5)), h = Math.round(w*H/W*1.6), c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d");
-  var cols = ["215,38,46","166,108,255","63,199,168","232,179,60","255,61,154"];
-  for (var i = 0; i < 26; i++){ var x = Math.random()*w, y = Math.random()*h, r = rnd(.15, .55)*w, cc = cols[i % cols.length];
-    var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(" + cc + "," + rnd(.06, .16) + ")"); gr.addColorStop(1, "rgba(" + cc + ",0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  var cols = ["215,38,46","166,108,255","63,199,168","232,179,60","255,61,154","255,150,90"];
+  for (var i = 0; i < 34; i++){ var x = Math.random()*w, y = Math.random()*h, r = rnd(.16, .62)*w, cc = cols[i % cols.length];
+    var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(" + cc + "," + rnd(.07, .2) + ")"); gr.addColorStop(1, "rgba(" + cc + ",0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     if (y < r){ g.save(); g.translate(0, h); g.fillStyle = gr; g.fillRect(0, -h, w, h); g.restore(); } if (y > h - r){ g.save(); g.translate(0, -h); g.fillStyle = gr; g.fillRect(0, 0, w, 2*h); g.restore(); } }
   for (i = 0; i < 260; i++){ g.fillStyle = "rgba(246,238,220," + rnd(.05, .3) + ")"; g.fillRect(Math.random()*w, Math.random()*h, 1, 1); }
   NEB = c;
@@ -564,7 +599,7 @@ $("sxMenu").appendChild(SX.block()); $("sxOver").appendChild(SX.block());
 
 /* ---------- HUD ---------- */
 var hudCache = {};
-function setTxt(id, v){ if (hudCache[id] !== v){ hudCache[id] = v; $(id).textContent = v; } }
+function setTxt(id, v){ if (hudCache[id] !== v){ var el = $(id); if (id === "hScore" && hudCache[id] !== undefined){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } hudCache[id] = v; el.textContent = v; } }
 function updHud(){
   if (!player) return;
   setTxt("hScore", score); setTxt("hWave", wave); setTxt("hCoins", P.coins);
@@ -580,16 +615,19 @@ function burst(x, y, n, col, sp, life){
   }
 }
 function boomFx(x, y, sz, col){
-  for (var i = 0; i < 6 + sz*4 && parts.length < MAXP; i++){ var a = Math.random()*6.283, v = rnd(.4, 1)*(220 + sz*90); parts.push({spk: 1, x: x, y: y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, l: rnd(.25, .5), m: .5, c: i % 3 ? "255,210,120" : "255,255,255", s: 1}); }
-  for (i = 0; i < 2 + sz*2 && parts.length < MAXP; i++) parts.push({smk: 1, x: x + rnd(-6, 6), y: y + rnd(-6, 6), vx: rnd(-30, 30), vy: rnd(-30, 20), l: rnd(.6, 1.1), m: 1.1, s: rnd(8, 14)*(1 + sz*.4)});
-  if (parts.length < MAXP) parts.push({ring: true, wv: 1, x: x, y: y, l: .45, m: .45, c: col || "255,200,120", s: 40 + sz*40});
+  if (parts.length < MAXP) parts.push({glow: 1, x: x, y: y, vx: 0, vy: 0, l: .18, m: .18, s: 36 + sz*28});
+  for (var i = 0; i < 10 + sz*6 && parts.length < MAXP; i++){ var a = Math.random()*6.283, v = rnd(.35, 1)*(240 + sz*110); parts.push({spk: 1, x: x, y: y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, l: rnd(.28, .55), m: .55, c: i % 3 ? "255,210,120" : "255,255,255", s: 1}); }
+  for (i = 0; i < 8 + sz*4 && parts.length < MAXP; i++){ var a2 = Math.random()*6.283, v2 = rnd(.2, 1)*(140 + sz*70); parts.push({x: x, y: y, vx: Math.cos(a2)*v2, vy: Math.sin(a2)*v2, l: rnd(.35, .7), m: .7, c: i % 2 ? (col || "255,180,90") : "255,240,210", s: rnd(2, 4.5)}); }
+  for (i = 0; i < 3 + sz*2 && parts.length < MAXP; i++) parts.push({smk: 1, x: x + rnd(-6, 6), y: y + rnd(-6, 6), vx: rnd(-30, 30), vy: rnd(-30, 20), l: rnd(.6, 1.15), m: 1.15, s: rnd(8, 16)*(1 + sz*.4)});
+  if (parts.length < MAXP) parts.push({ring: true, wv: 1, x: x, y: y, l: .42, m: .42, c: col || "255,200,120", s: 44 + sz*44});
+  if (parts.length < MAXP) parts.push({ring: true, x: x, y: y, l: .28, m: .28, c: "255,255,255", s: 22 + sz*18});
 }
 function ring(x, y, col, r){ if (parts.length < MAXP) parts.push({ring: true, x: x, y: y, l: .4, m: .4, c: col, s: r || 40}); }
 function floatText(x, y, s, col){ if (texts.length < 12) texts.push({x: x, y: y, s: s, c: col, l: 1}); }
 
 function killEnemy(e){
   score += {scout: 10, gun: 20, tank: 50}[e.type] * wave;
-  if (parts.length < MAXP) parts.push({glow: 1, x: e.x, y: e.y, vx: 0, vy: 0, l: .22, m: .22, s: e.r*5}); burst(e.x, e.y, e.type === "tank" ? 32 : 18, e.type === "gun" ? "166,108,255" : e.type === "tank" ? "232,179,60" : "215,38,46", 240, .7);
+  if (parts.length < MAXP) parts.push({glow: 1, x: e.x, y: e.y, vx: 0, vy: 0, l: .26, m: .26, s: e.r*6}); burst(e.x, e.y, e.type === "tank" ? 38 : 22, e.type === "gun" ? "166,108,255" : e.type === "tank" ? "232,179,60" : "215,38,46", 260, .75);
   ring(e.x, e.y, "246,238,220", e.r*2); boomFx(e.x, e.y, e.type === "tank" ? 2 : e.type === "gun" ? 1 : 0); SFX.boom(e.type === "tank"); shake = Math.max(shake, e.type === "tank" ? 6 : 2.5);
   addPow(e.type === "tank" ? 4 : e.type === "gun" ? 2 : 1);
   var nc = e.type === "tank" ? 4 : e.type === "gun" ? 2 : 1;
@@ -610,7 +648,7 @@ function bomb(){
 function hurtPlayer(){
   if (player.inv > 0 || mode !== "play") return;
   if (player.shield > 0){ player.shield = 0; player.inv = .8; ring(player.x, player.y, "63,199,168", 60); SFX.hit(); vib(30); return; }
-  player.hp--; player.inv = 1.4; flash = .45; flashCol = "215,38,46"; shake = 14; boomFx(player.x, player.y, 1, "255,90,90"); SFX.hurt(); vib([90, 40, 90]);
+  player.hp--; player.inv = 1.4; flash = .55; flashCol = "215,38,46"; shake = 16; boomFx(player.x, player.y, 2, "255,90,90"); SFX.hurt(); vib([90, 40, 90]);
   if (player.pow > 0){ player.pow--; player.pk = 0;  } else if (player.wpn > P.up.wpn) player.wpn--;
   burst(player.x, player.y, 18, "215,38,46", 160, .5); updHud();
   if (player.hp <= 0){
@@ -639,7 +677,7 @@ function fire(dt){
 function update(dt){
   tNow += dt;
   var scroll = mode === "play" || mode === "dying" ? 1 : .35;
-  for (var i = 0; i < stars.length; i++){ var s = stars[i]; s.y += s.z*s.z*22*dt*scroll*(boss ? 1.6 : 1); if (s.y > H){ s.y -= H; s.x = Math.random()*W; } }
+  for (var i = 0; i < stars.length; i++){ var s = stars[i]; s.y += (8 + s.z*s.z*18)*dt*scroll*(boss ? 1.6 : 1); if (s.y > H){ s.y -= H; s.x = Math.random()*W; } }
   if (muzzle > 0) muzzle = Math.max(0, muzzle - dt*14); if (shake > 0) shake = Math.max(0, shake - dt*30); if (flash > 0) flash = Math.max(0, flash - dt*1.6);
   if (stageTint > 0) stageTint = Math.max(0, stageTint - dt*.6);
   if (banner){ banner.t -= dt; if (banner.t <= 0) banner = null; }
@@ -684,7 +722,7 @@ function update(dt){
     var b = pb[i], hit = false;
     for (var j = 0; j < enemies.length; j++){ var en = enemies[j]; var dx = en.x - b.x, dy = en.y - b.y; if (dx*dx + dy*dy < (en.r + 4*(b.s || 1))*(en.r + 4*(b.s || 1))){ en.hp -= b.d; en.hitT = .08; hit = true; break; } }
     if (!hit && boss && boss.entered && Math.abs(b.x - boss.x) < boss.r*1.2 && Math.abs(b.y - boss.y) < boss.r*.7){ boss.hp -= b.d; boss.hitT = .06; shake = Math.max(shake, 1.6); hit = true; score += 1; }
-    if (hit){ for (var sp2 = 0; sp2 < 3 && parts.length < MAXP; sp2++) parts.push({x: b.x, y: b.y, vx: rnd(-140, 140), vy: rnd(-160, 20), l: .22, m: .22, c: b.w >= 3 ? "150,255,230" : "255,220,130", s: rnd(2.5, 4.5)}); if (parts.length < MAXP) parts.push({glow: 1, x: b.x, y: b.y - 4, vx: 0, vy: 0, l: .1, m: .1, s: 30}); SFX.hit(); pb.splice(i, 1); }
+    if (hit){ for (var sp2 = 0; sp2 < 6 && parts.length < MAXP; sp2++) parts.push({x: b.x, y: b.y, vx: rnd(-160, 160), vy: rnd(-180, 30), l: .24, m: .24, c: b.w >= 3 ? "150,255,230" : "255,220,130", s: rnd(2.5, 5)}); if (parts.length < MAXP) parts.push({glow: 1, x: b.x, y: b.y - 4, vx: 0, vy: 0, l: .12, m: .12, s: 38}); if (parts.length < MAXP) parts.push({ring: true, x: b.x, y: b.y, l: .16, m: .16, c: "255,240,200", s: 16}); SFX.hit(); pb.splice(i, 1); }
   }
   // enemy bullets vs player
   for (i = eb.length - 1; i >= 0; i--){ var q2 = eb[i]; var ddx = q2.x - player.x, ddy = q2.y - player.y; if (ddx*ddx + ddy*ddy < (q2.r + 6)*(q2.r + 6)){ eb.splice(i, 1); hurtPlayer(); } }
@@ -770,7 +808,7 @@ function drawShip(x, y, tilt, inv){
   // wings
   var wg = ctx.createLinearGradient(-22, 0, 22, 0); wg.addColorStop(0, "#4A141E"); wg.addColorStop(.35, "#9A3240"); wg.addColorStop(.5, "#B8404E"); wg.addColorStop(.65, "#9A3240"); wg.addColorStop(1, "#4A141E");
   ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(-23, 12); ctx.lineTo(-21, 17); ctx.lineTo(-12, 15); ctx.lineTo(0, 9); ctx.lineTo(12, 15); ctx.lineTo(21, 17); ctx.lineTo(23, 12); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "rgba(255,210,150,.55)"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,230,180,.9)"; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.moveTo(-6, 2); ctx.lineTo(-19, 13); ctx.moveTo(6, 2); ctx.lineTo(19, 13); ctx.stroke();
   // wingtip cannons + lights
   ctx.fillStyle = "#2A0F14"; ctx.fillRect(-21, 6, 3, 10); ctx.fillRect(18, 6, 3, 10);
@@ -778,7 +816,7 @@ function drawShip(x, y, tilt, inv){
   // hull
   var g = ctx.createLinearGradient(-10, 0, 10, 0); g.addColorStop(0, "#8E846F"); g.addColorStop(.38, "#F6EEDC"); g.addColorStop(.55, "#FFFFFF"); g.addColorStop(1, "#7E7562");
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(8, -8, 9.5, 6); ctx.lineTo(6.5, 16); ctx.lineTo(-6.5, 16); ctx.lineTo(-9.5, 6); ctx.quadraticCurveTo(-8, -8, 0, -24); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "rgba(60,30,20,.55)"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,246,220,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = "#D7262E"; ctx.fillRect(-7, 8, 14, 2.5);
   ctx.fillStyle = "#3a3328"; ctx.fillRect(-5.5, 13, 4, 3.5); ctx.fillRect(1.5, 13, 4, 3.5);
   // cockpit
@@ -796,7 +834,7 @@ function drawEnemy(e){
     gr = ctx.createLinearGradient(-14, 0, 14, 0); gr.addColorStop(0, "#6E0D14"); gr.addColorStop(.5, "#FF4A52"); gr.addColorStop(1, "#6E0D14");
     ctx.fillStyle = hit ? "#fff" : gr;
     ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(-15, -6); ctx.lineTo(-6, -2); ctx.lineTo(0, -12); ctx.lineTo(6, -2); ctx.lineTo(15, -6); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba(255,190,170,.6)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,220,200,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 15); ctx.stroke();
     gr = ctx.createRadialGradient(-1, -1, .3, 0, 0, 4.5); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#FFB0A0");
     ctx.fillStyle = hit ? "#fff" : gr; ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, 6.283); ctx.fill();
@@ -862,9 +900,9 @@ function render(){
   if (PLAN){ var py = ((tNow*3) % (H + 400)) - 200, ps = Math.min(W*.55, 220); ctx.globalAlpha = .85; ctx.drawImage(PLAN, W*.72 - ps/2 - px*24, py - ps/2, ps, ps); ctx.globalAlpha = 1; }
   var th = (wave*47) % 360; ctx.fillStyle = "hsla(" + th + ",70%,45%," + (.06 + .1*stageTint) + ")"; ctx.fillRect(0, 0, W, H);
   if (shake > 0) ctx.translate(rnd(-shake, shake)*.6, rnd(-shake, shake)*.6);
-  for (i = 0; i < stars.length; i++){ var s = stars[i], sxp = s.x - px*s.z*s.z*6; sxp = ((sxp % W) + W) % W;
-    if (s.z === 3){ var tw = .7 + .3*Math.sin(tNow*3 + s.x); ctx.fillStyle = "rgba(246,238,220," + tw + ")"; ctx.fillRect(sxp - .6, s.y, 1.6, 6 + (boss ? 8 : 0)); ctx.fillStyle = "rgba(200,220,255," + (.25*tw) + ")"; ctx.fillRect(sxp - 1.6, s.y + 1, 3.6, 3.6); }
-    else { ctx.fillStyle = s.z === 2 ? "rgba(246,238,220,.6)" : "rgba(185,168,143,.4)"; var sz = s.z*.7; ctx.fillRect(sxp, s.y, sz, s.z === 2 ? sz*2 : sz); } }
+  for (i = 0; i < stars.length; i++){ var s = stars[i], sxp = s.x - px*s.z*s.z*7; sxp = ((sxp % W) + W) % W;
+    if (s.z >= 3){ var tw = .65 + .35*Math.sin(tNow*3.2 + (s.tw || s.x)); ctx.fillStyle = "rgba(246,238,220," + tw + ")"; ctx.fillRect(sxp - .6, s.y, s.z === 4 ? 2.1 : 1.6, (s.z === 4 ? 8 : 6) + (boss ? 8 : 0)); ctx.fillStyle = "rgba(200,220,255," + (.28*tw) + ")"; ctx.fillRect(sxp - 1.8, s.y + 1, 4, 4); }
+    else { ctx.fillStyle = s.z === 2 ? "rgba(246,238,220,.62)" : "rgba(185,168,143,.38)"; var sz = s.z*.75; ctx.fillRect(sxp, s.y, sz, s.z === 2 ? sz*2.2 : sz); } }
   // drops
   for (i = 0; i < drops.length; i++){ var d = drops[i];
     if (d.k === "c"){ var sw = Math.abs(Math.cos(tNow*6 + d.x)); ctx.fillStyle = "#E8B33C"; ctx.beginPath(); ctx.ellipse(d.x, d.y, 5*sw + 1, 5, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = "#FFE08A"; ctx.fillRect(d.x - .8*sw, d.y - 3, 1.6*sw, 6); }
@@ -878,7 +916,7 @@ function render(){
   for (i = 0; i < parts.length; i++){ var sm = parts[i]; if (!sm.smk) continue; var sa = sm.l/sm.m, sr = sm.s*(1.6 - sa); ctx.fillStyle = "rgba(40,22,36," + (sa*.45) + ")"; ctx.beginPath(); ctx.arc(sm.x, sm.y, sr, 0, 6.283); ctx.fill(); }
   ctx.globalCompositeOperation = "lighter";
   for (i = 0; i < pb.length; i++){ var b = pb[i], sp3 = b.w >= 3 ? SPR.boltT : SPR.boltG;
-    if (b.vx){ ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vx, -b.vy)); var q = b.s || 1; ctx.drawImage(sp3, -11*q, -14*q, 22*q, 28*q); ctx.restore(); } else { var q2 = b.s || 1; ctx.drawImage(sp3, b.x - 11*q2, b.y - 14*q2, 22*q2, 28*q2); } }
+    ctx.save(); ctx.translate(b.x, b.y); if (b.vx) ctx.rotate(Math.atan2(b.vx, -b.vy)); var q = b.s || 1; ctx.globalAlpha = .45; ctx.fillStyle = b.w >= 3 ? "rgba(120,255,230,.7)" : "rgba(255,210,90,.7)"; ctx.fillRect(-2.2*q, 8*q, 4.4*q, 18*q); ctx.globalAlpha = 1; ctx.drawImage(sp3, -11*q, -14*q, 22*q, 28*q); ctx.restore(); }
   if (muzzle > 0 && player && mode === "play"){ var ms = 44 + muzzle*22 + (player.wpn >= 3 ? 14 : 0); ctx.globalAlpha = Math.min(1, muzzle*1.2); ctx.drawImage(player.wpn >= 3 ? SPR.glowB : SPR.glowG, player.x - ms/2, player.y - 22 - ms/2, ms, ms); ctx.globalAlpha = 1; }
   if (beamOn && player && mode === "play"){
     var bw = 13 + Math.sin(tNow*40)*2.5 + Math.sin(tNow*7)*2, bt = beamTop;
@@ -907,9 +945,10 @@ function render(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (boss && boss.entered){ var bwid = W - 40, top = $("hud").offsetHeight + 6;
     ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(20, top, bwid, 8); ctx.fillStyle = "#D7262E"; ctx.fillRect(20, top, bwid*Math.max(0, boss.hp/boss.hpMax), 8); ctx.strokeStyle = "#E8B33C"; ctx.lineWidth = 1; ctx.strokeRect(20, top, bwid, 8); }
-  if (player && mode === "play"){ var wn = ["I","II","III","V","≋"][player.wpn]; ctx.fillStyle = "rgba(246,238,220,.6)"; ctx.font = "700 12px system-ui"; ctx.textAlign = "left"; ctx.fillText("🔫 " + wn, 12, H - 14);
+  var sb = 0; try { var sab = document.getElementById("sab"); if (sab) sb = sab.getBoundingClientRect().height; } catch(e){}
+  if (player && mode === "play"){ var wn = ["I","II","III","V","≋"][player.wpn]; ctx.fillStyle = "rgba(246,238,220,.6)"; ctx.font = "700 12px system-ui"; ctx.textAlign = "left"; ctx.fillText("🔫 " + wn, 12, H - 14 - sb);
     // power bar
-    var pwx = 12, pwy = H - 40, pww = Math.min(180, W*.45), full = player.pow >= POW_MAX, fr = full ? 1 : player.pk/POW_TH[player.pow];
+    var pwx = 12, pwy = H - 40 - sb, pww = Math.min(180, W*.45), full = player.pow >= POW_MAX, fr = full ? 1 : player.pk/POW_TH[player.pow];
     if (player.powFx > 0) player.powFx = Math.max(0, player.powFx - .02);
     ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(pwx, pwy, pww, 9);
     ctx.fillStyle = full ? "hsl(" + (tNow*120 % 360) + ",90%,60%)" : "#3FC7A8"; ctx.fillRect(pwx, pwy, pww*fr, 9);
@@ -936,7 +975,7 @@ if (DEBUG && QS.get("start") === "1") newRun();
 <script src="/assets/s60-back.js?v=5" data-game="stjernestorm" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="stjernestorm" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
-<script src="/assets/s60-start.js?v=2" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
 <script src="/assets/s60-retention.js?v=2" defer></script>
 <script src="/assets/s60-challenge.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=9" defer></script>
