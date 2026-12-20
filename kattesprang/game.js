@@ -171,26 +171,32 @@ function drawFace(c, expr, fur){
 function drawMagic(c, x, y, s, st){
   // x,y = feet centre; st: {run, air, vy, squash, blink}
   c.save(); c.translate(x, y); c.scale(s, s);
-  var sq = st.squash || 0; c.scale(1 + sq * .18, 1 - sq * .18);
+  var sq = st.squash || 0; c.scale(1 + sq * .2, 1 - sq * .2);
   var fur = "#A8703C", dark = "#5E3618", light = "#E6C394", tm = st.t;
-  var tilt = st.air ? Math.max(-.35, Math.min(.35, st.vy / 2200)) : 0;
+  var vy = st.vy || 0, air = !!st.air;
+  var stretch = air ? Math.max(-.2, Math.min(.22, -vy / 2600)) : 0;
+  c.scale(1 - stretch * .45, 1 + stretch);
+  var tilt = air ? Math.max(-.42, Math.min(.38, vy / 1900)) : Math.sin(tm * 10) * .03;
   c.rotate(tilt);
-  // shadow-glow
-  // tail
-  var tw = Math.sin(tm * 9) * 5;
-  line(c, [-16, -16, -28, -24 + tw * .4, -34, -38 + tw], dark, 7.4);
-  line(c, [-16, -16, -28, -24 + tw * .4, -34, -38 + tw], fur, 6);
-  line(c, [-31, -30 + tw * .8, -34, -38 + tw], dark, 6);
-  // legs
-  var ph = st.air ? 0 : tm * 16, a1 = Math.sin(ph) * 6, a2 = Math.sin(ph + Math.PI) * 6;
-  var legY = st.air ? -6 : 0;
-  function leg(lx, off, col){ line(c, [lx, -12, lx + off, legY - 2], col, 5.6); ell(c, lx + off, legY - 1.5, 3.8, 2.6, light); }
-  leg(-10, st.air ? -6 : a2, dark); leg(10, st.air ? 6 : a1, dark);
+  if (!air){ ell(c, 0, 2, 16, 4, "rgba(40,10,20,.22)"); }
+  // tail streams farther in the air
+  var tw = Math.sin(tm * (air ? 14 : 9)) * (air ? 8 : 5);
+  var tailLift = air ? (vy < 0 ? -8 : 4) : 0;
+  line(c, [-16, -16, -28, -24 + tw * .4 + tailLift, -36, -40 + tw + tailLift], dark, 7.6);
+  line(c, [-16, -16, -28, -24 + tw * .4 + tailLift, -36, -40 + tw + tailLift], fur, 6.1);
+  line(c, [-32, -32 + tw * .8 + tailLift, -36, -40 + tw + tailLift], dark, 6);
+  // legs: tucked on the way up, reaching on the way down
+  var ph = air ? 0 : tm * 16, a1 = Math.sin(ph) * 6.4, a2 = Math.sin(ph + Math.PI) * 6.4;
+  var tuck = air ? (vy < -80 ? -11 : vy > 180 ? 2 : -6) : 0;
+  var reach = air ? (vy > 180 ? 9 : vy < -80 ? -8 : 5) : 0;
+  var legY = air ? tuck : 0;
+  function leg(lx, off, col){ line(c, [lx, -12, lx + off, legY - 2], col, 5.8); ell(c, lx + off, legY - 1.4, 4, 2.7, light); }
+  leg(-10, air ? -7 + reach * .15 : a2, dark); leg(10, air ? 7 + reach * .2 : a1, dark);
   // body
-  ell(c, 0, -17, 19, 11, fur);
+  ell(c, 0, -17, 19.4, 11.2, fur);
   line(c, [-9, -27, -11, -19], dark, 2.6); line(c, [-2, -28, -3, -19], dark, 2.6); line(c, [5, -28, 5, -19], dark, 2.6);
   ell(c, 2, -11, 12, 4.5, light);
-  leg(-6, st.air ? -4 : a1, fur); leg(13, st.air ? 8 : a2, fur);
+  leg(-6, air ? -5 : a1, fur); leg(13, air ? 8 + reach * .25 : a2, fur);
   // head (front-facing, slightly turned)
   c.save(); c.translate(18, -32); drawHead(c, st.expr || (st.blink ? 'blink' : 'normal')); c.restore();
   if (st.expr === 'kiss'){ // paw blowing a kiss
@@ -279,9 +285,9 @@ function press(){
 function tryJump(){
   if (cat.buf <= 0) return;
   if (cat.ground || cat.coyote > 0){
-    cat.vy = -JV; cat.ground = false; cat.clean = true; cat.coyote = 0; cat.jumps = 1; cat.buf = 0; cat.squash = -.6; SFX.jump(); puff(cat.x, cat.y, 6, "#fff");
+    cat.vy = -JV; cat.ground = false; cat.clean = true; cat.coyote = 0; cat.jumps = 1; cat.buf = 0; cat.squash = -.72; SFX.jump(); puff(cat.x, cat.y, 8, "#fff"); sparkle(cat.x, cat.y - 8, 5, "#FFE9A8");
   } else if (cat.jumps < 2){
-    cat.vy = -DJV; cat.jumps = 2; cat.buf = 0; cat.squash = -.5; SFX.dbl(); sparkle(cat.x, cat.y - 20, 10, "#FFE36B");
+    cat.vy = -DJV; cat.jumps = 2; cat.buf = 0; cat.squash = -.62; SFX.dbl(); sparkle(cat.x, cat.y - 20, 14, "#FFE36B");
   }
 }
 window.addEventListener("keydown", function(e){
@@ -298,6 +304,7 @@ cv.addEventListener("pointerdown", function(e){ e.preventDefault(); if (mode ===
 function puff(x, y, n, col){ for (var i = 0; i < n; i++) parts.push({x: x + rnd(-10, 10), y: y, vx: rnd(-80, 80), vy: rnd(-90, -10), l: rnd(.3, .6), m: .6, r: rnd(3, 6), c: col, g: 0}); }
 function sparkle(x, y, n, col){ for (var i = 0; i < n; i++){ var a = rnd(0, 6.28), s = rnd(80, 260); parts.push({x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: rnd(.4, .8), m: .8, r: rnd(2, 4.5), c: col, g: 300, star: Math.random() < .5}); } }
 function floatTxt(x, y, s, col){ floats.push({x: x, y: y, s: s, c: col, l: 1}); }
+function bumpScore(){ var box = document.querySelector("#hud .score"); if (!box) return; box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump"); }
 
 /* ---------- loop ---------- */
 var last = performance.now();
@@ -354,7 +361,7 @@ function update(dt){
     }
   }
   if (!cat.ground && wasGround && cat.vy >= 0) cat.coyote = .09;
-  if (cat.squash) { cat.squash *= Math.pow(.0005, dt); if (Math.abs(cat.squash) < .01) cat.squash = 0; }
+  if (cat.squash) { cat.squash *= Math.pow(.0012, dt); if (Math.abs(cat.squash) < .01) cat.squash = 0; }
   cat.blink = (tt % 3.4) < .1;
 
   // fell into a gap: an awning catches Magic
@@ -405,18 +412,18 @@ function updParts(dt){
 function gain(v, x, y, col){
   var om = mult; combo++; comboT = 2.2; mult = Math.min(5, 1 + Math.floor(combo / 5));
   if (mult > om){ if (mult === 2) blowKiss(5); else joy(); } if (combo > bestCombo) bestCombo = combo;
-  var pts = v * mult; score += pts; floatTxt(x, y, "+" + pts + (mult > 1 ? " ×" + mult : ""), col);
+  var pts = v * mult; score += pts; floatTxt(x, y, "+" + pts + (mult > 1 ? " ×" + mult : ""), col); bumpScore();
 }
 function collect(it){
   it.got = .01; caught++;
   var sx = it.x - camX;
-  if (it.t === "yarn"){ gain(10, sx, it.y, it.c); SFX.yarn(combo); sparkle(sx, it.y, 7, it.c); }
-  else if (it.t === "fish"){ gain(25, sx, it.y, "#7FE0FF"); SFX.fish(); sparkle(sx, it.y, 10, "#7FE0FF"); }
-  else { gain(50, sx, it.y, "#FFD23F"); SFX.bell(); magnet = 6; sparkle(sx, it.y, 26, "#FFD23F"); joy(); }
+  if (it.t === "yarn"){ gain(10, sx, it.y, it.c); SFX.yarn(combo); sparkle(sx, it.y, 12, it.c); puff(sx, it.y, 6, it.c); }
+  else if (it.t === "fish"){ gain(25, sx, it.y, "#7FE0FF"); SFX.fish(); sparkle(sx, it.y, 14, "#7FE0FF"); }
+  else { gain(50, sx, it.y, "#FFD23F"); SFX.bell(); magnet = 6; sparkle(sx, it.y, 30, "#FFD23F"); joy(); }
 }
 function hurt(why){
   if ((inv > 0 || grace > 0) && why !== "fall") return;
-  hearts--; inv = 1.6; cat.clean = false; combo = 0; mult = 1; comboT = 0; shake = 8;
+  hearts--; inv = 1.6; cat.clean = false; combo = 0; mult = 1; comboT = 0; shake = 11; cat.squash = .7; puff(cat.x, cat.y - 10, 10, "#FF8A8A");
   if (why === "splash") SFX.splash(); else if (why !== "poop") SFX.hit();
   if (navigator.vibrate) try { navigator.vibrate(60); } catch(e){}
   if (hearts <= 0) gameOver(why);
@@ -719,8 +726,10 @@ function render(){
   ctx.globalAlpha = 1;
   for (var n = 0; n < floats.length; n++){
     var fl = floats[n]; ctx.globalAlpha = Math.max(0, Math.min(1, fl.l * 1.5));
-    ctx.font = "700 18px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(70,10,50,.8)";
-    ctx.strokeText(fl.s, fl.x, fl.y); ctx.fillStyle = fl.c; ctx.fillText(fl.s, fl.x, fl.y);
+    var pop = 1 + Math.max(0, fl.l - .7) * .7;
+    ctx.save(); ctx.translate(fl.x, fl.y); ctx.scale(pop, pop);
+    ctx.font = "700 20px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(70,10,50,.8)";
+    ctx.strokeText(fl.s, 0, 0); ctx.fillStyle = fl.c; ctx.fillText(fl.s, 0, 0); ctx.restore();
   }
   ctx.globalAlpha = 1;
   ctx.restore();
@@ -730,15 +739,15 @@ function render(){
   if (mode === "play" || mode === "pause") hud();
 }
 function skyline(par, y0, col, step, k){
-  ctx.fillStyle = col;
   var off = (camX * par) % step, i0 = Math.floor(camX * par / step);
   for (var x = -off - step, i = i0 - 1; x < W + step; x += step, i++){
     var h = 40 + ((i * 73 + k * 31) % 7) * 18, w = step - 8;
+    ctx.fillStyle = col;
     ctx.fillRect(x, y0 - h, w, H);
     if ((i + k) % 3 === 0){ ctx.beginPath(); ctx.moveTo(x - 4, y0 - h); ctx.lineTo(x + w / 2, y0 - h - 26); ctx.lineTo(x + w + 4, y0 - h); ctx.fill(); }
-    ctx.fillStyle = "rgba(255,240,200,.55)";
+    ctx.strokeStyle = "rgba(70,20,50,.28)"; ctx.lineWidth = 2; ctx.strokeRect(x + .5, y0 - h + .5, w - 1, h + 8);
+    ctx.fillStyle = "rgba(255,248,220,.72)";
     for (var wy = y0 - h + 16; wy < y0 + 40; wy += 26) for (var wx = x + 10; wx < x + w - 14; wx += 22) if ((wx * 7 + wy * 3 + i) % 5 < 2) ctx.fillRect(wx, wy, 8, 11);
-    ctx.fillStyle = col;
   }
 }
 function star(x, y, r, col){ ctx.fillStyle = col; ctx.beginPath(); for (var i = 0; i < 10; i++){ var a = i * Math.PI / 5 - Math.PI / 2, rr2 = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.fill(); }
@@ -760,9 +769,14 @@ function drawPlat(p){
     });
     return;
   }
-  // facade
+  // facade with a crisp silhouette against the sky
+  ctx.save();
+  ctx.shadowColor = "rgba(50,12,30,.35)"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   rr(ctx, x, p.y, p.w, H - p.y + 40, 4, p.wall);
-  ctx.fillStyle = "rgba(0,0,0,.06)"; ctx.fillRect(x + p.w - 10, p.y, 10, H);
+  ctx.strokeStyle = "rgba(42,16,48,.55)"; ctx.lineWidth = 2.4; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, p.y, p.w, H - p.y + 40, 4); else ctx.rect(x, p.y, p.w, H - p.y + 40);
+  ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.fillRect(x + p.w - 10, p.y, 10, H);
   // windows with flower boxes
   var cols = Math.max(1, Math.floor((p.w - 30) / 70));
   for (var c = 0; c < cols; c++){
@@ -780,12 +794,14 @@ function drawPlat(p){
     }
   }
   if (p.kind === "roof"){
-    // tiled roof edge
+    // tiled roof edge with a dark outline so the silhouette stays readable
     rr(ctx, x - 8, p.y - 4, p.w + 16, 18, 6, p.roof);
-    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(x - 6, p.y - 3, p.w + 12, 4);
-    ctx.fillStyle = "rgba(0,0,0,.15)"; for (var t = x; t < x + p.w; t += 18){ ctx.beginPath(); ctx.arc(t + 9, p.y + 14, 9, 0, Math.PI); ctx.fill(); }
-    // glow line on top
-    ctx.fillStyle = "rgba(255,250,210,.7)"; ctx.fillRect(x - 6, p.y - 4, p.w + 12, 2);
+    ctx.strokeStyle = "rgba(50,12,24,.7)"; ctx.lineWidth = 2.2; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - 8, p.y - 4, p.w + 16, 18, 6); else ctx.rect(x - 8, p.y - 4, p.w + 16, 18);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.32)"; ctx.fillRect(x - 6, p.y - 3, p.w + 12, 4);
+    ctx.fillStyle = "rgba(0,0,0,.2)"; for (var t = x; t < x + p.w; t += 18){ ctx.beginPath(); ctx.arc(t + 9, p.y + 14, 9, 0, Math.PI); ctx.fill(); }
+    ctx.fillStyle = "rgba(255,250,210,.85)"; ctx.fillRect(x - 6, p.y - 4, p.w + 12, 2.4);
   } else if (p.kind === "balcony"){
     rr(ctx, x - 10, p.y - 2, p.w + 20, 10, 4, "#FFFFFF");
     ctx.strokeStyle = "#6B3E8A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 8, p.y + 8);
@@ -832,15 +848,17 @@ function drawFoe(o){
 }
 function drawItem(it){
   var x = it.x - camX; if (x < -30 || x > W + 30) return;
-  var y = it.y + Math.sin(tt * 4 + it.ph) * 4, s = it.got ? 1 + it.got : 1;
-  ctx.save(); ctx.translate(x, it.got ? y - it.got * 30 : y); ctx.scale(s, s); if (it.got) ctx.globalAlpha = Math.max(0, 1 - it.got);
-  var gl = ctx.createRadialGradient(0, 0, 2, 0, 0, 20); gl.addColorStop(0, "rgba(255,255,255,.55)"); gl.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = gl; ctx.fillRect(-20, -20, 40, 40);
+  var y = it.y + Math.sin(tt * 4 + it.ph) * 4, s = it.got ? 1 + it.got * 1.15 : 1;
+  ctx.save(); ctx.translate(x, it.got ? y - it.got * 36 : y); ctx.scale(s, s); if (it.got) ctx.globalAlpha = Math.max(0, 1 - it.got);
+  var gl = ctx.createRadialGradient(0, 0, 2, 0, 0, 22); gl.addColorStop(0, "rgba(255,255,255,.7)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gl; ctx.fillRect(-22, -22, 44, 44);
   if (it.t === "yarn"){
-    circ(ctx, 0, 0, 10, it.c);
-    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.4;
+    circ(ctx, 0, 0, 11, it.c);
+    ctx.strokeStyle = "rgba(40,10,30,.35)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 6.28); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(-3, -2, 8, -.6, 1.4); ctx.stroke(); ctx.beginPath(); ctx.arc(3, 3, 7, 2.4, 4.4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, 4); ctx.quadraticCurveTo(0, -2, 8, -5); ctx.stroke();
-    line(ctx, [8, 6, 14, 10, 12, 15], it.c, 1.6);
+    line(ctx, [8, 6, 15, 11, 12, 17], it.c, 1.8);
+    if (it.got){ ctx.strokeStyle = it.c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(10, 4); ctx.quadraticCurveTo(18, -6 - it.got * 10, 8, -16 - it.got * 18); ctx.stroke(); }
   } else if (it.t === "fish"){
     ctx.rotate(Math.sin(tt * 5 + it.ph) * .2);
     ell(ctx, 0, 0, 12, 7, "#59C8F5"); ctx.fillStyle = "#2E9FD8"; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(19, -7); ctx.lineTo(19, 7); ctx.fill();
@@ -908,9 +926,18 @@ setMute(mute);
 $("bestM").textContent = best;
 document.addEventListener("visibilitychange", function(){ if (document.hidden) pause(); });
 // hero cat on the menu card
-(function(){ var hc = $("hero"); if (!hc) return; var hx = hc.getContext("2d"), d = Math.min(window.devicePixelRatio || 1, 2); hc.width = 150 * d; hc.height = 110 * d;
-  function h(){ hx.setTransform(d, 0, 0, d, 0, 0); hx.clearRect(0, 0, 150, 110); var b = Math.abs(Math.sin(performance.now() / 380)) * 14;
-    ell(hx, 70, 102, 34 - b, 5, "rgba(0,0,0,.25)"); drawMagic(hx, 66, 100 - b, 1.55, {t: performance.now() / 1000, air: b > 3, vy: -200, squash: 0, blink: false});
+(function(){ var hc = $("hero"); if (!hc) return; var hx = hc.getContext("2d"), d = Math.min(window.devicePixelRatio || 1, 2), HW = 280, HH = 148; hc.width = HW * d; hc.height = HH * d;
+  function h(){ hx.setTransform(d, 0, 0, d, 0, 0); hx.clearRect(0, 0, HW, HH);
+    var g = hx.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, "#6EC4FF"); g.addColorStop(.58, "#FFD39A"); g.addColorStop(1, "#FF9E6B"); hx.fillStyle = g; hx.fillRect(0, 0, HW, HH);
+    circ(hx, 228, 28, 16, "#FFF4B8");
+    hx.fillStyle = "#E98AB6"; hx.fillRect(8, 78, 54, 70); hx.fillRect(70, 62, 62, 86); hx.fillRect(148, 84, 50, 64); hx.fillRect(210, 70, 62, 78);
+    hx.fillStyle = "#E2553F"; hx.fillRect(4, 74, 62, 10); hx.fillStyle = "#1EAE9A"; hx.fillRect(66, 58, 70, 10); hx.fillStyle = "#F2A72E"; hx.fillRect(144, 80, 58, 10); hx.fillStyle = "#8E4BC4"; hx.fillRect(206, 66, 70, 10);
+    hx.strokeStyle = "rgba(42,16,48,.55)"; hx.lineWidth = 2; hx.strokeRect(4, 74, 62, 10); hx.strokeRect(66, 58, 70, 10); hx.strokeRect(144, 80, 58, 10); hx.strokeRect(206, 66, 70, 10);
+    var t = performance.now() / 1000, b = Math.abs(Math.sin(t * 2.6)) * 12;
+    circ(hx, 188, 48 + Math.sin(t * 4) * 3, 8, "#FF5C8A");
+    hx.strokeStyle = "rgba(255,255,255,.7)"; hx.lineWidth = 1.3; hx.beginPath(); hx.arc(186, 46, 6, -.6, 1.4); hx.stroke();
+    ell(hx, 108, 128, 26 - b * .3, 5, "rgba(0,0,0,.22)");
+    drawMagic(hx, 100, 124 - b, 1.22, {t: t, air: b > 3, vy: b > 3 ? -380 : 0, squash: b > 8 ? -.3 : 0, blink: (t % 3.1) < .12});
     if (!$("menu").hidden || !$("over").hidden) requestAnimationFrame(h); else setTimeout(function(){ requestAnimationFrame(h); }, 400); }
   h(); })();
 reset();
