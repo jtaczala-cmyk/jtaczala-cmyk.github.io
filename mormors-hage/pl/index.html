@@ -93,6 +93,16 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
 #mDone{font-weight:800;color:#C9F2D3;margin:4px 0}#mDone[hidden]{display:none}
 .testbadge{display:inline-block;background:#F2C14E;color:#2A1606;font-weight:800;font-size:.72rem;border-radius:8px;padding:2px 8px;margin:2px 0 6px}
 #hTop{font-size:1.05rem}
+
+.hero{display:block;width:min(86%,300px);height:auto;margin:2px auto 4px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+#menu .tag{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px;font-size:.9rem}
+#menu .how-top,#menu .seo-lead{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.card{padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+button,.langs button,#muteBtn,#pauseBtn,#canBtn,#undoBtn,#restartBtn{touch-action:manipulation}
+.langs button,#muteBtn,#pauseBtn{min-width:44px;min-height:44px}
+#c.err{animation:s60err .28s ease}
+@keyframes s60err{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){#c.err{animation:none}}
 </style>
 <link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
@@ -113,6 +123,28 @@ h2{font-size:1.5rem;color:var(--gold);margin-bottom:6px}
   <div class="brand">stop60.no</div>
   <h1 data-t="name">Ogródek babci</h1>
   <p class="sub" data-t="sub"></p>
+  <svg class="hero" viewBox="0 0 280 118" aria-hidden="true">
+    <ellipse cx="140" cy="108" rx="108" ry="8" fill="rgba(0,0,0,.28)"/>
+    <rect x="28" y="62" width="224" height="42" rx="14" fill="#8A5A34"/>
+    <rect x="36" y="68" width="208" height="30" rx="10" fill="#5A341C"/>
+    <ellipse cx="62" cy="86" rx="16" ry="10" fill="#6B4424"/>
+    <ellipse cx="62" cy="80" rx="8" ry="10" fill="#C4924A"/>
+    <ellipse cx="98" cy="84" rx="16" ry="10" fill="#6B4424"/>
+    <path d="M98 86v-16" stroke="#3E9B4A" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="90" cy="68" rx="8" ry="5" fill="#6ED06E" transform="rotate(-28 90 68)"/>
+    <ellipse cx="106" cy="66" rx="8" ry="5" fill="#58C25F" transform="rotate(28 106 66)"/>
+    <ellipse cx="140" cy="84" rx="16" ry="10" fill="#6B4424"/>
+    <circle cx="140" cy="70" r="11" fill="#FFF6E8"/>
+    <circle cx="140" cy="70" r="5" fill="#FFD23F"/>
+    <ellipse cx="182" cy="84" rx="16" ry="10" fill="#6B4424"/>
+    <path d="M174 78c0-12 16-12 16 0 0 8-8 12-8 12s-8-4-8-12z" fill="#E8466A"/>
+    <ellipse cx="222" cy="84" rx="16" ry="10" fill="#6B4424"/>
+    <circle cx="222" cy="70" r="12" fill="#FFC21F"/>
+    <circle cx="222" cy="70" r="6" fill="#B8782E"/>
+    <circle cx="248" cy="42" r="12" fill="#9A6A3E"/>
+    <path d="M239 36l4-11 7 8M257 36l-3-11-7 8" fill="#9A6A3E"/>
+    <circle cx="244" cy="42" r="2.2" fill="#00C417"/><circle cx="252" cy="42" r="2.2" fill="#00C417"/>
+  </svg>
   <p class="tag" data-t="tag"></p>
   <button id="playBtn" class="big s60-start">START</button>
   <p id="mDone" hidden></p>
@@ -200,6 +232,7 @@ var XMAS = QS.get("xmas") === "1" ? true : QS.get("xmas") === "0" ? false : isXm
 
 function t(k){ var o = T[lang]; if (!XMAS && o[k + "N"] !== undefined) return o[k + "N"]; return o[k]; }
 function fmtN(n){ n = Math.round(n || 0); return n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : String(n); }
+function flashErr(){ var el = $("c"); if (!el) return; el.classList.remove("err"); void el.offsetWidth; el.classList.add("err"); clearTimeout(flashErr.t); flashErr.t = setTimeout(function(){ el.classList.remove("err"); }, 280); }
 function toast(s){ var e = $("toast"); e.textContent = s; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove("show"); }, 1700); }
 function applyLang(){
   document.documentElement.lang = lang === "no" ? "nb" : lang; document.documentElement.dataset.lang = lang; document.title = t("title");
@@ -379,53 +412,62 @@ function resize(){
 }
 
 /* ---------- plant art: a soft round badge + a smiling plant ---------- */
+function ink(g, r){ g.lineWidth = Math.max(1.5, r*.055); g.strokeStyle = "rgba(42,24,12,.62)"; g.lineJoin = "round"; g.lineCap = "round"; }
+function leaf(g, x, y, rx, ry, rot, fill){ g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.2832); g.fillStyle = fill; g.fill(); ink(g, rx*2); g.stroke(); g.restore(); }
 function drawPlantArt(g, l, r){
-  var pc = plate(l), pg = g.createRadialGradient(-r*.3, -r*.4, r*.1, 0, 0, r*1.15); pg.addColorStop(0, "rgba(255,255,255,.65)"); pg.addColorStop(.4, pc); pg.addColorStop(1, "rgba(60,40,20,.28)");
+  var pc = plate(l), i, a, k = r*.78;
+  ell(g, 0, r*.78, r*.62, r*.16, "rgba(20,10,4,.32)");
+  var pg = g.createRadialGradient(-r*.28, -r*.38, r*.08, 0, 0, r*1.12);
+  pg.addColorStop(0, "rgba(255,255,255,.55)"); pg.addColorStop(.42, pc); pg.addColorStop(1, "rgba(70,42,18,.38)");
   circ(g, 0, 0, r, pc); circ(g, 0, 0, r, pg);
-  g.lineWidth = Math.max(1.4, r*.06); g.strokeStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(0, 0, r - 1, 0, 6.2832); g.stroke();
-  var k = r*.74, i, a;
-  if (l === 0){ // seed on a little mound
-    ell(g, 0, k*.62, k*.85, k*.3, "#6B4A2E"); ell(g, 0, k*.55, k*.7, k*.2, "#7F5A38");
-    ell(g, 0, -k*.05, k*.46, k*.6, "#B9824A", .0); ell(g, -k*.15, -k*.3, k*.12, k*.2, "rgba(255,255,255,.5)");
-    line(g, [0, -k*.55, 0, k*.45], "rgba(110,66,30,.5)", k*.06); face(g, k*.85, .08, false);
+  g.lineWidth = Math.max(1.6, r*.055); g.strokeStyle = "rgba(255,248,230,.82)"; g.beginPath(); g.arc(0, 0, r - 1.2, 0, 6.2832); g.stroke();
+  g.lineWidth = Math.max(1.2, r*.04); g.strokeStyle = "rgba(70,40,18,.35)"; g.beginPath(); g.arc(0, 0, r - .4, 0, 6.2832); g.stroke();
+  if (l === 0){ // seed
+    ell(g, 0, k*.58, k*.78, k*.26, "#5A3820"); ell(g, 0, k*.5, k*.62, k*.16, "#7A5230");
+    g.beginPath(); g.ellipse(0, -k*.02, k*.42, k*.56, 0, 0, 6.2832); g.fillStyle = "#C4894A"; g.fill(); ink(g, r); g.stroke();
+    ell(g, -k*.14, -k*.28, k*.12, k*.2, "rgba(255,255,255,.55)");
+    line(g, [0, -k*.5, 0, k*.42], "rgba(110,66,30,.55)", k*.055); face(g, k*.82, .1, false);
   } else if (l === 1){ // sprout
-    ell(g, 0, k*.62, k*.9, k*.32, "#6B4A2E"); circ(g, 0, k*.25, k*.5, "#7F5A38");
-    line(g, [0, k*.0, 0, -k*.45], "#3E9B4A", k*.12);
-    ell(g, -k*.34, -k*.55, k*.36, k*.2, "#58C25F", -.5); ell(g, k*.34, -k*.62, k*.36, k*.2, "#6ED06E", .5);
-    face(g, k*.62, .55, false);
-  } else if (l === 2){ // daisy
-    line(g, [0, k*.3, 0, k*.95], "#3E9B4A", k*.1); ell(g, k*.3, k*.72, k*.3, k*.13, "#58C25F", -.5);
-    for (i = 0; i < 9; i++){ a = i/9*6.2832; ell(g, Math.cos(a)*k*.58, -k*.08 + Math.sin(a)*k*.58, k*.3, k*.16, "#FFFFFF", a); }
-    circ(g, 0, -k*.08, k*.42, "#FFD23F"); face(g, k*.62, -.12, false, true);
+    ell(g, 0, k*.58, k*.82, k*.26, "#5A3820"); circ(g, 0, k*.28, k*.42, "#7A5230");
+    line(g, [0, k*.08, 0, -k*.42], "#2F8A3C", k*.13);
+    leaf(g, -k*.36, -k*.52, k*.34, k*.18, -.55, "#4FBE58"); leaf(g, k*.36, -k*.58, k*.34, k*.18, .55, "#6ED06E");
+    face(g, k*.58, .58, false);
+  } else if (l === 2){ // daisy bud/bloom
+    line(g, [0, k*.28, 0, k*.92], "#2F8A3C", k*.11); leaf(g, k*.28, k*.7, k*.28, k*.12, -.5, "#4FBE58");
+    for (i = 0; i < 10; i++){ a = i/10*6.2832; g.save(); g.translate(Math.cos(a)*k*.56, -k*.1 + Math.sin(a)*k*.56); g.rotate(a); g.beginPath(); g.ellipse(0, 0, k*.3, k*.15, 0, 0, 6.2832); g.fillStyle = i % 2 ? "#FFFFFF" : "#FFF6EA"; g.fill(); ink(g, r); g.stroke(); g.restore(); }
+    circ(g, 0, -k*.1, k*.4, "#FFD23F"); circ(g, -k*.1, -k*.2, k*.12, "rgba(255,255,255,.45)"); face(g, k*.58, -.14, false, true);
   } else if (l === 3){ // tulip
-    line(g, [0, 0, 0, k*.95], "#3E9B4A", k*.11); ell(g, -k*.34, k*.62, k*.32, k*.13, "#58C25F", .6); ell(g, k*.34, k*.68, k*.32, k*.13, "#58C25F", -.6);
-    g.beginPath(); g.moveTo(-k*.62, -k*.5); g.lineTo(-k*.34, -k*.2); g.lineTo(0, -k*.62); g.lineTo(k*.34, -k*.2); g.lineTo(k*.62, -k*.5); g.bezierCurveTo(k*.7, k*.3, k*.3, k*.5, 0, k*.5); g.bezierCurveTo(-k*.3, k*.5, -k*.7, k*.3, -k*.62, -k*.5); g.fillStyle = "#E8466A"; g.fill();
-    ell(g, 0, k*.12, k*.3, k*.3, "rgba(255,255,255,.18)"); face(g, k*.72, .08, false, true);
+    line(g, [0, 0, 0, k*.95], "#2F8A3C", k*.12); leaf(g, -k*.34, k*.6, k*.3, k*.12, .6, "#4FBE58"); leaf(g, k*.34, k*.66, k*.3, k*.12, -.6, "#58C25F");
+    g.beginPath(); g.moveTo(-k*.6, -k*.48); g.lineTo(-k*.32, -k*.18); g.lineTo(0, -k*.64); g.lineTo(k*.32, -k*.18); g.lineTo(k*.6, -k*.48); g.bezierCurveTo(k*.72, k*.32, k*.3, k*.52, 0, k*.52); g.bezierCurveTo(-k*.3, k*.52, -k*.72, k*.32, -k*.6, -k*.48); g.closePath();
+    g.fillStyle = "#E8466A"; g.fill(); ink(g, r); g.stroke();
+    ell(g, -k*.12, -k*.08, k*.16, k*.28, "rgba(255,255,255,.28)"); face(g, k*.68, .1, false, true);
   } else if (l === 4){ // sunflower
-    line(g, [0, k*.4, 0, k*.98], "#3E9B4A", k*.1);
-    for (i = 0; i < 14; i++){ a = i/14*6.2832; ell(g, Math.cos(a)*k*.66, -k*.05 + Math.sin(a)*k*.66, k*.3, k*.14, i % 2 ? "#FFC21F" : "#FFD84A", a); }
-    circ(g, 0, -k*.05, k*.5, "#B8782E"); circ(g, 0, -k*.05, k*.44, "#CF9244"); face(g, k*.7, -.08, false, true);
+    line(g, [0, k*.38, 0, k*.98], "#2F8A3C", k*.11);
+    for (i = 0; i < 16; i++){ a = i/16*6.2832; g.save(); g.translate(Math.cos(a)*k*.64, -k*.06 + Math.sin(a)*k*.64); g.rotate(a); g.beginPath(); g.ellipse(0, 0, k*.3, k*.13, 0, 0, 6.2832); g.fillStyle = i % 2 ? "#FFC21F" : "#FFE066"; g.fill(); ink(g, r); g.stroke(); g.restore(); }
+    circ(g, 0, -k*.06, k*.48, "#A86A24"); circ(g, 0, -k*.06, k*.4, "#D0923E"); circ(g, -k*.1, -k*.16, k*.12, "rgba(255,230,160,.4)"); face(g, k*.66, -.08, false, true);
   } else if (l === 5){
-    if (XMAS){ // poinsettia
-      for (i = 0; i < 6; i++){ a = i/6*6.2832 + .3; ell(g, Math.cos(a)*k*.55, Math.sin(a)*k*.55, k*.42, k*.2, "#2F8F4E", a); }
-      for (i = 0; i < 6; i++){ a = i/6*6.2832; ell(g, Math.cos(a)*k*.45, Math.sin(a)*k*.45, k*.42, k*.21, "#D62B3A", a); }
-      circ(g, 0, 0, k*.34, "#FFD84A"); face(g, k*.56, 0, false, true);
-    } else { // pumpkin
-      ell(g, -k*.4, 0, k*.4, k*.62, "#F0861F"); ell(g, k*.4, 0, k*.4, k*.62, "#F0861F"); ell(g, 0, 0, k*.5, k*.68, "#FF9A2E");
-      g.strokeStyle = "rgba(160,70,0,.35)"; g.lineWidth = k*.05; g.beginPath(); g.ellipse(-k*.22, 0, k*.22, k*.64, 0, 0, 6.28); g.stroke(); g.beginPath(); g.ellipse(k*.22, 0, k*.22, k*.64, 0, 0, 6.28); g.stroke();
+    if (XMAS){
+      for (i = 0; i < 6; i++){ a = i/6*6.2832 + .3; leaf(g, Math.cos(a)*k*.55, Math.sin(a)*k*.55, k*.4, k*.18, a, "#2F8F4E"); }
+      for (i = 0; i < 6; i++){ a = i/6*6.2832; g.save(); g.translate(Math.cos(a)*k*.42, Math.sin(a)*k*.42); g.rotate(a); g.beginPath(); g.ellipse(0, 0, k*.42, k*.2, 0, 0, 6.2832); g.fillStyle = i % 2 ? "#D62B3A" : "#F04A58"; g.fill(); ink(g, r); g.stroke(); g.restore(); }
+      circ(g, 0, 0, k*.32, "#FFD84A"); face(g, k*.52, 0, false, true);
+    } else {
+      ell(g, -k*.4, 0, k*.4, k*.62, "#E07818"); ell(g, k*.4, 0, k*.4, k*.62, "#E07818");
+      g.beginPath(); g.ellipse(0, 0, k*.5, k*.68, 0, 0, 6.2832); g.fillStyle = "#FF9A2E"; g.fill(); ink(g, r); g.stroke();
+      g.strokeStyle = "rgba(160,70,0,.4)"; g.lineWidth = k*.05; g.beginPath(); g.ellipse(-k*.22, 0, k*.22, k*.64, 0, 0, 6.28); g.stroke(); g.beginPath(); g.ellipse(k*.22, 0, k*.22, k*.64, 0, 0, 6.28); g.stroke();
       rr(g, -k*.07, -k*.9, k*.14, k*.3, k*.05, "#4F8A2E"); ell(g, k*.2, -k*.66, k*.2, k*.09, "#5CAA3A", -.4);
-      face(g, k*.8, .1, true, false);
+      ell(g, -k*.16, -k*.18, k*.12, k*.2, "rgba(255,255,255,.28)"); face(g, k*.78, .1, true, false);
     }
   } else {
-    if (XMAS){ // little fir tree with star and garland
+    if (XMAS){
       rr(g, -k*.1, k*.65, k*.2, k*.3, k*.04, "#6B3E22");
-      [[.78, .72, .5], [.5, .52, .12], [.28, .36, -.2]].forEach(function(s, j){ g.fillStyle = ["#1F7A44", "#26904F", "#2FA85C"][j]; g.beginPath(); g.moveTo(-k*s[1], k*s[2] + k*.5); g.lineTo(k*s[1], k*s[2] + k*.5); g.lineTo(0, k*s[2] - k*s[0]*.6); g.fill(); });
+      [[.78, .72, .5], [.5, .52, .12], [.28, .36, -.2]].forEach(function(s, j){ g.fillStyle = ["#1F7A44", "#26904F", "#2FA85C"][j]; g.beginPath(); g.moveTo(-k*s[1], k*s[2] + k*.5); g.lineTo(k*s[1], k*s[2] + k*.5); g.lineTo(0, k*s[2] - k*s[0]*.6); g.closePath(); g.fill(); ink(g, r); g.stroke(); });
       ell(g, 0, -k*.2, k*.4, k*.06, "#FFFFFF", -.2); circ(g, -k*.3, k*.2, k*.06, "#FFD84A"); circ(g, k*.28, k*.38, k*.06, "#FF6B6B"); circ(g, k*.1, -k*.05, k*.05, "#6BD1FF");
       g.fillStyle = "#FFE066"; g.font = "800 " + Math.round(k*.6) + "px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("★", 0, -k*.82);
       face(g, k*.5, .35, true, true);
-    } else { // prize pumpkin with rosette
-      ell(g, -k*.46, k*.04, k*.46, k*.66, "#F29A1F"); ell(g, k*.46, k*.04, k*.46, k*.66, "#F29A1F"); ell(g, 0, k*.04, k*.56, k*.72, "#FFB02E");
-      g.strokeStyle = "rgba(160,80,0,.35)"; g.lineWidth = k*.05; g.beginPath(); g.ellipse(-k*.26, k*.04, k*.24, k*.68, 0, 0, 6.28); g.stroke(); g.beginPath(); g.ellipse(k*.26, k*.04, k*.24, k*.68, 0, 0, 6.28); g.stroke();
+    } else {
+      ell(g, -k*.46, k*.04, k*.46, k*.66, "#E08A18"); ell(g, k*.46, k*.04, k*.46, k*.66, "#E08A18");
+      g.beginPath(); g.ellipse(0, k*.04, k*.56, k*.72, 0, 0, 6.2832); g.fillStyle = "#FFB02E"; g.fill(); ink(g, r); g.stroke();
+      g.strokeStyle = "rgba(160,80,0,.4)"; g.lineWidth = k*.05; g.beginPath(); g.ellipse(-k*.26, k*.04, k*.24, k*.68, 0, 0, 6.28); g.stroke(); g.beginPath(); g.ellipse(k*.26, k*.04, k*.24, k*.68, 0, 0, 6.28); g.stroke();
       rr(g, -k*.07, -k*.95, k*.14, k*.3, k*.05, "#4F8A2E");
       face(g, k*.85, .12, true, true);
       g.fillStyle = "#7A4AD0"; g.beginPath(); g.moveTo(k*.22, k*.55); g.lineTo(k*.05, k*1.0); g.lineTo(k*.22, k*.88); g.lineTo(k*.38, k*1.0); g.lineTo(k*.45, k*.55); g.fill();
@@ -434,7 +476,7 @@ function drawPlantArt(g, l, r){
   }
 }
 function spr(l){
-  if (!SPR[l]){ var r = CS*.45, pad = 3, sz = Math.ceil((r*2 + pad*2)*DPR), c = document.createElement("canvas"); c.width = c.height = sz;
+  if (!SPR[l]){ var r = CS*.47, pad = 4, sz = Math.ceil((r*2 + pad*2)*DPR), c = document.createElement("canvas"); c.width = c.height = sz;
     var g = c.getContext("2d"); g.scale(DPR, DPR); g.translate(r + pad, r + pad); drawPlantArt(g, l, r); SPR[l] = c; }
   return SPR[l];
 }
@@ -475,9 +517,10 @@ function mkBG(){
   // raised wooden bed
   var bx = TX - 10, by = TY - 10, bw = CS*COLS + 20, bh = CS*ROWS + 20;
   rr(c, bx + 3, by + 6, bw, bh, 18, "rgba(0,0,0,.25)");
-  rr(c, bx, by, bw, bh, 18, "#8A5A34"); rr(c, bx + 3, by + 3, bw - 6, bh - 6, 15, "#A8723E");
-  rr(c, bx + 8, by + 8, bw - 16, bh - 16, 11, "#3F2716");
-  for (var cx = 0; cx < COLS; cx++) for (var cy = 0; cy < ROWS; cy++){ rr(c, TX + cx*CS + 2, TY + cy*CS + 2, CS - 4, CS - 4, 10, (cx + cy) % 2 ? "#5A3A22" : "#6A4529");
+  rr(c, bx, by, bw, bh, 18, "#9A6234"); rr(c, bx + 3, by + 3, bw - 6, bh - 6, 15, "#C08448");
+  rr(c, bx + 8, by + 8, bw - 16, bh - 16, 11, "#4A2A14");
+  for (var cx = 0; cx < COLS; cx++) for (var cy = 0; cy < ROWS; cy++){ rr(c, TX + cx*CS + 2, TY + cy*CS + 2, CS - 4, CS - 4, 10, (cx + cy) % 2 ? "#6A3E22" : "#7C4A28");
+    c.fillStyle = "rgba(255,210,140,.08)"; c.fillRect(TX + cx*CS + 4, TY + cy*CS + 4, CS - 8, 3);
     c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(TX + cx*CS + CS*.2 + (cx*7 % 9), TY + cy*CS + CS*.78, 3, 2); c.fillRect(TX + cx*CS + CS*.7 - (cy*5 % 7), TY + cy*CS + CS*.22, 3, 2); }
   if (XMAS){ c.fillStyle = "rgba(255,255,255,.96)"; c.beginPath(); c.moveTo(bx + 6, by + 8); for (x = bx + 6; x < bx + bw - 6; x += 14){ c.quadraticCurveTo(x + 7, by - 8 - ((x*13) % 6), x + 14, by + 8); } c.lineTo(bx + bw - 6, by + 14); c.lineTo(bx + 6, by + 14); c.fill(); }
 }
@@ -575,7 +618,7 @@ function act(c1, r1, c2, r2){
   if (!inB(c1, r1) || !inB(c2, r2) || (c1 === c2 && r1 === r2)) return false;
   var a = grid[c1][r1], b = grid[c2][r2]; if (!a) return false;
   idleT = 0; hint = null; magicX = c2 + .5; paw = 1;
-  if (b && b.l !== a.l){ b.wig = .35; a.wig = .35; SFX.tap(); vib(8); return false; }
+  if (b && b.l !== a.l){ b.wig = .45; a.wig = .45; SFX.shake(); flashErr(); vib([12, 18, 12]); return false; }
   var x = cellX(c2), y = cellY(r2);
   moves++; cheer = 1.2; hop = 1;
   if (!b){ // replant
@@ -742,7 +785,7 @@ function updHud(force){
 /* ---------- simulation ---------- */
 function step(dt){
   for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++){ var o = grid[c][r]; if (!o) continue;
-    if (o.hold > 0){ o.hold -= dt; if (o.hold <= 0){ o.hold = 0; o.pop = 1; } }
+    if (o.hold > 0){ o.hold -= dt; if (o.hold <= 0){ o.hold = 0; o.pop = 1.15; } }
     if (o.born > 0) o.born = Math.max(0, o.born - dt);
     if (o.pop > 0) o.pop = Math.max(0, o.pop - dt*3); if (o.wig > 0) o.wig = Math.max(0, o.wig - dt); }
   for (var i = flyers.length - 1; i >= 0; i--){ var f = flyers[i]; f.t += dt; if (f.t >= f.d) flyers.splice(i, 1); }
@@ -809,7 +852,8 @@ function render(){
     var hintCells = hint && hint.a ? [hint.a, hint.b] : [];
     for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++){ var o = grid[c][r]; if (!o) continue;
       if (o.hold > 0 && o.from < 0) continue;
-      var l = o.hold > 0 ? o.from : o.l, s = spr(l), sz = s.width/DPR, k = 1 + o.pop*.25, x = cellX(c), y = cellY(r), rot = o.wig > 0 ? Math.sin(o.wig*40)*.15 : 0;
+      var l = o.hold > 0 ? o.from : o.l, s = spr(l), sz = s.width/DPR, k = 1 + o.pop*.38, x = cellX(c), y = cellY(r), rot = o.wig > 0 ? Math.sin(o.wig*46)*.2 : 0;
+      if (o.pop > 0){ ctx.save(); ctx.globalAlpha = o.pop*.5; circ(ctx, x, y, CS*.46*(1.05 + o.pop*.15), plate(l)); ctx.restore(); }
       if (o.born > 0) k *= Math.max(.01, 1 - ease(Math.min(1, o.born/.3)));
       if (hintCells.some(function(p){ return p[0] === c && p[1] === r; })){ k *= 1 + Math.sin(tm*7)*.07; rot = Math.sin(tm*7)*.06; }
       var isDrag = drag && drag.on && drag.c === c && drag.r === r;
@@ -856,7 +900,7 @@ function drawSnow(tm){
 function cellAt(ev){ return [Math.floor((ev.clientX - TX)/CS), Math.floor((ev.clientY - TY)/CS)]; }
 cv.addEventListener("pointerdown", function(ev){
   if (mode !== "play") return; cursor = null; var p = cellAt(ev);
-  if (canMode){ if (!canUse(p[0], p[1])) { if (inB(p[0], p[1]) && grid[p[0]][p[1]]) grid[p[0]][p[1]].wig = .35; } return; }
+  if (canMode){ if (!canUse(p[0], p[1])) { if (inB(p[0], p[1]) && grid[p[0]][p[1]]){ grid[p[0]][p[1]].wig = .45; flashErr(); } } return; }
   if (busy() || finished) return;
   if (sel && inB(p[0], p[1]) && !(sel[0] === p[0] && sel[1] === p[1])){ var s0 = sel; sel = null; if (grid[s0[0]][s0[1]]) act(s0[0], s0[1], p[0], p[1]); return; }
   if (inB(p[0], p[1]) && grid[p[0]][p[1]]){
