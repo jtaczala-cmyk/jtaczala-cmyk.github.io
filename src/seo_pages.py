@@ -20,7 +20,7 @@ HUB = {"no": "/spill/", "en": "/en/games/", "pl": "/pl/gry/"}
 
 UI = {
     "no": {
-        "play": "Spill nå",
+        "play": "Start",
         "how": "Slik spiller du",
         "pc": "På PC",
         "mobile": "På mobil",
@@ -29,12 +29,12 @@ UI = {
         "home": "Til forsiden",
         "privacy": "Personvern og om stop60.no",
         "hub_h": "Spill på stop60.no",
-        "hub_p": "Korte gratis spill rett i nettleseren. Velg et spill og trykk Spill.",
+        "hub_p": "Korte gratis spill rett i nettleseren. Velg et spill og trykk Start.",
         "info": "Om spillet",
         "langs": "Språk",
     },
     "en": {
-        "play": "Play now",
+        "play": "Start",
         "how": "How to play",
         "pc": "On a computer",
         "mobile": "On a phone",
@@ -43,12 +43,12 @@ UI = {
         "home": "Home",
         "privacy": "Privacy and about stop60.no",
         "hub_h": "Games on stop60.no",
-        "hub_p": "Quick free games right in your browser. Pick a game and tap Play.",
+        "hub_p": "Quick free games right in your browser. Pick a game and tap Start.",
         "info": "Game details",
         "langs": "Languages",
     },
     "pl": {
-        "play": "Graj teraz",
+        "play": "Start",
         "how": "Jak grać",
         "pc": "Na komputerze",
         "mobile": "Na telefonie",
@@ -57,7 +57,7 @@ UI = {
         "home": "Strona główna",
         "privacy": "Prywatność i o stop60.no",
         "hub_h": "Gry na stop60.no",
-        "hub_p": "Krótkie darmowe gry od razu w przeglądarce. Wybierz grę i stuknij Graj.",
+        "hub_p": "Krótkie darmowe gry od razu w przeglądarce. Wybierz grę i stuknij Start.",
         "info": "O grze",
         "langs": "Języki",
     },
@@ -505,7 +505,8 @@ def head(lang, title, desc, canonical, alts, og_image):
 <link rel="icon" href="/favicon.ico" sizes="48x48"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3"/>
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"/>
-<link rel="stylesheet" href="/assets/game-page.css?v=2"/>
+<link rel="stylesheet" href="/assets/game-page.css?v=3"/>
+<link rel="stylesheet" href="/assets/s60-start.css?v=3"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="stop60.no"/>
 <meta property="og:title" content="{e(title)}"/>
@@ -592,7 +593,7 @@ def game_page(game, lang):
 <h1>{e(game["name"][lang])}</h1>
 <p class="lead">{e(game["lead"][lang])}</p>
 {badge}
-<p><a class="play" href="{game["play"][lang]}">{e(ui["play"])}</a></p>
+<p><a class="play s60-start" href="{game["play"][lang]}" aria-label="Start: {e(game["name"][lang])}">{e(ui["play"])}</a></p>
 <figure class="shot"><img src="{game["img"]}" alt="{e(game["name"][lang])}" width="800" height="420"/></figure>
 <h2>{e(ui["how"])}</h2>
 <p>{e(game["how"][lang])}</p>
@@ -604,6 +605,7 @@ def game_page(game, lang):
 <p class="note"><a href="{HUB[lang]}">{e(ui["hub_h"])}</a> · <a href="{PRIV[lang]}">{e(ui["privacy"])}</a></p>
 </div></main>
 <footer><div class="wrap">© 2026 stop60.no · <a href="{HOME[lang]}">{e(ui["home"])}</a></div></footer>
+<script src="/assets/s60-start.js?v=3" defer></script>
 </body>
 </html>
 """
@@ -620,7 +622,7 @@ def hub_page(lang):
     }[lang]
     desc = ui["hub_p"]
     items = "".join(
-        f'<li><a href="{page_path(g, lang)}"><span>{e(g["name"][lang])}</span><small>{e(ui["info"])}</small></a></li>'
+        f'<li><a href="{page_path(g, lang)}" aria-label="Start: {e(g["name"][lang])}"><span>{e(g["name"][lang])}</span><small>{e(ui["info"])}</small><span class="s60-start s60-start-sm" aria-hidden="true">Start</span></a></li>'
         for g in GAMES
     )
     html_page = f"""{head(lang, title, desc, HUB[lang], urls, "/assets/og-home-" + lang + ".jpg")}
@@ -635,6 +637,7 @@ def hub_page(lang):
 <p class="note"><a href="{PRIV[lang]}">{e(ui["privacy"])}</a></p>
 </div></main>
 <footer><div class="wrap">© 2026 stop60.no · <a href="{HOME[lang]}">{e(ui["home"])}</a></div></footer>
+<script src="/assets/s60-start.js?v=3" defer></script>
 </body>
 </html>
 """

@@ -24,7 +24,7 @@
   body .wrap,body .xm .wrap,body .kd .wrap{max-width:1240px}
   body .xm-art{min-height:470px}
 }
-@media (min-width:1600px){body .cards{grid-template-columns:repeat(4,minmax(0,1fr))}body .cards .play{gap:6px}body .cards .play a{padding:0 11px}body .cards .play a.o{padding:0 9px}}
+@media (min-width:1600px){body .cards{grid-template-columns:repeat(4,minmax(0,1fr))}body .cards .play{gap:6px}body .cards .play a:not(.s60-start){padding:0 11px}body .cards .play a.o{padding:0 9px}}
 @media (min-width:1600px){
   body .wrap,body .xm .wrap,body .kd .wrap{max-width:1440px}
   body .xm-art{min-height:520px}

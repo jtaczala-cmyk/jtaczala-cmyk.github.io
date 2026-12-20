@@ -19,9 +19,9 @@
   };
   var LOWER = { echo: 1 };
   var COPY = {
-    no: { more: "Mer", less: "Mindre", play: "Spill", best: "Rekorden din: {name} · {n}", done: "✓", wait: "venter" },
-    en: { more: "More", less: "Less", play: "Play", best: "Your best: {name} · {n}", done: "✓", wait: "waiting" },
-    pl: { more: "Więcej", less: "Zwiń", play: "Graj", best: "Twój rekord: {name} · {n}", done: "✓", wait: "czeka" }
+    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓", wait: "venter" },
+    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓", wait: "waiting" },
+    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓", wait: "czeka" }
   };
 
   function lang() { return R.lang(); }
@@ -167,6 +167,7 @@
       var a = document.createElement("a");
       var daily = slug === "logikk" || slug === "lavakule";
       a.href = g.path[lang()] + (daily ? "?daily=1" : "");
+      a.setAttribute("aria-label", "Start: " + g.title[lang()]);
       var img = document.createElement("img");
       img.src = R.cardImage(g, lang());
       img.alt = "";
@@ -182,8 +183,9 @@
         nm.appendChild(small);
       }
       var play = document.createElement("span");
-      play.className = "play";
-      play.textContent = c().play;
+      play.className = "s60-start s60-start-sm";
+      play.setAttribute("aria-hidden", "true");
+      play.textContent = "Start";
       a.appendChild(img);
       a.appendChild(nm);
       a.appendChild(play);

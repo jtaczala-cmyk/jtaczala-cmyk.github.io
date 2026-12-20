@@ -61,7 +61,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     no: {
       launch: "Magic, finn et spill", close: "Lukk",
       disclaimer: "Spillpause. Ikke medisinsk eller psykologisk råd.",
-      placeholder: "Skriv til Magic…", send: "Send", play: "Spill",
+      placeholder: "Skriv til Magic…", send: "Send", play: "Start",
       greeting: "Hei, jeg er Magic! Mjau!",
       next: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett.",
       install: "Hvis du vil, kan jeg bo på hjemskjermen din. Helt valgfritt.",
@@ -79,7 +79,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     en: {
       launch: "Magic, find a game", close: "Close",
       disclaimer: "A game break, not medical or psychological advice.",
-      placeholder: "Message Magic…", send: "Send", play: "Play",
+      placeholder: "Message Magic…", send: "Send", play: "Start",
       greeting: "Hi, I'm Magic! Meow!",
       next: "Want to try another one with me? There's a fresh one tomorrow.",
       install: "If you'd like, I can sit on your home screen. Only if you want.",
@@ -97,7 +97,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     pl: {
       launch: "Magic, znajdź grę", close: "Zamknij",
       disclaimer: "Przerwa na grę, nie porada medyczna ani psychologiczna.",
-      placeholder: "Napisz do Magica…", send: "Wyślij", play: "Graj",
+      placeholder: "Napisz do Magica…", send: "Wyślij", play: "Start",
       greeting: "Cześć, jestem Magic! Miau!",
       next: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa.",
       install: "Jeśli chcesz, mogę zamieszkać na ekranie głównym. Tylko gdy masz ochotę.",
@@ -1971,8 +1971,15 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=18";
+      css.href = "/assets/s60-guide.css?v=19";
       document.head.appendChild(css);
+    }
+    if (!document.getElementById("s60-start-css")) {
+      var startCss = document.createElement("link");
+      startCss.id = "s60-start-css";
+      startCss.rel = "stylesheet";
+      startCss.href = "/assets/s60-start.css?v=3";
+      document.head.appendChild(startCss);
     }
     document.body.classList.add("s60g-pad");
     var actor = null;
@@ -2061,10 +2068,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     say.setAttribute("role", "note");
     var inviteEl = el("p", "s60g-invite", today ? inviteLine(today) : t.greeting);
     var go = document.createElement("a");
-    go.className = "s60g-go";
+    go.className = "s60g-go s60-start s60-start-xs";
     go.textContent = t.play;
     if (today) {
       go.href = today.path[lang];
+      go.setAttribute("aria-label", "Start: " + today.title[lang]);
       go.addEventListener("click", function () {
         track("guide-play-" + today.slug);
         remember(today.slug);
@@ -2156,7 +2164,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tx.appendChild(el("span", "s60g-blurb", game.blurb[lang]));
       a.appendChild(img);
       a.appendChild(tx);
-      a.appendChild(el("span", "s60g-play", t.play));
+      var play = el("span", "s60g-play s60-start s60-start-xs", t.play);
+      play.setAttribute("aria-hidden", "true");
+      a.setAttribute("aria-label", "Start: " + game.title[lang]);
+      a.appendChild(play);
       a.addEventListener("click", function () {
         track("guide-play-" + game.slug);
         remember(game.slug);

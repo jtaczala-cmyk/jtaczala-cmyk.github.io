@@ -20,7 +20,10 @@ h1{margin:0 0 8px;font:700 clamp(32px,8vw,48px)/1.05 Oswald,system-ui,sans-serif
 .shot{margin:0 0 18px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#1a120e}
 .shot img{width:100%;height:auto;aspect-ratio:40/21;object-fit:cover}
 .play{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:14px;background:linear-gradient(180deg,#ffe08a,#f2c14e 55%,#d39a22);color:#2a1606;font:800 1.15rem/1 system-ui,sans-serif;text-decoration:none}
+.play.s60-start{padding:0;border-radius:50%;background:none;min-height:0}
 .play:focus-visible,.info:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hub a{align-items:center}
+.hub .s60-start{margin:0 0 0 auto!important}
 h2{margin:26px 0 8px;font:700 1.25rem/1.2 system-ui,sans-serif;color:var(--ink)}
 p,li{color:#efe6dc}
 ul{padding-left:1.15rem}
