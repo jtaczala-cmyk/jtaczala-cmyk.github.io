@@ -656,10 +656,26 @@
       focusGuess();
     }
   }
+  var nudgingView = false;
   function keepGuessInView() {
     var form = $("guessForm");
-    if (!form || form.hidden) return;
-    try { form.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { form.scrollIntoView(false); }
+    var rebus = $("rebus");
+    if (nudgingView || !form || form.hidden) return;
+    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var formBox = form.getBoundingClientRect();
+    var rebusBox = rebus ? rebus.getBoundingClientRect() : formBox;
+    var clusterH = formBox.bottom - rebusBox.top;
+    nudgingView = true;
+    if (clusterH <= vh - 8) {
+      if (rebusBox.top < 4 || formBox.bottom > vh - 4) {
+        var header = document.querySelector(".top");
+        var headerH = header ? header.getBoundingClientRect().height : 0;
+        window.scrollTo(0, Math.max(0, window.scrollY + rebusBox.top - headerH - 4));
+      }
+    } else if (formBox.bottom > vh - 4 || formBox.top < 0) {
+      try { form.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { form.scrollIntoView(false); }
+    }
+    nudgingView = false;
   }
 
   function boot() {
@@ -693,12 +709,26 @@
       guess.addEventListener("compositionstart", function () { composing = true; });
       guess.addEventListener("compositionend", function () { composing = false; onGuessInput.call(guess); });
       guess.addEventListener("input", onGuessInput);
-      guess.addEventListener("focus", keepGuessInView);
+      function nudgeGuess() {
+        keepGuessInView();
+        setTimeout(keepGuessInView, 60);
+        setTimeout(keepGuessInView, 280);
+      }
+      guess.addEventListener("focus", function () {
+        document.body.classList.add("rebus-typing");
+        nudgeGuess();
+      });
+      guess.addEventListener("blur", function () {
+        document.body.classList.remove("rebus-typing");
+      });
+      guess.addEventListener("click", nudgeGuess);
     }
     $("board").addEventListener("click", function () { focusGuess(); });
     document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", keepGuessInView);
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", keepGuessInView);
+      window.visualViewport.addEventListener("scroll", keepGuessInView);
     }
     if (!progress.over && window.matchMedia && window.matchMedia("(pointer:fine)").matches) focusGuess();
     setInterval(renderMeta, 1000);
