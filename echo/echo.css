@@ -366,7 +366,6 @@ body.sprint-panic { animation: sprint-pulse 1s ease-in-out infinite; }
     --s60g-pad: 112px !important;
     --echo-lift: 0px;
   }
-  #s60-guide .s60g-say { display: none !important; }
   .playdock {
     position: sticky;
     bottom: calc(78px + env(safe-area-inset-bottom));
