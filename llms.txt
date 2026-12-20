@@ -1,12 +1,12 @@
-# Stop60
+# stop60.no
 
-> Stop60 (https://stop60.no) is a collection of free browser games with no ads, no account and nothing to install. Every game opens from a link and plays on a phone, tablet or computer. The games are in Norwegian, English and Polish. Several games have a daily puzzle or daily challenge that is the same for everyone. The cat in the Stop60 games is called Magic.
+> stop60.no (https://stop60.no) is a collection of free browser games with no ads, no account and nothing to install. Every game opens from a link and plays on a phone, tablet or computer. The games are in Norwegian, English and Polish. Several games have a daily puzzle or daily challenge that is the same for everyone. The cat in the stop60.no games is called Magic.
 
 ## Start here
 
-- [Stop60 in English](https://stop60.no/en/): all games in English
-- [Stop60 på norsk](https://stop60.no/): all games in Norwegian
-- [Stop60 po polsku](https://stop60.no/pl/): all games in Polish
+- [stop60.no in English](https://stop60.no/en/): all games in English
+- [stop60.no på norsk](https://stop60.no/): all games in Norwegian
+- [stop60.no po polsku](https://stop60.no/pl/): all games in Polish
 - [Today's challenge (English)](https://stop60.no/en/daily/): today's board, the same for everyone
 - [Dagens utfordring (norsk)](https://stop60.no/daily/)
 - [Dzisiejsze wyzwanie (polski)](https://stop60.no/pl/daily/)
@@ -29,7 +29,7 @@
 ## Board games
 
 - [Hefau](https://stop60.no/hefau/en/): board game inspired by ancient Egypt; race three lions along a coiled golden cobra; against the computer, two on one phone or online
-- [Mischief Chess](https://stop60.no/sjakk/en/): chess with the Stop60 characters; against the computer at three levels or two players on one phone
+- [Mischief Chess](https://stop60.no/sjakk/en/): chess with the stop60.no characters; against the computer at three levels or two players on one phone
 
 ## Arcade games
 
