@@ -261,6 +261,7 @@
     save();
     renderBoard();
     syncGuess();
+    popLastTile();
   }
 
   function renderMeta() {
@@ -286,12 +287,15 @@
       var prev = i > 0 ? puzzle.parts[i - 1].k : "";
       if (p.k === "e") {
         if (prev === "e" || prev === "p") sign("+");
+        var card = document.createElement("span");
+        card.className = "pic";
         var em = document.createElement("span");
         em.className = "emoji";
         em.textContent = p.g;
         em.setAttribute("role", "img");
         em.setAttribute("aria-label", p.g);
-        box.appendChild(em);
+        card.appendChild(em);
+        box.appendChild(card);
       } else if (p.k === "m") {
         sign("−");
         letters(p.s);
@@ -310,10 +314,11 @@
     var row = document.createElement("div");
     row.className = "guess" + (current ? " current" : "");
     row.setAttribute("role", "row");
+    var slotAt = current && !fb ? (letters ? letters.length : 0) : -1;
     for (var i = 0; i < answer.length; i++) {
       var tile = document.createElement("div");
       var ch = letters && letters[i] ? letters[i] : "";
-      tile.className = "tile" + (ch ? " filled" : "") + (fb ? " " + fb[i] : "");
+      tile.className = "tile" + (ch ? " filled" : "") + (fb ? " " + fb[i] : "") + (i === slotAt ? " slot" : "");
       tile.textContent = ch;
       tile.setAttribute("role", "gridcell");
       row.appendChild(tile);
@@ -389,6 +394,7 @@
     }
     save();
     renderAll();
+    juiceGuess(progress.won ? "win" : "miss");
     var input = guessInput();
     if (input) input.blur();
     openEnd();
@@ -399,6 +405,7 @@
     syncGuess();
     if (progress.current.length !== answer.length) {
       $("message").textContent = pick(T.short, 1) + " " + progress.current.length + "/" + answer.length;
+      shakeCurrent();
       focusGuess();
       return;
     }
@@ -410,9 +417,50 @@
     var won = fb.every(function (f) { return f === "correct"; });
     if (won) progress.won = true;
     $("message").textContent = won ? pick(T.got, 2) : pick(T.warm, progress.rows.length);
-    if (progress.won || progress.rows.length >= L.GUESSES) finish();
-    else { save(); renderAll(); focusGuess(); }
-    busy = false;
+    if (progress.won || progress.rows.length >= L.GUESSES) {
+      save();
+      renderAll();
+      juiceGuess(won ? "win" : "miss");
+      setTimeout(function () { finish(); busy = false; }, 420);
+    } else {
+      save();
+      renderAll();
+      juiceGuess("miss");
+      focusGuess();
+      busy = false;
+    }
+  }
+  function popLastTile() {
+    var row = $("board") && $("board").querySelector(".guess.current");
+    if (!row) return;
+    var filled = row.querySelectorAll(".tile.filled");
+    var last = filled[filled.length - 1];
+    if (!last) return;
+    last.classList.remove("pop");
+    void last.offsetWidth;
+    last.classList.add("pop");
+  }
+  function shakeCurrent() {
+    var row = $("board") && $("board").querySelector(".guess.current");
+    if (!row) return;
+    row.classList.remove("shake");
+    void row.offsetWidth;
+    row.classList.add("shake");
+  }
+  function juiceGuess(kind) {
+    var rows = $("board") ? $("board").querySelectorAll(".guess") : [];
+    var row = rows[progress.rows.length - 1];
+    if (!row) return;
+    row.querySelectorAll(".tile").forEach(function (tile, i) {
+      tile.style.animationDelay = (i * 60) + "ms";
+      tile.classList.add("reveal");
+    });
+    if (kind === "win") row.classList.add("win");
+    else {
+      row.classList.remove("shake");
+      void row.offsetWidth;
+      row.classList.add("shake");
+    }
   }
 
   function openEnd() {
