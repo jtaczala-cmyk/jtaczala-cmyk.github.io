@@ -239,13 +239,17 @@
       { icon: "🧩", tone: "tone-c" },
       { icon: "🔢", tone: "tone-d" }
     ];
+    var known = 0;
     L.ORDER.forEach(function (id, i) {
       var li = document.createElement("li");
       var step = run.steps[id];
       var face = look[i] || look[0];
       li.className = face.tone;
-      if (step) li.className += step.solved ? " ok" : " on";
-      else if (id === next) li.className += " on";
+      if (step) {
+        known += 1;
+        li.className += step.solved ? " ok" : " on";
+        if (step.solved) li.className += " pop";
+      } else if (id === next) li.className += " on";
       var ico = document.createElement("span");
       ico.className = "ico";
       ico.textContent = face.icon;
@@ -259,6 +263,19 @@
       li.appendChild(name);
       ul.appendChild(li);
     });
+    var bar = $("progressBar");
+    var wrap = $("progress");
+    if (bar) bar.style.width = Math.round((known / 4) * 100) + "%";
+    if (wrap && known) {
+      wrap.classList.remove("bump");
+      void wrap.offsetWidth;
+      wrap.classList.add("bump");
+    }
+    if ($("status") && known) {
+      $("status").classList.remove("pop");
+      void $("status").offsetWidth;
+      $("status").classList.add("pop");
+    }
   }
   function showIntro() {
     $("intro").hidden = false;
@@ -315,6 +332,9 @@
     $("endTomorrow").textContent = T.tomorrow;
     if ($("endCheer")) $("endCheer").textContent = L.complimentFor(LANG, today);
     $("endScore").textContent = scoreLine(run.steps, run.seconds);
+    $("endScore").classList.remove("pop");
+    void $("endScore").offsetWidth;
+    $("endScore").classList.add("pop");
     paintChain();
     refreshChain();
     recordTeamPlay();
