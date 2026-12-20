@@ -77,7 +77,7 @@ function layout() {
 
 /* ---------- state ---------- */
 var st_ = {state: 'menu', running: false, paused: false};
-var G = {t: 0, left: 60, score: 0, combo: 0, maxCombo: 0, lastCatch: -9, caught: 0, lastMult: 1, spawn: 0.6, sinceGold: 0, sinceCheese: 0, speedMark: 0, tickAt: 99, yarnGone: 0, yarnHop: 0, shake: 0, lastVar: -1, over: false};
+var G = {t: 0, left: 60, score: 0, combo: 0, maxCombo: 0, lastCatch: -9, caught: 0, lastMult: 1, spawn: 0.6, sinceGold: 0, sinceCheese: 0, speedMark: 0, tickAt: 99, yarnGone: 0, yarnHop: 0, shake: 0, flash: 0, flashCol: '255,255,255', comboPop: 0, lastVar: -1, over: false};
 var items = [], fx = [], ps = [], fl = [], pw = [], pend = null, best = +ls(BKEY) || 0;
 var mg = {x: 0, y: 0, state: 'home', t: 0, dur: .2, fx: 0, fy: 0, tx: 0, ty: 0, arc: 0, hold: 0, shake: 0, sq: 0, dir: 1};
 
@@ -125,30 +125,32 @@ function ghost(it, variant) {
 /* ---------- resolve a pounce ---------- */
 function resolve(p) {
   if (!p) return; var it = p.item, c = holeTop(p.h);
-  if (!it) { if (p.tap) { G.combo = 0; burst(c.x, c.y + cell * .15, 6, {type: 'puff', s0: 40, s1: 120, g: 0, r0: 8, r1: 14, cols: ['rgba(255,255,255,.8)']}); SFX.miss(); } return; }
+  if (!it) { if (p.tap) { G.combo = 0; G.shake = Math.max(G.shake, .16); G.flash = Math.max(G.flash, .12); G.flashCol = '255,90,110'; burst(c.x, c.y + cell * .15, 6, {type: 'puff', s0: 40, s1: 120, g: 0, r0: 8, r1: 14, cols: ['rgba(255,255,255,.8)']}); SFX.miss(); } return; }
   var idx = items.indexOf(it); if (idx >= 0) items.splice(idx, 1);
   if (it.kind === 'trap') {
-    G.score = Math.max(0, G.score - 10); G.combo = 0; G.shake = .35; mg.shake = .5; SFX.trap();
+    G.score = Math.max(0, G.score - 10); G.combo = 0; G.shake = .42; G.flash = .28; G.flashCol = '255,50,70'; mg.shake = .55; SFX.trap();
     fx.push({k: 'trap', x: holes[it.h].x, y: holes[it.h].y - cell * .2, u: cell * .34, t: 0, dur: .6});
-    burst(c.x, c.y, 10, {type: 'star', cols: ['#FF3B3B', '#FFD23F', '#fff'], s0: 100, s1: 260, up: 80}); floatText(c.x, c.y - cell * .25, '−10', '#FF4D5E', 20); bar(TX.trap, 'bad'); updHud(); return;
+    burst(c.x, c.y, 16, {type: 'star', cols: ['#FF3B3B', '#FFD23F', '#fff'], s0: 120, s1: 300, up: 90}); floatText(c.x, c.y - cell * .25, '−10', '#FF4D5E', 22); bar(TX.trap, 'bad'); popHud(); updHud(); return;
   }
   if (it.kind === 'cheese') {
     G.left = Math.min(90, G.left + 4); G.score += 10; SFX.cheese();
-    burst(c.x, c.y, 12, {type: 'dot', cols: ['#FFD21F', '#FFE86B', '#F59B00'], s0: 80, s1: 220, up: 120, r0: 4, r1: 8});
-    floatText(c.x, c.y - cell * .2, '+4 s', '#FFF37A', 19); bar(TX.cheese, 'good'); updHud(); return;
+    burst(c.x, c.y, 14, {type: 'dot', cols: ['#FFD21F', '#FFE86B', '#F59B00'], s0: 80, s1: 220, up: 120, r0: 4, r1: 8});
+    floatText(c.x, c.y - cell * .2, '+4 s', '#FFF37A', 19); bar(TX.cheese, 'good'); popHud(); updHud(); return;
   }
   var now = G.t; if (now - G.lastCatch > 1.6) G.combo = 0; G.combo++; G.lastCatch = now; G.maxCombo = Math.max(G.maxCombo, G.combo); G.caught++;
   var mult = 1 + Math.min(4, Math.floor((G.combo - 1) / 4)), base = it.kind === 'golden' ? 50 : it.kind === 'sneaky' ? 30 : 10, pts = base * mult;
-  G.score += pts;
+  G.score += pts; G.comboPop = .45;
   var v = Math.floor(Math.random() * 4); if (v === G.lastVar) v = (v + 1) % 4; G.lastVar = v;
-  if (it.kind === 'golden') { SFX.gold(); burst(c.x, c.y, 18, {type: 'star', cols: ['#FFE03A', '#fff', '#FFB300'], s0: 120, s1: 320, up: 120, r0: 6, r1: 12}); bar(TX.gold, 'gold'); v = 2; }
-  else { SFX.catch(G.combo - 1); }
-  if (it.kind === 'sneaky') { G.yarnHop = .6; burst(c.x, c.y, 10, {type: 'star', cols: ['#7A5CFF', '#fff', '#FF7FB0'], up: 100}); }
+  if (it.kind === 'golden') { SFX.gold(); burst(c.x, c.y, 22, {type: 'star', cols: ['#FFE03A', '#fff', '#FFB300'], s0: 120, s1: 340, up: 130, r0: 6, r1: 13}); bar(TX.gold, 'gold'); v = 2; }
+  else { SFX.catch(G.combo - 1); burst(c.x, c.y, 8 + Math.min(8, G.combo), {type: 'star', cols: ['#FFE03A', '#fff', '#FF9CC2'], s0: 70, s1: 200, up: 80, r0: 4, r1: 9}); }
+  if (it.kind === 'sneaky') { G.yarnHop = .6; burst(c.x, c.y, 12, {type: 'star', cols: ['#7A5CFF', '#fff', '#FF7FB0'], up: 100}); }
+  fx.push({k: 'pop', x: c.x, y: c.y, t: 0, dur: .32, r: cell * .28});
   ghost(it, v);
   var txt = '+' + pts + (mult > 1 ? ' ×' + mult : ''), col = mult >= 4 ? '#FF7AD9' : mult >= 2 ? '#FFE03A' : '#fff';
-  floatText(c.x, c.y - cell * .35, txt, col, 17 + Math.min(4, mult));
-  if (mult > G.lastMult) burst(c.x, c.y, 10, {type: 'heart', cols: ['#FF5C93', '#FF9CC2'], s0: 60, s1: 180, up: 160, g: 200, r0: 6, r1: 10});
-  G.lastMult = mult; updHud();
+  floatText(c.x, c.y - cell * .35, txt, col, 18 + Math.min(5, mult));
+  if (G.combo >= 2) floatText(c.x, c.y - cell * .62, '×' + G.combo, mult >= 2 ? '#FFE03A' : '#fff', 16 + Math.min(6, G.combo));
+  if (mult > G.lastMult) burst(c.x, c.y, 12, {type: 'heart', cols: ['#FF5C93', '#FF9CC2'], s0: 60, s1: 180, up: 160, g: 200, r0: 6, r1: 10});
+  G.lastMult = mult; popHud(); updHud();
 }
 
 /* ---------- Magic ---------- */
@@ -178,15 +180,19 @@ function drawMagic(time) {
   var gy = mg.state === 'home' ? mg.y : Math.max(mg.y, mg.fy + (mg.ty - mg.fy) * (mg.state === 'air' ? Math.min(1, mg.t / mg.dur) : 1));
   ctx.save(); ctx.fillStyle = 'rgba(58,23,71,.3)'; ctx.beginPath(); ctx.ellipse(mg.x, (mg.state === 'air' || mg.state === 'back' ? lerp(mg.fy, mg.ty, u) : mg.y) - 2, mW * .46 * (1 - .25 * Math.sin(Math.PI * u)), mH * .05, 0, 0, TAU); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(mg.x, mg.y + oy); ctx.rotate(rot); ctx.scale(sx, sy);
-  if (imgOk) ctx.drawImage(img, -mW / 2, -mH, mW, mH);
+  if (imgOk) {
+    ctx.save(); ctx.shadowColor = 'rgba(255,196,80,.55)'; ctx.shadowBlur = Math.max(8, mW * .12);
+    ctx.drawImage(img, -mW / 2, -mH, mW, mH); ctx.restore();
+  }
   ctx.restore();
 }
 
 /* ---------- update ---------- */
-function updHud() { $('scoreV').textContent = G.score; var tl = Math.max(0, Math.ceil(G.left)); $('timeV').textContent = tl; $('tfill').style.width = clamp(G.left / 60, 0, 1) * 100 + '%'; $('hud').classList.toggle('low', G.left <= 10); }
+function popHud() { var el = $('scoreV'); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function updHud() { $('scoreV').textContent = G.score; var tl = Math.max(0, Math.ceil(G.left)); $('timeV').textContent = tl; $('tfill').style.width = clamp(G.left / 60, 0, 1) * 100 + '%'; $('hud').classList.toggle('low', G.left <= 10); var ch = $('comboHud'); if (ch) { if (G.combo >= 2 && st_.state === 'play') { ch.hidden = false; ch.textContent = '×' + G.combo; ch.classList.toggle('hot', G.combo >= 8); } else ch.hidden = true; } }
 function update(dt) {
   if (st_.state === 'play') {
-    G.t += dt; G.left -= dt; G.sinceGold += dt; G.sinceCheese += dt; G.shake = Math.max(0, G.shake - dt);
+    G.t += dt; G.left -= dt; G.sinceGold += dt; G.sinceCheese += dt; G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt); G.comboPop = Math.max(0, G.comboPop - dt);
     if (G.t - G.lastCatch > 1.6 && G.combo) { G.combo = 0; G.lastMult = 1; }
     if (G.left <= 5 && Math.ceil(G.left) < G.tickAt) { G.tickAt = Math.ceil(G.left); if (G.tickAt > 0) SFX.tick(); }
     var mark = Math.floor(G.t / 15); if (mark > G.speedMark && G.left > 6) { G.speedMark = mark; bar(TX.fast, 'fast'); SFX.fast(); }
@@ -212,7 +218,7 @@ function updGhost(f, dt) {
 function updThief(f, dt) {
   var ph = f.t;
   if (ph < .55) { var u = ph / .55; f.x = lerp(f.x0, yarnPos.x, u); f.y = lerp(f.y0, yarnPos.y - cell * .1, u) - Math.abs(Math.sin(u * 9)) * cell * .09; }
-  else { if (!f.grabbed) { f.grabbed = true; G.yarnGone = 4.2; G.score = Math.max(0, G.score - 15); G.combo = 0; G.lastMult = 1; SFX.thief(); bar(TX.thief, 'bad'); floatText(yarnPos.x, yarnPos.y - cell * .4, '−15', '#FF4D5E', 19); burst(yarnPos.x, yarnPos.y, 6, {type: 'puff', s0: 30, s1: 100, g: 0, r0: 8, r1: 12, cols: ['rgba(255,255,255,.8)']}); updHud(); }
+  else { if (!f.grabbed) { f.grabbed = true; G.yarnGone = 4.2; G.score = Math.max(0, G.score - 15); G.combo = 0; G.lastMult = 1; G.shake = .32; G.flash = .22; G.flashCol = '255,70,90'; SFX.thief(); bar(TX.thief, 'bad'); floatText(yarnPos.x, yarnPos.y - cell * .4, '−15', '#FF4D5E', 19); burst(yarnPos.x, yarnPos.y, 6, {type: 'puff', s0: 30, s1: 100, g: 0, r0: 8, r1: 12, cols: ['rgba(255,255,255,.8)']}); popHud(); updHud(); }
     var u2 = clamp((ph - .62) / (f.dur - .62), 0, 1); f.x = lerp(yarnPos.x, W + cell, u2 * u2); f.y = yarnPos.y - cell * .1 - Math.abs(Math.sin(u2 * 10)) * cell * .08; }
 }
 function startThief(it) {
@@ -237,7 +243,7 @@ function draw(time) {
       var cy = h.y + u * 1.35 - lf * (u * 1.7), wob = Math.sin(time * 7 + it.ph) * .035, mood = (it.age > it.life * .62 && it.kind !== 'trap' && it.kind !== 'cheese') ? 'wide' : 'happy';
       if (it.kind === 'mouse' || it.kind === 'golden' || it.kind === 'sneaky') A.mouse(ctx, h.x, cy, u, {kind: it.kind, pal: it.pal, mood: mood, t: time + it.ph, rot: wob});
       else if (it.kind === 'cheese') A.cheese(ctx, h.x, cy + u * .1, u * 1.05, {rot: wob * 2});
-      else { if (lf > .6) { ctx.globalAlpha = .35 + .25 * Math.sin(time * 8); ctx.strokeStyle = '#FF2D2D'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(h.x, cy, u * 1.45, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } A.trap(ctx, h.x, cy + u * .05, u * 1.05, {}); }
+      else { ctx.globalAlpha = .5 + .28 * Math.sin(time * 9); ctx.strokeStyle = '#FF2D3A'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(h.x, cy, u * 1.28, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; A.trap(ctx, h.x, cy + u * .05, u * 1.02, {}); }
       ctx.restore();
       if (it.kind === 'golden' && lf > .6 && Math.sin(time * 14 + it.ph) > .5) A.star(ctx, h.x + Math.cos(time * 5) * u, h.y - u * 1.6, u * .22, time, '#fff', 0);
     }
@@ -268,7 +274,8 @@ function draw(time) {
       ctx.save(); var run = Math.sin(f.t * 22) * .12; A.mouse(ctx, f.x, f.y, f.u, {kind: 'sneaky', mood: 'happy', rot: run + (f.t > .55 ? 0.1 : 0), t: f.t, tail: true});
       if (f.t > .55) A.yarn(ctx, f.x - f.u * 1.2, f.y + f.u * .35, cell * .15, f.t * 9);
       ctx.restore();
-    } else if (f.k === 'trap') { A.trap(ctx, f.x, f.y, f.u * 1.05, {snap: 1}); }
+    } else if (f.k === 'trap') { A.trap(ctx, f.x, f.y, f.u * 1.02, {snap: 1}); }
+    else if (f.k === 'pop') { var pk = f.t / f.dur; ctx.save(); ctx.globalAlpha = 1 - pk; ctx.strokeStyle = '#FFE9A8'; ctx.lineWidth = 5 * (1 - pk); ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.4 + pk * 1.6), 0, TAU); ctx.stroke(); ctx.globalAlpha = (1 - pk) * .35; ctx.fillStyle = '#FFF6C8'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.2 + pk * .8), 0, TAU); ctx.fill(); ctx.restore(); }
   });
   /* particles */
   ps.forEach(function (p) {
@@ -283,6 +290,7 @@ function draw(time) {
   fl.forEach(function (f) { var k = f.t / f.dur, y = f.y - k * cell * .5, al = k < .6 ? 1 : 1 - (k - .6) / .4, sc = k < .15 ? .6 + k / .15 * .5 : 1.1 - Math.min(.1, (k - .15) * .3);
     ctx.save(); ctx.globalAlpha = al; ctx.translate(f.x, y); ctx.scale(sc, sc); ctx.font = '700 ' + f.size + 'px Oswald,system-ui,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = PLUM; ctx.strokeText(f.txt, 0, 0); ctx.fillStyle = f.col; ctx.fillText(f.txt, 0, 0); ctx.restore(); });
   ctx.restore();
+  if (G.flash > 0) { ctx.fillStyle = 'rgba(' + (G.flashCol || '255,255,255') + ',' + Math.min(.38, G.flash * 1.1) + ')'; ctx.fillRect(0, 0, W, H); }
 }
 
 /* ---------- input ---------- */
@@ -313,7 +321,7 @@ addEventListener('keydown', function (e) {
 function show(id, on) { $(id).hidden = !on; }
 function startRound() {
   ac(); items = []; fx = []; ps = []; fl = []; pw = []; pend = null;
-  G = {t: 0, left: 60, score: 0, combo: 0, maxCombo: 0, lastCatch: -9, caught: 0, lastMult: 1, spawn: .5, sinceGold: 0, sinceCheese: 0, speedMark: 0, tickAt: 99, yarnGone: 0, yarnHop: 0, shake: 0, lastVar: -1, over: false};
+  G = {t: 0, left: 60, score: 0, combo: 0, maxCombo: 0, lastCatch: -9, caught: 0, lastMult: 1, spawn: .5, sinceGold: 0, sinceCheese: 0, speedMark: 0, tickAt: 99, yarnGone: 0, yarnHop: 0, shake: 0, flash: 0, flashCol: '255,255,255', comboPop: 0, lastVar: -1, over: false};
   mg.state = 'home'; mg.x = home.x; mg.y = home.y; st_.state = 'play'; st_.running = true; st_.paused = false;
   show('menu', false); show('over', false); show('pauseOv', false); show('hud', true); $('pauseBtn').hidden = false; updHud(); SFX.start(); count('musepote-start-' + LANG, 'musepote start');
 }
@@ -344,7 +352,7 @@ function drawHero(time) {
   var hx = w * .73, hy = h * .86, rx = 30 * k, ry = 11 * k; hctx.fillStyle = '#2B0F40'; hctx.beginPath(); hctx.ellipse(hx, hy, rx, ry, 0, 0, TAU); hctx.fill(); hctx.lineWidth = 4 * k; hctx.strokeStyle = '#B2601F'; hctx.stroke();
   var lf = clamp(.5 + .5 * Math.sin(time * 2.2), 0, 1); hctx.save(); hctx.beginPath(); hctx.rect(0, 0, w, hy + 2 * k); hctx.clip(); A.mouse(hctx, hx, hy + 22 * k - lf * 34 * k, 22 * k, {pal: A.PAL[0], mood: lf > .8 ? 'wide' : 'happy', t: time}); hctx.restore();
   hctx.lineWidth = 6 * k; hctx.strokeStyle = PLUM; hctx.beginPath(); hctx.ellipse(hx, hy, rx, ry, 0, .06 * Math.PI, .94 * Math.PI); hctx.stroke(); hctx.lineWidth = 3 * k; hctx.strokeStyle = '#E9953E'; hctx.stroke();
-  if (imgOk) { var mh = h * .94, mw = mh * 252 / 354, sway = Math.sin(time * 2.6) * .02; hctx.save(); hctx.translate(w * .27, h - 2); hctx.scale(1 - sway, 1 + sway); hctx.drawImage(img, -mw / 2, -mh, mw, mh); hctx.restore(); }
+  if (imgOk) { var mh = h * .96, mw = mh * 252 / 354, sway = Math.sin(time * 2.6) * .02; hctx.save(); hctx.translate(w * .27, h - 2); hctx.scale(1 - sway, 1 + sway); hctx.shadowColor = 'rgba(255,196,80,.5)'; hctx.shadowBlur = 10; hctx.drawImage(img, -mw / 2, -mh, mw, mh); hctx.restore(); }
 }
 function drawLegend() {
   var w = leg.width, h = leg.height, k = w / 280, n = 5, sp = w / n; lctx.clearRect(0, 0, w, h); var ic = ['mouse', 'golden', 'cheese', 'sneaky', 'trap'];
