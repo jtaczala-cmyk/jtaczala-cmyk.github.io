@@ -75,6 +75,9 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 }
 #s60-guide .s60g-x:hover,#s60-guide .s60g-x:focus-visible{color:#24160f;background:rgba(36,22,15,.06)}
 #s60-guide .s60g-say[hidden]{display:none}
+#s60-guide .s60g-say:before{
+  content:"";position:absolute;left:0;right:0;bottom:-16px;height:16px;
+}
 #s60-guide .s60g-say:after{
   content:"";position:absolute;left:var(--s60g-tail, 46%);bottom:-7px;width:10px;height:10px;
   background:#fff8ee;border-right:2px solid #1e0a00;border-bottom:2px solid #1e0a00;
@@ -173,7 +176,7 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 body:has(dialog[open]) #s60-guide .s60g-say,
 body:has(#endOv:not([hidden])) #s60-guide .s60g-say,
 body:has(#over:not([hidden])) #s60-guide .s60g-say,
-body:has(#end:not([hidden])) #s60-guide .s60g-say{
+body:has(#end[open]) #s60-guide .s60g-say{
   max-width:min(280px,72vw) !important;
   left:8px !important;
   bottom:calc(var(--s60g-cat, 120px) * 0.72) !important;
@@ -184,7 +187,7 @@ body:has(#end:not([hidden])) #s60-guide .s60g-say{
 body:has(dialog[open]) #s60-guide .s60g-launch,
 body:has(#endOv:not([hidden])) #s60-guide .s60g-launch,
 body:has(#over:not([hidden])) #s60-guide .s60g-launch,
-body:has(#end:not([hidden])) #s60-guide .s60g-launch{
+body:has(#end[open]) #s60-guide .s60g-launch{
   width:72px !important;
   height:72px !important;
 }

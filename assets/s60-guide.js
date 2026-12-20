@@ -533,7 +533,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       dragY: 0,
       dragging: false,
       gone: false,
-      bubbleOff: false
+      bubbleOff: false,
+      hoverOpen: false,
+      tapOpen: false,
+      focusOpen: false,
+      escHold: false
     };
     var P = { on: false, phase: "idle", pt: 0, x: 0, vx: 0, rot: 0, dir: 1, alpha: 0, bats: 0, next: 5.5, lift: 0, thread: 0, left: 0, runMul: 2.5, willCatch: false, drag: false, hit: 0, hold: 0 };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
@@ -1173,15 +1177,16 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tuck.style.top = Math.round(top) + "px";
       tuck.style.right = "auto";
       tuck.style.bottom = "auto";
-      if (S.bubbleOff || S.held || S.gone) S.showSay = false;
-      else S.showSay = true;
+      S.showSay = bubbleWanted();
+      launch.setAttribute("aria-expanded", S.showSay ? "true" : "false");
       if (S.showSay) {
         if (say.hidden) say.hidden = false;
         var bw = say.offsetWidth || 220;
         var bx = 12;
         if (bx + bw > stageW - 8) bx = Math.max(8, stageW - bw - 8);
         say.style.left = Math.round(bx) + "px";
-        say.style.bottom = Math.round(metrics.narrow ? metrics.h * 0.36 : metrics.h + 8) + "px";
+        var catH = launch.getBoundingClientRect().height || metrics.h;
+        say.style.bottom = Math.round(catH + 8) + "px";
         say.style.setProperty("--s60g-tail", "22%");
       } else if (!say.hidden) say.hidden = true;
       var showBall = P.on && P.alpha > 0.01 && !S.gone && !S.tucked;
@@ -1353,7 +1358,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.squash *= Math.exp(-dt / 0.12);
       if (poseLock) return;
       if (reduce) {
-        S.showSay = !S.tucked && !S.held && !S.dismissed && !P.on;
+        S.showSay = bubbleWanted();
         if (!P.on || S.tucked || S.held) {
           if (P.on && (S.tucked || S.held)) endPlay(true);
           S.face += (1 - S.face) * Math.min(1, dt * 8);
@@ -1603,10 +1608,59 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       else if (!S.tucked && (!reduce || P.on)) startLoop();
       else paint();
     });
-    if (fine) {
-      launch.addEventListener("mouseenter", function () { S.warm = 1; });
-      launch.addEventListener("mouseleave", function () { S.warm = 0; });
+    var hideSayTimer = 0;
+    function hoverFine() {
+      return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
     }
+    function bubbleWanted() {
+      if (S.bubbleOff || S.held || S.gone || S.tucked) return false;
+      if (poseLock === "greet") return true;
+      if (S.escHold) return false;
+      return !!(S.hoverOpen || S.tapOpen || S.focusOpen);
+    }
+    function cancelHideSay() {
+      if (hideSayTimer) {
+        window.clearTimeout(hideSayTimer);
+        hideSayTimer = 0;
+      }
+    }
+    function openHoverSay() {
+      if (!hoverFine()) return;
+      cancelHideSay();
+      S.escHold = false;
+      S.hoverOpen = true;
+      S.warm = 1;
+      paint();
+    }
+    function scheduleHideSay(delay) {
+      if (!hoverFine()) return;
+      cancelHideSay();
+      hideSayTimer = window.setTimeout(function () {
+        hideSayTimer = 0;
+        S.hoverOpen = false;
+        S.warm = 0;
+        paint();
+      }, delay);
+    }
+    function syncFocusSay() {
+      var root = document.getElementById("s60-guide");
+      var active = document.activeElement;
+      var on = !!(root && active && root.contains(active));
+      var keyboard = false;
+      try { keyboard = !!(active && active.matches && active.matches(":focus-visible")); } catch (eFocus) {}
+      if (!on) S.escHold = false;
+      /* Pointer taps also focus the button; only keyboard focus should pin the bubble open. */
+      S.focusOpen = on && keyboard && !S.escHold;
+      paint();
+    }
+    if (fine) {
+      launch.addEventListener("mouseenter", openHoverSay);
+      launch.addEventListener("mouseleave", function () { scheduleHideSay(1200); });
+      say.addEventListener("mouseenter", openHoverSay);
+      say.addEventListener("mouseleave", function () { scheduleHideSay(220); });
+    }
+    document.addEventListener("focusin", syncFocusSay);
+    document.addEventListener("focusout", function () { window.setTimeout(syncFocusSay, 0); });
     watchMotion(reduceQ, function () {
       reduce = prefersStill();
       if (reduce) {
@@ -1889,7 +1943,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       paint();
     });
     applySize();
-    if (reduce && !S.tucked) S.showSay = true;
+    S.showSay = false;
+    say.hidden = true;
     window.S60GuideSay = function () {};
     paint();
     startLoop();
@@ -1932,12 +1987,27 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
           startLoop();
         } else paint();
       },
-      hideSay: function () {
-        S.bubbleOff = true;
+      hideSay: function (fromEscape) {
+        S.tapOpen = false;
+        S.hoverOpen = false;
+        S.focusOpen = false;
         S.dismissed = true;
         S.showSay = false;
+        if (fromEscape) S.escHold = true;
         say.hidden = true;
+        launch.setAttribute("aria-expanded", "false");
+        paint();
       },
+      toggleSay: function () {
+        if (S.held || S.gone || S.tucked) return false;
+        S.escHold = false;
+        S.tapOpen = !S.tapOpen;
+        S.dismissed = !S.tapOpen;
+        paint();
+        return S.tapOpen;
+      },
+      sayOpen: function () { return bubbleWanted(); },
+      hoverCapable: hoverFine,
       toggleTuck: function () {
         S.tucked = !S.tucked;
         S.showSay = false;
@@ -1971,7 +2041,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=19";
+      css.href = "/assets/s60-guide.css?v=20";
       document.head.appendChild(css);
     }
     if (!document.getElementById("s60-start-css")) {
@@ -2060,10 +2130,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     launch.type = "button";
     launch.setAttribute("aria-label", t.launch);
     launch.setAttribute("aria-expanded", "false");
-    launch.setAttribute("aria-controls", "s60g-title");
+    launch.setAttribute("aria-controls", "s60g-say");
+    launch.setAttribute("aria-haspopup", "true");
 
     var today = featuredGame(osloDay(), location.pathname);
     var say = el("div", "s60g-say");
+    say.id = "s60g-say";
     say.hidden = true;
     say.setAttribute("role", "note");
     var inviteEl = el("p", "s60g-invite", today ? inviteLine(today) : t.greeting);
@@ -2287,6 +2359,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     });
 
     launch.addEventListener("click", function () {
+      if (actor && actor.hoverCapable && !actor.hoverCapable()) actor.toggleSay();
       if (actor && actor.tap()) return;
     });
     dismiss.addEventListener("click", function (e) {
@@ -2312,14 +2385,29 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       ask(null, value);
     });
     document.addEventListener("keydown", function (e) {
-      if (!open || e.key !== "Escape") return;
-      e.preventDefault();
-      closePanel();
+      if (e.key === "Escape") {
+        if (open) {
+          e.preventDefault();
+          closePanel();
+          return;
+        }
+        if (actor && actor.sayOpen && actor.sayOpen()) {
+          e.preventDefault();
+          actor.hideSay(true);
+          launch.focus();
+        }
+      }
     });
     document.addEventListener("click", function (e) {
       if (!open || root.contains(e.target)) return;
       closePanel();
     });
+    document.addEventListener("pointerdown", function (e) {
+      if (!actor || !actor.sayOpen || !actor.sayOpen()) return;
+      if (actor.hoverCapable && actor.hoverCapable()) return;
+      if (root.contains(e.target)) return;
+      actor.hideSay();
+    }, true);
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
