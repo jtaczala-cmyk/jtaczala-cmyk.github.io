@@ -16,6 +16,8 @@
       again: "En gang til",
       mute: "Lyd av",
       unmute: "Lyd på",
+      hapticsOn: "Vibrasjon på",
+      hapticsOff: "Vibrasjon av",
       challenge: "Utfordre",
       home: "stop60.no",
       sharePreview: "Tekst du kan dele",
@@ -66,6 +68,8 @@
       again: "Once more",
       mute: "Mute",
       unmute: "Unmute",
+      hapticsOn: "Haptics on",
+      hapticsOff: "Haptics off",
       challenge: "Challenge",
       home: "stop60.no",
       sharePreview: "Text to share",
@@ -116,6 +120,8 @@
       again: "Zagraj ponownie",
       mute: "Wycisz",
       unmute: "Włącz dźwięk",
+      hapticsOn: "Wibracje włączone",
+      hapticsOff: "Wibracje wyłączone",
       challenge: "Rzuć wyzwanie",
       home: "stop60.no",
       sharePreview: "Tekst do wysłania",
@@ -161,11 +167,20 @@
   var INK = ["#fff", "#fff", "#fff", "#2A1606", "#fff", "#2A1606"];
   var NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   var HOME = LANG === "en" ? "/en/" : LANG === "pl" ? "/pl/" : "/";
-  var AC = null, muted = false;
+  var AC = null, muted = false, hapticsOn = true;
   try { muted = localStorage.getItem("echo-mute") === "1"; } catch (eMute) {}
+  try {
+    var hapStored = localStorage.getItem("echo-haptics");
+    if (hapStored === "0") hapticsOn = false;
+    else if (hapStored === "1") hapticsOn = true;
+    else hapticsOn = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+  } catch (eHap) { hapticsOn = true; }
   var SNAP = "echo-sprint-snap";
   var BEST_KEY = "echo-best";
   var startedOnce = false;
+  var landingSent = false;
+  var roundLive = false;
+  var paused = false, pauseAt = 0, pending = [], clockOn = false;
   var phase = "wait", level = 1, seq = [], cursor = 0, score = 0, left = 60;
   var squares = [], inputAt = 0, timer = 0, tickAt = 0, mirror = false, beat = 0, overReason = "";
   var reduce = false;
@@ -233,6 +248,7 @@
   function playMiss() { tone(92, 0.32, "sine", 0.16, 52); }
   function playTap() { tone(660, 0.05, "square", 0.04); }
   function buzz(pattern) {
+    if (!hapticsOn) return;
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
   }
   function bestNow() {
@@ -300,13 +316,83 @@
     b.setAttribute("aria-pressed", muted ? "true" : "false");
     b.setAttribute("aria-label", muted ? T.unmute : T.mute);
   }
+  function paintHaptics() {
+    var b = $("sprintHaptics");
+    if (!b) return;
+    b.textContent = hapticsOn ? "📳" : "📴";
+    b.setAttribute("aria-pressed", hapticsOn ? "true" : "false");
+    b.setAttribute("aria-label", hapticsOn ? T.hapticsOff : T.hapticsOn);
+  }
+  function later(fn, ms) {
+    var item = { fn: fn, due: Date.now() + ms, remain: ms, id: 0 };
+    pending.push(item);
+    if (paused) return item;
+    item.id = setTimeout(function () {
+      pending = pending.filter(function (x) { return x !== item; });
+      if (paused) {
+        item.remain = 0;
+        pending.push(item);
+        return;
+      }
+      fn();
+    }, ms);
+    return item;
+  }
+  function clearPending() {
+    pending.forEach(function (item) { clearTimeout(item.id); });
+    pending = [];
+  }
+  function pauseGame() {
+    if (paused) return;
+    if (phase !== "play" && phase !== "input") return;
+    paused = true;
+    pauseAt = Date.now();
+    clearInterval(timer);
+    timer = 0;
+    var now = Date.now();
+    pending.forEach(function (item) {
+      clearTimeout(item.id);
+      item.remain = Math.max(0, item.due - now);
+    });
+    saveSnap();
+  }
+  function resumeGame() {
+    if (!paused) return;
+    var now = Date.now();
+    if (pauseAt) tickAt += (now - pauseAt);
+    paused = false;
+    pauseAt = 0;
+    var items = pending.slice();
+    items.forEach(function (item) {
+      var wait = item.remain || 0;
+      item.due = now + wait;
+      item.id = setTimeout(function () {
+        pending = pending.filter(function (x) { return x !== item; });
+        if (!paused) item.fn();
+      }, wait);
+    });
+    if (clockOn && (phase === "play" || phase === "input") && !timer) {
+      timer = setInterval(clock, 200);
+    }
+  }
+  function onVisibility() {
+    if (document.hidden) pauseGame();
+    else resumeGame();
+  }
+  function paintUrgency() {
+    var clockEl = $("sprintClock");
+    var urgent = left <= 5 && left > 0 && phase !== "over" && phase !== "wait";
+    document.body.classList.toggle("sprint-final5", urgent);
+    if (clockEl) clockEl.classList.toggle("urgent", urgent);
+  }
   function gap() { return level >= 8 ? 280 : level >= 4 ? 380 : 500; }
   function $(id) { return document.getElementById(id); }
-  function gc(path) {
+  function gc(path, title) {
+    title = title || path;
     var tries = 0;
     function send() {
       if (window.goatcounter && window.goatcounter.count) {
-        try { window.goatcounter.count({ path: path, title: path, event: true }); } catch (e) {}
+        try { window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) {}
         return;
       }
       if (tries++ < 40) {
@@ -316,10 +402,27 @@
       try {
         var img = new Image();
         img.src = "https://jtaczala-games.goatcounter.com/count?p=" + encodeURIComponent(path) +
-          "&t=" + encodeURIComponent(path) + "&e=true&rnd=" + Math.random().toString(36).slice(2, 7);
+          "&t=" + encodeURIComponent(title) + "&e=true&rnd=" + Math.random().toString(36).slice(2, 7);
       } catch (e2) {}
     }
     send();
+  }
+  function campaignName() {
+    try { return String(new URLSearchParams(location.search).get("utm_campaign") || "").replace(/[^\w.\-]+/g, "-").slice(0, 48); } catch (e) { return ""; }
+  }
+  function sendLanding() {
+    if (landingSent) return;
+    landingSent = true;
+    var camp = campaignName();
+    var title = "echo-landing-view · " + LANG + (camp ? " · " + camp : "");
+    gc("echo-landing-view", title);
+  }
+  function sendRoundEnd() {
+    var prev = bestNow();
+    var delta = score - prev;
+    var deltaText = (delta > 0 ? "+" : "") + String(delta);
+    var reason = overReason || "end";
+    gc("echo-round-end", "echo-round-end · score " + score + " · delta " + deltaText + " · " + reason);
   }
   function markStart() {
     if (startedOnce || window.__echoStarted) return;
@@ -349,7 +452,7 @@
     box.innerHTML =
       '<p class="sprint-clock" id="sprintClock">60</p>' +
       '<p class="sprint-gap" id="sprintGap" hidden></p>' +
-      '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button></div>' +
+      '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button><button type="button" class="sprint-mute sprint-haptics" id="sprintHaptics"></button></div>' +
       '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
       '<p class="sprint-how"></p>' +
       '<div class="sprint-start-wrap" id="sprintStartWrap">' +
@@ -382,6 +485,7 @@
     }
     $("sprintStart").addEventListener("click", function () {
       audio();
+      gc("echo-cta-play-click", "echo-cta-play-click · start");
       startRound();
     });
     try { mirror = localStorage.getItem("echo-hard") === "1"; } catch (e) {}
@@ -399,12 +503,20 @@
       banner.textContent = fill(T.beat, { n: beat });
     }
     paintMute();
+    paintHaptics();
     $("sprintMute").addEventListener("click", function () {
       muted = !muted;
       try { localStorage.setItem("echo-mute", muted ? "1" : "0"); } catch (e) {}
       paintMute();
       if (!muted) audio();
     });
+    $("sprintHaptics").addEventListener("click", function () {
+      hapticsOn = !hapticsOn;
+      try { localStorage.setItem("echo-haptics", hapticsOn ? "1" : "0"); } catch (e) {}
+      paintHaptics();
+      if (hapticsOn) buzz(12);
+    });
+    document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener("pointerdown", function () { audio(); }, { once: true });
     document.querySelectorAll(".langs a").forEach(function (a) {
       a.addEventListener("click", function () { saveSnap(); });
@@ -422,7 +534,7 @@
     if (!el) return;
     el.classList.add("on");
     if (dim) el.classList.add("dim");
-    setTimeout(function () { el.classList.remove("on", "dim"); }, Math.max(180, gap() - 80));
+    later(function () { el.classList.remove("on", "dim"); }, Math.max(180, gap() - 80));
   }
   function wave(id) {
     var el = padEl(id);
@@ -436,7 +548,7 @@
   function showReady() {
     phase = "wait";
     document.body.classList.add("echo-sprint-ready");
-    document.body.classList.remove("echo-sprint-over", "echo-sprint-live", "sprint-panic");
+    document.body.classList.remove("echo-sprint-over", "echo-sprint-live", "sprint-panic", "sprint-final5");
     var wrap = $("sprintStartWrap");
     if (wrap) wrap.hidden = false;
     $("sprintCard").hidden = true;
@@ -445,7 +557,7 @@
     for (var i = 0; i < pads.length; i++) pads[i].classList.toggle("cue", i === 0);
     var clockEl = $("sprintClock");
     clockEl.textContent = "60";
-    clockEl.classList.remove("final");
+    clockEl.classList.remove("final", "urgent");
     clockEl.removeAttribute("data-end");
     clockEl.removeAttribute("aria-label");
     paintGap();
@@ -460,7 +572,13 @@
 
   function startRound() {
     markStart();
+    gc("echo-game-start", "echo-game-start · " + LANG);
     hideReady();
+    roundLive = true;
+    paused = false;
+    pauseAt = 0;
+    clockOn = false;
+    clearPending();
     if (window.S60Retention) S60Retention.markPlayed("echo");
     phase = "play";
     level = 1;
@@ -478,25 +596,26 @@
     if (hard) hard.hidden = false;
     var clockEl = $("sprintClock");
     clockEl.textContent = "60";
-    clockEl.classList.remove("final");
+    clockEl.classList.remove("final", "urgent");
     clockEl.removeAttribute("data-end");
     clockEl.removeAttribute("aria-label");
-    document.body.classList.remove("sprint-panic");
+    document.body.classList.remove("sprint-panic", "sprint-final5");
     document.body.classList.remove("echo-sprint-over");
     setLive(true);
     paintGap();
     clearInterval(timer);
-    setTimeout(function () {
+    later(function () {
       if (phase === "over") return;
       left = 60;
       tickAt = Date.now();
+      clockOn = true;
       timer = setInterval(clock, 200);
       playback();
     }, 500);
   }
 
   function clock() {
-    if (phase === "over") return;
+    if (phase === "over" || paused) return;
     var now = Date.now();
     if (now - tickAt >= 1000) {
       tickAt += 1000;
@@ -505,7 +624,13 @@
       $("sprintClock").textContent = String(left);
       paintGap();
       document.body.classList.toggle("sprint-panic", left <= 10 && left > 0 && !reduce);
-      if (left <= 10 && left > 0) tone(180, 0.04, "square", 0.02);
+      paintUrgency();
+      if (left <= 5 && left > 0) {
+        tone(920, 0.07, "square", 0.08);
+        buzz(18);
+      } else if (left <= 10 && left > 0) {
+        tone(180, 0.04, "square", 0.02);
+      }
       if (left <= 0) {
         overReason = "time";
         finish();
@@ -521,6 +646,7 @@
     var dim = level >= 9;
     function step() {
       if (phase === "over") return;
+      if (paused) { later(step, 80); return; }
       if (i >= level) {
         phase = "input";
         cursor = 0;
@@ -531,7 +657,7 @@
       light(id, dim);
       playNote(id, level);
       i++;
-      setTimeout(step, gap());
+      later(step, gap());
     }
     step();
   }
@@ -541,6 +667,7 @@
     audio();
     var id = e.currentTarget.dataset.id;
     if (phase === "wait") {
+      gc("echo-cta-play-click", "echo-cta-play-click · pad");
       startRound();
       return;
     }
@@ -560,7 +687,7 @@
         level++;
         $("sprintClock").textContent = String(left);
         paintGap();
-        setTimeout(playback, 320);
+        later(playback, 320);
       }
       return;
     }
@@ -569,7 +696,7 @@
     var correct = padEl(want);
     if (correct) {
       correct.classList.add("bad");
-      setTimeout(function () { correct.classList.remove("bad"); }, 420);
+      later(function () { correct.classList.remove("bad"); }, 420);
     }
     squares.push("bad");
     overReason = "miss";
@@ -608,15 +735,20 @@
   function finish(variant) {
     if (phase === "over") return;
     phase = "over";
+    paused = false;
+    pauseAt = 0;
+    clockOn = false;
+    clearPending();
     clearInterval(timer);
     left = Math.max(0, left | 0);
     score = Math.max(0, score | 0);
-    document.body.classList.remove("sprint-panic");
+    document.body.classList.remove("sprint-panic", "sprint-final5");
     document.body.classList.add("echo-sprint-over");
     setLive(false);
     paintGap();
     var clockEl = $("sprintClock");
     clockEl.textContent = String(score);
+    clockEl.classList.remove("urgent");
     clockEl.classList.add("final");
     clockEl.setAttribute("data-end", T.ended);
     clockEl.setAttribute("aria-label", fill(T.score, { n: score }));
@@ -649,7 +781,11 @@
     again.type = "button";
     again.id = "sprintAgain";
     again.textContent = T.again;
-    again.addEventListener("click", function () { gc("replay-echo"); startRound(); });
+    again.addEventListener("click", function () {
+      gc("echo-replay-click", "echo-replay-click · " + LANG);
+      gc("replay-echo");
+      startRound();
+    });
     var chal = document.createElement("button");
     chal.type = "button";
     chal.id = "chalBtn";
@@ -680,6 +816,10 @@
     row.appendChild(home);
     card.appendChild(h);
     card.appendChild(scoreLine);
+    if (roundLive) {
+      sendRoundEnd();
+      roundLive = false;
+    }
     var pb = saveBest(score);
     var pbText = pbLine(score, pb);
     if (pbText) {
@@ -760,6 +900,8 @@
       return true;
     }
     hideReady();
+    roundLive = true;
+    paused = false;
     phase = "play";
     $("sprintCard").hidden = true;
     $("sprintPads").hidden = false;
@@ -768,13 +910,15 @@
     var hard = document.querySelector(".sprint-hard");
     if (hard) hard.hidden = false;
     $("sprintClock").textContent = String(left);
-    $("sprintClock").classList.remove("final");
+    $("sprintClock").classList.remove("final", "urgent");
     document.body.classList.remove("echo-sprint-over");
     setLive(true);
     paintGap();
     clearInterval(timer);
     tickAt = Date.now();
+    clockOn = true;
     timer = setInterval(clock, 200);
+    paintUrgency();
     if (snap.phase === "input") {
       phase = "input";
       inputAt = performance.now();
@@ -787,6 +931,7 @@
   function boot() {
     mount();
     if (!$("sprint")) return;
+    sendLanding();
     if (restoreSnap(readSnap())) return;
     showReady();
   }
