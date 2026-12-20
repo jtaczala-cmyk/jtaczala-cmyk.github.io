@@ -40,9 +40,9 @@ button.big{background:linear-gradient(180deg,#FFE08A,#F2C14E 55%,#D39A22);color:
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,236,180,.18),0 8px 36px rgba(242,193,78,.7),inset 0 1px 0 rgba(255,255,255,.6)}}
 .langs{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:30;display:flex;gap:4px}
 .langs[hidden]{display:none}
-.langs button{padding:4px 7px;font-size:1.25rem;background:rgba(11,16,48,.6);border-color:transparent;opacity:.55;box-shadow:none}
+.langs button{min-width:44px;min-height:44px;padding:4px 7px;font-size:1.25rem;background:rgba(11,16,48,.6);border-color:transparent;opacity:.55;box-shadow:none}
 .langs button.cur{opacity:1;border-color:var(--gold)}
-.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(36,30,92,.88),rgba(10,14,40,.94));border:1px solid rgba(159,216,255,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(89,227,160,.14),0 24px 70px rgba(0,0,0,.7)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;text-align:center;border-radius:22px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(36,30,92,.88),rgba(10,14,40,.94));border:1px solid rgba(159,216,255,.4);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 40px rgba(89,227,160,.14),0 24px 70px rgba(0,0,0,.7)}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(89,227,160,.14),transparent 60%)}
 .card[hidden],#hud[hidden]{display:none}
 .logo{width:64px;height:64px;display:block;margin:0 auto 4px}
@@ -66,7 +66,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
 @keyframes blink{50%{opacity:.45}}
 #hLives{font-size:.95rem;letter-spacing:1px;margin-top:2px}
 #hud .sp{flex:1}
-#muteBtn,#pauseBtn{pointer-events:auto;padding:6px 10px;font-size:1.1rem;background:rgba(11,16,48,.6);border:1px solid rgba(159,216,255,.3)}
+#muteBtn,#pauseBtn{pointer-events:auto;min-width:44px;min-height:44px;padding:6px 10px;font-size:1.1rem;background:rgba(11,16,48,.6);border:1px solid rgba(159,216,255,.3)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:40;background:var(--cream);color:#1A1240;padding:8px 16px;border-radius:20px;font-weight:700;transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .s60w{text-align:left}
@@ -74,7 +74,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
 #overGrid[hidden]{display:none}
 .how-top{margin:6px 0 8px;text-align:left;display:grid;gap:4px;color:var(--cream);font-size:.85rem;font-weight:600;line-height:1.3}.how-top li{background:rgba(20,10,28,.55);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 9px}.seo-lead{font-size:.76rem!important;opacity:.8;margin:6px 0 2px!important;line-height:1.4!important}
 </style>
-<link rel="stylesheet" href="/assets/s60-start.css?v=1">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -89,6 +89,7 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
   <button id="muteBtn" aria-label="Sound">🔊</button>
   <button id="pauseBtn" aria-label="Pause">⏸</button>
 </div>
+<p id="liveGap" hidden style="position:fixed;left:8px;right:8px;top:calc(52px + env(safe-area-inset-top));z-index:10;margin:0;text-align:center;font:800 .78rem/1.2 system-ui,sans-serif;color:#F2C14E;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,20,.7)"></p>
 
 <section id="menu" class="card">
   <img class="logo" src="/assets/logo-round.svg" alt="stop60.no" width="64" height="64">
@@ -136,12 +137,12 @@ h2{font-size:1.6rem;color:var(--gold);margin-bottom:6px}
 
 <script src="/assets/vendor/qrcode/qrcode.min.js"></script>
 <script src="/assets/s60-social.js?v=3"></script>
-<script src="/assets/score-share.js?v=2"></script>
+<script src="/assets/score-share.js?v=3"></script>
 <script src="/assets/s60-scorecard.js?v=2"></script>
 <script>
 "use strict";
 /* Comet Crusher – © 2026 Stop60. All rights reserved. Christmas space-rock arcade: Magic the cat flies the sleigh-ship. */
-var T = {"no": {"name": "Kometknus", "sub": "Julejakt i verdensrommet", "tag": "Magic flyr juleslede blant snødekte kometer – knus dem på 60 sekunder!", "play": "START", "share": "🔗 Del", "shareScore": "Del resultatet", "how1": "👆 Venstre side: styr og gi gass · høyre side: skyt", "how2": "☄️ Store kometer deler seg i mindre – knus alle for ny bølge", "how3": "🎁 Gavekometer gir bestemors pepperkake, skjold eller trippelskudd · 🦌 fang reinsdyret", "local": "Rekorden lagres bare på denne enheten", "love": "Spill laget av lidenskap", "privacy": "Personvern", "score": "Poeng", "time": "Tid", "lives": "Liv", "wave": "Bølge", "best": "Rekord", "menu": "Meny", "paused": "Pause", "resume": "Fortsett", "overTime": "Tiden er ute!", "overDead": "Sleden er tom for liv!", "retry": "Spill igjen", "newbest": "Ny rekord!", "go": "60 sekunder – kjør!", "cleared": "Bølge {w} knust! +250", "ufo": "UFO!", "deer": "Reinsdyr! Trippelskudd +200", "cookie": "Bestemors pepperkake! +1 liv", "shield": "Snøskjold!", "triple": "Trippelskudd!", "ouch": "Au!", "fire": "SKYT", "hintL": "Dra for å styre", "hintR": "Hold for å skyte", "hintK": "← → snu · ↑ gass · mellomrom skyt · P pause", "snd": "Lyd", "vib": "Vibrasjon", "copied": "Lenke kopiert", "gran": ["Bestemor: «Godt jobba, Magic! Nå blir det pepperkaker.»", "Bestemor: «En gang til? Jeg holder kakaoen varm.»", "Bestemor: «Pass på de grønne gjestene i UFO-en, Magic!»", "Bestemor: «Reinsdyret vinket til deg. Fang det neste gang!»"], "title": "Kometknus – julespill i verdensrommet | gratis spill uten reklame", "shareText": "Jeg fikk {s} poeng i Kometknus! Klarer du mer?", "sxShare": "Jeg fikk {s} poeng og nådde bølge {w} i Kometknus – klarer du å slå meg?", "sxRow": "{s} p · bølge {w}"}, "pl": {"name": "Kometknus", "sub": "Świąteczny pościg w kosmosie", "tag": "Magic leci saniami wśród ośnieżonych komet – rozbij je w 60 sekund!", "play": "START", "share": "🔗 Udostępnij", "shareScore": "Udostępnij wynik", "how1": "👆 Lewa strona: steruj i przyspieszaj · prawa strona: strzelaj", "how2": "☄️ Duże komety dzielą się na mniejsze – rozbij wszystkie, by przyszła nowa fala", "how3": "🎁 Komety-prezenty dają piernik od babci, tarczę albo potrójny strzał · 🦌 złap renifera", "local": "Rekord zapisuje się tylko na tym urządzeniu", "love": "Gry tworzone z pasji", "privacy": "Prywatność", "score": "Punkty", "time": "Czas", "lives": "Życia", "wave": "Fala", "best": "Rekord", "menu": "Menu", "paused": "Pauza", "resume": "Wznów", "overTime": "Koniec czasu!", "overDead": "Sanie straciły wszystkie życia!", "retry": "Jeszcze raz", "newbest": "Nowy rekord!", "go": "60 sekund – start!", "cleared": "Fala {w} rozbita! +250", "ufo": "UFO!", "deer": "Renifer! Potrójny strzał +200", "cookie": "Piernik od babci! +1 życie", "shield": "Śnieżna tarcza!", "triple": "Potrójny strzał!", "ouch": "Au!", "fire": "STRZAŁ", "hintL": "Przeciągnij, by sterować", "hintR": "Przytrzymaj, by strzelać", "hintK": "← → obrót · ↑ gaz · spacja strzał · P pauza", "snd": "Dźwięk", "vib": "Wibracje", "copied": "Link skopiowany", "gran": ["Babcia: „Brawo, Magic! Teraz będą pierniki.”", "Babcia: „Jeszcze raz? Kakao trzymam ciepłe.”", "Babcia: „Uważaj na zielonych gości z UFO, Magic!”", "Babcia: „Renifer ci pomachał. Następnym razem go złap!”"], "title": "Kometknus – świąteczna gra w kosmosie | darmowa gra bez reklam", "shareText": "Mam {s} punktów w Kometknus! Pobijesz mój wynik?", "sxShare": "Mam {s} punktów (fala {w}) w Kometknus – pobijesz mój wynik?", "sxRow": "{s} pkt · fala {w}"}, "en": {"name": "Comet Crusher", "sub": "A Christmas chase in space", "tag": "Magic flies a Christmas sleigh through snowy comets – smash them in 60 seconds!", "play": "START", "share": "🔗 Share", "shareScore": "Share result", "how1": "👆 Left side: steer and thrust · right side: fire", "how2": "☄️ Big comets split into smaller ones – clear them all for a new wave", "how3": "🎁 Gift comets drop grandma's gingerbread, a shield or triple shot · 🦌 catch the reindeer", "local": "Your best score is saved on this device only", "love": "Games made out of passion", "privacy": "Privacy", "score": "Score", "time": "Time", "lives": "Lives", "wave": "Wave", "best": "Best", "menu": "Menu", "paused": "Paused", "resume": "Resume", "overTime": "Time's up!", "overDead": "The sleigh is out of lives!", "retry": "Play again", "newbest": "New best!", "go": "60 seconds – go!", "cleared": "Wave {w} smashed! +250", "ufo": "UFO!", "deer": "Reindeer! Triple shot +200", "cookie": "Grandma's gingerbread! +1 life", "shield": "Snow shield!", "triple": "Triple shot!", "ouch": "Ouch!", "fire": "FIRE", "hintL": "Drag to steer", "hintR": "Hold to fire", "hintK": "← → turn · ↑ thrust · space fire · P pause", "snd": "Sound", "vib": "Vibration", "copied": "Link copied", "gran": ["Grandma: “Well done, Magic! Gingerbread time.”", "Grandma: “One more go? I'm keeping the cocoa warm.”", "Grandma: “Watch out for the green guests in the UFO, Magic!”", "Grandma: “The reindeer waved at you. Catch it next time!”"], "title": "Comet Crusher – Christmas space game | free browser game, no ads", "shareText": "I scored {s} in Comet Crusher! Can you beat it?", "sxShare": "I got {s} points and reached wave {w} in Comet Crusher – can you beat me?", "sxRow": "{s} pts · wave {w}"}};
+var T = {"no": {"name": "Kometknus", "sub": "Julejakt i verdensrommet", "tag": "Magic flyr juleslede blant snødekte kometer – knus dem på 60 sekunder!", "play": "START", "share": "🔗 Del", "shareScore": "Del resultatet", "how1": "👆 Venstre side: styr og gi gass · høyre side: skyt", "how2": "☄️ Store kometer deler seg i mindre – knus alle for ny bølge", "how3": "🎁 Gavekometer gir bestemors pepperkake, skjold eller trippelskudd · 🦌 fang reinsdyret", "local": "Rekorden lagres bare på denne enheten", "love": "Spill laget av lidenskap", "privacy": "Personvern", "score": "Poeng", "time": "Tid", "lives": "Liv", "wave": "Bølge", "best": "Rekord", "menu": "Meny", "paused": "Pause", "resume": "Fortsett", "overTime": "Tiden er ute!", "overDead": "Sleden er tom for liv!", "retry": "Spill igjen", "newbest": "Ny rekord!", "go": "60 sekunder – kjør!", "cleared": "Bølge {w} knust! +250", "ufo": "UFO!", "deer": "Reinsdyr! Trippelskudd +200", "cookie": "Bestemors pepperkake! +1 liv", "shield": "Snøskjold!", "triple": "Trippelskudd!", "ouch": "Au!", "fire": "SKYT", "hintL": "Dra for å styre", "hintR": "Hold for å skyte", "hintK": "← → snu · ↑ gass · mellomrom skyt · P pause", "snd": "Lyd", "vib": "Vibrasjon", "copied": "Lenke kopiert", "gran": ["Bestemor: «Godt jobba, Magic! Nå blir det pepperkaker.»", "Bestemor: «En gang til? Jeg holder kakaoen varm.»", "Bestemor: «Pass på de grønne gjestene i UFO-en, Magic!»", "Bestemor: «Reinsdyret vinket til deg. Fang det neste gang!»"], "title": "Kometknus – julespill i verdensrommet | gratis spill uten reklame", "shareText": "Jeg fikk {s} poeng i Kometknus! Klarer du mer?", "sxShare": "Jeg fikk {s} poeng og nådde bølge {w} i Kometknus – klarer du å slå meg?", "sxRow": "{s} p · bølge {w}"}, "pl": {"name": "Kometknus", "sub": "Świąteczny pościg w kosmosie", "tag": "Magic leci saniami wśród ośnieżonych komet – rozbij je w 60 sekund!", "play": "START", "share": "🔗 Udostępnij", "shareScore": "Udostępnij wynik", "how1": "👆 Lewa strona: steruj i przyspieszaj · prawa strona: strzelaj", "how2": "☄️ Duże komety dzielą się na mniejsze – rozbij wszystkie, by przyszła nowa fala", "how3": "🎁 Komety-prezenty dają piernik od babci, tarczę albo potrójny strzał · 🦌 złap renifera", "local": "Rekord zapisuje się tylko na tym urządzeniu", "love": "Gry tworzone z pasji", "privacy": "Prywatność", "score": "Punkty", "time": "Czas", "lives": "Życia", "wave": "Fala", "best": "Rekord", "menu": "Menu", "paused": "Pauza", "resume": "Wznów", "overTime": "Koniec czasu!", "overDead": "Sanie straciły wszystkie życia!", "retry": "Zagraj ponownie", "newbest": "Nowy rekord!", "go": "60 sekund – start!", "cleared": "Fala {w} rozbita! +250", "ufo": "UFO!", "deer": "Renifer! Potrójny strzał +200", "cookie": "Piernik od babci! +1 życie", "shield": "Śnieżna tarcza!", "triple": "Potrójny strzał!", "ouch": "Au!", "fire": "STRZAŁ", "hintL": "Przeciągnij, by sterować", "hintR": "Przytrzymaj, by strzelać", "hintK": "← → obrót · ↑ gaz · spacja strzał · P pauza", "snd": "Dźwięk", "vib": "Wibracje", "copied": "Link skopiowany", "gran": ["Babcia: „Brawo, Magic! Teraz będą pierniki.”", "Babcia: „Zagraj ponownie? Kakao trzymam ciepłe.”", "Babcia: „Uważaj na zielonych gości z UFO, Magic!”", "Babcia: „Renifer ci pomachał. Następnym razem go złap!”"], "title": "Kometknus – świąteczna gra w kosmosie | darmowa gra bez reklam", "shareText": "Mam {s} punktów w Kometknus! Pobijesz mój wynik?", "sxShare": "Mam {s} punktów (fala {w}) w Kometknus – pobijesz mój wynik?", "sxRow": "{s} pkt · fala {w}"}, "en": {"name": "Comet Crusher", "sub": "A Christmas chase in space", "tag": "Magic flies a Christmas sleigh through snowy comets – smash them in 60 seconds!", "play": "START", "share": "🔗 Share", "shareScore": "Share result", "how1": "👆 Left side: steer and thrust · right side: fire", "how2": "☄️ Big comets split into smaller ones – clear them all for a new wave", "how3": "🎁 Gift comets drop grandma's gingerbread, a shield or triple shot · 🦌 catch the reindeer", "local": "Your best score is saved on this device only", "love": "Games made out of passion", "privacy": "Privacy", "score": "Score", "time": "Time", "lives": "Lives", "wave": "Wave", "best": "Best", "menu": "Menu", "paused": "Paused", "resume": "Resume", "overTime": "Time's up!", "overDead": "The sleigh is out of lives!", "retry": "Play again", "newbest": "New best!", "go": "60 seconds – go!", "cleared": "Wave {w} smashed! +250", "ufo": "UFO!", "deer": "Reindeer! Triple shot +200", "cookie": "Grandma's gingerbread! +1 life", "shield": "Snow shield!", "triple": "Triple shot!", "ouch": "Ouch!", "fire": "FIRE", "hintL": "Drag to steer", "hintR": "Hold to fire", "hintK": "← → turn · ↑ thrust · space fire · P pause", "snd": "Sound", "vib": "Vibration", "copied": "Link copied", "gran": ["Grandma: “Well done, Magic! Gingerbread time.”", "Grandma: “One more go? I'm keeping the cocoa warm.”", "Grandma: “Watch out for the green guests in the UFO, Magic!”", "Grandma: “The reindeer waved at you. Catch it next time!”"], "title": "Comet Crusher – Christmas space game | free browser game, no ads", "shareText": "I scored {s} in Comet Crusher! Can you beat it?", "sxShare": "I got {s} points and reached wave {w} in Comet Crusher – can you beat me?", "sxRow": "{s} pts · wave {w}"}};
 var PRIV = {no: "/kometknus/personvern/", pl: "/kometknus/prywatnosc/", en: "/kometknus/en/privacy/"};
 var $ = function(id){ return document.getElementById(id); };
 var SAVE = "kometknus.v1", P;
@@ -180,6 +181,8 @@ function audio(){
   startMusic();
 }
 ["touchstart", "touchend", "pointerdown", "mousedown", "keydown"].forEach(function(ev){ addEventListener(ev, audio, {capture: true, passive: true}); });
+["gesturestart", "gesturechange", "dblclick"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.cancelable) e.preventDefault(); }, {passive: false}); });
+document.addEventListener("touchmove", function(e){ if (typeof mode !== "undefined" && mode === "play" && e.cancelable) e.preventDefault(); }, {passive: false});
 document.addEventListener("visibilitychange", function(){ if (!AC) return; if (document.hidden){ try { AC.suspend(); } catch(e){} } else { try { AC.resume(); } catch(e){} } });
 addEventListener("pageshow", function(){ if (AC) try { AC.resume(); } catch(e){} });
 function setMute(m){ mute = P.mute = m; save(); refreshToggles(); if (master) master.gain.setTargetAtTime(mute ? 0 : .8, AC.currentTime, .03); }
@@ -342,6 +345,7 @@ function setMode(m){
   mode = m;
   $("menu").hidden = m !== "menu"; $("pause").hidden = m !== "pause"; $("over").hidden = m !== "over";
   $("hud").hidden = !(m === "play" || m === "pause" || m === "dying");
+  if ($("liveGap") && m !== "play") $("liveGap").hidden = true;
   $("langs").hidden = m !== "menu";
   refreshStats();
   if (m === "menu"){ SX.fortune($("s60After"), true); attract(); }
@@ -420,7 +424,7 @@ function fire(){
   ship.cd = ship.triple > 0 ? .15 : .17; SFX.shot();
 }
 function finishRun(){
-  var nb = score > P.best; if (nb){ P.best = score; P.bestW = wave; } save(); return nb;
+  var nb = score > P.best; if (nb){ P.best = score; P.bestW = wave; vib([30, 50, 30]); } save(); return nb;
 }
 function endRun(why){
   overWhy = why; var nb = finishRun();
@@ -441,11 +445,15 @@ function paintOver(){
 function emojiBar(n, ch){ n = Math.max(0, n | 0); if (n <= 0) return "⬛"; if (n <= 10) return ch.repeat(n); return ch.repeat(10) + "\u200b×" + n; }
 function paintOverGrid(){
   var grid = $("overGrid"); if (!grid) return;
-  grid.textContent = [t("name") + " 🎄", emojiBar(wave, "🎁") + " · ☄️" + ko, String(score), "stop60.no/kometknus"].join("\n");
+  var seedLine = (window.S60Retention && S60Retention.osloDate) ? S60Retention.osloDate() : "";
+  grid.textContent = [t("name") + " 🎄", emojiBar(wave, "🎁") + " · ☄️" + ko, String(score), "https://stop60.no" + location.pathname.replace(/\/?$/, "/") + (seedLine ? ("?challenge=" + seedLine) : "")].join("\n");
   grid.hidden = false;
 }
 function share(){
-  var u = location.origin + location.pathname, ti = t("shareText").replace("{s}", score || P.best);
+  var path = location.pathname.replace(/\/?$/, "/");
+  var seed = (window.S60Retention && S60Retention.osloDate) ? S60Retention.osloDate() : "";
+  var u = "https://stop60.no" + path + (seed ? ("?challenge=" + encodeURIComponent(seed) + "&score=" + (score || P.best || 0)) : "");
+  var ti = t("shareText").replace("{s}", score || P.best);
   if (navigator.share){ navigator.share({title: t("name"), text: ti, url: u}).catch(function(){}); }
   else if (navigator.clipboard){ navigator.clipboard.writeText(ti + " " + u).then(function(){ toast(t("copied")); }, function(){}); }
   try { window.goatcounter && goatcounter.count && goatcounter.count({path: "kometknus-share", title: "kometknus share", event: true}); } catch(e){}
@@ -475,6 +483,15 @@ function setTxt(id, v){ if (hudCache[id] !== v){ hudCache[id] = v; $(id).textCon
 function updHud(force){
   if (force) hudCache = {};
   setTxt("hScore", score); setTxt("hWave", wave); setTxt("hTime", Math.ceil(timeLeft));
+  var live = $("liveGap");
+  if (live){
+    var gapTxt = "";
+    if (mode === "play" && P.best > 0){
+      if (window.S60Retention && S60Retention.liveGapText) gapTxt = S60Retention.liveGapText(score, P.best, false);
+      else gapTxt = score > P.best ? "" : String(P.best - score);
+    }
+    live.hidden = !gapTxt; live.textContent = gapTxt;
+  }
   var hl = ""; for (var i = 0; i < Math.max(lives, 0); i++) hl += "❤️"; setTxt("hLives", hl || "–");
   var warn = timeLeft <= 10; if (hudCache.warn !== warn){ hudCache.warn = warn; $("hTime").classList.toggle("warn", warn); }
 }
@@ -705,11 +722,11 @@ if (DEBUG && QS.get("start") === "1") newRun();
 <script src="https://stop60.no/assets/wisdom.js?v=2" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
-<script src="/assets/s60-back.js?v=4" data-game="kometknus" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="kometknus" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="kometknus" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
-<script src="/assets/s60-start.js?v=1" defer></script>
-<script src="/assets/s60-retention.js?v=2" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
+<script src="/assets/s60-retention.js?v=3" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
 </body>
 </html>

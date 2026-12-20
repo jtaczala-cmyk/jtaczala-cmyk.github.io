@@ -2,7 +2,7 @@
 <html lang="pl" data-lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#241428">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="description" content="Odgadnij rebus to codzienna zagadka na stop60.no. Obrazek i kilka liter składają się w słowo. Sześć prób, ten sam rebus dla wszystkich, bez reklam i bez konta.">
@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="/rebus/apple-touch-icon.png">
 <link rel="manifest" href="/rebus/pl/manifest.webmanifest">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/rebus/rebus.css?v=1">
+<link rel="stylesheet" href="/rebus/rebus.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -49,7 +49,11 @@
   <p class="hint">Obrazek to zwykłe słowo. − zabiera litery, + dopisuje je na końcu.</p>
   <div id="board" class="board" role="grid"></div>
   <p class="msg" id="message" role="status"></p>
-  <div id="keys" class="keys"></div>
+  <form id="guessForm" class="guess-form" autocomplete="off">
+    <label class="sr-only" id="guessLabel" for="guess">Wpisz odpowiedź</label>
+    <input id="guess" class="guess-input" type="text" name="rebus-guess" lang="pl" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Wpisz odpowiedź">
+    <button type="submit" class="gold" id="guessSubmit">Sprawdź</button>
+  </form>
   <p class="explain" id="explain" hidden></p>
   <section class="stats" id="stats"></section>
   <div class="tools"><button type="button" class="mine-btn" id="mineBtn"><span id="dot" class="dot" hidden></span></button></div>
@@ -86,13 +90,13 @@
 </dialog>
 <p id="toast" hidden role="status"></p>
 <script>window.REBUS_LANG="pl";</script>
-<script src="/rebus/logic.js?v=1" defer></script>
+<script src="/rebus/logic.js?v=2" defer></script>
 <script src="/rebus/puzzles.js?v=1" defer></script>
 <script src="/assets/s60-retention.js?v=2" defer></script>
 <script src="/assets/s60-next.js?v=8" defer></script>
-<script src="/assets/s60-guide.js?v=14" defer></script>
-<script src="/assets/s60-back.js?v=4" data-game="rebus" data-corner="0" data-end="before:#endClose" defer></script>
-<script src="/rebus/rebus.js?v=1" defer></script>
+<script src="/assets/s60-guide.js?v=18" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="rebus" data-corner="0" data-end="before:#endClose" defer></script>
+<script src="/rebus/rebus.js?v=6" defer></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 </body>
 </html>

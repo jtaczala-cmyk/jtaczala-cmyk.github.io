@@ -19,9 +19,9 @@
   };
   var LOWER = { echo: 1 };
   var COPY = {
-    no: { more: "Mer", less: "Mindre", play: "Spill", best: "Rekorden din: {name} · {n}", done: "✓", wait: "venter" },
-    en: { more: "More", less: "Less", play: "Play", best: "Your best: {name} · {n}", done: "✓", wait: "waiting" },
-    pl: { more: "Więcej", less: "Zwiń", play: "Graj", best: "Twój rekord: {name} · {n}", done: "✓", wait: "czeka" }
+    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓", wait: "venter" },
+    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓", wait: "waiting" },
+    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓", wait: "czeka" }
   };
 
   function lang() { return R.lang(); }
@@ -58,7 +58,8 @@
     }
     if (slug === "lavakule") {
       var key = "lavakule_daily_" + R.osloKey();
-      var n = parseInt(localStorage.getItem(key) || "0", 10);
+      var n = 0;
+      try { n = parseInt(localStorage.getItem(key) || "0", 10); } catch (e) { n = 0; }
       return n > 0;
     }
     if (slug === "echo") {
@@ -135,11 +136,25 @@
     if (best) best.textContent = bestLine();
   }
 
+  function starterSlugs() {
+    var daily = doneToday("logikk") ? (doneToday("lavakule") ? "echo" : "lavakule") : "logikk";
+    var easy = lang() === "pl" ? ["nostekurv", "echo", "musepote"] : ["nostekurv", "echo", "musepote"];
+    var out = [daily];
+    easy.forEach(function (slug) {
+      if (out.length < 3 && out.indexOf(slug) < 0 && allowedSlug(slug)) out.push(slug);
+    });
+    return out.filter(allowedSlug).slice(0, 3);
+  }
   function paintContinue() {
     var wrap = document.querySelector("[data-s60-next]");
     var ul = wrap && wrap.querySelector("ul");
     if (!wrap || !ul) return;
     var slugs = (R.recent ? R.recent() : []).filter(allowedSlug).slice(0, 3);
+    if (slugs.length < 2) {
+      starterSlugs().forEach(function (slug) {
+        if (slugs.length < 3 && slugs.indexOf(slug) < 0) slugs.push(slug);
+      });
+    }
     ul.textContent = "";
     if (!slugs.length) {
       wrap.classList.remove("on");
@@ -147,9 +162,12 @@
     }
     slugs.forEach(function (slug) {
       var g = R.game(slug);
+      if (!g) return;
       var li = document.createElement("li");
       var a = document.createElement("a");
-      a.href = g.path[lang()];
+      var daily = slug === "logikk" || slug === "lavakule";
+      a.href = g.path[lang()] + (daily ? "?daily=1" : "");
+      a.setAttribute("aria-label", "Start: " + g.title[lang()]);
       var img = document.createElement("img");
       img.src = R.cardImage(g, lang());
       img.alt = "";
@@ -165,8 +183,9 @@
         nm.appendChild(small);
       }
       var play = document.createElement("span");
-      play.className = "play";
-      play.textContent = c().play;
+      play.className = "s60-start s60-start-sm";
+      play.setAttribute("aria-hidden", "true");
+      play.textContent = "Start";
       a.appendChild(img);
       a.appendChild(nm);
       a.appendChild(play);
@@ -198,7 +217,39 @@
     }
   }
 
+  function osloParts() {
+    var iso = R.osloDate ? R.osloDate() : "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) {
+      var d = new Date();
+      return { month: d.getMonth() + 1, day: d.getDate() };
+    }
+    return { month: +m[2], day: +m[3] };
+  }
+  function inSeason() {
+    var p = osloParts();
+    return p.month === 12 && p.day <= 26;
+  }
+  function applySeason() {
+    var on = inSeason();
+    document.documentElement.classList.toggle("s60-season", on);
+    document.documentElement.classList.toggle("s60-offseason", !on);
+    var nodes = document.querySelectorAll("[data-season]");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      el.hidden = !on;
+      if (el.classList.contains("card")) {
+        el.setAttribute("data-season-off", on ? "0" : "1");
+        if (!on) el.hidden = true;
+      }
+    }
+    var seasonal = document.querySelector("[data-season-block]");
+    if (seasonal) seasonal.hidden = !on;
+    if (window.S60Catalog && S60Catalog.paintCounts) S60Catalog.paintCounts();
+  }
+
   function paint() {
+    applySeason();
     paintStats();
     paintContinue();
     paintStatus(document);
@@ -212,7 +263,10 @@
       var hl = a.getAttribute("hreflang") || "";
       var code = hl === "pl" ? "pl" : hl === "en" ? "en" : "no";
       var y = window.scrollY || 0;
-      try { localStorage.setItem("s60-lang", code); } catch (err) {}
+      try {
+        localStorage.setItem("s60-lang", code);
+        localStorage.setItem("s60-lang-manual", "1");
+      } catch (err) {}
       if (y < 24) {
         try {
           sessionStorage.removeItem("s60-anchor");

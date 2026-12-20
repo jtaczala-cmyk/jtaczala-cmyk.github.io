@@ -1,0 +1,40 @@
+/* stop60.no game info pages and privacy pages */
+:root{--bg:#12110f;--ink:#f5f1e8;--mut:#c4b8ae;--gold:#f2c14e;--line:rgba(255,255,255,.12);--card:#1c1a17}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#e7e5e4;font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--gold)}
+img{max-width:100%;display:block}
+.wrap{max-width:46rem;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:10;background:rgba(18,17,15,.92);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px;max-width:56rem}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto;font-weight:700}
+.brand img{width:40px;height:40px}
+.lang{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.lang a{display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);color:var(--ink);text-decoration:none;font:700 13px/1 system-ui,sans-serif}
+.lang a[aria-current]{background:var(--ink);color:var(--bg)}
+main{padding:22px 0 40px}
+.k{margin:0 0 8px;font:700 .78rem/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+h1{margin:0 0 8px;font:700 clamp(32px,8vw,48px)/1.05 Oswald,system-ui,sans-serif;color:var(--ink)}
+.lead{margin:0 0 16px;color:#f5f1e8;font-size:1.08rem}
+.shot{margin:0 0 18px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#1a120e}
+.shot img{width:100%;height:auto;aspect-ratio:40/21;object-fit:cover}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:14px;background:linear-gradient(180deg,#ffe08a,#f2c14e 55%,#d39a22);color:#2a1606;font:800 1.15rem/1 system-ui,sans-serif;text-decoration:none}
+.play.s60-start{padding:0;border-radius:50%;background:none;min-height:0}
+.play:focus-visible,.info:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hub a{align-items:center}
+.hub .s60-start{margin:0 0 0 auto!important}
+h2{margin:26px 0 8px;font:700 1.25rem/1.2 system-ui,sans-serif;color:var(--ink)}
+p,li{color:#efe6dc}
+ul{padding-left:1.15rem}
+.near{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.near a{display:block;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.near small{display:block;color:var(--gold);margin-top:4px}
+.note{color:var(--mut);font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:14px 0 20px;color:var(--mut);font-size:.92rem}
+details.priv-games{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+details.priv-games summary{cursor:pointer;color:var(--gold);font-weight:700}
+details.priv-games p{margin:10px 0 0}
+.hub{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.hub a{display:flex;justify-content:space-between;gap:12px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+@media(max-width:560px){.near{grid-template-columns:1fr}}

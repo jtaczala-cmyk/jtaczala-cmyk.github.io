@@ -101,6 +101,7 @@ h2{margin:0 0 16px;font-size:28px;}
 h2.dead{color:#ff5066;text-shadow:0 0 16px rgba(255,30,60,.8);}
 .tagline{color:var(--dim);font-size:14px;line-height:1.4;margin:8px 4px 14px;}
 .btn{display:block;width:100%;padding:15px 18px;margin:8px 0;border-radius:14px;font-size:17px;font-weight:800;letter-spacing:.03em;border:0;}
+#startScreen #startSim{display:inline-block;width:auto;max-width:100%;margin:2px auto 10px;padding:8px 16px;border-radius:999px;font-size:14px;}
 .btn.primary{background:linear-gradient(180deg,#ff4a62,#c40c2a);color:#fff;box-shadow:0 0 24px rgba(255,30,60,.55),inset 0 1px 0 rgba(255,255,255,.3);}
 .btn.ghost{background:rgba(155,92,255,.12);border:1px solid rgba(155,92,255,.55);color:#e6dbff;}
 .btn:active{transform:scale(.98);}

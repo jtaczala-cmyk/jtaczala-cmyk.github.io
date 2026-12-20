@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/echo/echo-lang.js?v=2"></script>
 <meta name="theme-color" content="#241428">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="description" content="Echo to codzienna sekwencja kolorów na stop60.no. Odgadnij pięć kolorów w sześciu próbach. Zielony znaczek to dobre miejsce, żółty znaczy, że kolor jest gdzie indziej. Ta sama zagadka dla wszystkich, bez reklam i bez konta.">
@@ -31,12 +32,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/echo/icon-32.png">
 <link rel="apple-touch-icon" href="/echo/apple-touch-icon.png">
 <link rel="manifest" href="/echo/pl/manifest.webmanifest">
-<link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/echo/echo.css?v=5">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
+<link rel="stylesheet" href="/echo/echo.css?v=14">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/pl/"><img src="/assets/logo-round.svg" width="18" height="18" alt=""><span>stop60.no</span></a>
+  <a class="brand" href="/pl/"><img src="/assets/logo-round.svg" width="26" height="26" alt=""><span>stop60.no</span></a>
   <nav class="langs" aria-label="Język"><a href="/echo/" hreflang="nb" lang="nb">NO</a><a href="/echo/en/" hreflang="en" lang="en">EN</a><a href="/echo/pl/" hreflang="pl" lang="pl" aria-current="page">PL</a></nav>
 </header>
 <main>
@@ -45,6 +46,8 @@
   <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
   <h1>Echo</h1>
   </section>
+  <details class="echo-daily-fold">
+  <summary>Dzisiejsza zagadka</summary>
   <section class="echo-daily">
   <p class="tag" id="tag"></p>
   <div id="banner" class="banner" hidden></div>
@@ -60,6 +63,7 @@
   <p class="keys" id="keys"></p>
   </div>
   </section>
+  </details>
   </div>
   <div class="echo-more">
   <section class="stats" id="stats" aria-label="stats"></section>
@@ -101,7 +105,7 @@
     <p id="endCd" class="soft"></p>
     <section class="stats" id="endStats"></section>
     <p class="love" id="overLove"></p>
-    <p class="soft"><a class="echo-home" href="/pl/"><img src="/assets/logo-round.svg" width="18" height="18" alt=""><span>stop60.no</span></a></p>
+    <p class="soft"><a class="echo-home" href="/pl/"><img src="/assets/logo-round.svg" width="26" height="26" alt=""><span>stop60.no</span></a></p>
     <button type="button" id="endClose" class="ghost"></button>
   </div>
 </dialog>
@@ -116,11 +120,19 @@
 <p id="toast" hidden role="status"></p>
 <script>window.ECHO_LANG="pl";</script>
 <script src="/echo/logic.js?v=1" defer></script>
-<script src="/echo/sprint.js?v=5" defer></script>
-<script src="/assets/s60-retention.js?v=1" defer></script>
+<script src="/echo/sprint.js?v=10" defer></script>
+<script src="/assets/s60-retention.js?v=3" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
-<script src="/assets/s60-guide.js?v=14" defer></script>
-<script src="/echo/echo.js?v=2" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
+<script src="/echo/echo.js?v=3" defer></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+<script>
+window.addEventListener("load", function () {
+  var s = document.createElement("script");
+  s.src = "/assets/s60-guide.js?v=19";
+  s.defer = true;
+  document.body.appendChild(s);
+});
+</script>
 </body>
 </html>

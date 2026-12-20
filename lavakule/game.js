@@ -4,7 +4,7 @@ import { createLand } from './land.js';
 
 const LANG = document.documentElement.dataset.lang || 'no';
 const T = {
-  no: { title:'Lavakule', tag:'Rull glasskula over lavaen. Ikke stopp – lavaen stiger!', start:'START', startKb:'START', calib:'Kalibrer', again:'En gang til', menu:'Meny',
+  no: { title:'Lavakule', tag:'Rull glasskula over lavaen. Ikke stopp – lavaen stiger!', start:'START', startKb:'START', calib:'Kalibrer', again:'Spill igjen', menu:'Meny',
     best:'Rekord', score:'Poeng', dist:'Distanse', coins:'Mynter', over:'Spillet er over', newbest:'Ny rekord!',
     howShort:'Vipp telefonen: venstre og høyre styrer, fremover gir fart.',
     howTilt:'Vipp telefonen: venstre/høyre styrer, fremover gir fart, bakover bremser. Svinger du for fort, ryker du av banen.',
@@ -21,7 +21,7 @@ const T = {
     t1:'Vipp til siden for å styre', t2:'Vipp fremover for fart – hopp trenger fart', t3:'Kjør gjennom portene: sjekkpunkt. Du har 3 liv',
     a_c50:'Samle 50 mynter i ett løp', a_d1000:'Kom 1000 m', a_nh:'1000 m uten treff', a_cb5:'Kombo ×5', a_nm10:'10 nesten-treff i ett løp', a_cp5:'5 sjekkpunkt i ett løp', a_d3000:'Kom 3000 m', a_pu6:'6 krafter i ett løp', achDone:'Oppdrag fullført! +100',
     s0:'Klassisk', s1:'Rubin', s2:'Smaragd', s3:'Gull', s4:'Obsidian', s5:'Regnbue' },
-  pl: { title:'Lawowa kulka', tag:'Tocz szklaną kulkę nad lawą. Nie zatrzymuj się – lawa rośnie!', start:'START', startKb:'START', calib:'Kalibruj', again:'Jeszcze raz', menu:'Menu',
+  pl: { title:'Lawowa kulka', tag:'Tocz szklaną kulkę nad lawą. Nie zatrzymuj się – lawa rośnie!', start:'START', startKb:'START', calib:'Kalibruj', again:'Zagraj ponownie', menu:'Menu',
     best:'Rekord', score:'Wynik', dist:'Dystans', coins:'Monety', over:'Koniec gry', newbest:'Nowy rekord!',
     howShort:'Przechylaj telefon: lewo i prawo skręca, do przodu przyspiesza.',
     howTilt:'Przechylaj telefon: lewo/prawo – skręt, do przodu – szybciej, do tyłu – hamowanie. Za szybko w zakręt = wypadasz z toru.',
@@ -38,7 +38,7 @@ const T = {
     t1:'Przechyl na boki, by skręcać', t2:'Przechyl do przodu – skoki wymagają prędkości', t3:'Przejedź przez bramy = punkt kontrolny. Masz 3 życia',
     a_c50:'Zbierz 50 monet w jednym biegu', a_d1000:'Dojedź 1000 m', a_nh:'1000 m bez uderzenia', a_cb5:'Kombo ×5', a_nm10:'10 razy „o włos” w biegu', a_cp5:'5 punktów kontrolnych w biegu', a_d3000:'Dojedź 3000 m', a_pu6:'6 ulepszeń w biegu', achDone:'Misja wykonana! +100',
     s0:'Klasyczna', s1:'Rubin', s2:'Szmaragd', s3:'Złota', s4:'Obsydian', s5:'Tęcza' },
-  en: { title:'Lava Marble', tag:'Roll a glass marble over the lava. Don\u2019t stop – the lava is rising!', start:'START', startKb:'START', calib:'Calibrate', again:'Once more', menu:'Menu',
+  en: { title:'Lava Marble', tag:'Roll a glass marble over the lava. Don\u2019t stop – the lava is rising!', start:'START', startKb:'START', calib:'Calibrate', again:'Play again', menu:'Menu',
     best:'Best', score:'Score', dist:'Distance', coins:'Coins', over:'Game over', newbest:'New best!',
     howShort:'Tilt the phone: left and right steers, forward speeds up.',
     howTilt:'Tilt the phone: left/right steers, forward speeds up, back slows down. Take a corner too fast and you fly off.',
@@ -60,7 +60,8 @@ const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; });
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BEST_KEY = 'lavakule_best_v1';
-let best = +(localStorage.getItem(BEST_KEY) || 0);
+let best = 0;
+try { best = +(localStorage.getItem(BEST_KEY) || 0); } catch (e) { best = 0; }
 $('bestVal').textContent = best;
 
 /* ---------- analytics (GoatCounter, count.js honours skipgc / #toggle-goatcounter) ---------- */
@@ -462,7 +463,7 @@ function shatterFx(pos) { for (let i = 0; i < 22; i++) { const m = new THREE.Mes
 /* ---------- skins / shop / missions (localStorage) ---------- */
 const SKINS = [{ c: 0x9fe8ff, k: 0x2dd4bf, p: 0 }, { c: 0xff4060, k: 0xffd0a0, p: 150 }, { c: 0x40ff90, k: 0x0f5132, p: 300 },
   { c: 0xffc830, k: 0xfff3b0, p: 600 }, { c: 0x302838, k: 0xff3a10, p: 1000 }, { c: 0xffffff, k: 0xff00ff, p: 2000, rainbow: true }];
-const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let bank = LS('lavakule_bank_v1', 0), owned = LS('lavakule_skins_v1', [0]), skin = LS('lavakule_skin_v1', 0), ach = LS('lavakule_ach_v1', {}), runs = LS('lavakule_runs_v1', 0);
 function applySkin() { const sk = SKINS[skin] || SKINS[0]; glassMat.attenuationColor.set(sk.c); coreMat.color.set(sk.k); coreMat.emissive.set(sk.k).multiplyScalar(0.6); }
 applySkin();
@@ -729,8 +730,25 @@ function clearWorld() {
   for (const it of items) scene.remove(it.m); items.length = 0; for (const c of chunks) dropChunk(c); chunks.length = 0; movers.length = 0;
   for (const k in TR) TR[k].length = 0; segLeft = 0; segK = 0; curK = 0; curW = 3.4; segW = 3.4; chunkNext = 0; itemsUpTo = 0; fLeft = 40; fCur = 0; fQueue.length = 0;
 }
+function challengeInfo() {
+  try {
+    if (window.S60Challenge) return S60Challenge.read();
+    var q = new URLSearchParams(location.search);
+    return { seed: (q.get("challenge") || "").trim(), score: parseInt(q.get("score") || "0", 10) || 0 };
+  } catch (e) { return { seed: "", score: 0 }; }
+}
+function seedFromChallenge(seed) {
+  seed = String(seed || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(seed)) return (+seed.replace(/-/g, "")) >>> 0;
+  if (/^\d{1,10}$/.test(seed)) return (+seed) >>> 0;
+  var h = 2166136261;
+  for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) || 1;
+}
 function reset() {
-  seedState = daily ? todayKey() * 2654435761 : (Math.random() * 4294967296) | 0;
+  var ch = challengeInfo();
+  if (ch.seed && /^\d{4}-\d{2}-\d{2}$/.test(ch.seed) && ch.seed.replace(/-/g, "") === String(todayKey())) daily = true;
+  seedState = daily ? todayKey() * 2654435761 : (ch.seed ? seedFromChallenge(ch.seed) * 2654435761 : (Math.random() * 4294967296) | 0);
   clearWorld();
   for (const sh of shards) scene.remove(sh.m); shards.length = 0;
   setCracks(0); shellMesh.visible = false; halo.visible = false; bubble.visible = false; glass.visible = true; marble.visible = true; marble.scale.setScalar(1);
@@ -818,13 +836,16 @@ function paintOverGrid(sc, streakCur) {
 let overShowT = 0;
 function gameOver(reason) {
   if (state !== 'play') return; state = 'over'; releaseInput();
-  const sc = score(); const nb = sc > best; if (nb) { best = sc; localStorage.setItem(BEST_KEY, best); }
+  const sc = score(); const nb = sc > best; if (nb) { best = sc; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
   bank += S.coins; SV('lavakule_bank_v1', bank);
   let dTxt = '';
   let streakCur = 0;
   if (daily) {
-    const k = 'lavakule_daily_' + todayKey(), db = Math.max(sc, +(localStorage.getItem(k) || 0));
-    localStorage.setItem(k, db);
+    const k = 'lavakule_daily_' + todayKey();
+    let prevDaily = 0;
+    try { prevDaily = +(localStorage.getItem(k) || 0); } catch (e) { prevDaily = 0; }
+    const db = Math.max(sc, prevDaily);
+    try { localStorage.setItem(k, db); } catch (e) {}
     dTxt = T.dailyBest + ': ' + db;
     const st = bumpDailyStreak();
     streakCur = (st && st.cur) || 0;
@@ -834,6 +855,10 @@ function gameOver(reason) {
   $('ovReason').textContent = T[reason]; $('ovScore').textContent = sc; $('ovDist').textContent = Math.floor(S.s) + ' m'; $('ovCoins').textContent = S.coins;
   $('ovBest').textContent = best; $('newBest').hidden = !nb; $('bestVal').textContent = best; $('ovExtra').textContent = (dTxt ? dTxt + ' · ' : '') + T.bank + ': ' + bank + ' 🪙';
   paintOverGrid(sc, streakCur);
+  if (window.S60Challenge) {
+    var chSeed = daily ? (String(todayKey()).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")) : (challengeInfo().seed || String(seedState >>> 0));
+    S60Challenge.mountEnd($("over"), { seed: chSeed, score: sc, name: T.title });
+  }
   clearTimeout(overShowT);
   const revealOver = () => { if (state !== 'over') return; show('over', true); show('hud', false); };
   overShowT = setTimeout(revealOver, 200);
@@ -1074,6 +1099,8 @@ try {
   if (/(?:[?&]daily=1(?:&|$))|(?:#daily(?:\b|$))/.test((location.search || '') + (location.hash || ''))) {
     var db = $('dailyBtn');
     if (db) setTimeout(function () { db.click(); }, 0);
+  } else if (challengeInfo().seed && /^\d{4}-\d{2}-\d{2}$/.test(challengeInfo().seed) && challengeInfo().seed.replace(/-/g, "") === String(todayKey())) {
+    daily = true;
   }
 } catch (e) {}
 requestAnimationFrame(frame);

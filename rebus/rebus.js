@@ -7,11 +7,6 @@
   var KEY = "rebus.v1";
   var SB = "https://oqvqvpvlmmyxivqpaifl.supabase.co";
   var SB_KEY = "sb_publishable_qnC7OiwBa1HV7H9oBk4I9A_KUUHTOFG";
-  var KEYS = {
-    en: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"],
-    no: ["QWERTYUIOPÅ", "ASDFGHJKLØÆ", "ZXCVBNM"],
-    pl: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "ĄĆĘŁŃÓŚŹŻ"]
-  };
   var COPY = {
     no: {
       title: "Gjett rebusen", tag: "Dagens rebus · 6 forsøk", next: "Ny rebus om {t}", puzzle: "Gjett rebusen #{n}",
@@ -40,7 +35,7 @@
       youSolved: "Du klarte den. Så fint å se.",
       theySolved: "Vennen din klarte den. Du er rett bak, og det kler deg.", neither: "Dere var begge så nær. I morgen kjenner dere den.",
       sentFail: "Resultatet ditt ble ikke sendt. Vennen din ser det kanskje ikke.",
-      love: "Spill laget av lidenskap", enter: "Sjekk", del: "Slett", newResults: "Nye resultater"
+      love: "Spill laget av lidenskap", enter: "Sjekk", answerPh: "Skriv svaret", newResults: "Nye resultater"
     },
     en: {
       title: "Guess the Rebus", tag: "Today's rebus · 6 guesses", next: "Next rebus in {t}", puzzle: "Guess the Rebus #{n}",
@@ -69,7 +64,7 @@
       youSolved: "You got it. Lovely to see.",
       theySolved: "Your friend got it. You are right behind, and it suits you.", neither: "You were both so close. Tomorrow you will know it.",
       sentFail: "Your result could not be sent. Your friend may not see it.",
-      love: "Games made out of passion", enter: "Enter", del: "Delete", newResults: "New results"
+      love: "Games made out of passion", enter: "Check", answerPh: "Type the answer", newResults: "New results"
     },
     pl: {
       title: "Odgadnij rebus", tag: "Dzisiejszy rebus · 6 prób", next: "Następny rebus za {t}", puzzle: "Odgadnij rebus #{n}",
@@ -98,7 +93,7 @@
       youSolved: "Tobie się udało. Miło patrzeć.",
       theySolved: "Znajomej osobie się udało. Tuż obok, i to pasuje.", neither: "Tak blisko z obu stron. Jutro to słowo będzie znajome.",
       sentFail: "Wynik nie został wysłany. Znajomy może go nie zobaczyć.",
-      love: "Gry tworzone z pasji", enter: "OK", del: "Usuń", newResults: "Nowe wyniki"
+      love: "Gry tworzone z pasji", enter: "Sprawdź", answerPh: "Wpisz odpowiedź", newResults: "Nowe wyniki"
     }
   };
   var T = COPY[LANG];
@@ -158,6 +153,7 @@
   var mineData = null;
   var mineOff = false;
   var busy = false;
+  var composing = false;
 
   function fmtDur(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
@@ -237,10 +233,34 @@
     clearTimeout(toast.t);
     toast.t = setTimeout(function () { el.hidden = true; }, 2400);
   }
-  function letterOf(ch) {
-    var up = String(ch || "").toLocaleUpperCase(LANG === "pl" ? "pl" : LANG === "no" ? "nb" : "en");
-    var rows = KEYS[LANG].join("");
-    return rows.indexOf(up) >= 0 ? up : "";
+  function lettersOnly(text) {
+    return L.lettersOnly(text, LANG, answer.length);
+  }
+  function guessInput() { return $("guess"); }
+  function syncGuess() {
+    var input = guessInput();
+    var form = $("guessForm");
+    if (form) form.hidden = !!progress.over;
+    if (!input) return;
+    input.disabled = !!progress.over;
+    input.maxLength = 24;
+    if (input.value !== progress.current) input.value = progress.current;
+    var submitBtn = $("guessSubmit");
+    if (submitBtn) submitBtn.disabled = !!progress.over;
+  }
+  function focusGuess() {
+    var input = guessInput();
+    if (!input || input.disabled || progress.over) return;
+    try { input.focus({ preventScroll: false }); } catch (e) { input.focus(); }
+  }
+  function setCurrent(next) {
+    if (progress.over) return;
+    next = lettersOnly(next);
+    if (next && !progress.started) { progress.started = true; gc("rebus-start"); }
+    progress.current = next;
+    save();
+    renderBoard();
+    syncGuess();
   }
 
   function renderMeta() {
@@ -286,9 +306,9 @@
       hint.textContent = puzzle.hint || "";
     }
   }
-  function rowEl(letters, fb) {
+  function rowEl(letters, fb, current) {
     var row = document.createElement("div");
-    row.className = "guess";
+    row.className = "guess" + (current ? " current" : "");
     row.setAttribute("role", "row");
     for (var i = 0; i < answer.length; i++) {
       var tile = document.createElement("div");
@@ -305,49 +325,13 @@
     board.innerHTML = "";
     for (var r = 0; r < L.GUESSES; r++) {
       var letters = "", fb = null;
+      var current = r === progress.rows.length && !progress.over;
       if (r < progress.rows.length) {
         letters = progress.rows[r].guess;
         fb = progress.rows[r].fb;
-      } else if (r === progress.rows.length && !progress.over) letters = progress.current;
-      board.appendChild(rowEl(letters, fb));
+      } else if (current) letters = progress.current;
+      board.appendChild(rowEl(letters, fb, current));
     }
-  }
-  function keyState() {
-    var map = {};
-    progress.rows.forEach(function (row) {
-      for (var i = 0; i < row.guess.length; i++) {
-        var ch = row.guess[i], fb = row.fb[i];
-        if (map[ch] === "correct") continue;
-        if (fb === "correct" || map[ch] !== "present") map[ch] = fb;
-      }
-    });
-    return map;
-  }
-  function renderKeys() {
-    var box = $("keys");
-    box.innerHTML = "";
-    var st = keyState();
-    KEYS[LANG].forEach(function (line) {
-      var row = document.createElement("div");
-      row.className = "row";
-      line.split("").forEach(function (ch) { row.appendChild(keyBtn(ch, ch, st[ch] || "")); });
-      box.appendChild(row);
-    });
-    var last = box.lastChild;
-    last.insertBefore(keyBtn("⌫", "del", "", true), last.firstChild);
-    last.appendChild(keyBtn(T.enter, "enter", "", true));
-  }
-  function keyBtn(label, action, cls, wide) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "key" + (wide ? " wide" : "") + (cls ? " " + cls : "");
-    b.textContent = label;
-    b.addEventListener("click", function () {
-      if (action === "del") undo();
-      else if (action === "enter") submit();
-      else addLetter(action);
-    });
-    return b;
   }
   function renderStats(into) {
     into.innerHTML = "";
@@ -366,7 +350,7 @@
     renderMeta();
     renderRebus();
     renderBoard();
-    renderKeys();
+    syncGuess();
     renderStats($("stats"));
     var explain = $("explain");
     if (progress.over) {
@@ -376,17 +360,12 @@
   }
 
   function addLetter(ch) {
-    if (progress.over || progress.current.length >= answer.length) return;
-    if (!progress.started) { progress.started = true; gc("rebus-start"); }
-    progress.current += ch;
-    save();
-    renderBoard();
+    if (progress.over) return;
+    setCurrent(progress.current + ch);
   }
   function undo() {
     if (progress.over || !progress.current) return;
-    progress.current = progress.current.slice(0, -1);
-    save();
-    renderBoard();
+    setCurrent(progress.current.slice(0, -1));
   }
   function finish() {
     progress.over = true;
@@ -410,13 +389,17 @@
     }
     save();
     renderAll();
+    var input = guessInput();
+    if (input) input.blur();
     openEnd();
     sendResult();
   }
   function submit() {
     if (busy || progress.over) return;
+    syncGuess();
     if (progress.current.length !== answer.length) {
       $("message").textContent = pick(T.short, 1) + " " + progress.current.length + "/" + answer.length;
+      focusGuess();
       return;
     }
     busy = true;
@@ -428,7 +411,7 @@
     if (won) progress.won = true;
     $("message").textContent = won ? pick(T.got, 2) : pick(T.warm, progress.rows.length);
     if (progress.won || progress.rows.length >= L.GUESSES) finish();
-    else { save(); renderAll(); }
+    else { save(); renderAll(); focusGuess(); }
     busy = false;
   }
 
@@ -654,14 +637,45 @@
     }
   }
 
+  function onGuessInput() {
+    if (composing || progress.over) return;
+    setCurrent(this.value);
+  }
   function onKey(e) {
+    if (progress.over) return;
+    if ($("mine").open || ($("end") && $("end").open)) return;
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if ($("mine").open) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Backspace") { e.preventDefault(); undo(); return; }
     if (e.key === "Enter") { e.preventDefault(); submit(); return; }
-    var ch = letterOf(e.key);
-    if (ch) { e.preventDefault(); addLetter(ch); }
+    var letters = lettersOnly(e.key);
+    if (letters) {
+      e.preventDefault();
+      addLetter(letters);
+      focusGuess();
+    }
+  }
+  var nudgingView = false;
+  function keepGuessInView() {
+    var form = $("guessForm");
+    var rebus = $("rebus");
+    if (nudgingView || !form || form.hidden) return;
+    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var formBox = form.getBoundingClientRect();
+    var rebusBox = rebus ? rebus.getBoundingClientRect() : formBox;
+    var clusterH = formBox.bottom - rebusBox.top;
+    nudgingView = true;
+    if (clusterH <= vh - 8) {
+      if (rebusBox.top < 4 || formBox.bottom > vh - 4) {
+        var header = document.querySelector(".top");
+        var headerH = header ? header.getBoundingClientRect().height : 0;
+        window.scrollTo(0, Math.max(0, window.scrollY + rebusBox.top - headerH - 4));
+      }
+    } else if (formBox.bottom > vh - 4 || formBox.top < 0) {
+      try { form.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { form.scrollIntoView(false); }
+    }
+    nudgingView = false;
   }
 
   function boot() {
@@ -673,13 +687,50 @@
     $("mineClose").textContent = T.close;
     $("mineTitle").textContent = T.mine;
     $("overLove").textContent = T.love;
+    var guess = guessInput();
+    var form = $("guessForm");
+    var submitBtn = $("guessSubmit");
+    var guessLabel = $("guessLabel");
+    if (guess) {
+      guess.placeholder = T.answerPh;
+      guess.setAttribute("aria-label", T.answerPh);
+      guess.lang = LANG === "pl" ? "pl" : LANG === "no" ? "nb" : "en";
+    }
+    if (guessLabel) guessLabel.textContent = T.answerPh;
+    if (submitBtn) submitBtn.textContent = T.enter;
     renderAll();
     $("mineBtn").addEventListener("click", openMine);
     $("mineClose").addEventListener("click", function () { if ($("mine").open) $("mine").close(); });
     $("rebusShare").addEventListener("click", doShare);
     $("rebusChallenge").addEventListener("click", doShare);
     $("endClose").addEventListener("click", function () { if ($("end").open) $("end").close(); });
+    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+    if (guess) {
+      guess.addEventListener("compositionstart", function () { composing = true; });
+      guess.addEventListener("compositionend", function () { composing = false; onGuessInput.call(guess); });
+      guess.addEventListener("input", onGuessInput);
+      function nudgeGuess() {
+        keepGuessInView();
+        setTimeout(keepGuessInView, 60);
+        setTimeout(keepGuessInView, 280);
+      }
+      guess.addEventListener("focus", function () {
+        document.body.classList.add("rebus-typing");
+        nudgeGuess();
+      });
+      guess.addEventListener("blur", function () {
+        document.body.classList.remove("rebus-typing");
+      });
+      guess.addEventListener("click", nudgeGuess);
+    }
+    $("board").addEventListener("click", function () { focusGuess(); });
     document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", keepGuessInView);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", keepGuessInView);
+      window.visualViewport.addEventListener("scroll", keepGuessInView);
+    }
+    if (!progress.over && window.matchMedia && window.matchMedia("(pointer:fine)").matches) focusGuess();
     setInterval(renderMeta, 1000);
     if (progress.over) openEnd();
     Object.keys(state.submitted).forEach(function (id) {

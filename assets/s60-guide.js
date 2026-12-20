@@ -61,8 +61,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     no: {
       launch: "Magic, finn et spill", close: "Lukk",
       disclaimer: "Spillpause. Ikke medisinsk eller psykologisk råd.",
-      placeholder: "Skriv til Magic…", send: "Send", play: "Spill",
-      greeting: "Hei! Jeg er Magic. Hyggelig at du er her. Lyst til å finne et lite spill sammen?",
+      placeholder: "Skriv til Magic…", send: "Send", play: "Start",
+      greeting: "Hei, jeg er Magic! Mjau!",
       next: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett.",
       install: "Hvis du vil, kan jeg bo på hjemskjermen din. Helt valgfritt.",
       tuck: "Gjør Magic mindre", roam: "La Magic gå",
@@ -79,8 +79,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     en: {
       launch: "Magic, find a game", close: "Close",
       disclaimer: "A game break, not medical or psychological advice.",
-      placeholder: "Message Magic…", send: "Send", play: "Play",
-      greeting: "Hi, I'm Magic. It's lovely to see you. Want to find a little game together?",
+      placeholder: "Message Magic…", send: "Send", play: "Start",
+      greeting: "Hi, I'm Magic! Meow!",
       next: "Want to try another one with me? There's a fresh one tomorrow.",
       install: "If you'd like, I can sit on your home screen. Only if you want.",
       tuck: "Tuck Magic aside", roam: "Let Magic roam",
@@ -97,8 +97,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     pl: {
       launch: "Magic, znajdź grę", close: "Zamknij",
       disclaimer: "Przerwa na grę, nie porada medyczna ani psychologiczna.",
-      placeholder: "Napisz do Magica…", send: "Wyślij", play: "Zagraj",
-      greeting: "Cześć! Jestem Magic. Miło, że jesteś. Chcesz, żebyśmy razem znaleźli małą grę?",
+      placeholder: "Napisz do Magica…", send: "Wyślij", play: "Start",
+      greeting: "Cześć, jestem Magic! Miau!",
       next: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa.",
       install: "Jeśli chcesz, mogę zamieszkać na ekranie głównym. Tylko gdy masz ochotę.",
       tuck: "Schowaj Magica", roam: "Niech Magic spaceruje",
@@ -118,6 +118,113 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
   function availableHere(g) {
     return !PL_ONLY[g.slug] || lang === "pl";
+  }
+
+  /* One public game per Europe/Oslo day. Same date, same game, for every visitor.
+     The next slug is used when today's game is not available here, or the visitor is already on it. */
+  var FEATURED_SLUGS = [
+    "nostekurv", "echo", "pepperkaketarn", "kakeboksen", "mormors-hage",
+    "syltetoyhylla", "sokkeskuffen", "lavakule", "musepote", "kometknus",
+    "stjernestorm", "kattesprang", "julegaver", "rebus", "tall", "sjakk",
+    "dziki-w-warszawie", "aspheris", "aximore"
+  ];
+
+  function bannedName(g) {
+    var blob = (g.slug + " " + g.title.no + " " + g.title.en + " " + g.title.pl).toLowerCase();
+    return /strøm|\bstrom\b|prąd|\bprad\b|\bpower\b|eddie|angielski elektryk/.test(blob);
+  }
+
+  function allFeatured() {
+    var list = [];
+    for (var i = 0; i < FEATURED_SLUGS.length; i++) {
+      var g = null;
+      for (var j = 0; j < GAMES.length; j++) {
+        if (GAMES[j].slug === FEATURED_SLUGS[i]) g = GAMES[j];
+      }
+      if (g && !bannedName(g)) list.push(g);
+    }
+    return list;
+  }
+
+  function pagePath(path) {
+    var p = path == null ? location.pathname : String(path);
+    p = p.replace(/\/index\.html$/, "");
+    if (!p || p.charAt(0) !== "/") p = "/" + (p || "");
+    if (p.charAt(p.length - 1) !== "/") p += "/";
+    return p;
+  }
+
+  function onThisGame(g, path) {
+    var here = pagePath(path);
+    var keys = ["no", "en", "pl"];
+    for (var i = 0; i < keys.length; i++) {
+      var gp = g.path[keys[i]];
+      if (!gp) continue;
+      if (gp.charAt(gp.length - 1) !== "/") gp += "/";
+      if (here === gp || here.indexOf(gp) === 0) return true;
+    }
+    return false;
+  }
+
+  function dayIndex(iso, n) {
+    var h = 2166136261;
+    var s = String(iso || "");
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % n;
+  }
+
+  function osloDay(now) {
+    if (!now) {
+      try {
+        var q = /(?:\?|&)magicdate=(\d{4}-\d{2}-\d{2})(?:&|$)/.exec(location.search || "");
+        if (q) return q[1];
+      } catch (e) {}
+    }
+    var d = now || new Date();
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Oslo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(d);
+      var y = "", m = "", day = "";
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === "year") y = parts[i].value;
+        if (parts[i].type === "month") m = parts[i].value;
+        if (parts[i].type === "day") day = parts[i].value;
+      }
+      if (y && m && day) return y + "-" + m + "-" + day;
+    } catch (e2) {}
+    return d.toISOString().slice(0, 10);
+  }
+
+  function featuredGame(iso, path) {
+    var list = allFeatured();
+    if (!list.length) return null;
+    var start = dayIndex(iso, list.length);
+    var n, g;
+    for (n = 0; n < list.length; n++) {
+      g = list[(start + n) % list.length];
+      if (!availableHere(g)) continue;
+      if (onThisGame(g, path)) continue;
+      return g;
+    }
+    for (n = 0; n < list.length; n++) {
+      g = list[(start + n) % list.length];
+      if (availableHere(g)) return g;
+    }
+    return null;
+  }
+
+  function inviteLine(game) {
+    var name = game.title[lang];
+    if (lang === "pl") return "Moja rekomendacja na dziś to " + name + ". Miau!";
+    if (lang === "en") return "My pick for today is " + name + ". Meow!";
+    return "Min anbefaling i dag er " + name + ". Mjau!";
   }
 
   function bySlug(slug) {
@@ -158,7 +265,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     token: typeof saved.token === "string" && /^[A-Za-z0-9-]{8,80}$/.test(saved.token) ? saved.token : uuid(),
     recent: [],
     cursor: saved.cursor && typeof saved.cursor === "object" ? saved.cursor : {},
-    tucked: saved.tucked === true
+    tucked: false
   };
   if (Array.isArray(saved.recent)) {
     saved.recent.forEach(function (slug) {
@@ -371,23 +478,6 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     return { h: h, w: h, narrow: !!narrow };
   }
 
-  function chevron(down) {
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("width", "16");
-    svg.setAttribute("height", "16");
-    svg.setAttribute("aria-hidden", "true");
-    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", down ? "M3 6l5 5 5-5" : "M3 10l5-5 5 5");
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "2.2");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
-    svg.appendChild(path);
-    return svg;
-  }
-
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
   function holdWave(t, start, dur) {
@@ -442,7 +532,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       dragX: 0,
       dragY: 0,
       dragging: false,
-      gone: false
+      gone: false,
+      bubbleOff: false,
+      hoverOpen: false,
+      tapOpen: false,
+      focusOpen: false,
+      escHold: false
     };
     var P = { on: false, phase: "idle", pt: 0, x: 0, vx: 0, rot: 0, dir: 1, alpha: 0, bats: 0, next: 5.5, lift: 0, thread: 0, left: 0, runMul: 2.5, willCatch: false, drag: false, hit: 0, hold: 0 };
     var Y = { x: 80, lift: 0, vx: 0, vy: 0, rot: 0.4, front: 0.2 };
@@ -510,8 +605,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     function setTuckIcon() {
       while (tuck.firstChild) tuck.removeChild(tuck.firstChild);
-      tuck.appendChild(chevron(!S.tucked));
-      tuck.setAttribute("aria-label", S.tucked ? opts.roamLabel : opts.tuckLabel);
+      tuck.hidden = true;
+      tuck.style.display = "none";
+      tuck.setAttribute("aria-hidden", "true");
+      tuck.tabIndex = -1;
     }
     setTuckIcon();
 
@@ -1080,20 +1177,17 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tuck.style.top = Math.round(top) + "px";
       tuck.style.right = "auto";
       tuck.style.bottom = "auto";
-      if (S.showSay && !S.held) {
+      S.showSay = bubbleWanted();
+      launch.setAttribute("aria-expanded", S.showSay ? "true" : "false");
+      if (S.showSay) {
         if (say.hidden) say.hidden = false;
-        var bw = say.offsetWidth || 180;
-        var cx = S.x + metrics.w * 0.5;
-        var bx = cx - bw * 0.42;
-        if (bx < 6) bx = 6;
-        if (bx + bw > stageW - 6) bx = stageW - 6 - bw;
-        if (bx < 6) bx = 6;
+        var bw = say.offsetWidth || 220;
+        var bx = 12;
+        if (bx + bw > stageW - 8) bx = Math.max(8, stageW - bw - 8);
         say.style.left = Math.round(bx) + "px";
-        say.style.bottom = Math.round(metrics.h + 4 - hopY) + "px";
-        var tail = bw > 0 ? ((cx - bx) / bw) * 100 : 46;
-        if (tail < 16) tail = 16;
-        if (tail > 84) tail = 84;
-        say.style.setProperty("--s60g-tail", tail.toFixed(1) + "%");
+        var catH = launch.getBoundingClientRect().height || metrics.h;
+        say.style.bottom = Math.round(catH + 8) + "px";
+        say.style.setProperty("--s60g-tail", "22%");
       } else if (!say.hidden) say.hidden = true;
       var showBall = P.on && P.alpha > 0.01 && !S.gone && !S.tucked;
       if (showBall) {
@@ -1264,7 +1358,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.squash *= Math.exp(-dt / 0.12);
       if (poseLock) return;
       if (reduce) {
-        S.showSay = !S.tucked && !S.held && !S.dismissed && !P.on;
+        S.showSay = bubbleWanted();
         if (!P.on || S.tucked || S.held) {
           if (P.on && (S.tucked || S.held)) endPlay(true);
           S.face += (1 - S.face) * Math.min(1, dt * 8);
@@ -1514,10 +1608,59 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       else if (!S.tucked && (!reduce || P.on)) startLoop();
       else paint();
     });
-    if (fine) {
-      launch.addEventListener("mouseenter", function () { S.warm = 1; });
-      launch.addEventListener("mouseleave", function () { S.warm = 0; });
+    var hideSayTimer = 0;
+    function hoverFine() {
+      return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
     }
+    function bubbleWanted() {
+      if (S.bubbleOff || S.held || S.gone || S.tucked) return false;
+      if (poseLock === "greet") return true;
+      if (S.escHold) return false;
+      return !!(S.hoverOpen || S.tapOpen || S.focusOpen);
+    }
+    function cancelHideSay() {
+      if (hideSayTimer) {
+        window.clearTimeout(hideSayTimer);
+        hideSayTimer = 0;
+      }
+    }
+    function openHoverSay() {
+      if (!hoverFine()) return;
+      cancelHideSay();
+      S.escHold = false;
+      S.hoverOpen = true;
+      S.warm = 1;
+      paint();
+    }
+    function scheduleHideSay(delay) {
+      if (!hoverFine()) return;
+      cancelHideSay();
+      hideSayTimer = window.setTimeout(function () {
+        hideSayTimer = 0;
+        S.hoverOpen = false;
+        S.warm = 0;
+        paint();
+      }, delay);
+    }
+    function syncFocusSay() {
+      var root = document.getElementById("s60-guide");
+      var active = document.activeElement;
+      var on = !!(root && active && root.contains(active));
+      var keyboard = false;
+      try { keyboard = !!(active && active.matches && active.matches(":focus-visible")); } catch (eFocus) {}
+      if (!on) S.escHold = false;
+      /* Pointer taps also focus the button; only keyboard focus should pin the bubble open. */
+      S.focusOpen = on && keyboard && !S.escHold;
+      paint();
+    }
+    if (fine) {
+      launch.addEventListener("mouseenter", openHoverSay);
+      launch.addEventListener("mouseleave", function () { scheduleHideSay(1200); });
+      say.addEventListener("mouseenter", openHoverSay);
+      say.addEventListener("mouseleave", function () { scheduleHideSay(220); });
+    }
+    document.addEventListener("focusin", syncFocusSay);
+    document.addEventListener("focusout", function () { window.setTimeout(syncFocusSay, 0); });
     watchMotion(reduceQ, function () {
       reduce = prefersStill();
       if (reduce) {
@@ -1648,24 +1791,6 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var path = svg.firstChild;
         path.setAttribute("d", "M" + sx.toFixed(1) + " " + (h * 0.35).toFixed(1) + " C" + (sx + (ex - sx) * 0.35).toFixed(1) + " " + (h * 0.35 + R * 0.5 + wob).toFixed(1) + " " + (sx + (ex - sx) * 0.7).toFixed(1) + " " + (h * 0.9 - wob).toFixed(1) + " " + ex.toFixed(1) + " " + (h * 0.55).toFixed(1));
       }
-    }
-
-    function maybeHint() {
-      if (!hint) return;
-      var seen = false;
-      try { seen = localStorage.getItem("stop60_magic_hint") === "1"; } catch (e) {}
-      if (seen) return;
-      var tries = 0;
-      function show() {
-        if (S.gone || S.dragging || !hint) return;
-        /* The slower walk reaches the greeting a little later. Wait it out so the hint does not cover the bubble. */
-        if (((say && !say.hidden) || S.plan === "tease") && tries++ < 8) { setTimeout(show, 2500); return; }
-        hint.hidden = false;
-        placeHint(0);
-        try { localStorage.setItem("stop60_magic_hint", "1"); } catch (e) {}
-        setTimeout(hideHint, 6000);
-      }
-      setTimeout(show, 4000);
     }
 
     function animateDrag(tx, ty, dur, done) {
@@ -1817,23 +1942,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (!reduce && !S.tucked) startLoop();
       paint();
     });
-    maybeHint();
-
     applySize();
-    if (reduce && !S.tucked) S.showSay = true;
-    var homeLine = say.textContent;
-    var sayHold = 0;
-    window.S60GuideSay = function (text) {
-      if (!text || S.gone || S.tucked) return;
-      say.textContent = text;
-      S.showSay = true;
-      say.hidden = false;
-      if (sayHold) window.clearTimeout(sayHold);
-      sayHold = window.setTimeout(function () {
-        say.textContent = homeLine;
-        if (S.mode !== "tease") S.showSay = false;
-      }, 8000);
-    };
+    S.showSay = false;
+    say.hidden = true;
+    window.S60GuideSay = function () {};
     paint();
     startLoop();
     function armReducedPlay() {
@@ -1875,6 +1987,27 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
           startLoop();
         } else paint();
       },
+      hideSay: function (fromEscape) {
+        S.tapOpen = false;
+        S.hoverOpen = false;
+        S.focusOpen = false;
+        S.dismissed = true;
+        S.showSay = false;
+        if (fromEscape) S.escHold = true;
+        say.hidden = true;
+        launch.setAttribute("aria-expanded", "false");
+        paint();
+      },
+      toggleSay: function () {
+        if (S.held || S.gone || S.tucked) return false;
+        S.escHold = false;
+        S.tapOpen = !S.tapOpen;
+        S.dismissed = !S.tapOpen;
+        paint();
+        return S.tapOpen;
+      },
+      sayOpen: function () { return bubbleWanted(); },
+      hoverCapable: hoverFine,
       toggleTuck: function () {
         S.tucked = !S.tucked;
         S.showSay = false;
@@ -1908,8 +2041,15 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=17";
+      css.href = "/assets/s60-guide.css?v=20";
       document.head.appendChild(css);
+    }
+    if (!document.getElementById("s60-start-css")) {
+      var startCss = document.createElement("link");
+      startCss.id = "s60-start-css";
+      startCss.rel = "stylesheet";
+      startCss.href = "/assets/s60-start.css?v=4";
+      document.head.appendChild(startCss);
     }
     document.body.classList.add("s60g-pad");
     var actor = null;
@@ -1990,20 +2130,43 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     launch.type = "button";
     launch.setAttribute("aria-label", t.launch);
     launch.setAttribute("aria-expanded", "false");
-    launch.setAttribute("aria-controls", "s60g-title");
+    launch.setAttribute("aria-controls", "s60g-say");
+    launch.setAttribute("aria-haspopup", "true");
 
-    var say = el("button", "s60g-say", t.greeting);
-    say.type = "button";
+    var today = featuredGame(osloDay(), location.pathname);
+    var say = el("div", "s60g-say");
+    say.id = "s60g-say";
     say.hidden = true;
-    window.S60Magic = {
-      say: function (text) {
-        if (window.S60GuideSay) window.S60GuideSay(text);
-      }
-    };
+    say.setAttribute("role", "note");
+    var inviteEl = el("p", "s60g-invite", today ? inviteLine(today) : t.greeting);
+    var go = document.createElement("a");
+    go.className = "s60g-go s60-start s60-start-xs";
+    go.textContent = t.play;
+    if (today) {
+      go.href = today.path[lang];
+      go.setAttribute("aria-label", "Start: " + today.title[lang]);
+      go.addEventListener("click", function () {
+        track("guide-play-" + today.slug);
+        remember(today.slug);
+      });
+    } else {
+      go.hidden = true;
+    }
+    var dismiss = el("button", "s60g-x", "×");
+    dismiss.type = "button";
+    dismiss.setAttribute("aria-label", t.close);
+    say.appendChild(dismiss);
+    say.appendChild(inviteEl);
+    say.appendChild(go);
+    window.S60Magic = { say: function () {} };
 
     var tuck = el("button", "s60g-tuck");
     tuck.type = "button";
-    tuck.setAttribute("aria-label", mem.tucked ? t.roam : t.tuck);
+    tuck.hidden = true;
+    tuck.style.display = "none";
+    tuck.setAttribute("aria-hidden", "true");
+    tuck.tabIndex = -1;
+    tuck.setAttribute("aria-label", t.tuck);
 
     var yarnCanvas = document.createElement("canvas");
     yarnCanvas.setAttribute("aria-hidden", "true");
@@ -2037,8 +2200,6 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     stage.appendChild(say);
     stage.appendChild(tuck);
 
-    if (mem.tucked) root.classList.add("s60g-tucked");
-    root.appendChild(panel);
     root.appendChild(stage);
     document.body.appendChild(root);
     layout();
@@ -2075,7 +2236,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       tx.appendChild(el("span", "s60g-blurb", game.blurb[lang]));
       a.appendChild(img);
       a.appendChild(tx);
-      a.appendChild(el("span", "s60g-play", t.play));
+      var play = el("span", "s60g-play s60-start s60-start-xs", t.play);
+      play.setAttribute("aria-hidden", "true");
+      a.setAttribute("aria-label", "Start: " + game.title[lang]);
+      a.appendChild(play);
       a.addEventListener("click", function () {
         track("guide-play-" + game.slug);
         remember(game.slug);
@@ -2169,20 +2333,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       });
     }
 
-    function openPanel() {
-      open = true;
-      panel.hidden = false;
-      launch.setAttribute("aria-expanded", "true");
-      if (!greeted) {
-        greeted = true;
-        bubble("bot", t.greeting);
-      }
-      track("guide-open");
-      if (actor) actor.hold();
-      if (window.matchMedia && window.matchMedia("(min-width: 800px)").matches) {
-        try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
-      }
-    }
+    function openPanel() {}
 
     function closePanel() {
       open = false;
@@ -2208,13 +2359,13 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     });
 
     launch.addEventListener("click", function () {
-      if (open) closePanel();
-      else if (actor && actor.tap()) return;
-      else openPanel();
+      if (actor && actor.hoverCapable && !actor.hoverCapable()) actor.toggleSay();
+      if (actor && actor.tap()) return;
     });
-    say.addEventListener("click", function (e) {
+    dismiss.addEventListener("click", function (e) {
+      e.preventDefault();
       e.stopPropagation();
-      openPanel();
+      if (actor) actor.hideSay();
     });
     tuck.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -2234,14 +2385,29 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       ask(null, value);
     });
     document.addEventListener("keydown", function (e) {
-      if (!open || e.key !== "Escape") return;
-      e.preventDefault();
-      closePanel();
+      if (e.key === "Escape") {
+        if (open) {
+          e.preventDefault();
+          closePanel();
+          return;
+        }
+        if (actor && actor.sayOpen && actor.sayOpen()) {
+          e.preventDefault();
+          actor.hideSay(true);
+          launch.focus();
+        }
+      }
     });
     document.addEventListener("click", function (e) {
       if (!open || root.contains(e.target)) return;
       closePanel();
     });
+    document.addEventListener("pointerdown", function (e) {
+      if (!actor || !actor.sayOpen || !actor.sayOpen()) return;
+      if (actor.hoverCapable && actor.hoverCapable()) return;
+      if (root.contains(e.target)) return;
+      actor.hideSay();
+    }, true);
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
@@ -2252,6 +2418,20 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       } catch (err) {}
     }, true);
   }
+
+  window.S60MagicDay = {
+    oslo: osloDay,
+    index: dayIndex,
+    slugs: function () { return allFeatured().map(function (g) { return g.slug; }); },
+    pick: function (iso, path, langName) {
+      var prev = lang;
+      if (langName) lang = langName;
+      var game = featuredGame(iso, path);
+      var out = game ? { slug: game.slug, title: game.title[lang], path: game.path[lang] } : null;
+      lang = prev;
+      return out;
+    }
+  };
 
   if (document.body) boot();
   else document.addEventListener("DOMContentLoaded", boot);

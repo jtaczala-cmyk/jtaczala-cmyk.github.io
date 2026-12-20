@@ -47,3 +47,15 @@ test("letter feedback keeps duplicates honest", function () {
   assert.deepEqual(L.evaluate("KATT", "KOPP"), ["correct", "absent", "absent", "absent"]);
   assert.deepEqual(L.evaluate("OTTO", "TOOT"), ["present", "present", "present", "present"]);
 });
+
+test("native keyboard letters keep Polish and Norwegian characters", function () {
+  assert.equal(L.lettersOnly("ząbek", "pl", 8), "ZĄBEK");
+  assert.equal(L.lettersOnly("łódź!", "pl", 8), "ŁÓDŹ");
+  assert.equal(L.lettersOnly("ćma żółw", "pl", 12), "ĆMAŻÓŁW");
+  assert.equal(L.lettersOnly("snømann", "no", 8), "SNØMANN");
+  assert.equal(L.lettersOnly("bær æøå", "no", 8), "BÆRÆØÅ");
+  assert.equal(L.lettersOnly("horse-shoe", "en", 12), "HORSESHOE");
+  assert.equal(L.lettersOnly("HORSESHOEEXTRA", "en", 9), "HORSESHOE");
+  assert.deepEqual(L.evaluate("ZĄBEK", "ZĄBEK"), ["correct", "correct", "correct", "correct", "correct"]);
+  assert.deepEqual(L.evaluate("SNØMANN", "SNØMANN"), ["correct", "correct", "correct", "correct", "correct", "correct", "correct"]);
+});

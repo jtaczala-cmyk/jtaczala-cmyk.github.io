@@ -212,7 +212,15 @@
         try { window.goatcounter.count({ path: path, title: path, event: true }); } catch (e) {}
         return;
       }
-      if (tries++ < 20) setTimeout(send, 250);
+      if (tries++ < 40) {
+        setTimeout(send, 150);
+        return;
+      }
+      try {
+        var img = new Image();
+        img.src = "https://jtaczala-games.goatcounter.com/count?p=" + encodeURIComponent(path) +
+          "&t=" + encodeURIComponent(path) + "&e=true&rnd=" + Math.random().toString(36).slice(2, 7);
+      } catch (e2) {}
     }
     send();
   }
@@ -284,7 +292,8 @@
     return Math.round(100 * state.stats.wins / state.stats.played);
   }
   function pageUrl(id) {
-    var q = id ? ("?c=" + encodeURIComponent(id) + "&ref=share") : "?ref=share";
+    var seed = (window.S60Retention && S60Retention.osloDate) ? S60Retention.osloDate() : "";
+    var q = id ? ("?c=" + encodeURIComponent(id) + "&challenge=" + encodeURIComponent(id) + "&ref=share") : ("?challenge=" + encodeURIComponent(seed || "daily") + "&ref=share");
     return "https://stop60.no" + PATH + q;
   }
   function shareBody(id) {
@@ -494,7 +503,7 @@
 
   function addColour(id) {
     if (progress.over || progress.current.length >= L.LENGTH) return;
-    if (!progress.started) { progress.started = true; gc("echo-start"); if (window.S60Retention) S60Retention.markPlayed("echo"); }
+    if (!progress.started) { progress.started = true; if (!window.__echoStarted) { window.__echoStarted = true; gc("echo-start"); } if (window.S60Retention) S60Retention.markPlayed("echo"); }
     progress.current.push(id);
     save();
     renderBoard();
@@ -898,14 +907,16 @@
     $("endClose").addEventListener("click", function () { if ($("end").open) $("end").close(); });
     document.addEventListener("keydown", onKey);
     setInterval(renderMeta, 1000);
-    /* No ready screen: the 60 s round starts on its own. Help stays one tap away. */
-    if (progress.over) openEnd();
+    /* Daily result stays closed until the player opens today's puzzle. */
+    var fold = document.querySelector(".echo-daily-fold");
+    if (fold) fold.open = !!(window.matchMedia && window.matchMedia("(min-width: 768px)").matches);
     Object.keys(state.submitted || {}).forEach(function (id) {
       if (state.submitted[id] === "pending" && !(state.pending && state.pending.challenge_id === id)) delete state.submitted[id];
     });
     bootChallenge();
     retryPending();
-    pollMine();
+    if (window.requestIdleCallback) requestIdleCallback(function () { pollMine(); }, { timeout: 2500 });
+    else setTimeout(pollMine, 1200);
     var c = "";
     try { c = new URLSearchParams(location.search).get("c") || ""; } catch (e) {}
     if (/^[0-9A-Za-z]{10,12}$/.test(c)) {

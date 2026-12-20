@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/lavakule/style.css?v=6">
-<link rel="stylesheet" href="/assets/s60-start.css?v=1">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
 <body>
 <canvas id="land"></canvas>
@@ -74,7 +74,7 @@
   <p class="bigscore"><small data-t="score">Score</small><b id="ovScore"></b></p>
   <div class="stats"><div><small data-t="dist">Distance</small><b id="ovDist"></b></div><div><small data-t="coins">Coins</small><b id="ovCoins"></b></div><div><small data-t="best">Best</small><b id="ovBest"></b></div></div>
   <p id="ovExtra" class="small"></p>
-  <button id="againBtn" class="big" data-t="again">Once more</button>
+  <button id="againBtn" class="big" data-t="again">Play again</button>
   <pre id="overGrid" hidden></pre>
   <button id="scoreShare" type="button" data-t="shareScore">Share your score</button>
   <div id="scoreLinks"></div>
@@ -82,15 +82,16 @@
 </section>
 <div id="pops"></div>
 <div id="toast"></div>
-<script src="/assets/score-share.js?v=2"></script>
-<script type="module" src="/lavakule/game.js?v=7"></script>
+<script src="/assets/score-share.js?v=3"></script>
+<script type="module" src="/lavakule/game.js?v=8"></script>
 <script>S60ScoreShare.bind(document.getElementById("scoreShare"),{game:"lavakule",links:document.getElementById("scoreLinks"),lang:function(){return document.documentElement.dataset.lang||"en"},gameName:function(){var h=document.querySelector("h1");return (h&&h.textContent)||"Lava Marble"},score:function(){return document.getElementById("ovScore").textContent||"0"},text:function(){var g=document.getElementById("overGrid");return (g&&g.textContent)||""}});</script>
 <script src="https://stop60.no/assets/wisdom.js?v=2" defer></script>
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"en",after:document.getElementById("startBtn")})});</script>
-<script src="/assets/s60-back.js?v=4" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
-<script src="/assets/s60-start.js?v=1" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
 <script src="/assets/s60-retention.js?v=2" defer></script>
-<script src="/assets/s60-next.js?v=8" defer></script>
+<script src="/assets/s60-challenge.js?v=1" defer></script>
+<script src="/assets/s60-next.js?v=9" defer></script>
 </body>
 </html>

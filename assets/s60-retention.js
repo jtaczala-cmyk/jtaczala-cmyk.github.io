@@ -54,8 +54,8 @@
   var COPY = {
     no: {
       recent: "Nylig spilt",
-      again: "En gang til",
-      sprint: "En runde til: 60 sekunder",
+      again: "Spill igjen",
+      sprint: "Spill igjen: 60 sekunder",
       calm: "En rolig runde: {name}",
       lively: "En rask runde: {name}",
       record: "Ny rekord!",
@@ -66,12 +66,15 @@
       streak: "Serie: {n} {d}",
       best: "Beste serie: {n} {d}",
       recShort: "Rekord {n}",
-      dayShort: "Dagens {n}"
+      dayShort: "Dagens {n}",
+      gap: "Bare {n} unna rekorden",
+      gapLive: "{n} igjen til rekorden",
+      gapBeat: "Rekorden er slått!"
     },
     en: {
       recent: "Recently played",
-      again: "Once more",
-      sprint: "Once more: 60 seconds",
+      again: "Play again",
+      sprint: "Play again: 60 seconds",
       calm: "A calmer round: {name}",
       lively: "A quicker round: {name}",
       record: "New personal best!",
@@ -82,12 +85,15 @@
       streak: "Streak: {n} {d}",
       best: "Best streak: {n} {d}",
       recShort: "Best {n}",
-      dayShort: "Daily {n}"
+      dayShort: "Daily {n}",
+      gap: "Only {n} from your best",
+      gapLive: "{n} to beat your best",
+      gapBeat: "Best beaten!"
     },
     pl: {
       recent: "Ostatnio grane",
-      again: "Jeszcze raz",
-      sprint: "Jeszcze raz: 60 sekund",
+      again: "Zagraj ponownie",
+      sprint: "Zagraj ponownie: 60 sekund",
       calm: "Na spokojnie: {name}",
       lively: "Na rozruszanie: {name}",
       record: "Masz nowy rekord!",
@@ -98,7 +104,10 @@
       streak: "Seria: {n} {d}",
       best: "Najlepsza seria: {n} {d}",
       recShort: "Rekord {n}",
-      dayShort: "Dzień {n}"
+      dayShort: "Dzień {n}",
+      gap: "Brakuje {n} do rekordu",
+      gapLive: "Do rekordu brakuje {n}",
+      gapBeat: "Rekord pobity!"
     }
   };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -378,7 +387,7 @@
     }
     var best = g[mode] ? g[mode].score : score;
     var close = !better && prev != null && !lower && score >= prev * 0.8;
-    var result = { slug: slug, mode: mode, score: score, best: best, isBest: !!better, prev: prev, close: !!close };
+    var result = { slug: slug, mode: mode, score: score, best: best, isBest: !!better, prev: prev, close: !!close, lower: lower };
     if (!opts.silent) showRecord(opts.root, result);
     return result;
   }
@@ -578,11 +587,34 @@
     var m = (el.textContent || "").replace(/\s/g, "").match(/-?\d[\d.,]*/);
     return m ? m[0] : "";
   }
+  function gapAmount(result) {
+    if (!result || result.prev == null) return 0;
+    var gap = result.lower ? (result.score - result.prev) : (result.prev - result.score);
+    return gap > 0 ? gap : 0;
+  }
+  function liveGapText(score, best, lower) {
+    score = Math.round(Number(score) || 0);
+    best = Math.round(Number(best) || 0);
+    if (best <= 0) return "";
+    if (lower) {
+      if (score > 0 && score < best) return ui("gapBeat");
+      if (score > 0 && score === best) return ui("gap").replace("{n}", "0");
+      return "";
+    }
+    if (score > best) return ui("gapBeat");
+    var left = best - score;
+    if (left <= 0) return ui("gapBeat");
+    return ui("gapLive").replace("{n}", String(left));
+  }
   function showRecord(root, result) {
     if (!result) return;
     var msg = "";
     if (result.isBest) msg = result.mode === "daily" ? ui("recordDaily") : ui("record");
-    else if (result.close) msg = ui("close");
+    else {
+      var gap = gapAmount(result);
+      if (gap) msg = ui("gap").replace("{n}", String(gap));
+      else if (result.close) msg = ui("close");
+    }
     if (!msg) return;
     var host = root || document.getElementById("over") || document.body;
     if (host && host.tagName === "DIALOG") host = host.querySelector(".sheet") || host;
@@ -795,7 +827,8 @@
     cardImage: imageOf,
     ok: allowed,
     recordBook: function () { return migrateRecords(loadRec()).games; },
-    recordLine: recordLine
+    recordLine: recordLine,
+    liveGapText: liveGapText
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
