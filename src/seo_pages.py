@@ -506,7 +506,7 @@ def head(lang, title, desc, canonical, alts, og_image):
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3"/>
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"/>
 <link rel="stylesheet" href="/assets/game-page.css?v=3"/>
-<link rel="stylesheet" href="/assets/s60-start.css?v=3"/>
+<link rel="stylesheet" href="/assets/s60-start.css?v=4"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="stop60.no"/>
 <meta property="og:title" content="{e(title)}"/>
@@ -605,7 +605,7 @@ def game_page(game, lang):
 <p class="note"><a href="{HUB[lang]}">{e(ui["hub_h"])}</a> · <a href="{PRIV[lang]}">{e(ui["privacy"])}</a></p>
 </div></main>
 <footer><div class="wrap">© 2026 stop60.no · <a href="{HOME[lang]}">{e(ui["home"])}</a></div></footer>
-<script src="/assets/s60-start.js?v=3" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
 </body>
 </html>
 """
@@ -637,7 +637,7 @@ def hub_page(lang):
 <p class="note"><a href="{PRIV[lang]}">{e(ui["privacy"])}</a></p>
 </div></main>
 <footer><div class="wrap">© 2026 stop60.no · <a href="{HOME[lang]}">{e(ui["home"])}</a></div></footer>
-<script src="/assets/s60-start.js?v=3" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
 </body>
 </html>
 """

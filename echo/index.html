@@ -32,8 +32,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/echo/icon-32.png">
 <link rel="apple-touch-icon" href="/echo/apple-touch-icon.png">
 <link rel="manifest" href="/echo/manifest.webmanifest">
-<link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/echo/echo.css?v=12">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
+<link rel="stylesheet" href="/echo/echo.css?v=13">
 </head>
 <body>
 <header class="top">
@@ -46,6 +46,8 @@
   <p class="meta"><span id="puzzleLine"></span><span id="countLine"></span></p>
   <h1>Echo</h1>
   </section>
+  <details class="echo-daily-fold">
+  <summary>Dagens oppgave</summary>
   <section class="echo-daily">
   <p class="tag" id="tag"></p>
   <div id="banner" class="banner" hidden></div>
@@ -61,6 +63,7 @@
   <p class="keys" id="keys"></p>
   </div>
   </section>
+  </details>
   </div>
   <div class="echo-more">
   <section class="stats" id="stats" aria-label="stats"></section>
@@ -117,11 +120,19 @@
 <p id="toast" hidden role="status"></p>
 <script>window.ECHO_LANG="no";</script>
 <script src="/echo/logic.js?v=1" defer></script>
-<script src="/echo/sprint.js?v=8" defer></script>
+<script src="/echo/sprint.js?v=9" defer></script>
 <script src="/assets/s60-retention.js?v=3" defer></script>
 <script src="/assets/s60-next.js?v=7" defer></script>
-<script src="/assets/s60-guide.js?v=18" defer></script>
-<script src="/echo/echo.js?v=2" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
+<script src="/echo/echo.js?v=3" defer></script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+<script>
+window.addEventListener("load", function () {
+  var s = document.createElement("script");
+  s.src = "/assets/s60-guide.js?v=19";
+  s.defer = true;
+  document.body.appendChild(s);
+});
+</script>
 </body>
 </html>

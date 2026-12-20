@@ -495,7 +495,7 @@
 
   function addColour(id) {
     if (progress.over || progress.current.length >= L.LENGTH) return;
-    if (!progress.started) { progress.started = true; gc("echo-start"); if (window.S60Retention) S60Retention.markPlayed("echo"); }
+    if (!progress.started) { progress.started = true; if (!window.__echoStarted) { window.__echoStarted = true; gc("echo-start"); } if (window.S60Retention) S60Retention.markPlayed("echo"); }
     progress.current.push(id);
     save();
     renderBoard();
@@ -899,14 +899,16 @@
     $("endClose").addEventListener("click", function () { if ($("end").open) $("end").close(); });
     document.addEventListener("keydown", onKey);
     setInterval(renderMeta, 1000);
-    /* No ready screen: the 60 s round starts on its own. Help stays one tap away. */
-    if (progress.over) openEnd();
+    /* Daily result stays closed until the player opens today's puzzle. */
+    var fold = document.querySelector(".echo-daily-fold");
+    if (fold) fold.open = !!(window.matchMedia && window.matchMedia("(min-width: 768px)").matches);
     Object.keys(state.submitted || {}).forEach(function (id) {
       if (state.submitted[id] === "pending" && !(state.pending && state.pending.challenge_id === id)) delete state.submitted[id];
     });
     bootChallenge();
     retryPending();
-    pollMine();
+    if (window.requestIdleCallback) requestIdleCallback(function () { pollMine(); }, { timeout: 2500 });
+    else setTimeout(pollMine, 1200);
     var c = "";
     try { c = new URLSearchParams(location.search).get("c") || ""; } catch (e) {}
     if (/^[0-9A-Za-z]{10,12}$/.test(c)) {

@@ -7,6 +7,8 @@
   var COPY = {
     no: {
       how: "Hør rekkefølgen og gjenta den. 60 sekunder. Første signal kommer med en gang.",
+      start: "START",
+      tap: "Trykk START",
       hard: "Vanskelig Echo",
       beat: "Mål å slå: {n} poeng",
       level: "Nivå {n}",
@@ -21,6 +23,10 @@
       shareZero: "Echo: 0 poeng. Klarer du bedre? {url}",
       time: "Tiden rant ut. Rekken satt nesten.",
       ended: "slutt",
+      pbNew: "Ny rekord: {n} poeng!",
+      pbGap: "Bare {n} poeng unna rekorden din.",
+      pbTie: "Samme som rekorden din.",
+      pbFirst: "Første runde er i boks. Rekorden din er {n} poeng.",
       tiers: {
         zero: [
           "Fin start. Neste runde går lettere.",
@@ -51,6 +57,8 @@
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
+      start: "START",
+      tap: "Tap START",
       hard: "Hard Echo",
       beat: "Score to beat: {n}",
       level: "Level {n}",
@@ -65,6 +73,10 @@
       shareZero: "Echo: 0 points. Can you do better? {url}",
       time: "Time ran out. The row was so close.",
       ended: "ended",
+      pbNew: "New best: {n} points!",
+      pbGap: "Only {n} points off your best.",
+      pbTie: "That's the same as your best.",
+      pbFirst: "First round done. Your best is {n} points.",
       tiers: {
         zero: [
           "Nice start. The next round will feel easier.",
@@ -95,6 +107,8 @@
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
+      start: "START",
+      tap: "Dotknij START",
       hard: "Trudne Echo",
       beat: "Cel do pobicia: {n} pkt",
       level: "Poziom {n}",
@@ -109,6 +123,10 @@
       shareZero: "Echo: 0 pkt. Dasz radę lepiej? {url}",
       time: "Czas minął. Rząd był tuż-tuż.",
       ended: "koniec",
+      pbNew: "Nowy rekord: {n} pkt!",
+      pbGap: "Jeszcze {n} pkt i pobijesz swój rekord.",
+      pbTie: "Tyle samo, co Twój rekord.",
+      pbFirst: "Pierwsza runda za Tobą. Twój rekord to {n} pkt.",
       tiers: {
         zero: [
           "Dobry start! Następna runda pójdzie gładko.",
@@ -146,6 +164,8 @@
   var AC = null, muted = false;
   try { muted = localStorage.getItem("echo-mute") === "1"; } catch (eMute) {}
   var SNAP = "echo-sprint-snap";
+  var BEST_KEY = "echo-best";
+  var startedOnce = false;
   var phase = "wait", level = 1, seq = [], cursor = 0, score = 0, left = 60;
   var squares = [], inputAt = 0, timer = 0, tickAt = 0, mirror = false, beat = 0, overReason = "";
   var reduce = false;
@@ -211,17 +231,37 @@
     tone(f * 2, 0.08, "sine", 0.028);
   }
   function playMiss() { tone(92, 0.32, "sine", 0.16, 52); }
+  function playTap() { tone(660, 0.05, "square", 0.04); }
   function buzz(pattern) {
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
   }
   function bestNow() {
+    var stored = 0;
+    try { stored = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e0) {}
     try {
       if (window.S60Retention && S60Retention.records) {
         var rec = S60Retention.records("echo");
-        return rec && rec.normal && rec.normal.score ? rec.normal.score : 0;
+        var n = rec && rec.normal && rec.normal.score ? rec.normal.score : 0;
+        if (n > stored) stored = n;
       }
     } catch (e) {}
-    return 0;
+    return stored;
+  }
+  function saveBest(points) {
+    var best = bestNow();
+    if (points > best) {
+      try { localStorage.setItem(BEST_KEY, String(points)); } catch (e) {}
+      return { best: points, prev: best, isBest: true };
+    }
+    return { best: best, prev: best, isBest: false };
+  }
+  function pbLine(points, info) {
+    if (!info) return "";
+    if (info.isBest && info.prev > 0) return fill(T.pbNew, { n: points });
+    if (info.isBest) return fill(T.pbFirst, { n: points });
+    if (info.prev > 0 && points === info.prev) return T.pbTie;
+    if (info.prev > 0 && points < info.prev) return fill(T.pbGap, { n: info.prev - points });
+    return "";
   }
   function paintGap() {
     var el = $("sprintGap");
@@ -263,11 +303,29 @@
   function gap() { return level >= 8 ? 280 : level >= 4 ? 380 : 500; }
   function $(id) { return document.getElementById(id); }
   function gc(path) {
-    try {
+    var tries = 0;
+    function send() {
       if (window.goatcounter && window.goatcounter.count) {
-        window.goatcounter.count({ path: path, title: path, event: true });
+        try { window.goatcounter.count({ path: path, title: path, event: true }); } catch (e) {}
+        return;
       }
-    } catch (e) {}
+      if (tries++ < 40) {
+        setTimeout(send, 150);
+        return;
+      }
+      try {
+        var img = new Image();
+        img.src = "https://jtaczala-games.goatcounter.com/count?p=" + encodeURIComponent(path) +
+          "&t=" + encodeURIComponent(path) + "&e=true&rnd=" + Math.random().toString(36).slice(2, 7);
+      } catch (e2) {}
+    }
+    send();
+  }
+  function markStart() {
+    if (startedOnce || window.__echoStarted) return;
+    startedOnce = true;
+    window.__echoStarted = true;
+    gc("echo-start");
   }
   function pageUrl(points) {
     var u = new URL(location.href);
@@ -294,12 +352,19 @@
       '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button></div>' +
       '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
       '<p class="sprint-how"></p>' +
+      '<div class="sprint-start-wrap" id="sprintStartWrap">' +
+      '<button type="button" class="s60-start" id="sprintStart">START</button>' +
+      '<p class="sprint-tap" id="sprintTap"></p>' +
+      '</div>' +
       '<div class="sprint-pads" id="sprintPads"></div>' +
       '<label class="sprint-hard"><input type="checkbox" id="sprintHard"> <span></span></label>' +
       '<div class="sprint-card" id="sprintCard" hidden></div>';
     h1.insertAdjacentElement("afterend", box);
     box.querySelector(".sprint-how").textContent = T.how;
     box.querySelector(".sprint-hard span").textContent = T.hard;
+    $("sprintStart").textContent = T.start;
+    $("sprintTap").textContent = T.tap;
+    $("sprintStart").setAttribute("aria-label", T.start);
     var pads = $("sprintPads");
     for (var i = 0; i < 6; i++) {
       var b = document.createElement("button");
@@ -315,6 +380,10 @@
       b.addEventListener("pointerdown", onPad);
       pads.appendChild(b);
     }
+    $("sprintStart").addEventListener("click", function () {
+      audio();
+      startRound();
+    });
     try { mirror = localStorage.getItem("echo-hard") === "1"; } catch (e) {}
     $("sprintHard").checked = mirror;
     $("sprintHard").addEventListener("change", function () {
@@ -364,7 +433,34 @@
     w.classList.add("go");
   }
 
+  function showReady() {
+    phase = "wait";
+    document.body.classList.add("echo-sprint-ready");
+    document.body.classList.remove("echo-sprint-over", "echo-sprint-live", "sprint-panic");
+    var wrap = $("sprintStartWrap");
+    if (wrap) wrap.hidden = false;
+    $("sprintCard").hidden = true;
+    $("sprintPads").hidden = false;
+    var pads = document.querySelectorAll("#sprintPads button");
+    for (var i = 0; i < pads.length; i++) pads[i].classList.toggle("cue", i === 0);
+    var clockEl = $("sprintClock");
+    clockEl.textContent = "60";
+    clockEl.classList.remove("final");
+    clockEl.removeAttribute("data-end");
+    clockEl.removeAttribute("aria-label");
+    paintGap();
+  }
+  function hideReady() {
+    document.body.classList.remove("echo-sprint-ready");
+    var wrap = $("sprintStartWrap");
+    if (wrap) wrap.hidden = true;
+    var pads = document.querySelectorAll("#sprintPads button");
+    for (var i = 0; i < pads.length; i++) pads[i].classList.remove("cue");
+  }
+
   function startRound() {
+    markStart();
+    hideReady();
     if (window.S60Retention) S60Retention.markPlayed("echo");
     phase = "play";
     level = 1;
@@ -444,7 +540,12 @@
     if (e.cancelable) e.preventDefault();
     audio();
     var id = e.currentTarget.dataset.id;
+    if (phase === "wait") {
+      startRound();
+      return;
+    }
     if (phase !== "input") return;
+    playTap();
     wave(id);
     var want = seq[expectedIndex()];
     if (id === want) {
@@ -519,6 +620,7 @@
     clockEl.classList.add("final");
     clockEl.setAttribute("data-end", T.ended);
     clockEl.setAttribute("aria-label", fill(T.score, { n: score }));
+    hideReady();
     $("sprintPads").hidden = true;
     var how = document.querySelector(".sprint-how");
     if (how) how.hidden = true;
@@ -545,6 +647,7 @@
     row.className = "row";
     var again = document.createElement("button");
     again.type = "button";
+    again.id = "sprintAgain";
     again.textContent = T.again;
     again.addEventListener("click", function () { gc("replay-echo"); startRound(); });
     var chal = document.createElement("button");
@@ -577,22 +680,22 @@
     row.appendChild(home);
     card.appendChild(h);
     card.appendChild(scoreLine);
+    var pb = saveBest(score);
+    var pbText = pbLine(score, pb);
+    if (pbText) {
+      var pbEl = document.createElement("p");
+      pbEl.className = "sprint-pb";
+      pbEl.id = "sprintPb";
+      pbEl.textContent = pbText;
+      card.appendChild(pbEl);
+    }
     card.appendChild(squaresEl);
     if (note.textContent) card.appendChild(note);
     card.appendChild(row);
     if (window.S60Retention) {
       S60Retention.onRematch(null, "");
-      var noted = S60Retention.noteScore("echo", "normal", score, { root: card, silent: !score });
+      var noted = S60Retention.noteScore("echo", "normal", score, { root: card, silent: true });
       if (noted && noted.isBest) buzz([30, 50, 30]);
-      if (!score) {
-        var prevBest = bestNow();
-        if (prevBest > 0) {
-          var gapP = document.createElement("p");
-          gapP.className = "s60rt-record";
-          gapP.textContent = S60Retention.t("gap").replace("{n}", String(prevBest));
-          card.insertBefore(gapP, card.firstChild);
-        }
-      }
       S60Retention.attach(card, { skipScore: true });
     }
     if (window.S60Next && S60Next.show) {
@@ -604,12 +707,11 @@
     setTimeout(function () { tuckDock(card); tuckShare(card); }, 0);
     var sprint = $("sprint");
     if (sprint && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
-      setTimeout(function () {
-        var header = document.querySelector("header.top");
-        var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 4;
-        window.scrollTo(0, Math.max(0, y));
-      }, 380);
+      var header = document.querySelector("header.top");
+      var y = sprint.getBoundingClientRect().top + window.scrollY - ((header && header.offsetHeight) || 0) - 4;
+      window.scrollTo(0, Math.max(0, y));
     }
+    try { again.focus({ preventScroll: true }); } catch (eFocus) { try { again.focus(); } catch (eFocus2) {} }
   }
 
   function forceScore(points, variant) {
@@ -657,6 +759,7 @@
       finish();
       return true;
     }
+    hideReady();
     phase = "play";
     $("sprintCard").hidden = true;
     $("sprintPads").hidden = false;
@@ -685,7 +788,7 @@
     mount();
     if (!$("sprint")) return;
     if (restoreSnap(readSnap())) return;
-    startRound();
+    showReady();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
