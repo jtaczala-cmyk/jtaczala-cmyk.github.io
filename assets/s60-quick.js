@@ -263,7 +263,10 @@
       var hl = a.getAttribute("hreflang") || "";
       var code = hl === "pl" ? "pl" : hl === "en" ? "en" : "no";
       var y = window.scrollY || 0;
-      try { localStorage.setItem("s60-lang", code); } catch (err) {}
+      try {
+        localStorage.setItem("s60-lang", code);
+        localStorage.setItem("s60-lang-manual", "1");
+      } catch (err) {}
       if (y < 24) {
         try {
           sessionStorage.removeItem("s60-anchor");
