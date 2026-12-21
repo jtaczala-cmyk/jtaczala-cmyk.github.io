@@ -134,6 +134,11 @@
     var best = document.querySelector("[data-s60-best]");
     if (line) line.textContent = R.homeLine ? R.homeLine() : "";
     if (best) best.textContent = bestLine();
+    var extras = document.querySelectorAll("#s60-you [data-s60-streak]");
+    for (var i = 0; i < extras.length; i++) {
+      extras[i].textContent = "";
+      extras[i].hidden = true;
+    }
   }
 
   function starterSlugs() {
@@ -168,27 +173,32 @@
       var daily = slug === "logikk" || slug === "lavakule";
       a.href = g.path[lang()] + (daily ? "?daily=1" : "");
       a.setAttribute("aria-label", "Start: " + g.title[lang()]);
+      var thumb = document.createElement("span");
+      thumb.className = "s60-thumb";
       var img = document.createElement("img");
       img.src = R.cardImage(g, lang());
       img.alt = "";
       img.width = 160;
-      img.height = 48;
+      img.height = 84;
+      thumb.appendChild(img);
       var nm = document.createElement("span");
       nm.className = "nm";
       nm.textContent = g.title[lang()];
       var rec = R.recordLine ? R.recordLine(slug) : "";
-      if (rec) {
-        var small = document.createElement("small");
-        small.textContent = rec;
-        nm.appendChild(small);
-      }
+      var small = document.createElement("small");
+      small.textContent = rec || "\u00a0";
+      if (!rec) small.setAttribute("aria-hidden", "true");
+      nm.appendChild(small);
       var play = document.createElement("span");
       play.className = "s60-start s60-start-sm";
       play.setAttribute("aria-hidden", "true");
       play.textContent = "Start";
-      a.appendChild(img);
-      a.appendChild(nm);
-      a.appendChild(play);
+      var body = document.createElement("span");
+      body.className = "s60-cont-body";
+      body.appendChild(nm);
+      body.appendChild(play);
+      a.appendChild(thumb);
+      a.appendChild(body);
       li.appendChild(a);
       ul.appendChild(li);
     });

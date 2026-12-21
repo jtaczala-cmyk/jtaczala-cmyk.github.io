@@ -323,7 +323,8 @@
     var lines = [];
     if (s.broke && s.n) lines.push(c.broke);
     if (s.n) lines.push(fill(c.streak, s.n));
-    if (s.best) lines.push(fill(c.best, s.best));
+    /* Best only when it adds information: a paused streak, or a best above today. */
+    if (s.best && (!s.n || s.best > s.n)) lines.push(fill(c.best, s.best));
     return lines;
   }
   function streakLine() { return streakParts().join(" · "); }
@@ -772,8 +773,16 @@
   }
   function paintHomeStreak() {
     var msg = homeLine();
+    var homeLineEl = document.querySelector("[data-s60-line]");
     var nodes = document.querySelectorAll("[data-s60-streak]");
     for (var i = 0; i < nodes.length; i++) {
+      /* Homepage already paints the streak into [data-s60-line]. Showing the
+         same homeLine again in [data-s60-streak] duplicated the line. */
+      if (homeLineEl && nodes[i].closest && nodes[i].closest("#s60-you")) {
+        nodes[i].textContent = "";
+        nodes[i].hidden = true;
+        continue;
+      }
       nodes[i].textContent = msg;
       nodes[i].hidden = !msg;
     }
