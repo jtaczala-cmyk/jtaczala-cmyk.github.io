@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-hidden="true">
-  <rect x="12" y="12" width="72" height="72" rx="8" fill="#1c1a17" stroke="#2dd4bf" stroke-width="2.4"/>
-  <path d="M36 12v72M60 12v72M12 36h72M12 60h72" stroke="#2dd4bf" stroke-width="1.4" opacity=".55"/>
-  <g fill="#f5f1e8" font-family="Oswald, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
-    <text x="24" y="28">1</text><text x="48" y="28">2</text><text x="72" y="28">3</text>
-    <text x="24" y="52">4</text><text x="48" y="52">5</text><text x="72" y="52">6</text>
-    <text x="24" y="76">7</text><text x="48" y="76">8</text><text x="72" y="76">9</text>
+  <rect width="96" height="96" rx="16" fill="#12110f"/>
+  <rect x="10" y="10" width="76" height="76" rx="6" fill="#1a1916" stroke="#f5f1e8" stroke-width="2"/>
+  <path d="M35.3 10v76M60.6 10v76M10 35.3h76M10 60.6h76" stroke="#f5f1e8" stroke-width="1.6"/>
+  <path d="M18.4 10v76M26.9 10v76M43.7 10v76M52.2 10v76M69.1 10v76M77.5 10v76M10 18.4h76M10 26.9h76M10 43.7h76M10 52.2h76M10 69.1h76M10 77.5h76" stroke="#f5f1e8" stroke-width=".5" opacity=".35"/>
+  <g fill="#f5f1e8" font-family="IBM Plex Sans, Arial, sans-serif" font-size="7.2" font-weight="700" text-anchor="middle">
+    <text x="18.4" y="21">1</text><text x="35.3" y="21">5</text><text x="52.2" y="21">3</text>
+    <text x="26.9" y="29.5">4</text><text x="60.6" y="29.5">8</text><text x="77.5" y="29.5">6</text>
+    <text x="18.4" y="46.4">9</text><text x="43.7" y="46.4">2</text><text x="69.1" y="46.4">7</text>
+    <text x="35.3" y="55">6</text><text x="52.2" y="55">1</text><text x="77.5" y="55">4</text>
+    <text x="18.4" y="71.8">3</text><text x="43.7" y="71.8">9</text><text x="69.1" y="71.8">5</text>
+    <text x="26.9" y="80.4">8</text><text x="60.6" y="80.4">2</text>
   </g>
+  <rect x="10" y="10" width="76" height="8" rx="3" fill="#2dd4bf" opacity=".18"/>
 </svg>

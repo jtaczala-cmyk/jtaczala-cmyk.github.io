@@ -6,7 +6,7 @@ var GAME_URLS = [
   "/dziki-w-warszawie/index.html",
   "/dziki-w-warszawie/game.js",
   "/dziki-w-warszawie/game.css",
-  "/dziki-w-warszawie/card.jpg",
+  "/dziki-w-warszawie/card.jpg?v=5",
   "/dziki-w-warszawie/og.jpg",
   "/dziki-w-warszawie/assets/art/run.webp",
   "/dziki-w-warszawie/assets/art/run.jpg",

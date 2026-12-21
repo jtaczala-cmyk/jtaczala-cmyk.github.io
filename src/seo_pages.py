@@ -70,7 +70,7 @@ GAMES = [
         "slug": {"no": "ren-logikk", "en": "pure-logic", "pl": "czysta-logika"},
         "play": {"no": "/logikk/", "en": "/logikk/en/", "pl": "/logikk/pl/"},
         "name": {"no": "Ren logikk", "en": "Pure Logic", "pl": "Czysta logika"},
-        "img": "/assets/logikk-tile-no-800.webp",
+        "img": "/assets/logikk-tile-no-800.webp?v=5",
         "og": {"no": "/logikk/og-no.jpg", "en": "/logikk/og-en.jpg", "pl": "/logikk/og-pl.jpg"},
         "genre": "Puzzle",
         "title": {
@@ -109,7 +109,7 @@ GAMES = [
         "slug": {"no": "lavakule", "en": "lava-ball", "pl": "lawowa-kula"},
         "play": {"no": "/lavakule/", "en": "/lavakule/en/", "pl": "/lavakule/pl/"},
         "name": {"no": "Lavakule", "en": "Lava Marble", "pl": "Lawowa kulka"},
-        "img": "/lavakule/card.jpg",
+        "img": "/lavakule/card.jpg?v=5",
         "og": {"no": "/lavakule/og-no.jpg", "en": "/lavakule/og-en.jpg", "pl": "/lavakule/og-pl.jpg"},
         "genre": "Arcade",
         "title": {
@@ -148,7 +148,7 @@ GAMES = [
         "slug": {"no": "hefau", "en": "hefau", "pl": "hefau"},
         "play": {"no": "/hefau/", "en": "/hefau/en/", "pl": "/hefau/pl/"},
         "name": {"no": "Hefau", "en": "Hefau", "pl": "Hefau"},
-        "img": "/assets/games/hefau-cobra.webp",
+        "img": "/assets/games/hefau-cobra.webp?v=5",
         "og": {"no": "/hefau/og-no.jpg", "en": "/hefau/og-en.jpg", "pl": "/hefau/og-pl.jpg"},
         "genre": "Board",
         "title": {
@@ -187,7 +187,7 @@ GAMES = [
         "slug": {"no": "stjernestorm", "en": "star-storm", "pl": "gwiezdna-burza"},
         "play": {"no": "/stjernestorm/", "en": "/stjernestorm/en/", "pl": "/stjernestorm/pl/"},
         "name": {"no": "Stjernestorm", "en": "Star Storm", "pl": "Gwiezdna burza"},
-        "img": "/stjernestorm/card.jpg",
+        "img": "/stjernestorm/card.jpg?v=5",
         "og": {"no": "/stjernestorm/og.jpg", "en": "/stjernestorm/og.jpg", "pl": "/stjernestorm/og.jpg"},
         "genre": "Action",
         "title": {
@@ -226,7 +226,7 @@ GAMES = [
         "slug": {"no": "echo", "en": "echo", "pl": "echo"},
         "play": {"no": "/echo/", "en": "/echo/en/", "pl": "/echo/pl/"},
         "name": {"no": "Echo", "en": "Echo", "pl": "Echo"},
-        "img": "/echo/card.jpg",
+        "img": "/echo/card.jpg?v=5",
         "og": {"no": "/echo/og-no.jpg", "en": "/echo/og-en.jpg", "pl": "/echo/og-pl.jpg"},
         "genre": "Puzzle",
         "title": {
@@ -265,7 +265,7 @@ GAMES = [
         "slug": {"no": "ufobang", "en": "ufobang", "pl": "ufobang"},
         "play": {"no": "/ufobang/", "en": "/ufobang/en/", "pl": "/ufobang/pl/"},
         "name": {"no": "Ufobang", "en": "Ufobang", "pl": "Ufobang"},
-        "img": "/assets/games/ufobang-card.webp",
+        "img": "/assets/games/ufobang-card.webp?v=5",
         "og": {"no": "/ufobang/og-no.jpg", "en": "/ufobang/og-en.jpg", "pl": "/ufobang/og-pl.jpg"},
         "genre": "Action",
         "title": {
@@ -304,7 +304,7 @@ GAMES = [
         "slug": {"no": "aximore", "en": "aximore", "pl": "aximore"},
         "play": {"no": "/aximore/", "en": "/aximore/en/", "pl": "/aximore/pl/"},
         "name": {"no": "Aximore", "en": "Aximore", "pl": "Aximore"},
-        "img": "/aximore/card.jpg",
+        "img": "/aximore/card.jpg?v=5",
         "og": {"no": "/aximore/og.jpg", "en": "/aximore/og.jpg", "pl": "/aximore/og.jpg"},
         "genre": "Puzzle",
         "title": {
@@ -343,7 +343,7 @@ GAMES = [
         "slug": {"no": "aspheris", "en": "aspheris", "pl": "aspheris"},
         "play": {"no": "/aspheris/", "en": "/aspheris/en/", "pl": "/aspheris/pl/"},
         "name": {"no": "Aspheris", "en": "Aspheris", "pl": "Aspheris"},
-        "img": "/aspheris/card.jpg",
+        "img": "/aspheris/card.jpg?v=5",
         "og": {"no": "/aspheris/og-no.jpg", "en": "/aspheris/og-en.jpg", "pl": "/aspheris/og-pl.jpg"},
         "genre": "Action",
         "title": {
@@ -382,7 +382,7 @@ GAMES = [
         "slug": {"no": "sneaky-bugs", "en": "sneaky-bugs", "pl": "sneaky-bugs"},
         "play": {"no": "/robaki/en/", "en": "/robaki/en/", "pl": "/robaki/"},
         "name": {"no": "Sneaky Bugs", "en": "Sneaky Bugs", "pl": "Sneaky Bugs"},
-        "img": "/assets/games/hero-bug.webp",
+        "img": "/assets/games/hero-bug.webp?v=5",
         "og": {"no": "/robaki/intro.jpg", "en": "/robaki/intro.jpg", "pl": "/robaki/intro.jpg"},
         "genre": "Arcade",
         "langs_note": {"no": "EN / PL", "en": "EN / PL", "pl": "EN / PL"},
@@ -422,7 +422,7 @@ GAMES = [
         "slug": {"no": "nostekurv", "en": "kitty-yarn", "pl": "motki-kotki"},
         "play": {"no": "/nostekurv/", "en": "/nostekurv/en/", "pl": "/nostekurv/pl/"},
         "name": {"no": "Nøstekurv", "en": "Kitty Yarn", "pl": "Motki kotki"},
-        "img": "/nostekurv/card.jpg",
+        "img": "/nostekurv/card.jpg?v=5",
         "og": {"no": "/nostekurv/og-no.jpg", "en": "/nostekurv/og-en.jpg", "pl": "/nostekurv/og-pl.jpg"},
         "genre": "Puzzle",
         "title": {
