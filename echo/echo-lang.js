@@ -116,6 +116,8 @@
 
   try {
     var cur = echoLangFromPath(location.pathname);
+    /* Direct /echo/pl/ visits stay put: no language redirect and no delay. */
+    if (cur === "pl") return;
     if (cur !== "en" && cur !== "no") return;
     if (bot() || stayRequested() || explicitNonPolish()) return;
     if (switchedFromEcho(cur)) {

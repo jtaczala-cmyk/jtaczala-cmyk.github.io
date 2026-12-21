@@ -7,7 +7,7 @@
   var COPY = {
     no: {
       how: "Hør rekkefølgen og gjenta den. 60 sekunder. Første signal kommer med en gang.",
-      hint: "Gjenta fargesekvensen — du har 60 sekunder.",
+      hint: "60 sekunder. Én feil stopper rekka – hvor lenge holder du ut?",
       start: "START",
       tap: "Trykk START",
       hard: "Vanskelig Echo",
@@ -60,7 +60,7 @@
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
-      hint: "Repeat the colour sequence — 60 seconds.",
+      hint: "60 seconds. One mistake ends the streak — how far can you go?",
       start: "START",
       tap: "Tap START",
       hard: "Hard Echo",
@@ -113,7 +113,7 @@
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
-      hint: "Powtórz sekwencję kolorów — masz 60 sekund.",
+      hint: "60 sekund. Jeden błąd kończy serię — ile wytrzymasz?",
       start: "START",
       tap: "Dotknij START",
       hard: "Trudne Echo",
@@ -180,6 +180,9 @@
   } catch (eHap) { hapticsOn = true; }
   var SNAP = "echo-sprint-snap";
   var BEST_KEY = "echo-best";
+  var cueTimer = 0;
+  var cueAt = 0;
+  var foldGuardUntil = 0;
   var startedOnce = false;
   var landingSent = false;
   var roundLive = false;
@@ -217,7 +220,9 @@
     return out;
   }
   function audio() {
-    if (window.EchoAudio) return EchoAudio.unlock();
+    try {
+      if (window.EchoAudio) return EchoAudio.unlock();
+    } catch (eAudio) {}
     return null;
   }
   function tone(freq, dur, type, vol, slide) {
@@ -469,11 +474,28 @@
       b.addEventListener("pointerdown", onPad);
       pads.appendChild(b);
     }
-    $("sprintStart").addEventListener("click", function () {
+    function beginFromStart(e) {
+      if (e && e.button && e.button !== 0) return;
+      if (e && e.cancelable) e.preventDefault();
+      if (phase !== "wait") return;
       audio();
       gc("echo-cta-play-click", "echo-cta-play-click · start");
       startRound();
+    }
+    $("sprintStart").addEventListener("pointerdown", beginFromStart);
+    $("sprintStart").addEventListener("pointerup", function (e) {
+      if (e && e.cancelable) e.preventDefault();
     });
+    $("sprintStart").addEventListener("click", beginFromStart);
+    var fold = document.querySelector(".echo-daily-fold");
+    if (fold) {
+      fold.addEventListener("toggle", function () {
+        if (!fold.open) return;
+        if (Date.now() > foldGuardUntil) return;
+        if (window.matchMedia && window.matchMedia("(min-width: 768px)").matches) return;
+        fold.open = false;
+      });
+    }
     try { mirror = localStorage.getItem("echo-hard") === "1"; } catch (e) {}
     $("sprintHard").checked = mirror;
     $("sprintHard").addEventListener("change", function () {
@@ -515,6 +537,26 @@
     });
   }
 
+  function stopCue() {
+    if (cueTimer) {
+      clearInterval(cueTimer);
+      cueTimer = 0;
+    }
+    var pads = document.querySelectorAll("#sprintPads button");
+    for (var i = 0; i < pads.length; i++) pads[i].classList.remove("cue");
+  }
+  function startCue() {
+    stopCue();
+    var pads = document.querySelectorAll("#sprintPads button");
+    if (!pads.length) return;
+    function paint() {
+      for (var i = 0; i < pads.length; i++) pads[i].classList.toggle("cue", i === cueAt);
+      cueAt = (cueAt + 1) % pads.length;
+    }
+    paint();
+    if (reduce) return;
+    cueTimer = setInterval(paint, 900);
+  }
   function padEl(id) { return document.querySelector('#sprintPads button[data-id="' + id + '"]'); }
   function light(id, dim) {
     var el = padEl(id);
@@ -540,8 +582,7 @@
     if (wrap) wrap.hidden = false;
     $("sprintCard").hidden = true;
     $("sprintPads").hidden = false;
-    var pads = document.querySelectorAll("#sprintPads button");
-    for (var i = 0; i < pads.length; i++) pads[i].classList.toggle("cue", i === 0);
+    startCue();
     var clockEl = $("sprintClock");
     clockEl.textContent = "60";
     clockEl.classList.remove("final", "urgent");
@@ -553,11 +594,12 @@
     document.body.classList.remove("echo-sprint-ready");
     var wrap = $("sprintStartWrap");
     if (wrap) wrap.hidden = true;
-    var pads = document.querySelectorAll("#sprintPads button");
-    for (var i = 0; i < pads.length; i++) pads[i].classList.remove("cue");
+    stopCue();
   }
 
   function startRound() {
+    if (phase === "play" || phase === "input") return;
+    foldGuardUntil = Date.now() + 500;
     markStart();
     gc("echo-game-start", "echo-game-start · " + LANG);
     hideReady();
@@ -566,7 +608,7 @@
     pauseAt = 0;
     clockOn = false;
     clearPending();
-    if (window.S60Retention) S60Retention.markPlayed("echo");
+    try { if (window.S60Retention) S60Retention.markPlayed("echo"); } catch (ePlayed) {}
     phase = "play";
     level = 1;
     score = 0;
