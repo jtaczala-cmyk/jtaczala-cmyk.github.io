@@ -168,10 +168,10 @@
   var T = COPY[LANG];
   var HEX = ["#E23B3B", "#2F6BFF", "#1FA971", "#F5C518", "#9B4DCA", "#F0741A"];
   var INK = ["#fff", "#fff", "#fff", "#2A1606", "#fff", "#2A1606"];
-  var NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   var HOME = LANG === "en" ? "/en/" : LANG === "pl" ? "/pl/" : "/";
-  var AC = null, muted = false, hapticsOn = true;
+  var muted = false, hapticsOn = true;
   try { muted = localStorage.getItem("echo-mute") === "1"; } catch (eMute) {}
+  if (window.EchoAudio) muted = EchoAudio.isMuted();
   try {
     var hapStored = localStorage.getItem("echo-haptics");
     if (hapStored === "0") hapticsOn = false;
@@ -217,39 +217,17 @@
     return out;
   }
   function audio() {
-    var Ctor = window.AudioContext || window.webkitAudioContext;
-    if (!Ctor) return null;
-    if (!AC) {
-      try { AC = new Ctor(); } catch (e) { return null; }
-    }
-    if (AC.state === "suspended") AC.resume();
-    return AC;
+    if (window.EchoAudio) return EchoAudio.unlock();
+    return null;
   }
   function tone(freq, dur, type, vol, slide) {
-    var ctx = audio();
-    if (!ctx || muted) return;
-    var o = ctx.createOscillator();
-    var g = ctx.createGain();
-    var now = ctx.currentTime;
-    o.type = type || "triangle";
-    o.frequency.setValueAtTime(freq, now);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), now + dur);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), now + 0.018);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start(now);
-    o.stop(now + dur + 0.02);
+    if (window.EchoAudio) EchoAudio.tone(freq, dur, type, vol, slide);
   }
   function playNote(id, step) {
-    var oct = step >= 8 ? 2 : step >= 4 ? 1 : 0;
-    var f = NOTES[(+id - 1 + 6) % 6] * Math.pow(2, oct);
-    tone(f, 0.2, "triangle", 0.11);
-    tone(f * 2, 0.08, "sine", 0.028);
+    if (window.EchoAudio) EchoAudio.playNote(id, step);
   }
-  function playMiss() { tone(92, 0.32, "sine", 0.16, 52); }
-  function playTap() { tone(660, 0.05, "square", 0.04); }
+  function playMiss() { if (window.EchoAudio) EchoAudio.playMiss(); }
+  function playTap() { if (window.EchoAudio) EchoAudio.playTap(); }
   function buzz(pattern) {
     if (!hapticsOn) return;
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
@@ -380,7 +358,10 @@
   }
   function onVisibility() {
     if (document.hidden) pauseGame();
-    else resumeGame();
+    else {
+      audio();
+      resumeGame();
+    }
   }
   function paintUrgency() {
     var clockEl = $("sprintClock");
@@ -511,9 +492,11 @@
     paintHaptics();
     $("sprintMute").addEventListener("click", function () {
       muted = !muted;
-      try { localStorage.setItem("echo-mute", muted ? "1" : "0"); } catch (e) {}
+      if (window.EchoAudio) EchoAudio.setMuted(muted);
+      else try { localStorage.setItem("echo-mute", muted ? "1" : "0"); } catch (e) {}
       paintMute();
-      if (!muted) audio();
+      audio();
+      if (!muted && window.EchoAudio) EchoAudio.playUnmute();
     });
     $("sprintHaptics").addEventListener("click", function () {
       hapticsOn = !hapticsOn;
@@ -522,7 +505,6 @@
       if (hapticsOn) buzz(12);
     });
     document.addEventListener("visibilitychange", onVisibility);
-    document.addEventListener("pointerdown", function () { audio(); }, { once: true });
     document.querySelectorAll(".langs a").forEach(function (a) {
       a.addEventListener("click", function () { saveSnap(); });
     });
@@ -631,10 +613,10 @@
       document.body.classList.toggle("sprint-panic", left <= 10 && left > 0 && !reduce);
       paintUrgency();
       if (left <= 5 && left > 0) {
-        tone(920, 0.07, "square", 0.08);
+        tone(920, 0.07, "square", 0.16);
         buzz(18);
       } else if (left <= 10 && left > 0) {
-        tone(180, 0.04, "square", 0.02);
+        tone(180, 0.04, "square", 0.06);
       }
       if (left <= 0) {
         overReason = "time";
