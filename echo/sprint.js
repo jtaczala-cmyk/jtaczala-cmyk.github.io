@@ -7,6 +7,7 @@
   var COPY = {
     no: {
       how: "Hør rekkefølgen og gjenta den. 60 sekunder. Første signal kommer med en gang.",
+      hint: "Gjenta fargesekvensen — du har 60 sekunder.",
       start: "START",
       tap: "Trykk START",
       hard: "Vanskelig Echo",
@@ -59,6 +60,7 @@
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
+      hint: "Repeat the colour sequence — 60 seconds.",
       start: "START",
       tap: "Tap START",
       hard: "Hard Echo",
@@ -111,6 +113,7 @@
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
+      hint: "Powtórz sekwencję kolorów — masz 60 sekund.",
       start: "START",
       tap: "Dotknij START",
       hard: "Trudne Echo",
@@ -455,6 +458,7 @@
       '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button><button type="button" class="sprint-mute sprint-haptics" id="sprintHaptics"></button></div>' +
       '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
       '<p class="sprint-how"></p>' +
+      '<p class="sprint-hint" id="sprintHint"></p>' +
       '<div class="sprint-start-wrap" id="sprintStartWrap">' +
       '<button type="button" class="s60-start" id="sprintStart">START</button>' +
       '<p class="sprint-tap" id="sprintTap"></p>' +
@@ -464,6 +468,7 @@
       '<div class="sprint-card" id="sprintCard" hidden></div>';
     h1.insertAdjacentElement("afterend", box);
     box.querySelector(".sprint-how").textContent = T.how;
+    $("sprintHint").textContent = T.hint;
     box.querySelector(".sprint-hard span").textContent = T.hard;
     $("sprintStart").textContent = T.start;
     $("sprintTap").textContent = T.tap;
