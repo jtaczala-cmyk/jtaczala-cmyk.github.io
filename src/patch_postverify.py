@@ -238,8 +238,8 @@ def bump_assets(html):
     html = html.replace("assets/filter.js?v=1", "assets/filter.js?v=2")
     html = html.replace("../assets/filter.js?v=1", "../assets/filter.js?v=2")
     html = html.replace("/assets/s60-quick.js?v=3", "/assets/s60-quick.js?v=4")
-    html = html.replace("/assets/s60-next.js?v=9", "/assets/s60-next.js?v=10")
-    html = html.replace("/assets/s60-retention.js?v=3", "/assets/s60-retention.js?v=4")
+    html = html.replace("/assets/s60-next.js?v=11", "/assets/s60-next.js?v=11")
+    html = html.replace("/assets/s60-retention.js?v=5", "/assets/s60-retention.js?v=5")
     return html
 
 
