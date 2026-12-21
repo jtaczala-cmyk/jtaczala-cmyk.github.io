@@ -501,6 +501,7 @@
     $("more").hidden = !progress.over;
   }
 
+  function sfx() { return window.EchoAudio || null; }
   function addColour(id) {
     if (progress.over || progress.current.length >= L.LENGTH) return;
     if (!progress.started) { progress.started = true; if (!window.__echoStarted) { window.__echoStarted = true; gc("echo-start"); } if (window.S60Retention) S60Retention.markPlayed("echo"); }
@@ -508,6 +509,8 @@
     save();
     renderBoard();
     renderPalette();
+    var A = sfx();
+    if (A) { A.unlock(); A.playNote(id, 0); }
   }
   function undo() {
     if (progress.over || !progress.current.length) return;
@@ -515,6 +518,8 @@
     save();
     renderBoard();
     renderPalette();
+    var A = sfx();
+    if (A) { A.unlock(); A.playUndo(); }
   }
   function finish() {
     progress.over = true;
@@ -553,6 +558,13 @@
     var won = fb.every(function (f) { return f === "correct"; });
     if (won) progress.won = true;
     $("message").textContent = won ? pick(T.got, 2) : pick(T.warm, progress.rows.length);
+    var A = sfx();
+    if (A) {
+      A.unlock();
+      if (won) A.playWin();
+      else if (progress.rows.length >= L.GUESSES) A.playLose();
+      else A.playCheck();
+    }
     if (won || progress.rows.length >= L.GUESSES) finish();
     else { save(); renderAll(); }
     busy = false;
