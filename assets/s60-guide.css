@@ -26,7 +26,7 @@ body.s60g-pad{padding-bottom:calc(var(--s60g-pad, 96px) + env(safe-area-inset-bo
 #s60-guide .s60g-sprite img{
   position:absolute;left:0;top:0;width:100%;height:100%;margin:0;display:block;
   object-fit:contain;object-position:center bottom;pointer-events:none;opacity:1;
-  transform-origin:50% 92%;
+  transform-origin:56.25% 92.97%;
 }
 #s60-guide .s60g-joy{
   position:absolute;z-index:4;width:14px;height:14px;margin:0;pointer-events:none;opacity:0;
