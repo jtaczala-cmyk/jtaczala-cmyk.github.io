@@ -193,9 +193,12 @@
       play.className = "s60-start s60-start-sm";
       play.setAttribute("aria-hidden", "true");
       play.textContent = "Start";
+      var body = document.createElement("span");
+      body.className = "s60-cont-body";
+      body.appendChild(nm);
+      body.appendChild(play);
       a.appendChild(thumb);
-      a.appendChild(nm);
-      a.appendChild(play);
+      a.appendChild(body);
       li.appendChild(a);
       ul.appendChild(li);
     });
