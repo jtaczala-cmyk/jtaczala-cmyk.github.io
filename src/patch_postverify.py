@@ -17,7 +17,7 @@ HOMES = {
         "filt": "Filtrer etter kategori",
         "all": "Alle",
         "cats": [("action", "Action"), ("logic", "Logikk"), ("board", "Brettspill")],
-        "daily_h": "Daglige utfordringer",
+        "daily_h": "Dagens utfordringer",
         "season_h": "Juleutfordringer",
         "priv": "/personvern/",
         "priv_label": "Personvern og om stop60.no",
@@ -126,7 +126,7 @@ def filter_html(cfg, cards):
 
 
 def split_daily(html, cfg):
-    m = re.search(r'(<h2 class="pace-h" id="s60-dailies">)(.*?)(</h2>\s*<ul class="s60-days">)(.*?)(</ul>)', html, re.S)
+    m = re.search(r'(<h2 class="pace-h" id="s60-dailies">)(.*?)(</h2>\s*<ul class="s60-days[^"]*">)(.*?)(</ul>)', html, re.S)
     if not m:
         raise SystemExit("daily list missing")
     items = re.findall(r"<li>.*?</li>", m.group(4), re.S)

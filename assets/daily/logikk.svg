@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-hidden="true">
+  <rect x="12" y="12" width="72" height="72" rx="8" fill="#1c1a17" stroke="#2dd4bf" stroke-width="2.4"/>
+  <path d="M36 12v72M60 12v72M12 36h72M12 60h72" stroke="#2dd4bf" stroke-width="1.4" opacity=".55"/>
+  <g fill="#f5f1e8" font-family="Oswald, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+    <text x="24" y="28">1</text><text x="48" y="28">2</text><text x="72" y="28">3</text>
+    <text x="24" y="52">4</text><text x="48" y="52">5</text><text x="72" y="52">6</text>
+    <text x="24" y="76">7</text><text x="48" y="76">8</text><text x="72" y="76">9</text>
+  </g>
+</svg>
