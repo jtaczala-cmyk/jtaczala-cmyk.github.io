@@ -173,11 +173,14 @@
       var daily = slug === "logikk" || slug === "lavakule";
       a.href = g.path[lang()] + (daily ? "?daily=1" : "");
       a.setAttribute("aria-label", "Start: " + g.title[lang()]);
+      var thumb = document.createElement("span");
+      thumb.className = "s60-thumb";
       var img = document.createElement("img");
       img.src = R.cardImage(g, lang());
       img.alt = "";
       img.width = 160;
-      img.height = 48;
+      img.height = 84;
+      thumb.appendChild(img);
       var nm = document.createElement("span");
       nm.className = "nm";
       nm.textContent = g.title[lang()];
@@ -190,7 +193,7 @@
       play.className = "s60-start s60-start-sm";
       play.setAttribute("aria-hidden", "true");
       play.textContent = "Start";
-      a.appendChild(img);
+      a.appendChild(thumb);
       a.appendChild(nm);
       a.appendChild(play);
       li.appendChild(a);
