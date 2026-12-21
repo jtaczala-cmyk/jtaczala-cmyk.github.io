@@ -619,8 +619,14 @@
   }
   function paintStreak() {
     var msg = streakText();
+    var homeLineEl = document.querySelector("[data-s60-line]");
     var nodes = document.querySelectorAll("[data-s60-streak]");
     for (var i = 0; i < nodes.length; i++) {
+      if (homeLineEl && nodes[i].closest && nodes[i].closest("#s60-you")) {
+        nodes[i].textContent = "";
+        nodes[i].hidden = true;
+        continue;
+      }
       nodes[i].textContent = msg;
       nodes[i].hidden = !msg;
     }

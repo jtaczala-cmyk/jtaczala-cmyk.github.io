@@ -618,6 +618,15 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (maxX < 2) maxX = 2;
       return maxX;
     }
+    function homeDock() {
+      return !!document.getElementById("s60-you");
+    }
+    function laneMin() {
+      if (!homeDock()) return 2;
+      var maxX = lane();
+      var room = Math.max(4, Math.round((metrics.w || 120) * 0.04));
+      return Math.max(2, maxX - room);
+    }
 
     /* Buttons, links and tiles in the walking band. Refreshed on scroll, not every frame. */
     function obstacleRects() {
@@ -748,11 +757,16 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     function applySize() {
       metrics = magicSize(!!S.tucked);
       var maxX = lane();
+      var minX = laneMin();
       if (S.tucked || (reduce && !P.on && !S.yarnSat)) {
         S.x = maxX;
         if (reduce && !P.on) S.face = 1;
         if (S.tucked) S.dir = 1;
-      } else if (S.x > maxX) S.x = maxX;
+      } else {
+        if (homeDock() && S.x < minX) S.x = maxX;
+        if (S.x < minX) S.x = minX;
+        if (S.x > maxX) S.x = maxX;
+      }
     }
 
     function stepYarn(dt, home) {
@@ -1208,7 +1222,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     function applyLockedPose() {
       var maxX = lane();
-      S.x = Math.max(8, Math.round(maxX * 0.28));
+      S.x = homeDock() ? maxX : Math.max(8, Math.round(maxX * 0.28));
       S.dir = 1;
       S.face = 1;
       S.squash = 0;
@@ -1317,7 +1331,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         var prev = S.x;
         var maxX = lane();
         var next = S.x + S.dir * sp * dt;
-        if (next < 2) next = 2;
+        if (next < laneMin()) next = laneMin();
         if (next > maxX) next = maxX;
         S.x = next;
         S.vx = (S.x - prev) / (dt || 0.016);
@@ -1464,8 +1478,9 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (S.vx !== 0 && !S.dragging && !S.gone) {
         var maxX = lane();
         var nextX = S.x + S.vx * dt;
-        if (nextX <= 2) {
-          nextX = 2;
+        var minX = laneMin();
+        if (nextX <= minX) {
+          nextX = minX;
           if (S.mode === "yarn") S.vx *= 0.45;
           else if (S.vx < 0) S.dir = 1;
         } else if (nextX >= maxX) {
@@ -1481,7 +1496,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         }
         if (ahead >= 190 && here < 190) {
           var backX = S.x - S.dir * sp * dt;
-          if (backX < 2) backX = 2;
+          if (backX < laneMin()) backX = laneMin();
           if (backX > maxX) backX = maxX;
           if (clearanceAt(backX) < ahead && S.mode !== "yarn" && S.vx * S.dir > 0) S.dir = -S.dir;
           nextX = S.x;

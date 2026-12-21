@@ -134,6 +134,11 @@
     var best = document.querySelector("[data-s60-best]");
     if (line) line.textContent = R.homeLine ? R.homeLine() : "";
     if (best) best.textContent = bestLine();
+    var extras = document.querySelectorAll("#s60-you [data-s60-streak]");
+    for (var i = 0; i < extras.length; i++) {
+      extras[i].textContent = "";
+      extras[i].hidden = true;
+    }
   }
 
   function starterSlugs() {
@@ -177,11 +182,10 @@
       nm.className = "nm";
       nm.textContent = g.title[lang()];
       var rec = R.recordLine ? R.recordLine(slug) : "";
-      if (rec) {
-        var small = document.createElement("small");
-        small.textContent = rec;
-        nm.appendChild(small);
-      }
+      var small = document.createElement("small");
+      small.textContent = rec || "\u00a0";
+      if (!rec) small.setAttribute("aria-hidden", "true");
+      nm.appendChild(small);
       var play = document.createElement("span");
       play.className = "s60-start s60-start-sm";
       play.setAttribute("aria-hidden", "true");
