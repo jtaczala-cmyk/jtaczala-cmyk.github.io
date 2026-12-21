@@ -1,0 +1,116 @@
+/* Variant 1 daily challenges: five stacked cards, dark stop60.no chrome. */
+.s60-daily-v1{
+  margin:8px 0 16px;
+  padding:16px 14px 18px;
+  border-radius:18px;
+  background:#12110f;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+  max-width:100%;
+  overflow:hidden;
+}
+@media (min-width:900px){
+  .s60-daily-v1{margin-right:176px}
+}
+@media (max-width:899px){
+  .s60-daily-v1{padding-bottom:112px}
+  .s60-days.s60-days-v1 a{padding-right:104px}
+}
+.s60-daily-v1 .s60-daily-brand{
+  display:flex;align-items:center;gap:10px;margin:0 0 10px;
+}
+.s60-daily-v1 .s60-daily-brand img{
+  width:40px;height:40px;flex:none;
+}
+.s60-daily-v1 .s60-daily-brand b{
+  color:#f5f1e8;font:800 1.05rem/1.1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.04em;
+}
+.s60-daily-v1 h2.pace-h,
+.s60-daily-v1 h1,
+.s60-daily-v1 .s60-daily-title{
+  margin:0 0 12px;color:#f5f1e8;
+  font:600 clamp(1.55rem,5vw,2.1rem)/1.15 'Oswald',system-ui,sans-serif;
+}
+.s60-days.s60-days-v1{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:0;list-style:none;
+  width:100%;
+}
+.s60-days.s60-days-v1 li{min-width:0}
+.s60-days.s60-days-v1 a{
+  display:flex;align-items:center;gap:12px;
+  min-width:0;width:100%;max-width:100%;
+  min-height:92px;padding:10px 12px 10px 10px;
+  border-radius:16px;background:#1c1a17;
+  border:1px solid rgba(255,255,255,.08);
+  color:#fff6ea;text-decoration:none;
+}
+.s60-days.s60-days-v1 a:hover,
+.s60-days.s60-days-v1 a:focus-visible{
+  border-color:rgba(225,29,42,.55);
+  background:#24211d;
+}
+.s60-days.s60-days-v1 .s60-ico{
+  flex:0 0 64px;width:64px;height:64px;
+  display:grid;place-items:center;
+  border-radius:14px;background:#12110f;
+  overflow:hidden;
+}
+.s60-days.s60-days-v1 .s60-ico img,
+.s60-days.s60-days-v1 .s60-ico svg{
+  width:56px;height:56px;display:block;
+}
+.s60-days.s60-days-v1 .nm{margin-right:auto;min-width:0}
+.s60-days.s60-days-v1 .nm b{
+  display:block;font:800 1.02rem/1.2 'IBM Plex Sans',system-ui,sans-serif;color:#fff6ea;
+}
+.s60-days.s60-days-v1 .nm small{
+  display:block;margin-top:2px;color:#f2c14e;
+  font:600 .78rem/1.2 'IBM Plex Sans',system-ui,sans-serif;
+}
+.s60-days.s60-days-v1 .s60-st{
+  flex:0 0 auto;color:#f2c14e;
+  font:800 .82rem/1.1 'IBM Plex Sans',system-ui,sans-serif;
+  white-space:nowrap;
+}
+.s60-days.s60-days-v1 .s60-st.done{color:#86efac}
+.s60-days.s60-days-v1 a .s60-start{
+  --s60-size:72px!important;
+  margin:0 0 0 4px!important;
+  font-size:12px!important;
+}
+.s60-days.s60-days-v1 a .s60-start::after{display:none!important}
+@media (max-width:420px){
+  .s60-days.s60-days-v1 a{
+    display:grid;
+    grid-template-columns:52px minmax(0,1fr) auto;
+    grid-template-areas:
+      "ico name start"
+      "ico status start";
+    gap:2px 8px;
+    min-height:84px;
+    padding:8px 84px 8px 8px;
+    align-items:center;
+  }
+  .s60-days.s60-days-v1 .s60-ico{grid-area:ico;flex-basis:52px;width:52px;height:52px}
+  .s60-days.s60-days-v1 .s60-ico img,
+  .s60-days.s60-days-v1 .s60-ico svg{width:46px;height:46px}
+  .s60-days.s60-days-v1 .nm{grid-area:name;margin:0}
+  .s60-days.s60-days-v1 .s60-sep{display:none}
+  .s60-days.s60-days-v1 .s60-st{grid-area:status;font-size:.74rem}
+  .s60-days.s60-days-v1 a .s60-start{grid-area:start;--s60-size:64px!important;font-size:11px!important}
+}
+body.s60-daily-page{
+  background:#12110f;color:#e7e5e4;
+}
+body.s60-daily-page .top{background:#12110f;border-bottom:1px solid rgba(255,255,255,.1)}
+body.s60-daily-page .brand{color:#f5f1e8;gap:8px}
+body.s60-daily-page .brand img{width:36px;height:36px}
+body.s60-daily-page .langs a{border-color:#f5f1e8;color:#f5f1e8}
+body.s60-daily-page .langs a[aria-current]{background:#f5f1e8;color:#12110f}
+body.s60-daily-page a{color:#2dd4bf}
+body.s60-daily-page h1,body.s60-daily-page h2,body.s60-daily-page h3{color:#f5f1e8}
+body.s60-daily-page .intro,body.s60-daily-page .faq p,body.s60-daily-page .steps,body.s60-daily-page .who,body.s60-daily-page footer{
+  color:#d6d3d1;
+}
+body.s60-daily-page a.home{background:#1c1a17;border-color:#f5f1e8;color:#f5f1e8}
+body.s60-daily-page .s60c-t{background:#1c1a17;border-color:rgba(242,193,78,.45);color:#f5f1e8}

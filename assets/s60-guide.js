@@ -364,7 +364,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   /* Panel header still. The roaming cat is drawn full-body; this picture is the fallback if canvas is missing. */
   function face() {
     var img = document.createElement("img");
-    img.src = "/assets/magic-avatar.png";
+    img.src = "/assets/magic/magic-widget.svg";
     img.width = 256;
     img.height = 256;
     img.alt = "Magic";
@@ -452,7 +452,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
           step = "avatar";
           im.onerror = null;
           im.onload = ready;
-          im.src = "/assets/magic-avatar.png";
+          im.src = "/assets/magic/magic-widget.svg";
           return;
         }
         ready();
@@ -472,7 +472,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var short = (window.innerHeight || 800) < 540;
     var h;
     if (tucked) h = narrow ? 76 : 88;
-    else if (tiny || short) h = 92;
+    else if (tiny || short) h = 76;
     else if (narrow) h = 100;
     else h = 168;
     return { h: h, w: h, narrow: !!narrow };
@@ -497,10 +497,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     var reduceQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     var reduce = prefersStill();
     var S = {
-      x: 8,
+      x: 9999,
       dir: 1,
       face: 1,
-      mode: reduce || opts.tucked ? "sit" : "walk",
+      mode: "sit",
       mt: 0,
       phase: 0.6,
       hop: 0,
@@ -582,13 +582,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     catImg.height = 512;
     catImg.draggable = false;
     catImg.setAttribute("draggable", "false");
+    catImg.src = "/assets/magic/magic-widget.svg";
     sprite.appendChild(catImg);
     var shown = "";
     function showFrame(name) {
-      if (!name || !magicImgs[name]) return;
-      if (name === shown && catImg.getAttribute("src")) return;
-      var src = magicImgs[name].src || magicFrame(name, "webp");
+      var src = "/assets/magic/magic-widget.svg";
+      if (shown === "widget" && catImg.getAttribute("src") === src) return;
       if (catImg.getAttribute("src") !== src) catImg.setAttribute("src", src);
+      name = "widget";
       var posed = name.indexOf("walk_") === 0 || name.indexOf("blink_") === 0;
       if (posed) {
         catImg.style.transform = "translateX(" + walkNudge(name).toFixed(2) + "%) scale(" + WALK_FIT + ")";
@@ -748,10 +749,10 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     function applySize() {
       metrics = magicSize(!!S.tucked);
       var maxX = lane();
-      if (S.tucked || (reduce && !P.on && !S.yarnSat)) {
+      if (!S.held && !S.dragging) {
         S.x = maxX;
-        if (reduce && !P.on) S.face = 1;
-        if (S.tucked) S.dir = 1;
+        S.face = 1;
+        S.dir = 1;
       } else if (S.x > maxX) S.x = maxX;
     }
 
@@ -1357,6 +1358,14 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       S.clock += dt;
       S.squash *= Math.exp(-dt / 0.12);
       if (poseLock) return;
+      if (!P.on && !S.held && !S.tucked && !S.dragging) {
+        S.mode = "sit";
+        S.hop = 0;
+        S.x = lane();
+        S.face = 1;
+        S.showSay = bubbleWanted();
+        return;
+      }
       if (reduce) {
         S.showSay = bubbleWanted();
         if (!P.on || S.tucked || S.held) {
@@ -2041,7 +2050,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=20";
+      css.href = "/assets/s60-guide.css?v=21";
       document.head.appendChild(css);
     }
     if (!document.getElementById("s60-start-css")) {
