@@ -241,21 +241,114 @@ const sfx = {
   end: () => { tone(330, 0.22, 'triangle', 0.16, 196); tone(196, 0.28, 'sine', 0.12, 110, 0.12); },
   record: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'triangle', 0.14, null, i * 0.09)); },
   unmute: () => tone(880, 0.12, 'triangle', 0.2),
+  warn: () => { tone(98, 0.09, 'sine', 0.07, 72); },
 };
 
-/* ---------- haptics: vibrate on Android; iOS -> shake + sound ---------- */
-const canVibrate = typeof navigator.vibrate === 'function';
+/* ---------- haptics: mobile/touch only; Android vibrate, iPhone shake + warning tick ---------- */
+function detectMobileTouch() {
+  try {
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const noHover = matchMedia('(hover: none)').matches;
+    const touch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
+    return coarse || (touch && noHover);
+  } catch (e) { return false; }
+}
+function reducedMotion() {
+  try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return REDUCED; }
+}
+const MOBILE_TOUCH = detectMobileTouch();
+function vibrateSupported() {
+  try { return typeof navigator.vibrate === 'function'; } catch (e) { return false; }
+}
 let hapticsOn = true;
 try {
   const hapStored = localStorage.getItem('lavakule-haptics');
   if (hapStored === '0') hapticsOn = false;
   else if (hapStored === '1') hapticsOn = true;
-  else hapticsOn = canVibrate;
-} catch (e) { hapticsOn = true; }
+  else hapticsOn = MOBILE_TOUCH;
+} catch (e) { hapticsOn = MOBILE_TOUCH; }
 let shake = 0;
+let microAmp = 0, microX = 0, microY = 0, microUntil = 0;
+let lastEdgePulse = 0, lastFragilePulse = 0, lastImpactPulse = 0, lastWarnTick = 0;
+const EDGE_COOLDOWN = 250;
+function vibrateSafe(pattern) {
+  if (!MOBILE_TOUCH || !hapticsOn) return false;
+  try {
+    if (typeof navigator.vibrate !== 'function') return false;
+    return !!navigator.vibrate(pattern);
+  } catch (e) { return false; }
+}
+function microShake(px) {
+  if (!MOBILE_TOUCH || !hapticsOn || reducedMotion()) return;
+  microAmp = Math.max(microAmp, Math.max(1, Math.min(2, px || 1.4)));
+  microUntil = performance.now() + 160;
+}
+function applyMicroShake() {
+  const canvasEl = $('c');
+  if (!canvasEl) return;
+  if (!MOBILE_TOUCH || reducedMotion() || performance.now() > microUntil || microAmp <= 0) {
+    microAmp = 0; microX = 0; microY = 0;
+    if (canvasEl.style.transform) canvasEl.style.transform = '';
+    canvasEl.classList.remove('micro-shake');
+    return;
+  }
+  microX = (Math.random() * 2 - 1) * microAmp;
+  microY = (Math.random() * 2 - 1) * microAmp;
+  canvasEl.classList.add('micro-shake');
+  canvasEl.style.transform = 'translate(' + microX.toFixed(2) + 'px,' + microY.toFixed(2) + 'px)';
+  microAmp *= 0.82;
+}
 function haptic(ms, strength) {
-  if (hapticsOn && canVibrate) { try { navigator.vibrate(ms); } catch (_) {} }
-  if (!REDUCED) shake = Math.max(shake, strength * (canVibrate && hapticsOn ? 0.4 : 1) * flashScale());
+  vibrateSafe(ms);
+  if (!reducedMotion()) shake = Math.max(shake, strength * (MOBILE_TOUCH && vibrateSupported() && hapticsOn ? 0.4 : 1) * flashScale());
+}
+function warnTick() {
+  if (!MOBILE_TOUCH || !hapticsOn || muted) return;
+  const now = performance.now();
+  if (now - lastWarnTick < EDGE_COOLDOWN) return;
+  lastWarnTick = now;
+  try { sfx.warn(); } catch (e) {}
+}
+function edgePulse() {
+  if (!MOBILE_TOUCH || !hapticsOn) return;
+  const now = performance.now();
+  if (now - lastEdgePulse < EDGE_COOLDOWN) return;
+  lastEdgePulse = now;
+  vibrateSafe(12);
+  microShake(1.5);
+  warnTick();
+}
+function fragilePulse() {
+  if (!MOBILE_TOUCH || !hapticsOn) return;
+  const now = performance.now();
+  if (now - lastFragilePulse < 280) return;
+  lastFragilePulse = now;
+  vibrateSafe([15, 25, 15]);
+  microShake(1.7);
+}
+function boostPulse() {
+  if (!MOBILE_TOUCH || !hapticsOn) return;
+  vibrateSafe(18);
+  microShake(1.2);
+}
+function checkpointPulse() {
+  if (!MOBILE_TOUCH || !hapticsOn) return;
+  vibrateSafe([20, 40, 30]);
+  microShake(1.4);
+}
+function impactPulse() {
+  if (!MOBILE_TOUCH) {
+    if (!reducedMotion()) shake = Math.max(shake, 0.7 * flashScale());
+    return;
+  }
+  const now = performance.now();
+  if (now - lastImpactPulse < 360) return;
+  lastImpactPulse = now;
+  if (hapticsOn) {
+    vibrateSafe([35, 30, 55]);
+    microShake(2);
+  }
+  if (!reducedMotion()) shake = Math.max(shake, 0.9 * flashScale());
 }
 let flashAmt = 0.35;
 try { const stored = localStorage.getItem('lavakule-flash'); if (stored != null) flashAmt = Math.max(0, Math.min(1, +stored / 100)); } catch (e) {}
@@ -298,7 +391,11 @@ function toggleHaptics(ev) {
   hapticsOn = !hapticsOn;
   try { localStorage.setItem('lavakule-haptics', hapticsOn ? '1' : '0'); } catch (e) {}
   paintHaptics();
-  if (hapticsOn) haptic(12, 0.1);
+  if (!hapticsOn) {
+    if (MOBILE_TOUCH) { try { if (typeof navigator.vibrate === 'function') navigator.vibrate(0); } catch (e) {} }
+    microAmp = 0; microUntil = 0; applyMicroShake();
+    document.body.classList.remove('edge-danger');
+  } else if (MOBILE_TOUCH) haptic(12, 0.1);
 }
 function flash(color, a) {
   const k = flashScale();
@@ -1162,7 +1259,7 @@ function gameOver(reason) {
   revealOver();
   gc('round_end', 'round_end · score ' + sc + ' · best_delta ' + (sc - prevBest) + ' · reason ' + reason + ' · ' + gcMeta());
   gcTime();
-  haptic(nb ? 40 : 18, nb ? 0.4 : 0.15);
+  impactPulse();
   if (!muted) { if (nb) sfx.record(); else sfx.end(); }
 }
 
@@ -1284,7 +1381,7 @@ function update(dtReal) {
     if (f === 7) target = Math.max(target, 10);            // ramp pulls you up to jump speed
     if (S.boost > 0) target = vmax;
     S.v += (Math.max(vmin, target) - S.v) * (1 - Math.exp(-dt * (f === 2 ? 3 : f === 7 ? 4 : heavy ? 0.9 : 1.4)));
-    if (f === 4 && !S.air && S.boost <= 0) { S.boost = 1.6; S.v += 4; burst(marble.position, 0x5ff6ff, 30, 5); flash('#40f0ff', 0.15); sfx.boost(); }
+    if (f === 4 && !S.air && S.boost <= 0) { S.boost = 1.6; S.v += 4; burst(marble.position, 0x5ff6ff, 30, 5); flash('#40f0ff', 0.15); sfx.boost(); boostPulse(); }
     S.sway = 0.05 * Math.sin(S.t * 0.7) + 0.03 * Math.sin(S.t * 1.9 + 1);
     const ice = f === 1 && !S.air, early = S.s < 100;
     const steerA = (heavy ? 7.5 : 11.5) * inp.steer * (ice ? 0.55 : 1);
@@ -1300,10 +1397,14 @@ function update(dtReal) {
     let onPlat = true, platX = 0;
     if (nf === 6) { const mv = movers.find(m => S.s >= m.s0 && S.s <= m.s1); if (mv) { platX = platOff(mv, S.t); onPlat = Math.abs(S.x - platX) < 1.4 + r * 0.3; } }
     // crumbling tiles: don't linger
-    if (nf === 5 && !S.air) { const ti = Math.floor(S.s / 2) * 10 + Math.floor((S.x + 4) / 1.2); if (ti !== S.tile) { S.tile = ti; S.tileT = 0; } S.tileT += dt; } else S.tileT = 0;
+    if (nf === 5 && !S.air) { const ti = Math.floor(S.s / 2) * 10 + Math.floor((S.x + 4) / 1.2); if (ti !== S.tile) { S.tile = ti; S.tileT = 0; fragilePulse(); } S.tileT += dt; if (S.tileT > 0.18) fragilePulse(); } else S.tileT = 0;
     const halfW = p.w + r * 0.3 + (mini ? 0.2 : 0);
+    if (window.__lavaDebug && window.__lavaDebug.holdX != null) { S.x = window.__lavaDebug.holdX; S.vx = 0; }
     let off = !S.air && (Math.abs(S.x) > halfW || (nf === 3) || !onPlat || S.tileT > 0.55);
     if (S.tileT > 0.55) S.tileT = 0;
+    const nearEdge = !S.air && !S.fall && Math.abs(S.x) > halfW * 0.78;
+    document.body.classList.toggle('edge-danger', !!(nearEdge && MOBILE_TOUCH && hapticsOn && state === 'play'));
+    if (nearEdge) edgePulse();
     if (Math.abs(S.x) > halfW && (early || hover)) { S.x = Math.sign(S.x) * (halfW - 0.05); S.vx = -S.vx * 0.5; off = nf === 3 && !hover; if (early) haptic(20, 0.1); }  // edge bumpers / hover
     if (hover && off) off = false;
     if (off && Math.abs(S.x) > halfW && !(nf === 3)) {   // grace: a moment on the edge before falling, pushes back in
@@ -1311,9 +1412,9 @@ function update(dtReal) {
     } else if (!off) S.edgeT = 0;
     if (off && S.rescue > 0 && nf !== 3 && onPlat) {   // one free auto-recover per run
       S.rescue = 0; S.x = Math.sign(S.x) * (p.w - 0.6); S.vx = -Math.sign(S.x) * 3; S.inv = 1.5; S.edgeT = 0; off = false; sfx.calib(); }
-    if (off) { S.fall = { vy: 0, y: 0, vside: S.vx }; sfx.fall(); haptic(200, 0.6); S.combo = 0; }
+    if (off) { S.fall = { vy: 0, y: 0, vside: S.vx }; sfx.fall(); impactPulse(); S.combo = 0; }
     // checkpoints
-    const cp = Math.floor(S.s / CP) * CP; if (cp > S.lastCp) { S.lastCp = cp; S.cps++; sfx.cp(); burst(marble.position, 0x5ff6ff, 50, 6); flash('#5ff6ff', 0.18); toast(T.cp + ' · ' + cp + ' m', 1000); }
+    const cp = Math.floor(S.s / CP) * CP; if (cp > S.lastCp) { S.lastCp = cp; S.cps++; sfx.cp(); checkpointPulse(); burst(marble.position, 0x5ff6ff, 50, 6); flash('#5ff6ff', 0.18); toast(T.cp + ' · ' + cp + ' m', 1000); }
     // biome change
     const b = biomeOf(S.s); if (b !== S.biome) { applyBiome(b); }
   }
@@ -1321,7 +1422,7 @@ function update(dtReal) {
   const q = at(S.s), cx = Math.cos(q.h), sz = Math.sin(q.h);
   let my = q.y + R * marble.scale.x + (S.air ? S.air.y : 0) + (S.pu.hover > 0 ? 0.25 + 0.05 * Math.sin(S.t * 6) : 0);
   if (S.fall) { S.fall.vy -= 18 * dt; S.fall.y += S.fall.vy * dt; S.x += S.fall.vside * dt; S.s += S.v * 0.6 * dt; my += S.fall.y;
-    if (my - R < S.lava + 0.2 && !S.dead) { sfx.burn(); haptic(300, 1); flash('#ff7020', 0.45); loseLife('fell'); } }
+    if (my - R < S.lava + 0.2 && !S.dead) { sfx.burn(); impactPulse(); flash('#ff7020', 0.45); loseLife('fell'); } }
   marble.position.set(q.x + cx * S.x, my, q.z + sz * S.x);
   const fwd = new THREE.Vector3(Math.sin(q.h), 0, -Math.cos(q.h)), side = new THREE.Vector3(cx, 0, sz);
   const vel = fwd.clone().multiplyScalar(S.v).addScaledVector(side, S.vx), sp = vel.length();
@@ -1334,7 +1435,7 @@ function update(dtReal) {
   if (!S.dead && !S.fall) { let rate = Math.min(0.3, 0.1 + 0.0008 * S.t); if (S.gap < 3) rate *= 0.5; if (slow) rate = 0;
     S.gap = Math.min(9, S.gap + (0.035 * Math.max(0, S.v - 4) - rate) * dt); }
   S.lava = Math.min(S.lava + 3 * dt, q.y - S.gap); const gap = S.fall ? q.y - S.lava : S.gap;
-  if (!S.fall && !S.dead && gap < 0.4) { sfx.burn(); haptic(400, 1); flash('#ff7020', 0.45); loseLife('burnt'); }
+  if (!S.fall && !S.dead && gap < 0.4) { sfx.burn(); impactPulse(); flash('#ff7020', 0.45); loseLife('burnt'); }
   S.heatW = Math.max(0, Math.min(1, 1 - (gap - 0.4) / 8));
   // moving platforms
   for (const mv of movers) { const o = platOff(mv, S.t), pm = mv.p; mv.m.position.set(pm.x + Math.cos(pm.h) * o, pm.y - 0.15, pm.z + Math.sin(pm.h) * o); }
@@ -1354,7 +1455,7 @@ function update(dtReal) {
     const high = S.air && S.air.y > 0.7;
     if (isO) {
       if (!high && obstHit(it, it.s - S.s, S.x, r, S.t)) {
-        if (it.type === 'hole') { if (!hover) { S.fall = { vy: 0, y: 0, vside: S.vx * 0.3 }; sfx.fall(); haptic(200, 0.6); S.combo = 0; } continue; }
+        if (it.type === 'hole') { if (!hover) { S.fall = { vy: 0, y: 0, vside: S.vx * 0.3 }; sfx.fall(); impactPulse(); S.combo = 0; } continue; }
         if (it.type === 'bumper') { S.vx = (S.x > it.x ? 1 : -1) * 7; S.s = Math.min(S.s, it.s - 0.9); S.v *= 0.7; noiseHit(0.15, 900, 0.6); tone(520, 0.12, 'square', 0.1, 900); haptic(40, 0.3); continue; }
         S.v *= 0.4; S.vx = (S.x > it.x ? 1 : -1) * 4; it.hit = true; hurt(); it.alive = false; scene.remove(it.m); continue; }
       if (Math.abs(ds) < 1.2) it.near = Math.min(it.near, Math.abs(S.x - it.x));
@@ -1425,6 +1526,7 @@ function frame(now) {
   camLook.lerp(new THREE.Vector3(ahead.x, ahead.y + 0.3, ahead.z), 1 - Math.exp(-dt * 8));
   camera.position.copy(camPos);
   if (shake > 0) { camera.position.x += (Math.random() - .5) * shake * 0.4; camera.position.y += (Math.random() - .5) * shake * 0.4; shake = Math.max(0, shake - dt * 2.5); }
+  applyMicroShake();
   camera.up.set(Math.sin(-(S.sway || 0) * 1.2) * Math.cos(hd), 1, Math.sin(-(S.sway || 0) * 1.2) * Math.sin(hd)).normalize();
   camera.lookAt(camLook);
   updSparks(dt);
@@ -1489,5 +1591,43 @@ window.__lava = {
       htmlTried: htmlTried
     };
   },
-  sfx: function (name) { if (sfx[name]) sfx[name](); }
+  sfx: function (name) { if (sfx[name]) sfx[name](); },
+  haptics: function () {
+    return {
+      on: hapticsOn,
+      mobile: MOBILE_TOUCH,
+      reduced: reducedMotion(),
+      vibrate: vibrateSupported(),
+      microAmp: microAmp,
+      microX: microX,
+      microY: microY,
+      edgeDanger: document.body.classList.contains('edge-danger'),
+      transform: ($('c') && $('c').style.transform) || ''
+    };
+  },
+  pos: function () {
+    if (!S) return null;
+    const p = at(S.s), mini = S.pu && S.pu.mini > 0, rr = mini ? R * 0.6 : R;
+    return { s: S.s, x: S.x, feat: featAt(S.s), halfW: p.w + rr * 0.3 + (mini ? 0.2 : 0), fall: !!S.fall, boost: S.boost || 0, lastCp: S.lastCp || 0, rescue: S.rescue };
+  },
+  findFeat: function (f, from) {
+    const start = Math.max(0, from || 0);
+    for (let s = start; s < start + 4000; s += 0.5) if (featAt(s) === f) return s;
+    return -1;
+  },
+  warp: function (s, x) {
+    if (!S) return;
+    S.s = Math.max(2, +s || 2);
+    if (x != null) S.x = +x;
+    S.v = Math.max(S.v, 8);
+    S.fall = null; S.air = null; S.dead = false;
+    while (chunkNext * CH < S.s / DS + 260) buildChunk(chunkNext++ * CH);
+  },
+  holdEdge: function (on) {
+    window.__lavaDebug = window.__lavaDebug || {};
+    if (!on) { window.__lavaDebug.holdX = null; return; }
+    const info = window.__lava.pos();
+    window.__lavaDebug.holdX = info ? info.halfW * 0.9 : 2.4;
+  },
+  setRescue: function (n) { if (S) S.rescue = n; }
 };
