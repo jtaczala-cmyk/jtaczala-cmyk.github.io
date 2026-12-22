@@ -154,7 +154,7 @@ function paintWinGrid(sc,secs){var grid=$('overGrid');if(!grid)return;grid.textC
 function applyLang(){const t=L();document.documentElement.lang=LANG==='no'?'nb':LANG;$('hint').textContent=t.hint;$('splashHint').textContent=t.tap;$('go').textContent=t.start;$('again').textContent=t.again;$('scoreShare').textContent=t.shareScore;$('wh').textContent=t.wh;
   $('hud').childNodes[1].nodeValue=t.frag+': ';$('tiltBtn').textContent=tilt.on?t.gyroOn:t.gyroOff;
   document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));}
-document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('zs_lang',LANG)}catch(e){}applyLang();});
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('zs_lang',LANG);localStorage.setItem('s60-lang',LANG);localStorage.setItem('s60-lang-manual','1')}catch(e){}applyLang();try{var p='/aspheris/'+(LANG==='pl'||LANG==='en'?LANG+'/':'');if(p!==location.pathname)history.replaceState(history.state,'',p+location.search+location.hash);}catch(e){}document.querySelectorAll('a[data-home]').forEach(function(a){a.href=LANG==='pl'?'/pl/':LANG==='en'?'/en/':'/';});});
 function story(k,t,paras,btn,cb){$('sk').textContent=k;$('st').textContent=t;$('sb').innerHTML='';paras.forEach(x=>{const p=document.createElement('p');p.textContent=x;$('sb').appendChild(p);});
   $('sn').textContent=btn;$('story').style.display='flex';paused=true;$('sn').onclick=()=>{$('story').style.display='none';paused=false;cb&&cb();};}
 // Splash: animated orb (muted inline loop) for ~2.6 s or until tap; static poster if video can't play.
