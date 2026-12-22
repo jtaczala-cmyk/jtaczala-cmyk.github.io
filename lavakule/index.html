@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="description" content="Lavakule er et gratis spill uten reklame i nettleseren: vipp mobilen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.">
+<meta name="description" content="Lavakule er et gratis spill uten reklame i nettleseren: styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.">
 <link rel="canonical" href="https://stop60.no/lavakule/">
 <link rel="alternate" hreflang="nb" href="https://stop60.no/lavakule/">
 <link rel="alternate" hreflang="pl" href="https://stop60.no/lavakule/pl/">
@@ -13,86 +13,104 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="stop60.no">
 <meta property="og:title" content="Lavakule – glasskule over lava | gratis spill uten reklame">
-<meta property="og:description" content="Lavakule er et gratis spill uten reklame i nettleseren: vipp mobilen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.">
+<meta property="og:description" content="Lavakule er et gratis spill uten reklame i nettleseren: styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.">
 <meta property="og:url" content="https://stop60.no/lavakule/">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:image" content="https://stop60.no/lavakule/og-no.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Lavakule: en glødende glasskule ruller på en smal bane over rosa og gul lava">
+<meta property="og:image:alt" content="Lavakule: en glødende glasskule ruller på en smal bane over lava">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lavakule – glasskule over lava | gratis spill uten reklame">
-<meta name="twitter:description" content="Lavakule er et gratis spill uten reklame i nettleseren: vipp mobilen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.">
+<meta name="twitter:description" content="Lavakule er et gratis spill uten reklame i nettleseren: styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.">
 <meta name="twitter:image" content="https://stop60.no/lavakule/og-no.jpg?v=2">
-<meta name="twitter:image:alt" content="Lavakule: en glødende glasskule ruller på en smal bane over rosa og gul lava">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Lavakule", "url": "https://stop60.no/lavakule/", "description": "Lavakule er et gratis spill uten reklame i nettleseren: vipp mobilen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.", "image": "https://stop60.no/lavakule/og-no.jpg?v=2", "inLanguage": ["nb", "pl", "en"], "genre": ["Arcade", "Action"], "gamePlatform": "Web browser", "applicationCategory": "GameApplication", "operatingSystem": "Any (web browser)", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "stop60.no", "url": "https://stop60.no/"}, "copyrightYear": 2026}</script>
+<meta name="twitter:image:alt" content="Lavakule: en glødende glasskule ruller på en smal bane over lava">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Lavakule", "url": "https://stop60.no/lavakule/", "description": "Lavakule er et gratis spill uten reklame i nettleseren: styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom lengst mulig.", "image": "https://stop60.no/lavakule/og-no.jpg?v=2", "inLanguage": ["nb", "pl", "en"], "genre": ["Arcade", "Action"], "gamePlatform": "Web browser", "applicationCategory": "GameApplication", "operatingSystem": "Any (web browser)", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "publisher": {"@type": "Organization", "name": "stop60.no", "url": "https://stop60.no/"}, "copyrightYear": 2026}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lavakule">
 <title>Lavakule – glasskule over lava | gratis spill uten reklame</title>
-<meta name="theme-color" content="#12110f">
+<meta name="theme-color" content="#1A0705">
 <link rel="icon" type="image/png" sizes="32x32" href="/lavakule/favicon-32.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/lavakule/style.css?v=7">
+<link rel="stylesheet" href="/lavakule/style.css?v=10">
 <link rel="stylesheet" href="/assets/s60-start.css?v=4">
 </head>
 <body>
 <canvas id="land"></canvas>
 <canvas id="c"></canvas>
 <div id="flash"></div>
+<div id="timeWarn" hidden></div>
 <nav class="langs"><a href="/lavakule/" class="cur" aria-label="Norsk">🇳🇴</a><a href="/lavakule/pl/" class="" aria-label="Polski">🇵🇱</a><a href="/lavakule/en/" class="" aria-label="English">🇬🇧</a></nav>
 <section id="menu" class="card">
-  <div class="brand">stop60.no</div>
-  <h1 data-t="title">Lavakule</h1>
-  <p class="tag" data-t="tag">Rull glasskula over lavaen. Ikke stopp – lavaen stiger!</p>
-  <button id="startBtn" class="s60-start" data-t="start">START</button>
-  <p class="best"><span data-t="best">Rekord</span>: <b id="bestVal">0</b></p>
-  <p class="howto" data-t="howShort">Vipp telefonen: venstre og høyre styrer, fremover gir fart.</p>
-  <p class="seo-lead">Lavakule er et gratis spill uten reklame i nettleseren. Vipp telefonen og styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom så langt du kan – uten konto og uten app, rett på stop60.no.</p>
-  <ul class="how how-top"><li data-t="howTilt">Vipp telefonen: venstre/høyre styrer, fremover gir fart, bakover bremser. Svinger du for fort, ryker du av banen.</li><li data-t="howKb">PC: piltaster / WASD. Mobil uten tilt: dra fingeren eller bruk knappene.</li><li data-t="pu">3 liv · sjekkpunkt hver 300 m · samle krafter: 🧲 magnet, 🪨 steinskall, 🫧 skjold, 🐢 sakte film, ✖2 doble mynter, 🎈 sveving, 🔹 minikule, ✚ reparasjon</li></ul>
-  <span id="s60After" hidden></span>
-  <div class="start-tools">
-    <button type="button" id="muteBtn" aria-pressed="false" aria-label="Lyd">🔊</button>
-    <button type="button" id="hapBtn" aria-pressed="true" aria-label="Vibrasjon">📳</button>
-    <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
+  <h1 class="sr-only" data-t="title">Lavakule</h1>
+  <p class="seo-lead">Lavakule er et gratis spill uten reklame i nettleseren. Styr en glødende glasskule langs en smal bane over lava. Unngå hindringer, samle mynter og kom så langt du kan – uten konto og uten app, rett på stop60.no.</p>
+  <div class="mode-toggle" role="group" aria-label="Modus">
+    <button type="button" id="dailyBtn" data-mode="daily" data-t="daily">Dagens løp</button>
+    <button type="button" id="practiceBtn" class="on" data-mode="practice" data-t="practice">Trening</button>
   </div>
-  <div class="row"><button id="dailyBtn" data-t="daily">Dagens løp</button><button id="shopBtn" data-t="shop">Butikk</button><button id="missBtn" data-t="missions">Oppdrag</button></div>
-  <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Mynter i banken</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
-  <div id="miss" class="panel" hidden><ul id="missList"></ul></div>
-  <p class="warn">⚠ <span data-t="flash">Advarsel: spillet har korte lysglimt og risting av skjermen.</span></p>
-  <p class="small"><span data-t="local">Rekord, mynter og skins lagres bare på denne enheten.</span> · <a href="/lavakule/personvern/">Personvern</a> · <a href="/lavakule/lisenser.html" data-t="lic">Lisenser</a> · <a href="/" data-home>stop60.no</a> · © 2026 stop60.no</p>
+  <button id="startBtn" class="s60-start" data-t="start">START</button>
+  <span id="s60After" hidden></span>
+  <p class="small seo-foot"><a href="/lavakule/personvern/">Personvern</a> · <a href="/lavakule/lisenser.html" data-t="lic">Lisenser</a> · <a href="/" data-home>stop60.no</a></p>
 </section>
 <div id="hud" hidden>
   <div class="top">
     <div><small data-t="score">Poeng</small><b id="hScore">0</b></div>
     <div class="clock"><small data-t="time">Tid</small><b id="hTimer">60</b></div>
+    <div><small data-t="dist">Distanse</small><b id="hDist">0 m</b></div>
     <div><small data-t="best">Rekord</small><b id="hBest">0</b></div>
-    <div><small data-t="combo">Kombo</small><b id="hCombo">×1</b></div>
     <div><b id="hp" class="hp">●●●</b></div>
   </div>
   <div id="heat"><small data-t="heat">Lava</small><i><span id="heatBar"></span></i></div>
-  <div class="pus" id="pus"></div>
+  <div class="pu-slot" id="puSlot" hidden>
+    <span id="puIcon"></span>
+    <b id="puName"></b>
+    <i><span id="puBar"></span></i>
+  </div>
   <div class="tools">
-    <button type="button" id="muteHud" aria-pressed="false" aria-label="Lyd">🔊</button>
-    <button type="button" id="hapHud" aria-pressed="true" aria-label="Vibrasjon">📳</button>
     <button type="button" id="tiltHud" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
     <button type="button" id="padToggle" hidden aria-pressed="false">◀▶</button>
-    <button id="calBtn" data-t="calib">Kalibrer</button>
     <button id="pauseBtn" aria-label="Pause">❚❚</button>
   </div>
   <div class="pad"><button data-b="btnS:-1" aria-label="left">◀</button><button data-b="btnG:-1" aria-label="slower">▼</button><button data-b="btnG:1" aria-label="faster">▲</button><button data-b="btnS:1" aria-label="right">▶</button></div>
 </div>
-<section id="pauseBox" class="card" hidden><h2>❚❚</h2><button id="resumeBtn" class="s60-start">START</button></section>
+<section id="pauseBox" class="card" hidden>
+  <h2>❚❚</h2>
+  <button id="resumeBtn" class="s60-start">START</button>
+  <div class="settings">
+    <button type="button" id="muteBtn" aria-pressed="false" aria-label="Lyd">🔊</button>
+    <button type="button" id="hapBtn" aria-pressed="true" aria-label="Vibrasjon">📳</button>
+    <button type="button" id="tiltOpt" class="tiltopt" data-t="tiltOff" aria-pressed="false">Tilt: av</button>
+    <label class="flash-row"><span data-t="flashAmt">Glimt</span><input id="flashRange" type="range" min="0" max="100" value="35" aria-label="Styrke på glimt"></label>
+  </div>
+</section>
 <section id="over" class="card" hidden>
-  <h2 data-t="over">Runden er over</h2><p id="ovReason" class="tag"></p>
+  <h2 data-t="over">Runden er over</h2>
+  <p id="ovReason" class="tag"></p>
   <p id="newBest" class="nb" data-t="newbest" hidden>Ny rekord!</p>
   <p class="bigscore"><small data-t="score">Poeng</small><b id="ovScore"></b></p>
   <p id="pbGap"></p>
-  <div class="stats"><div><small data-t="dist">Distanse</small><b id="ovDist"></b></div><div><small data-t="coins">Mynter</small><b id="ovCoins"></b></div><div><small data-t="best">Rekord</small><b id="ovBest"></b></div></div>
+  <div class="stats">
+    <div><small data-t="dist">Distanse</small><b id="ovDist"></b></div>
+    <div><small data-t="best">Rekord</small><b id="ovBest"></b></div>
+    <div><small data-t="coins">Mynter</small><b id="ovCoins"></b></div>
+  </div>
+  <p id="cpGap" class="cp-gap"></p>
   <p id="ovExtra" class="small"></p>
   <button id="againBtn" class="s60-start" data-t="again">IGJEN</button>
+  <div class="row post-tools">
+    <button type="button" id="shopBtn" data-t="shop">Butikk</button>
+    <button type="button" id="missBtn" data-t="missions">Oppdrag</button>
+  </div>
+  <div id="shop" class="panel" hidden><p class="small"><span data-t="bank">Mynter i banken</span>: <b id="bankVal">0</b> 🪙</p><div id="shopList"></div></div>
+  <div id="miss" class="panel" hidden><ul id="missList"></ul></div>
+  <div class="settings">
+    <button type="button" id="muteHud" aria-pressed="false" aria-label="Lyd">🔊</button>
+    <button type="button" id="hapHud" aria-pressed="true" aria-label="Vibrasjon">📳</button>
+    <label class="flash-row"><span data-t="flashAmt">Glimt</span><input id="flashRangeOver" type="range" min="0" max="100" value="35" aria-label="Styrke på glimt"></label>
+  </div>
   <pre id="overGrid" hidden></pre>
   <button id="scoreShare" type="button" data-t="shareScore">Del poengsummen</button>
   <div id="scoreLinks"></div>
@@ -102,15 +120,14 @@
 <div id="pops"></div>
 <div id="toast"></div>
 <script src="/assets/score-share.js?v=3"></script>
-<script type="module" src="/lavakule/game.js?v=9"></script>
+<script type="module" src="/lavakule/game.js?v=15"></script>
 <script>S60ScoreShare.bind(document.getElementById("scoreShare"),{game:"lavakule",links:document.getElementById("scoreLinks"),lang:function(){return document.documentElement.dataset.lang||"no"},gameName:function(){var h=document.querySelector("h1");return (h&&h.textContent)||"Lavakule"},score:function(){return document.getElementById("ovScore").textContent||"0"},text:function(){var g=document.getElementById("overGrid");return (g&&g.textContent)||""}});</script>
-<script src="https://stop60.no/assets/wisdom.js?v=2" defer></script>
-<script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:"no",after:document.getElementById("startBtn")})});</script>
 <script src="/assets/s60-back.js?v=5" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
 <script src="/assets/s60-cameo.js?v=4" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
 <script src="/assets/s60-start.js?v=4" defer></script>
 <script src="/assets/s60-retention.js?v=5" defer></script>
 <script src="/assets/s60-challenge.js?v=1" defer></script>
 <script src="/assets/s60-next.js?v=11" defer></script>
+<script src="/assets/s60-utm.js?v=1" defer></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 /* Lavakule / Lawowa kulka / Lava Marble — stop60.no (c) 2026. Three.js (MIT) vendored, see lisenser.html */
 import * as THREE from './three.module.min.js';
-import { createLand } from './land.js';
+import { createLand } from './land.js?v=3';
 
 const LANG = document.documentElement.dataset.lang || 'no';
 const T = {
   no: { title:'Lavakule', tag:'Rull glasskula over lavaen. Ikke stopp – lavaen stiger!', start:'START', startKb:'START', calib:'Kalibrer', again:'IGJEN', menu:'Meny',
     best:'Rekord', score:'Poeng', dist:'Distanse', coins:'Mynter', over:'Runden er over', newbest:'Ny rekord!',
-    time:'Tid', challenge:'Utfordre en venn',
-    howShort:'Vipp, dra eller bruk piltastene. 60 sekunder.',
+    time:'Tid', challenge:'Utfordre en venn', practice:'Trening', flashAmt:'Glimt',
+    howShort:'Dra fingeren eller bruk piltastene. 60 sekunder.',
     howTilt:'Vipp telefonen: venstre/høyre styrer, fremover gir fart, bakover bremser. Svinger du for fort, ryker du av banen.',
     howKb:'PC: piltaster / WASD. Mobil uten tilt: dra fingeren eller bruk knappene.',
     shareScore:'Del poengsummen',
@@ -16,6 +16,7 @@ const T = {
     tiltOn:'Tilt: på', tiltOff:'Tilt: av', padButtons:'Knapper',
     muteOn:'Lyd av', muteOff:'Lyd på', hapOn:'Vibrasjon av', hapOff:'Vibrasjon på',
     pbNew:'Ny rekord! Forrige var {n}.', pbFirst:'Første rekord.', pbTie:'Samme som rekorden.', pbGap:'{n} poeng til rekorden.', pbClose:'Bare {n} unna rekorden!',
+    cpLeft:'{n} m igjen til 300 m.', cpDone:'300 m er nådd!',
     denied:'Tilt ble ikke tillatt – bruk dra/knapper.', fell:'Du falt av banen', burnt:'Lavaen tok deg', shattered:'Kula knuste', timed:'Tiden er ute',
     magnet:'MAGNET', shell:'STEINSKALL', crack:'Sprekk!', heat:'Lava', calibrated:'Kalibrert', test:'TEST', lic:'Lisenser', local:'Rekord, mynter og skins lagres bare på denne enheten.',
     cp:'Sjekkpunkt', repair:'Reparert', life:'Mistet et liv', healed:'Sprekken grodde', shield:'SKJOLD', slow:'SAKTE FILM', x2:'DOBLE MYNTER', hover:'SVEVING', mini:'MINIKULE', boost:'TURBO',
@@ -26,8 +27,8 @@ const T = {
     s0:'Klassisk', s1:'Rubin', s2:'Smaragd', s3:'Gull', s4:'Obsidian', s5:'Regnbue' },
   pl: { title:'Lawowa kulka', tag:'Tocz szklaną kulkę nad lawą. Nie zatrzymuj się – lawa rośnie!', start:'START', startKb:'START', calib:'Kalibruj', again:'JESZCZE', menu:'Menu',
     best:'Rekord', score:'Wynik', dist:'Dystans', coins:'Monety', over:'Koniec rundy', newbest:'Nowy rekord!',
-    time:'Czas', challenge:'Rzuć wyzwanie',
-    howShort:'Przechylaj, przeciągaj albo użyj strzałek. 60 sekund.',
+    time:'Czas', challenge:'Rzuć wyzwanie', practice:'Trening', flashAmt:'Błyski',
+    howShort:'Przeciągaj palcem albo użyj strzałek. 60 sekund.',
     howTilt:'Przechylaj telefon: lewo/prawo – skręt, do przodu – szybciej, do tyłu – hamowanie. Za szybko w zakręt = kulka wypada z toru.',
     howKb:'PC: strzałki / WASD. Telefon bez przechyłu: przeciągaj palcem albo użyj przycisków.',
     shareScore:'Udostępnij wynik',
@@ -36,6 +37,7 @@ const T = {
     tiltOn:'Przechył: włącz', tiltOff:'Przechył: wyłącz', padButtons:'Przyciski',
     muteOn:'Dźwięk wyłączony', muteOff:'Dźwięk włączony', hapOn:'Wibracje wyłączone', hapOff:'Wibracje włączone',
     pbNew:'Nowy rekord! Poprzedni: {n}.', pbFirst:'Pierwszy rekord.', pbTie:'Tyle samo co rekord.', pbGap:'Brakuje {n} pkt do rekordu.', pbClose:'Tylko {n} pkt do rekordu!',
+    cpLeft:'Do 300 m zostało {n} m.', cpDone:'Masz już 300 m!',
     denied:'Brak zgody na przechył – użyj przeciągania/przycisków.', fell:'Kulka wypadła z toru', burnt:'Lawa dopadła kulkę', shattered:'Kulka pękła', timed:'Czas minął',
     magnet:'MAGNES', shell:'SKORUPA', crack:'Pęknięcie!', heat:'Lawa', calibrated:'Skalibrowano', test:'TEST', lic:'Licencje', local:'Rekord, monety i skórki zapisują się tylko na tym urządzeniu.',
     cp:'Punkt kontrolny', repair:'Naprawiono', life:'Stracone życie', healed:'Pęknięcie zagojone', shield:'TARCZA', slow:'SPOWOLNIENIE', x2:'PODWÓJNE MONETY', hover:'LEWITACJA', mini:'MINI KULKA', boost:'TURBO',
@@ -44,10 +46,10 @@ const T = {
     t1:'Przechyl na boki, by skręcać', t2:'Przechyl do przodu – skoki wymagają prędkości', t3:'Przejedź przez bramy = punkt kontrolny. Masz 3 życia',
     a_c50:'Zbierz 50 monet w jednym biegu', a_d1000:'Dojedź 1000 m', a_nh:'1000 m bez uderzenia', a_cb5:'Kombo ×5', a_nm10:'10 razy „o włos” w biegu', a_cp5:'5 punktów kontrolnych w biegu', a_d3000:'Dojedź 3000 m', a_pu6:'6 ulepszeń w biegu', achDone:'Misja wykonana! +100',
     s0:'Klasyczna', s1:'Rubin', s2:'Szmaragd', s3:'Złota', s4:'Obsydian', s5:'Tęcza' },
-  en: { title:'Lava Marble', tag:'Roll a glass marble over the lava. Don\u2019t stop – the lava is rising!', start:'START', startKb:'START', calib:'Calibrate', again:'AGAIN', menu:'Menu',
+  en: { title:'Lava Marble', tag:'Roll a glass marble over the lava. Don\u2019t stop – the lava is rising!', start:'START', startKb:'START', calib:'Calibrate', again:'RESTART', menu:'Menu',
     best:'Best', score:'Score', dist:'Distance', coins:'Coins', over:'Round over', newbest:'New best!',
-    time:'Time', challenge:'Challenge a friend',
-    howShort:'Tilt, drag, or use the arrow keys. 60 seconds.',
+    time:'Time', challenge:'Challenge a friend', practice:'Practice', flashAmt:'Flashes',
+    howShort:'Drag or use the arrow keys. 60 seconds.',
     howTilt:'Tilt the phone: left/right steers, forward speeds up, back slows down. Take a corner too fast and you fly off.',
     howKb:'Desktop: arrow keys / WASD. Phone without tilt: drag your finger or use the buttons.',
     shareScore:'Share your score',
@@ -56,10 +58,11 @@ const T = {
     tiltOn:'Tilt: on', tiltOff:'Tilt: off', padButtons:'Buttons',
     muteOn:'Sound off', muteOff:'Sound on', hapOn:'Haptics off', hapOff:'Haptics on',
     pbNew:'New best! Previous was {n}.', pbFirst:'First best score.', pbTie:'Tied with your best.', pbGap:'{n} points to your best.', pbClose:'Only {n} away from your best!',
+    cpLeft:'{n} m left to 300 m.', cpDone:'300 m reached!',
     denied:'Tilt not allowed – use drag/buttons.', fell:'You fell off the track', burnt:'The lava got you', shattered:'The marble shattered', timed:'Time is up',
     magnet:'MAGNET', shell:'STONE SHELL', crack:'Crack!', heat:'Lava', calibrated:'Calibrated', test:'TEST', lic:'Licences', local:'Best score, coins and skins are stored on this device only.',
     cp:'Checkpoint', repair:'Repaired', life:'Life lost', healed:'Crack healed', shield:'SHIELD', slow:'SLOW-MO', x2:'DOUBLE COINS', hover:'HOVER', mini:'MINI MARBLE', boost:'BOOST',
-    near:'Near miss!', combo:'Combo', daily:'Daily run', dailyBest:'Daily best', shop:'Shop', missions:'Missions', bank:'Coins in bank', buy:'Buy', use:'Use', inUse:'In use', rescue:'Rescued!',
+    near:'Near miss!', combo:'Combo', daily:'Daily Run', dailyBest:'Daily best', shop:'Shop', missions:'Missions', bank:'Coins in bank', buy:'Buy', use:'Use', inUse:'In use', rescue:'Rescued!',
     b0:'Volcano', b1:'Ice cave', b2:'Crystal mine', b3:'Sky ruins',
     t1:'Tilt sideways to steer', t2:'Tilt forward for speed – jumps need speed', t3:'Roll through gates = checkpoint. You have 3 lives',
     a_c50:'Collect 50 coins in one run', a_d1000:'Reach 1000 m', a_nh:'1000 m without a hit', a_cb5:'Combo ×5', a_nm10:'10 near misses in one run', a_cp5:'5 checkpoints in one run', a_d3000:'Reach 3000 m', a_pu6:'6 power-ups in one run', achDone:'Mission complete! +100',
@@ -72,7 +75,7 @@ const BEST_KEY = 'lavakule_best_v1';
 const ROUND = 60;
 let best = 0;
 try { best = +(localStorage.getItem(BEST_KEY) || 0); } catch (e) { best = 0; }
-$('bestVal').textContent = best;
+if ($('bestVal')) $('bestVal').textContent = best;
 if ($('hBest')) $('hBest').textContent = best;
 
 /* keep UTM / query / hash when switching language */
@@ -88,15 +91,31 @@ if ($('hBest')) $('hBest').textContent = best;
 const base = location.pathname.replace(/index\.html$/, '').replace(/(pl|en)\/$/, '');
 window.goatcounter = { path: base + (LANG === 'no' ? '' : LANG + '/') };
 { const s = document.createElement('script'); s.async = true; s.src = base + 'count.js'; s.dataset.goatcounter = 'https://jtaczala-games.goatcounter.com/count'; document.head.appendChild(s); }
-function gc(n, title) {
-  (window.__gcLog = window.__gcLog || []).push(n);
-  const path = n.indexOf('lavakule-') === 0 ? n : 'lavakule-' + n;
-  const t = title || ('lavakule ' + n);
-  const send = () => { try { window.goatcounter.count && window.goatcounter.count({ path, title: t, event: true }); } catch (e) {} };
-  setTimeout(send, 300);
-}
 function campaignName() {
   try { return String(new URLSearchParams(location.search).get('utm_campaign') || '').replace(/[^\w.\-]+/g, '-').slice(0, 48); } catch (e) { return ''; }
+}
+function gcMeta() {
+  const camp = campaignName();
+  return LANG + (camp ? ' · ' + camp : '');
+}
+function gc(n, title) {
+  (window.__gcLog = window.__gcLog || []).push(n);
+  const path = n;
+  const t = title || n;
+  let tries = 0;
+  const send = () => {
+    if (window.goatcounter && window.goatcounter.count) {
+      try { window.goatcounter.count({ path, title: t, event: true }); } catch (e) {}
+      return;
+    }
+    if (tries++ < 40) { setTimeout(send, 150); return; }
+    try {
+      const img = new Image();
+      img.src = 'https://jtaczala-games.goatcounter.com/count?p=' + encodeURIComponent(path) +
+        '&t=' + encodeURIComponent(t) + '&e=true&rnd=' + Math.random().toString(36).slice(2, 7);
+    } catch (e2) {}
+  };
+  send();
 }
 let landingSent = false;
 function sendLanding() {
@@ -173,8 +192,20 @@ try {
 } catch (e) { hapticsOn = true; }
 let shake = 0;
 function haptic(ms, strength) {
-  if (hapticsOn && canVibrate) { try { navigator.vibrate(ms); } catch (e) {} }
-  if (!REDUCED) shake = Math.max(shake, strength * (canVibrate && hapticsOn ? 0.4 : 1));
+  if (hapticsOn && canVibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+  if (!REDUCED) shake = Math.max(shake, strength * (canVibrate && hapticsOn ? 0.4 : 1) * flashScale());
+}
+let flashAmt = 0.35;
+try { const stored = localStorage.getItem('lavakule-flash'); if (stored != null) flashAmt = Math.max(0, Math.min(1, +stored / 100)); } catch (e) {}
+function flashScale() { return REDUCED ? flashAmt * 0.35 : flashAmt; }
+function paintFlash() {
+  const v = Math.round(flashAmt * 100);
+  for (const id of ['flashRange', 'flashRangeOver']) { const el = $(id); if (el) el.value = String(v); }
+}
+function setFlashAmt(v) {
+  flashAmt = Math.max(0, Math.min(1, (+v || 0) / 100));
+  try { localStorage.setItem('lavakule-flash', String(Math.round(flashAmt * 100))); } catch (e) {}
+  paintFlash();
 }
 function paintMute() {
   for (const id of ['muteBtn', 'muteHud']) {
@@ -207,8 +238,17 @@ function toggleHaptics(ev) {
   paintHaptics();
   if (hapticsOn) haptic(12, 0.1);
 }
-function flash(color, a) { if (REDUCED) a *= 0.3; const f = $('flash'); f.style.background = color; f.style.transition = 'none'; f.style.opacity = a;
-  requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
+function flash(color, a) {
+  const k = flashScale();
+  if (k <= 0) return;
+  const f = $('flash');
+  f.style.background = '#0B0E14';
+  f.style.transition = 'none';
+  f.style.opacity = String(Math.min(0.42, (a || 0.25) * k * 1.15));
+  document.body.classList.add('frame-shake');
+  requestAnimationFrame(() => { f.style.transition = 'opacity .28s'; f.style.opacity = 0; });
+  clearTimeout(flash.t); flash.t = setTimeout(() => document.body.classList.remove('frame-shake'), 180);
+}
 
 /* ---------- renderer / scene ---------- */
 const canvas = $('c');
@@ -216,18 +256,18 @@ const land = createLand($('land'));
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0x000000, 0);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-scene.background = null; scene.fog = new THREE.Fog(0xc8e4f4, 70, 210);
+scene.background = null; scene.fog = new THREE.Fog(0x1A0705, 48, 170);
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 300);
-scene.add(new THREE.HemisphereLight(0xd7ecff, 0x6d8f5c, 1.15));
-const sun = new THREE.DirectionalLight(0xfff6e4, 1.35); sun.position.set(-6, 14, 4); scene.add(sun); scene.add(sun.target);
-const lavaLight = new THREE.PointLight(0xffc27a, 8, 24, 1.6); scene.add(lavaLight);
+scene.add(new THREE.HemisphereLight(0xc5d4e4, 0x2A303A, 1.15));
+const sun = new THREE.DirectionalLight(0xe8f1f8, 1.25); sun.position.set(-6, 14, 4); scene.add(sun); scene.add(sun.target);
+const lavaLight = new THREE.PointLight(0xE84A1B, 5, 22, 1.8); scene.add(lavaLight);
 
 /* environment for glass reflections: generated gradient room */
 { const envScene = new THREE.Scene();
-  const g = new THREE.SphereGeometry(10, 32, 16), cols = [], top = new THREE.Color(0x40180c), bot = new THREE.Color(0xff6a10), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; const c = bot.clone().lerp(top, (y + 1) / 2); if (y > 0.7) c.lerp(new THREE.Color(0xffffff), (y - 0.7) * 3); cols.push(c.r * 2, c.g * 2, c.b * 2); }
+  const g = new THREE.SphereGeometry(10, 32, 16), cols = [], top = new THREE.Color(0x1A0705), bot = new THREE.Color(0x4A120A), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; const c = bot.clone().lerp(top, (y + 1) / 2); if (y > 0.72) c.lerp(new THREE.Color(0xA6F4FF), (y - 0.72) * 1.4); cols.push(c.r * 1.2, c.g * 1.2, c.b * 1.2); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   envScene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.02).texture; scene.environmentIntensity = 0.8; }
@@ -242,19 +282,25 @@ const lavaMat = new THREE.ShaderMaterial({
     float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
     void main(){ vec2 p = vW*.08; vec2 q = vec2(fbm(p+vec2(0.,t*.05)), fbm(p+vec2(5.2,-t*.04)));
       float f = fbm(p*1.7 + 2.5*q + vec2(t*.03,0.));
-      float crust = smoothstep(.45,.62,f);
-      vec3 hot = mix(vec3(1.,.92,.35), vec3(1.,.42,.05), smoothstep(.1,.35,f)); hot = mix(hot, vec3(1.,.12,.45), smoothstep(.35,.5,f));
-      vec3 crustC = mix(vec3(.28,.02,.16), vec3(.08,.0,.12), smoothstep(.55,.8,f));
-      vec3 col = mix(hot*2.4, crustC, crust*.8);
-      col += vec3(1.,.55,.1)*pow(1.-crust,6.)*1.2 + vec3(1.,.2,.6)*smoothstep(.5,.56,f)*(1.-smoothstep(.56,.62,f))*1.5;
-      float fog = clamp((vD-30.)/90.,0.,1.); col = mix(col, vec3(.6,.12,.25)*tint, fog*.6);
-      float l = min(1.1, dot(col, vec3(.3,.5,.2))); col = mix(col, l*normalize(tint)*1.25, step(.01, abs(tint.r-1.)+abs(tint.g-1.)+abs(tint.b-1.))*.8); gl_FragColor = vec4(col,1.); }`
+      vec3 depth = vec3(0.102, 0.027, 0.020);
+      vec3 mid = vec3(0.290, 0.071, 0.039);
+      vec3 crest = vec3(0.910, 0.290, 0.106);
+      vec3 ember = vec3(1.000, 0.620, 0.173);
+      float wave = smoothstep(.42,.78,f);
+      vec3 col = mix(depth, mid, wave * 0.85);
+      float ridge = smoothstep(.72,.80,f) * (1. - smoothstep(.86,.94,f));
+      col = mix(col, crest, ridge);
+      float crack = smoothstep(.66,.675,f) * (1. - smoothstep(.675,.70,f));
+      col += ember * crack * 0.42;
+      float fog = clamp((vD-30.)/90.,0.,1.); col = mix(col, depth, fog*.72);
+      gl_FragColor = vec4(col,1.); }`
 });
 const lava = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 1, 1), lavaMat); lava.rotation.x = -Math.PI / 2;
+scene.add(lava);
 /* embers */
-const EMB = 160, embGeo = new THREE.BufferGeometry(), embPos = new Float32Array(EMB * 3);
+const EMB = 36, embGeo = new THREE.BufferGeometry(), embPos = new Float32Array(EMB * 3);
 embGeo.setAttribute('position', new THREE.BufferAttribute(embPos, 3));
-const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ color: 0xffa040, size: 0.18, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ color: 0xFF9E2C, size: 0.08, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
 scene.add(embers);
 function updEmbers() {
   const p = marble.position;
@@ -287,10 +333,10 @@ const fx = (a, b) => a + Math.random() * (b - a);   // cosmetic randomness (not 
 /* ---------- biomes (every 500 m) ---------- */
 const BIOME_LEN = 500;
 const BIOMES = [
-  { k: 'b0', a: 0x8a1c52, b: 0xb8306a, edge: 0xffa020, edge2: 0xff2bd6, fog: 0x3a0828, lava: [1, 1, 1], sky: [0x0c0020, 0x4a0a5a, 0xff2a6a, 0xffb020], aur: 0xff7a20 },
-  { k: 'b1', a: 0x1c6aa8, b: 0x2fa8d8, edge: 0x5ff6ff, edge2: 0xa0ffcf, fog: 0x0a2a4a, lava: [0.35, 0.95, 1.8], sky: [0x010824, 0x0a3a8a, 0x20c0ff, 0xc0f8ff], aur: 0x40ff9a },
-  { k: 'b2', a: 0x5a1c9a, b: 0x8a2ad0, edge: 0xff4af0, edge2: 0x5ff6ff, fog: 0x2a0a4a, lava: [1.5, 0.45, 1.8], sky: [0x08001e, 0x3a0a8a, 0xc02aff, 0xff9af0], aur: 0x40e8ff },
-  { k: 'b3', a: 0xd08a20, b: 0xf0b840, edge: 0xffffff, edge2: 0xff7ac8, fog: 0x6a5aa0, lava: [1.6, 1.1, 0.45], sky: [0x0a1a6a, 0x2a6aff, 0xff8ad0, 0xffe08a], aur: 0xff7ad0 },
+  { k: 'b0', a: 0x2A303A, b: 0x3D4654, edge: 0x5B6B82, edge2: 0x00E5B8, fog: 0x1A0705, lava: [1, 1, 1], sky: [0x1A0705, 0x1A0705, 0x4A120A, 0x4A120A], aur: 0xE84A1B },
+  { k: 'b1', a: 0x2A303A, b: 0x3D4654, edge: 0x5B6B82, edge2: 0x00E5B8, fog: 0x1A0705, lava: [1, 1, 1], sky: [0x1A0705, 0x1A0705, 0x4A120A, 0x4A120A], aur: 0xE84A1B },
+  { k: 'b2', a: 0x2A303A, b: 0x3D4654, edge: 0x5B6B82, edge2: 0xD946EF, fog: 0x1A0705, lava: [1, 1, 1], sky: [0x1A0705, 0x1A0705, 0x4A120A, 0x4A120A], aur: 0xE84A1B },
+  { k: 'b3', a: 0x2A303A, b: 0x3D4654, edge: 0x5B6B82, edge2: 0x38BDF8, fog: 0x1A0705, lava: [1, 1, 1], sky: [0x1A0705, 0x1A0705, 0x4A120A, 0x4A120A], aur: 0x38BDF8 },
 ];
 const biomeOf = s => Math.floor(Math.max(0, s) / BIOME_LEN) % BIOMES.length;
 for (const b of BIOMES) { b.fogC = new THREE.Color(b.fog); b.lavaC = new THREE.Color(...b.lava); b.skyC = b.sky.map(c => new THREE.Color(c)); b.aurC = new THREE.Color(b.aur); b.cA = new THREE.Color(b.a); b.cB = new THREE.Color(b.b); }
@@ -305,14 +351,14 @@ const skyMat = new THREE.ShaderMaterial({ depthWrite: false, fog: false, side: T
       float a = atan(vP.x, vP.z); float band = sin(a*3.+t*.15+sin(a*7.+t*.3)*.6)*.5+.5; float ay = smoothstep(.15,.35,y)*(1.-smoothstep(.45,.75,y));
       col += aur * pow(band, 3.) * ay * (.7+.3*sin(a*20.+t)) * .9;
       gl_FragColor = vec4(col,1.); }` });
-const sky = new THREE.Mesh(new THREE.SphereGeometry(240, 32, 16), skyMat); sky.renderOrder = -1; sky.frustumCulled = false; scene.background = null;
+const sky = new THREE.Mesh(new THREE.SphereGeometry(240, 32, 16), skyMat); sky.renderOrder = -1; sky.frustumCulled = false; scene.background = null; scene.add(sky);
 /* ---------- track generation ---------- */
 // surface features per sample: 0 normal, 1 ice, 2 mud, 3 gap, 4 boost pad, 5 crumbling tiles, 6 moving platform, 7 jump ramp, 8 tunnel, 9 narrow bridge
 const DS = 0.5;
 const TR = { x: [], z: [], y: [], h: [], k: [], w: [], f: [] };
 let segLeft = 0, segK = 0, curK = 0, curW = 3.4, segW = 3.4, itemsUpTo = 0, fLeft = 40, fCur = 0; const fQueue = [];
 function difficulty(s) { return Math.min(1, Math.max(0, s - 350) / 6500); }
-const EASY_S = 500, CP = 300;   // ~60 s of easy, wide track; checkpoint spacing (m)
+const EASY_S = 100, CP = 300;   // first 100 m stay wide and readable; checkpoint spacing (m)
 function ease(s) { return Math.max(0, 1 - s / EASY_S); }
 function pickFeature(s, d) {
   const r = rand();
@@ -332,10 +378,10 @@ function genSample() {
   if (fLeft <= 0) { if (fQueue.length) [fCur, fLeft] = fQueue.shift();
     else if (fCur !== 0) { fCur = 0; fLeft = rnd(30, 70) * (1.3 - 0.5 * d); }
     else [fCur, fLeft] = pickFeature(s, d); }
-  fLeft -= DS; const f = s < 380 ? (fCur === 4 ? 4 : 0) : fCur;
+  fLeft -= DS; const f = s < 100 ? (fCur === 4 ? 4 : 0) : fCur;
   if (segLeft <= 0) { segLeft = rnd(12, 40);
-    segK = s < 40 ? 0 : (rand() < 0.3 + 0.2 * e ? 0 : (rand() < .5 ? -1 : 1) * rnd(0.015, 0.03 + 0.045 * d) * (1 - 0.5 * e));
-    segW = Math.max(1.3, rnd(2.1, 2.7) + 0.9 * e - 0.9 * d - (rand() < 0.12 * d ? 0.4 : 0)); }
+    segK = s < 100 ? 0 : (rand() < 0.3 + 0.2 * e ? 0 : (rand() < .5 ? -1 : 1) * rnd(0.015, 0.03 + 0.045 * d) * (1 - 0.5 * e));
+    segW = s < 100 ? 3.15 : Math.max(1.3, rnd(2.1, 2.7) + 0.9 * e - 0.9 * d - (rand() < 0.12 * d ? 0.4 : 0)); }
   segLeft -= DS;
   const kT = (f === 3 || f === 7 || f === 6 || f === 5) ? 0 : segK, wT = f === 9 ? 1.3 : f === 10 ? 1.55 : f === 6 ? 2.6 : segW;
   curK += (kT - curK) * 0.06; curW += (wT - curW) * (f === 9 ? 0.12 : f === 10 ? 0.025 : 0.05);
@@ -347,36 +393,51 @@ function at(s) { const fi = Math.max(0, s / DS), i = Math.floor(fi), u = fi - i;
   const L = (a) => a[i] + (a[i + 1] - a[i]) * u; return { x: L(TR.x), z: L(TR.z), y: L(TR.y), h: L(TR.h), k: L(TR.k), w: L(TR.w), f: TR.f[i] }; }
 const featAt = s => { const i = Math.floor(Math.max(0, s / DS)); while (TR.x.length < i + 3) genSample(); return TR.f[i]; };
 
-const trackMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.2, vertexColors: true, envMapIntensity: 0.35, side: THREE.BackSide });
-const edgeMats = BIOMES.map(b => new THREE.MeshBasicMaterial({ color: b.edge, toneMapped: false }));
-const glowMats = BIOMES.map(b => new THREE.MeshBasicMaterial({ color: b.edge2, toneMapped: false, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-const cpMat = new THREE.MeshBasicMaterial({ color: 0x5ff6ff, toneMapped: false });
+const trackMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.06, vertexColors: true, envMapIntensity: 0.22, side: THREE.DoubleSide });
+const edgeMats = BIOMES.map(b => new THREE.MeshBasicMaterial({ color: 0x5B6B82, toneMapped: false }));
+const glowMats = BIOMES.map(b => new THREE.MeshBasicMaterial({ color: 0x00E5B8, toneMapped: false, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false }));
+const aoMat = new THREE.MeshBasicMaterial({ color: 0x14181F, toneMapped: false, transparent: true, opacity: 0.72, depthWrite: false });
+const trapEdgeMat = new THREE.MeshBasicMaterial({ color: 0xD946EF, toneMapped: false });
+const boostEdgeMat = new THREE.MeshBasicMaterial({ color: 0x00E5B8, toneMapped: false });
+const cpMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, toneMapped: false });
+const cpGlowMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, toneMapped: false, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
 const archMat = new THREE.MeshStandardMaterial({ color: 0x7a3aff, emissive: 0x3a10a0, roughness: 0.4, flatShading: true });
 const archGeo = new THREE.TorusGeometry(1, 0.18, 5, 14, Math.PI);
 const platMat = new THREE.MeshStandardMaterial({ color: 0x20e0c0, roughness: 0.3, emissive: 0x10a090, emissiveIntensity: 0.6 });
-const FCOL = { 1: [1.4, 2.2, 2.6], 2: [0.9, 0.55, 0.25], 4: [0.4, 2.6, 2.4], 5: [2.0, 0.7, 0.4], 7: [2.6, 1.6, 0.3], 10: [1.6, 1.1, 0.5] };
+const FCOL = { 1: [0.85, 1.05, 1.2], 2: [0.7, 0.74, 0.8], 4: [0.45, 1.35, 1.2], 5: [1.15, 0.55, 1.35], 7: [0.55, 1.2, 1.15], 9: [1.2, 0.55, 1.3], 10: [1.1, 0.6, 1.25] };
 const chunks = []; const CH = 60; const movers = [];
 let chunkNext = 0;
 function buildChunk(i0) {
   const n = CH + 1; while (TR.x.length < i0 + n + 2) genSample();
-  const pos = [], col = [], idx = [], epos = [], eidx = [], gpos = [];
+  const pos = [], col = [], idx = [], epos = [], eidx = [], gpos = [], apos = [], aidx = [];
   const TH = 0.35, bi = biomeOf(i0 * DS), BB = BIOMES[bi], tc = new THREE.Color();
+  const early = i0 * DS < 120;
   for (let j = 0; j < n; j++) { const i = i0 + j, hd = TR.h[i], cx = Math.cos(hd), sz = Math.sin(hd), w = TR.w[i], x = TR.x[i], z = TR.z[i], y = TR.y[i], f = TR.f[i];
     const lx = x - cx * w, lz = z - sz * w, rx = x + cx * w, rz = z + sz * w;
     pos.push(lx, y, lz, rx, y, rz, lx, y - TH, lz, rx, y - TH, rz);
-    const checker = (Math.floor(i * DS / 2) % 2) ? 0.85 : 1.0, fc = FCOL[f] || [1, 1, 1];
-    let tile = 1; if (f === 5) tile = ((Math.floor(i * DS / 2) + j) % 2) ? 0.7 : 1.1; if (f === 4) tile = (Math.floor(i * DS * 2) % 2) ? 1.2 : 0.7;
-    tc.copy(checker > 0.9 ? BB.cA : BB.cB); for (let q = 0; q < 2; q++) col.push(tc.r * fc[0] * tile, tc.g * fc[1] * tile, tc.b * fc[2] * tile); col.push(1.6, .35, .5, 1.6, .35, .5);
-    for (const sgn of [-1, 1]) { const ex = x + cx * w * sgn, ez = z + sz * w * sgn; epos.push(ex - cx * 0.12 * sgn, y + 0.03, ez - sz * 0.12 * sgn, ex + cx * 0.04 * sgn, y + 0.03, ez + sz * 0.04 * sgn);
-      gpos.push(ex - cx * 0.4 * sgn, y + 0.025, ez - sz * 0.4 * sgn, ex + cx * 0.35 * sgn, y - 0.05, ez + sz * 0.35 * sgn); }
+    const checker = (Math.floor(i * DS / 2) % 2) ? 0.92 : 1.0, fc = FCOL[f] || [1, 1, 1];
+    let tile = 1; if (f === 5) tile = ((Math.floor(i * DS / 2) + j) % 2) ? 0.78 : 1.08; if (f === 4) tile = (Math.floor(i * DS * 2) % 2) ? 1.12 : 0.88;
+    tc.copy(checker > 0.95 ? BB.cA : BB.cB); for (let q = 0; q < 2; q++) col.push(Math.min(1, tc.r * fc[0] * tile * 1.15), Math.min(1, tc.g * fc[1] * tile * 1.15), Math.min(1, tc.b * fc[2] * tile * 1.15)); col.push(0.08, 0.09, 0.12, 0.08, 0.09, 0.12);
+    const edgeW = early || i * DS < 100 ? 0.22 : 0.14;
+    for (const sgn of [-1, 1]) { const ex = x + cx * w * sgn, ez = z + sz * w * sgn; epos.push(ex - cx * edgeW * sgn, y + 0.04, ez - sz * edgeW * sgn, ex + cx * 0.06 * sgn, y + 0.04, ez + sz * 0.06 * sgn);
+      gpos.push(ex - cx * 0.42 * sgn, y + 0.03, ez - sz * 0.42 * sgn, ex + cx * 0.38 * sgn, y - 0.04, ez + sz * 0.38 * sgn);
+      apos.push(ex + cx * 0.02 * sgn, y - 0.02, ez + sz * 0.02 * sgn, ex + cx * 0.55 * sgn, y - 0.18, ez + sz * 0.55 * sgn); }
     const hole = k => TR.f[k] === 3 || TR.f[k] === 6;
     if (j < n - 1 && !hole(i) && !hole(i + 1)) { const a = j * 4, b = a + 4; idx.push(a, b, a + 1, a + 1, b, b + 1, a + 2, a + 3, b + 2, a + 3, b + 3, b + 2, a, a + 2, b, a + 2, b + 2, b, a + 1, b + 1, a + 3, a + 3, b + 1, b + 3);
-      const e = j * 4, g = e + 4; eidx.push(e, g, e + 1, e + 1, g, g + 1, e + 2, g + 2, e + 3, e + 3, g + 2, g + 3); } }
+      const e = j * 4, g = e + 4; eidx.push(e, g, e + 1, e + 1, g, g + 1, e + 2, g + 2, e + 3, e + 3, g + 2, g + 3);
+      aidx.push(e, g, e + 1, e + 1, g, g + 1, e + 2, g + 2, e + 3, e + 3, g + 2, g + 3); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(epos, 3)); eg.setIndex(eidx);
-  const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, trackMat)); grp.add(new THREE.Mesh(eg, edgeMats[bi])); const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3)); gg.setIndex(eidx); grp.add(new THREE.Mesh(gg, glowMats[bi]));
+  const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, trackMat));
+  const trapish = TR.f.slice(i0, i0 + n).some(f => f === 5 || f === 9 || f === 10);
+  const boostish = TR.f.slice(i0, i0 + n).some(f => f === 4);
+  grp.add(new THREE.Mesh(eg, trapish ? trapEdgeMat : boostish ? boostEdgeMat : edgeMats[bi]));
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3)); gg.setIndex(eidx); grp.add(new THREE.Mesh(gg, glowMats[bi]));
+  const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.Float32BufferAttribute(apos, 3)); ag.setIndex(aidx); grp.add(new THREE.Mesh(ag, aoMat));
   for (let k = Math.ceil(i0 * DS / CP) * CP; k < (i0 + CH) * DS; k += CP) if (k > 0) { const p = at(k);
-    const gate = new THREE.Mesh(new THREE.TorusGeometry(p.w + 0.3, 0.08, 6, 24, Math.PI), cpMat); gate.position.set(p.x, p.y, p.z); gate.rotation.y = -p.h; grp.add(gate); }
+    const gate = new THREE.Mesh(new THREE.TorusGeometry(p.w + 0.3, 0.1, 6, 24, Math.PI), cpMat); gate.position.set(p.x, p.y, p.z); gate.rotation.y = -p.h; grp.add(gate);
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.4, 8), cpGlowMat); beacon.position.set(p.x, p.y + 1.3, p.z); grp.add(beacon);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), cpMat); lamp.position.set(p.x, p.y + 2.55, p.z); grp.add(lamp); }
   for (let j = 0; j < CH; j += 6) { const i = i0 + j; if (TR.f[i] !== 8) continue; const p = at(i * DS);   // tunnel arches
     const a = new THREE.Mesh(archGeo, archMat); a.scale.set(p.w + 0.5, p.w * 0.9 + 0.6, 1); a.position.set(p.x, p.y, p.z); a.rotation.y = -p.h; grp.add(a); }
   for (let j = 0; j < CH; j++) { const i = i0 + j; if (TR.f[i] === 6 && TR.f[i - 1] !== 6) {     // moving platform
@@ -406,7 +467,7 @@ function updSparks(dt) { for (let i = 0; i < SPN; i++) { if (spL[i] <= 0) contin
 const glowSpriteMat = c => new THREE.SpriteMaterial({ map: spTex, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.8 });
 
 /* ---------- items & obstacles ---------- */
-const coinGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.07, 16); coinGeo.rotateX(Math.PI / 2);
+const coinGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.06, 16); coinGeo.rotateX(Math.PI / 2);
 const coinMat = new THREE.MeshStandardMaterial({ color: 0xffd23a, metalness: 0.9, roughness: 0.18, emissive: 0xff9a00, emissiveIntensity: 0.55 });
 const rockGeo = new THREE.DodecahedronGeometry(0.5, 0);
 const rockMat = new THREE.MeshStandardMaterial({ color: 0x3a1a4a, roughness: 0.5, emissive: 0xff3a10, emissiveIntensity: 0.35, flatShading: true });
@@ -469,10 +530,10 @@ function addItem(type, s, x) { const p = at(s); let m, y = 0.55; const ex = {};
 }
 function spawnItems(i0, i1) {
   for (let s = i0 * DS; s < i1 * DS; s += 1) {
-    if (s < 25) continue; const p = at(s), d = difficulty(s), w = p.w - 0.4, e = ease(s), f = featAt(s);
+    if (s < 45) continue; const p = at(s), d = difficulty(s), w = p.w - 0.4, e = ease(s), f = featAt(s);
     if (f === 3 || f === 6 || f === 7) continue;
-    if (rand() < 0.075) { const n = 5 + (rand() * 7 | 0), x0 = rnd(-w, w), x1 = rnd(-w, w); for (let j = 0; j < n; j++) { if ([3, 6, 7].includes(featAt(s + j * 1.6))) break; addItem('coin', s + j * 1.6, x0 + (x1 - x0) * j / n); } s += n * 1.6; continue; }
-    if (s > 80 && f !== 9 && rand() < (0.010 + 0.034 * d) * (1 - 0.6 * e)) {
+    if (rand() < 0.045) { const n = 4 + (rand() * 5 | 0), x0 = rnd(-w, w), x1 = rnd(-w, w); for (let j = 0; j < n; j++) { if ([3, 6, 7].includes(featAt(s + j * 1.6))) break; addItem('coin', s + j * 1.6, x0 + (x1 - x0) * j / n); } s += n * 1.6; continue; }
+    if (s > 100 && f !== 9 && rand() < (0.010 + 0.034 * d) * (1 - 0.6 * e)) {
       const r = rand(), adv = s > 450;
       const t = !adv ? (r < 0.5 ? 'rock' : r < 0.8 ? 'spike' : 'bumper')
         : r < 0.2 ? 'rock' : r < 0.32 ? 'spike' : r < 0.45 ? 'bumper' : r < 0.58 ? 'bar' : r < 0.71 ? 'hammer' : r < 0.85 ? 'geyser' : 'jet';
@@ -537,17 +598,21 @@ function animObst(it, t) {
 /* ---------- marble ---------- */
 const R = 0.35;
 const marble = new THREE.Group(); scene.add(marble);
-const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffb060, roughness: 0.08, metalness: 0.08, transmission: 0.28, thickness: 0.55, ior: 1.45, dispersion: 1.2, iridescence: 0.35, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 700], clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1.6, attenuationColor: new THREE.Color(0xff4a08), attenuationDistance: 0.35, envMapIntensity: 0.9, emissive: 0xff3a08, emissiveIntensity: 0.95 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x1E4E6E, roughness: 0.06, metalness: 0.04, transmission: 0.55, thickness: 0.7, ior: 1.45, dispersion: 0.4, iridescence: 0.12, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 700], clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 1.8, attenuationColor: new THREE.Color(0x1E4E6E), attenuationDistance: 0.45, envMapIntensity: 1.05, emissive: 0x1E4E6E, emissiveIntensity: 0.22 });
 const glass = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 28), glassMat); marble.add(glass);
-const coreMat = new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff6a10, emissiveIntensity: 3.2, roughness: .15 });
+const coreMat = new THREE.MeshStandardMaterial({ color: 0x1E4E6E, emissive: 0x1E4E6E, emissiveIntensity: 1.4, roughness: .18 });
 const core = new THREE.Mesh(new THREE.TorusKnotGeometry(0.11, 0.03, 64, 8), coreMat); glass.add(core);
-const rimGlow = new THREE.Mesh(new THREE.SphereGeometry(R * 1.18, 24, 16), new THREE.MeshBasicMaterial({ color: 0xff6a18, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+const rimGlow = new THREE.Mesh(new THREE.SphereGeometry(R * 1.18, 24, 16), new THREE.MeshBasicMaterial({ color: 0x0B0E14, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
 marble.add(rimGlow);
-const outline = new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 20, 14), new THREE.MeshBasicMaterial({ color: 0x1a0602, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false }));
+const outline = new THREE.Mesh(new THREE.SphereGeometry(R * 1.1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x0B0E14, transparent: true, opacity: 0.82, side: THREE.BackSide, depthWrite: false }));
 marble.add(outline);
+const specHi = new THREE.Mesh(new THREE.SphereGeometry(R * 0.28, 12, 10), new THREE.MeshBasicMaterial({ color: 0xA6F4FF, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
+specHi.position.set(-R * 0.34, R * 0.28, R * 0.46); marble.add(specHi);
+const specDot = new THREE.Mesh(new THREE.SphereGeometry(R * 0.11, 10, 8), new THREE.MeshBasicMaterial({ color: 0xFFFFFF, toneMapped: false }));
+specDot.position.set(-R * 0.16, R * 0.5, R * 0.32); marble.add(specDot);
 const trailN = 28, trailPos = new Float32Array(trailN * 3), trailLife = new Float32Array(trailN);
 const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({ color: 0xff8a20, size: 0.22, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({ color: 0xA6F4FF, size: 0.1, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
 trail.frustumCulled = false; scene.add(trail); let trailI = 0;
 function emitTrail() {
   if (REDUCED || !marble.visible) return;
@@ -577,34 +642,34 @@ const bubble = new THREE.Mesh(new THREE.SphereGeometry(R * 1.45, 20, 14), new TH
 bubble.visible = false; marble.add(bubble);
 const halo = new THREE.Mesh(new THREE.RingGeometry(0.5, 2.6, 32), new THREE.MeshBasicMaterial({ color: 0xff3344, transparent: true, opacity: 0.12, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
 const haloBase = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -Math.PI/2); halo.visible = false; marble.add(halo);
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(R * 1.1, 24), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(R * 1.15, 24), new THREE.MeshBasicMaterial({ color: 0x0B0E14, transparent: true, opacity: 0.55, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
 const shards = [];
 function shatterFx(pos) { for (let i = 0; i < 22; i++) { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(fx(0.04, 0.1)), glassMat); m.position.copy(pos);
   scene.add(m); shards.push({ m, v: new THREE.Vector3().randomDirection().multiplyScalar(fx(2, 6)).add(new THREE.Vector3(0, 3, 0)), life: 2 }); } }
 
 /* ---------- skins / shop / missions (localStorage) ---------- */
-const SKINS = [{ c: 0xff8a28, k: 0xffe08a, p: 0 }, { c: 0xff4060, k: 0xffd0a0, p: 150 }, { c: 0x40ff90, k: 0x0f5132, p: 300 },
+const SKINS = [{ c: 0x1E4E6E, k: 0xA6F4FF, p: 0 }, { c: 0xff4060, k: 0xffd0a0, p: 150 }, { c: 0x40ff90, k: 0x0f5132, p: 300 },
   { c: 0xffc830, k: 0xfff3b0, p: 600 }, { c: 0x302838, k: 0xff3a10, p: 1000 }, { c: 0xffffff, k: 0xff00ff, p: 2000, rainbow: true }];
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let bank = LS('lavakule_bank_v1', 0), owned = LS('lavakule_skins_v1', [0]), skin = LS('lavakule_skin_v1', 0), ach = LS('lavakule_ach_v1', {}), runs = LS('lavakule_runs_v1', 0);
-function applySkin() { const sk = SKINS[skin] || SKINS[0]; glassMat.color.set(sk.c); glassMat.attenuationColor.set(sk.c); glassMat.emissive.set(sk.c); coreMat.color.set(sk.k); coreMat.emissive.set(sk.k); rimGlow.material.color.set(sk.c); }
+function applySkin() { const sk = SKINS[skin] || SKINS[0]; glassMat.color.set(sk.c); glassMat.attenuationColor.set(0x1E4E6E); glassMat.emissive.set(0x1E4E6E); coreMat.color.set(0x1E4E6E); coreMat.emissive.set(sk.k); rimGlow.material.color.set(0x0B0E14); }
 applySkin();
 const ACH = [['a_c50', S => S.coins >= 50], ['a_d1000', S => S.s >= 1000], ['a_nh', S => S.s - S.lastHitS >= 1000], ['a_cb5', S => S.combo >= 5],
   ['a_nm10', S => S.nears >= 10], ['a_cp5', S => S.cps >= 5], ['a_d3000', S => S.s >= 3000], ['a_pu6', S => S.pus >= 6]];
-function renderShop() { const el = $('shopList'); el.innerHTML = ''; $('bankVal').textContent = bank;
+function renderShop() { const el = $('shopList'); if (!el) return; el.innerHTML = ''; if ($('bankVal')) $('bankVal').textContent = bank;
   SKINS.forEach((sk, i) => { const d = document.createElement('div'); d.className = 'skin' + (i === skin ? ' cur' : '');
     const dot = `<i style="background:radial-gradient(circle at 35% 30%,#fff,#${sk.c.toString(16).padStart(6, '0')} 45%,#${sk.k.toString(16).padStart(6, '0')})"></i>`;
     const has = owned.includes(i), b = document.createElement('button');
     b.textContent = i === skin ? T.inUse : has ? T.use : T.buy + ' · ' + sk.p + ' 🪙'; b.disabled = i === skin || (!has && bank < sk.p);
     b.onclick = () => { if (!has) { bank -= sk.p; owned.push(i); SV('lavakule_bank_v1', bank); SV('lavakule_skins_v1', owned); sfx.power(); } skin = i; SV('lavakule_skin_v1', skin); applySkin(); renderShop(); };
     d.innerHTML = dot + '<span>' + T['s' + i] + '</span>'; d.appendChild(b); el.appendChild(d); }); }
-function renderMissions() { $('missList').innerHTML = ACH.map(([k]) => `<li class="${ach[k] ? 'done' : ''}">${ach[k] ? '✅' : '⬜'} ${T[k]}</li>`).join(''); }
+function renderMissions() { const el = $('missList'); if (!el) return; el.innerHTML = ACH.map(([k]) => `<li class="${ach[k] ? 'done' : ''}">${ach[k] ? '✅' : '⬜'} ${T[k]}</li>`).join(''); }
 
 /* ---------- input ---------- */
 const inp = { steer: 0, gas: 0, tilt: false, b0: null, g0: null, beta: 0, gamma: 0, kbS: 0, kbG: 0, touchS: 0, touchG: 0, btnS: 0, btnG: 0 };
 const DEAD = 2, FULL = 18;   // a normal wrist tilt from a reading angle reaches full steer
-const FINGER = 0.12;         // smaller drags leave tilt in charge
+const FINGER = 0.04;         // drag steering is live from the first pixels
 function axis(v) {
   if (!Number.isFinite(v)) return 0;
   const a = Math.abs(v);
@@ -640,7 +705,7 @@ function armSettle() {
 function onTurn() { setTimeout(armSettle, 280); }
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', onTurn);
 addEventListener('orientationchange', onTurn);
-let orientBound = false, fallTimer = 0, permState = 'pending', permFlight = null, tiltUser = true, uiOn = null;
+let orientBound = false, fallTimer = 0, permState = 'pending', permFlight = null, tiltUser = false, uiOn = null;
 function listenOrient() {
   if (orientBound) window.removeEventListener('deviceorientation', onOrient);
   window.addEventListener('deviceorientation', onOrient);
@@ -712,11 +777,18 @@ function updateTiltUi() {
 }
 function onTiltToggle(ev) {
   ev.preventDefault(); ev.stopPropagation();
-  if (tiltLive()) tiltUser = false;
-  else if (!tiltUser) { tiltUser = true; if (haveSample) calibrate(); }
-  else if (permState === 'denied') toast(T.denied);
-  else if (permState !== 'pending') toast(T.noTilt);
-  uiOn = null; updateTiltUi();
+  if (tiltLive()) { tiltUser = false; uiOn = null; updateTiltUi(); return; }
+  const permP = requestTiltPermissionNow();
+  Promise.resolve(permP).then(result => {
+    if (result === 'granted') {
+      tiltUser = true;
+      listenOrient();
+      if (haveSample) calibrate();
+      else armSettle();
+    } else if (result === 'denied') toast(T.denied);
+    else toast(T.noTilt);
+    uiOn = null; updateTiltUi();
+  });
 }
 function onPadToggle(ev) {
   ev.preventDefault(); ev.stopPropagation();
@@ -840,10 +912,9 @@ function readInput(dt) {
 }
 addEventListener('blur', releaseInput);
 function doCalib() { if (inp.tilt && haveSample) { calibrate(); toast(T.calibrated); sfx.calib(); } }
-$('calBtn').onclick = doCalib;
+{ const el = $('calBtn'); if (el) el.onclick = doCalib; }
 for (const id of ['tiltOpt', 'tiltHud']) { const el = $(id); if (el) el.addEventListener('click', onTiltToggle); }
 { const el = $('padToggle'); if (el) el.addEventListener('click', onPadToggle); }
-if (!permAPI().o && !permAPI().m) { permState = 'granted'; listenOrient(); }
 updateTiltUi();
 
 /* ---------- game state ---------- */
@@ -875,7 +946,7 @@ function reset() {
   clearWorld();
   for (const sh of shards) scene.remove(sh.m); shards.length = 0;
   setCracks(0); shellMesh.visible = false; halo.visible = false; bubble.visible = false; glass.visible = true; marble.visible = true; marble.scale.setScalar(1);
-  S = { s: 2, x: 0, v: 5, vx: 0, t: 0, left: ROUND, tick: 0, coins: 0, pts: 0, hp: MAXHP, lastCp: 0, cps: 0, inv: 0, healT: 0, edgeT: 0, rescue: 1, respawnT: 0, air: null, tile: -1, tileT: 0, boost: 0,
+  S = { s: 2, x: 0, v: 3.4, vx: 0, t: 0, left: ROUND, tick: 0, coins: 0, pts: 0, hp: MAXHP, lastCp: 0, cps: 0, inv: 0, healT: 0, edgeT: 0, rescue: 1, respawnT: 0, air: null, tile: -1, tileT: 0, boost: 0,
     pu: {}, cap: MAXHP, combo: 0, comboT: 0, nears: 0, pus: 0, lastHitS: 0, biome: 0, tip: 0,
     fall: null, dead: false, sway: 0, q: new THREE.Quaternion(), heatW: 0, lava: -9, gap: 9 };
   document.body.classList.remove('final5');
@@ -883,43 +954,55 @@ function reset() {
   marble.quaternion.identity(); applyBiome(0, true);
   while (chunkNext * CH * DS < 140) buildChunk(chunkNext++ * CH);
 }
-function applyBiome(b) { S.biome = b; }
+function applyBiome(b) {
+  S.biome = b;
+  const BB = BIOMES[b] || BIOMES[0];
+  skyMat.uniforms.c0.value.copy(BB.skyC[0]); skyMat.uniforms.c1.value.copy(BB.skyC[1]);
+  skyMat.uniforms.c2.value.copy(BB.skyC[2]); skyMat.uniforms.c3.value.copy(BB.skyC[3]);
+  skyMat.uniforms.aur.value.copy(BB.aurC);
+  lavaMat.uniforms.tint.value.copy(BB.lavaC);
+  scene.fog.color.copy(BB.fogC);
+}
 function tintFog(k) { const f = scene.fog.color; f.r += (land.fog[0] - f.r) * k; f.g += (land.fog[1] - f.g) * k; f.b += (land.fog[2] - f.b) * k; }
 function toast(msg, ms = 1600) { const t = $('toast'); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), ms); }
 function show(id, on) { $(id).hidden = !on; }
+function paintMode() {
+  const d = $('dailyBtn'), p = $('practiceBtn');
+  if (d) d.classList.toggle('on', !!daily);
+  if (p) p.classList.toggle('on', !daily);
+}
+function setMode(isDaily) { daily = !!isDaily; paintMode(); }
 function launch(isDaily, permP) {
-  const perm = requestTiltPermissionNow();
-  window.StopWisdom && StopWisdom.hide(); unlockAudio();
+  unlockAudio();
   if (typeof isDaily === 'boolean') daily = isDaily;
   if (window.S60Retention) S60Retention.markPlayed('lavakule');
   releaseInput();
   reset(); state = 'play'; show('menu', false); show('over', false); show('hud', true); show('pauseBox', false);
+  const shop = $('shop'), miss = $('miss'); if (shop) shop.hidden = true; if (miss) miss.hidden = true;
   runs++; SV('lavakule_runs_v1', runs);
-  armSettle(); gcT0 = Date.now();
-  gc(daily ? 'game-start-daily' : 'game-start');
-  gc('lavakule-game-start', 'lavakule-game-start · ' + LANG);
-  Promise.resolve(permP || perm).then(result => {
-    if (result === 'granted') listenOrient();
-    if (state !== 'play' && state !== 'pause') return;
-    if (result === 'denied') {
-      clearTimeout(fallTimer);
-      inp.tilt = false; document.body.classList.remove('tilt'); uiOn = null; updateTiltUi();
-      if (!launch.toldDeny) { launch.toldDeny = 1; toast(T.denied); }
-      return;
-    }
-    armFallback();
-  });
+  if (tiltUser) armSettle();
+  gcT0 = Date.now();
+  gc('game_start', 'game_start · ' + gcMeta());
+  if (tiltUser) {
+    Promise.resolve(permP || Promise.resolve(permState)).then(result => {
+      if (result === 'granted') listenOrient();
+      if (state !== 'play' && state !== 'pause') return;
+      if (result === 'denied') {
+        tiltUser = false; inp.tilt = false; document.body.classList.remove('tilt'); uiOn = null; updateTiltUi();
+        if (!launch.toldDeny) { launch.toldDeny = 1; toast(T.denied); }
+      }
+    });
+  }
 }
 function bindRun(btn, mode) {
   if (!btn) return;
   const go = ev => {
-    const permP = requestTiltPermissionNow();
     unlockAudio();
     if (ev.type === 'click' && btn._touchGo && performance.now() - btn._touchGo < 900) return;
     if (ev.type === 'touchend') { btn._touchGo = performance.now(); if (ev.cancelable) ev.preventDefault(); }
-    if (btn.id === 'againBtn') gc('lavakule-replay-click', 'lavakule-replay-click · ' + LANG);
-    else gc('lavakule-cta-play-click', 'lavakule-cta-play-click · ' + (btn.id || 'start'));
-    launch(mode === 'keep' ? daily : mode, permP);
+    if (btn.id === 'againBtn') gc('replay_click', 'replay_click · ' + gcMeta());
+    else gc('cta_play_click', 'cta_play_click · ' + gcMeta());
+    launch(mode === 'keep' ? daily : mode);
   };
   btn.addEventListener('touchend', go, { passive: false });
   btn.addEventListener('click', go);
@@ -984,7 +1067,7 @@ function gameOver(reason) {
   }
   const over = $('over'); if (over) over.dataset.s60Mode = daily ? 'daily' : 'normal';
   $('ovReason').textContent = T[reason] || T.timed; $('ovScore').textContent = sc; $('ovDist').textContent = Math.floor(S.s) + ' m'; $('ovCoins').textContent = S.coins;
-  $('ovBest').textContent = best; $('newBest').hidden = !nb; $('bestVal').textContent = best; if ($('hBest')) $('hBest').textContent = best;
+  $('ovBest').textContent = best; $('newBest').hidden = !nb; if ($('bestVal')) $('bestVal').textContent = best; if ($('hBest')) $('hBest').textContent = best;
   $('ovExtra').textContent = (dTxt ? dTxt + ' · ' : '') + T.bank + ': ' + bank + ' 🪙';
   const gapEl = $('pbGap');
   if (gapEl) {
@@ -996,16 +1079,22 @@ function gameOver(reason) {
     else if (prevBest > 0) gapEl.textContent = fill(T.pbGap, prevBest - sc);
     else gapEl.textContent = '';
   }
+  const cpEl = $('cpGap');
+  if (cpEl) {
+    const dist = Math.floor(S.s);
+    if (dist >= CP) { cpEl.textContent = T.cpDone; cpEl.classList.add('ok'); }
+    else { cpEl.textContent = String(T.cpLeft || '').replace('{n}', String(Math.max(0, CP - dist))); cpEl.classList.remove('ok'); }
+  }
+  renderShop(); renderMissions();
   paintOverGrid(sc, streakCur);
   if (window.S60Challenge) {
     var chSeed = daily ? (String(todayKey()).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")) : (challengeInfo().seed || String(seedState >>> 0));
     S60Challenge.mountEnd($("over"), { seed: chSeed, score: sc, name: T.title });
   }
   clearTimeout(overShowT);
-  const revealOver = () => { if (state !== 'over') return; show('over', true); show('hud', false); };
-  overShowT = setTimeout(revealOver, 200);
-  gc('game-finish');
-  gc('lavakule-round-end', 'lavakule-round-end · score ' + sc + ' · delta ' + (sc - prevBest) + ' · ' + reason);
+  const revealOver = () => { if (state !== 'over') return; show('over', true); show('hud', false); show('pauseBox', false); };
+  revealOver();
+  gc('round_end', 'round_end · score ' + sc + ' · best_delta ' + (sc - prevBest) + ' · reason ' + reason + ' · ' + gcMeta());
   gcTime();
   haptic(nb ? 40 : 18, nb ? 0.4 : 0.15);
 }
@@ -1022,9 +1111,11 @@ function gameOver(reason) {
 })();
 
 const score = () => Math.floor(S.s) + S.pts;
-bindRun($('startBtn'), false);
-bindRun($('dailyBtn'), true);
+bindRun($('startBtn'), 'keep');
 bindRun($('againBtn'), 'keep');
+{ const d = $('dailyBtn'); if (d) d.addEventListener('click', () => setMode(true)); }
+{ const p = $('practiceBtn'); if (p) p.addEventListener('click', () => setMode(false)); }
+paintMode();
 document.addEventListener('keydown', ev => {
   if (state !== 'over' || ev.repeat) return;
   const el = ev.target, id = el && el.id, tag = (el && el.tagName) || '';
@@ -1035,15 +1126,16 @@ document.addEventListener('keydown', ev => {
   if (ov && ov.hidden) { clearTimeout(overShowT); show('over', true); show('hud', false); return; }
   const btn = $('againBtn'); if (btn) btn.click();
 });
-$('menuBtn').onclick = () => { show('over', false); show('menu', true); state = 'menu'; renderMissions(); };
+{ const el = $('menuBtn'); if (el) el.onclick = () => { show('over', false); show('menu', true); state = 'menu'; renderMissions(); paintMode(); }; }
 $('pauseBtn').onclick = () => pause(true); $('resumeBtn').onclick = () => pause(false);
 for (const id of ['muteBtn', 'muteHud']) { const el = $(id); if (el) el.addEventListener('click', toggleMute); }
 for (const id of ['hapBtn', 'hapHud']) { const el = $(id); if (el) el.addEventListener('click', toggleHaptics); }
-paintMute(); paintHaptics();
+for (const id of ['flashRange', 'flashRangeOver']) { const el = $(id); if (el) el.addEventListener('input', () => setFlashAmt(el.value)); }
+paintMute(); paintHaptics(); paintFlash();
 addEventListener('pointerdown', () => unlockAudio(), { once: true });
 $('shopBtn').onclick = () => { const o = $('shop').hidden; $('shop').hidden = !o; $('miss').hidden = true; renderShop(); };
 $('missBtn').onclick = () => { const o = $('miss').hidden; $('miss').hidden = !o; $('shop').hidden = true; renderMissions(); };
-$('bankVal').textContent = bank;
+if ($('bankVal')) $('bankVal').textContent = bank;
 
 /* life handling: falls / lava cost a life and respawn at the last checkpoint; obstacle hits crack the marble */
 function loseLife(reason) {
@@ -1079,7 +1171,8 @@ function update(dtReal) {
     const leftN = Math.ceil(S.left);
     if (leftN !== S.tick) {
       S.tick = leftN;
-      if (leftN <= 5 && leftN > 0) { tone(880, 0.07, 'square', 0.08); haptic(16, 0.12); }
+      if (leftN <= 5 && leftN > 0) { if (!muted) tone(880, 0.07, 'square', 0.08); haptic(16, 0.12); }
+      const tw = $('timeWarn'); if (tw) tw.hidden = !(leftN <= 5 && leftN > 0);
     }
     const urgent = S.left <= 5 && S.left > 0;
     document.body.classList.toggle('final5', urgent);
@@ -1100,7 +1193,8 @@ function update(dtReal) {
   const p = at(S.s), f = p.f;
   if (!S.fall && !S.dead) {
     const d = difficulty(S.s);
-    const vmax = 12 + 7 * d + (S.boost > 0 ? 7 : 0), vmin = 2.5;
+    const soft = S.s < 100 ? 0.62 + 0.38 * (S.s / 100) : 1;
+    const vmax = (12 + 7 * d + (S.boost > 0 ? 7 : 0)) * soft, vmin = 2.2;
     let target = vmin + (vmax - vmin) * (0.42 + 0.58 * inp.gas) * (inp.gas < 0 ? (1 + inp.gas) : 1);
     if (f === 2) target *= 0.5;                            // sticky mud
     if (f === 7) target = Math.max(target, 10);            // ramp pulls you up to jump speed
@@ -1108,7 +1202,7 @@ function update(dtReal) {
     S.v += (Math.max(vmin, target) - S.v) * (1 - Math.exp(-dt * (f === 2 ? 3 : f === 7 ? 4 : heavy ? 0.9 : 1.4)));
     if (f === 4 && !S.air && S.boost <= 0) { S.boost = 1.6; S.v += 4; burst(marble.position, 0x5ff6ff, 30, 5); flash('#40f0ff', 0.15); sfx.power(); }
     S.sway = 0.05 * Math.sin(S.t * 0.7) + 0.03 * Math.sin(S.t * 1.9 + 1);
-    const ice = f === 1 && !S.air, early = S.s < EASY_S;
+    const ice = f === 1 && !S.air, early = S.s < 100;
     const steerA = (heavy ? 7.5 : 11.5) * inp.steer * (ice ? 0.55 : 1);
     const centri = S.v * S.v * p.k * (heavy ? 0.8 : 1) * (early ? 0.7 : 1);
     S.vx += (steerA - centri + 9.8 * Math.sin(S.sway) * 0.5) * dt;
@@ -1207,12 +1301,21 @@ function update(dtReal) {
   // HUD
   if (S.pts > (floatPop.last || 0)) { const d = S.pts - (floatPop.last || 0); floatPop.last = S.pts; if (state === 'play' && d > 0 && d < 400) floatPop('+' + d); }
   $('hScore').textContent = score(); if ($('hBest')) $('hBest').textContent = best;
+  if ($('hDist')) $('hDist').textContent = Math.floor(S.s) + ' m';
   const multNow = Math.min(5, 1 + Math.floor((S.combo || 0) / 5));
   if ($('hCombo')) $('hCombo').textContent = '×' + multNow;
   $('heatBar').style.transform = `scaleX(${S.heatW.toFixed(3)})`; $('heat').classList.toggle('hot', S.heatW > 0.7);
-  let pus = ''; for (const k in S.pu) if (S.pu[k] > 0) pus += `<span>${PU[k].e} ${Math.ceil(S.pu[k])}</span>`;
-  const mult = Math.min(5, 1 + Math.floor(S.combo / 5)); if (mult > 1) pus += `<span class="combo">${T.combo} ×${mult}</span>`;
-  if (pus !== update.lastPus) { $('pus').innerHTML = pus; update.lastPus = pus; }
+  let active = null, leftPu = 0, maxPu = 1;
+  for (const k in S.pu) if (S.pu[k] > leftPu) { active = k; leftPu = S.pu[k]; maxPu = PU[k].d || 1; }
+  const slot = $('puSlot');
+  if (slot) {
+    if (active) {
+      slot.hidden = false;
+      if ($('puIcon')) $('puIcon').textContent = PU[active].e;
+      if ($('puName')) $('puName').textContent = T[PU[active].k] || active;
+      if ($('puBar')) $('puBar').style.transform = `scaleX(${Math.max(0, Math.min(1, leftPu / maxPu)).toFixed(3)})`;
+    } else slot.hidden = true;
+  }
   $('hp').textContent = '●'.repeat(Math.max(0, S.hp)) + '○'.repeat(Math.max(0, MAXHP - S.hp));
 }
 
@@ -1244,9 +1347,14 @@ function frame(now) {
   if (state === 'play') emitTrail();
   updTrail(dt);
   updEmbers();
+  lava.position.set(marble.position.x, (S.lava != null ? S.lava : marble.position.y - 7), marble.position.z);
+  lavaMat.uniforms.t.value = (S.t || menuT);
+  lavaMat.uniforms.off.value.set(marble.position.x, marble.position.z);
+  sky.position.copy(camera.position);
+  skyMat.uniforms.t.value = (S.t || menuT);
   lavaLight.position.set(marble.position.x, marble.position.y + 0.4, marble.position.z);
-  rimGlow.material.opacity = 0.32 + 0.18 * Math.sin((S.t || menuT) * 6);
-  lavaLight.intensity = 1.2 + 18 * (S.heatW || 0);
+  rimGlow.material.opacity = 0.5;
+  lavaLight.intensity = 1.1 + 8 * (S.heatW || 0);
   sun.position.set(marble.position.x - 6, marble.position.y + 14, marble.position.z + 4); sun.target.position.copy(marble.position);
   land.draw(S.s || 0, S.x || 0, dt);
   renderer.render(scene, camera);
@@ -1269,9 +1377,9 @@ resize(); reset(); state = 'menu'; renderMissions();
 try {
   if (/(?:[?&]daily=1(?:&|$))|(?:#daily(?:\b|$))/.test((location.search || '') + (location.hash || ''))) {
     var db = $('dailyBtn');
-    if (db) setTimeout(function () { db.click(); }, 0);
+    setMode(true);
   } else if (challengeInfo().seed && /^\d{4}-\d{2}-\d{2}$/.test(challengeInfo().seed) && challengeInfo().seed.replace(/-/g, "") === String(todayKey())) {
-    daily = true;
+    setMode(true);
   }
 } catch (e) {}
 requestAnimationFrame(frame);
@@ -1280,5 +1388,8 @@ window.__lava = {
   seed: function () { return seedState; },
   launch: launch,
   over: function (reason) { state = 'play'; gameOver(reason || 'timed'); },
-  left: function (n) { if (S) { S.t = ROUND - Math.max(0, n); S.left = Math.max(0, n); } }
+  left: function (n) { if (S) { S.t = ROUND - Math.max(0, n); S.left = Math.max(0, n); } },
+  state: function () { return state; },
+  dist: function () { return S && S.s; },
+  steer: function () { return inp.steer; }
 };
