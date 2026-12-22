@@ -7,7 +7,7 @@
   var COPY = {
     no: {
       how: "Hør rekkefølgen og gjenta den. 60 sekunder. Første signal kommer med en gang.",
-      hint: "60 sekunder. Én feil stopper rekka – hvor lenge holder du ut?",
+      hint: "Lytt og gjenta",
       start: "START",
       tap: "Trykk START",
       hard: "Vanskelig Echo",
@@ -60,7 +60,7 @@
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
-      hint: "60 seconds. One mistake ends the streak — how far can you go?",
+      hint: "Listen and repeat",
       start: "START",
       tap: "Tap START",
       hard: "Hard Echo",
@@ -113,7 +113,7 @@
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
-      hint: "60 sekund. Jeden błąd kończy serię — ile wytrzymasz?",
+      hint: "Posłuchaj i powtórz",
       start: "START",
       tap: "Dotknij START",
       hard: "Trudne Echo",
@@ -574,6 +574,12 @@
     w.classList.add("go");
   }
 
+  function keepFocus() {
+    document.body.classList.add("echo-focus");
+  }
+  function revealAfterRound() {
+    document.body.classList.remove("echo-focus");
+  }
   function showReady() {
     phase = "wait";
     document.body.classList.add("echo-sprint-ready");
@@ -773,6 +779,7 @@
     score = Math.max(0, score | 0);
     document.body.classList.remove("sprint-panic", "sprint-final5");
     document.body.classList.add("echo-sprint-over");
+    revealAfterRound();
     setLive(false);
     paintGap();
     var clockEl = $("sprintClock");
@@ -960,6 +967,7 @@
   function boot() {
     mount();
     if (!$("sprint")) return;
+    keepFocus();
     sendLanding();
     if (restoreSnap(readSnap())) return;
     showReady();
