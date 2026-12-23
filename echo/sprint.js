@@ -7,7 +7,7 @@
   var COPY = {
     no: {
       how: "Hør rekkefølgen og gjenta den. 60 sekunder. Første signal kommer med en gang.",
-      hint: "Lytt og gjenta",
+      hint: "Gjenta fargerekkefølgen – ett trykk og du er i gang!",
       start: "START",
       tap: "Trykk START",
       hard: "Vanskelig Echo",
@@ -60,7 +60,7 @@
     },
     en: {
       how: "Hear the row and repeat it. 60 seconds. The first signal starts at once.",
-      hint: "Listen and repeat",
+      hint: "Repeat the colour sequence — one tap to play!",
       start: "START",
       tap: "Tap START",
       hard: "Hard Echo",
@@ -113,7 +113,7 @@
     },
     pl: {
       how: "Posłuchaj rzędu i powtórz go. 60 sekund. Pierwszy sygnał od razu.",
-      hint: "Posłuchaj i powtórz",
+      hint: "Powtórz kolejność kolorów — jedno kliknięcie i grasz!",
       start: "START",
       tap: "Dotknij START",
       hard: "Trudne Echo",
@@ -379,20 +379,23 @@
   function gc(path, title) {
     title = title || path;
     var tries = 0;
-    function send() {
-      if (window.goatcounter && window.goatcounter.count) {
-        try { window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) {}
-        return;
-      }
-      if (tries++ < 40) {
-        setTimeout(send, 150);
-        return;
-      }
+    function pixel() {
       try {
         var img = new Image();
         img.src = "https://jtaczala-games.goatcounter.com/count?p=" + encodeURIComponent(path) +
           "&t=" + encodeURIComponent(title) + "&e=true&rnd=" + Math.random().toString(36).slice(2, 7);
       } catch (e2) {}
+    }
+    function send() {
+      if (window.goatcounter && window.goatcounter.count) {
+        try { window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) { pixel(); }
+        return;
+      }
+      if (tries++ < 25) {
+        setTimeout(send, 120);
+        return;
+      }
+      pixel();
     }
     send();
   }
@@ -434,25 +437,30 @@
 
   function mount() {
     var h1 = document.querySelector("main h1");
-    if (!h1 || $("sprint")) return;
-    var box = document.createElement("section");
-    box.id = "sprint";
-    box.className = "sprint";
-    box.innerHTML =
-      '<p class="sprint-clock" id="sprintClock">60</p>' +
-      '<p class="sprint-gap" id="sprintGap" hidden></p>' +
-      '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button><button type="button" class="sprint-mute sprint-haptics" id="sprintHaptics"></button></div>' +
-      '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
-      '<p class="sprint-how"></p>' +
-      '<p class="sprint-hint" id="sprintHint"></p>' +
-      '<div class="sprint-start-wrap" id="sprintStartWrap">' +
-      '<button type="button" class="s60-start" id="sprintStart">START</button>' +
-      '<p class="sprint-tap" id="sprintTap"></p>' +
-      '</div>' +
-      '<div class="sprint-pads" id="sprintPads"></div>' +
-      '<label class="sprint-hard"><input type="checkbox" id="sprintHard"> <span></span></label>' +
-      '<div class="sprint-card" id="sprintCard" hidden></div>';
-    h1.insertAdjacentElement("afterend", box);
+    if (!h1) return;
+    var box = $("sprint");
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "sprint";
+      box.className = "sprint";
+      box.innerHTML =
+        '<p class="sprint-clock" id="sprintClock">60</p>' +
+        '<p class="sprint-gap" id="sprintGap" hidden></p>' +
+        '<div class="sprint-tools"><button type="button" class="sprint-mute" id="sprintMute"></button><button type="button" class="sprint-mute sprint-haptics" id="sprintHaptics"></button></div>' +
+        '<p class="sprint-beat" id="sprintBeat" hidden></p>' +
+        '<p class="sprint-how"></p>' +
+        '<p class="sprint-hint" id="sprintHint"></p>' +
+        '<div class="sprint-start-wrap" id="sprintStartWrap">' +
+        '<button type="button" class="s60-start" id="sprintStart">START</button>' +
+        '<p class="sprint-tap" id="sprintTap"></p>' +
+        '</div>' +
+        '<div class="sprint-pads" id="sprintPads"></div>' +
+        '<label class="sprint-hard"><input type="checkbox" id="sprintHard"> <span></span></label>' +
+        '<div class="sprint-card" id="sprintCard" hidden></div>';
+      h1.insertAdjacentElement("afterend", box);
+    }
+    if (box.dataset.bound === "1") return;
+    box.dataset.bound = "1";
     box.querySelector(".sprint-how").textContent = T.how;
     $("sprintHint").textContent = T.hint;
     box.querySelector(".sprint-hard span").textContent = T.hard;
@@ -460,24 +468,29 @@
     $("sprintTap").textContent = T.tap;
     $("sprintStart").setAttribute("aria-label", T.start);
     var pads = $("sprintPads");
-    for (var i = 0; i < 6; i++) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.dataset.id = String(i + 1);
-      b.style.background = HEX[i];
-      b.style.color = INK[i];
-      b.textContent = String(i + 1);
-      b.setAttribute("aria-label", String(i + 1));
-      var wave = document.createElement("i");
-      wave.className = "wave";
-      b.appendChild(wave);
-      b.addEventListener("pointerdown", onPad);
-      pads.appendChild(b);
+    if (!pads.querySelector("button")) {
+      for (var i = 0; i < 6; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.dataset.id = String(i + 1);
+        b.style.background = HEX[i];
+        b.style.color = INK[i];
+        b.textContent = String(i + 1);
+        b.setAttribute("aria-label", String(i + 1));
+        var wave = document.createElement("i");
+        wave.className = "wave";
+        b.appendChild(wave);
+        pads.appendChild(b);
+      }
     }
+    Array.prototype.forEach.call(pads.querySelectorAll("button"), function (pad) {
+      pad.addEventListener("pointerdown", onPad);
+    });
     function beginFromStart(e) {
       if (e && e.button && e.button !== 0) return;
       if (e && e.cancelable) e.preventDefault();
       if (phase !== "wait") return;
+      window.__echoWantStart = 0;
       audio();
       gc("echo-cta-play-click", "echo-cta-play-click · start");
       startRound();
@@ -487,6 +500,7 @@
       if (e && e.cancelable) e.preventDefault();
     });
     $("sprintStart").addEventListener("click", beginFromStart);
+    $("sprintStart").addEventListener("touchend", beginFromStart, { passive: false });
     var fold = document.querySelector(".echo-daily-fold");
     if (fold) {
       fold.addEventListener("toggle", function () {
@@ -555,7 +569,7 @@
     }
     paint();
     if (reduce) return;
-    cueTimer = setInterval(paint, 900);
+    cueTimer = setInterval(paint, 700);
   }
   function padEl(id) { return document.querySelector('#sprintPads button[data-id="' + id + '"]'); }
   function light(id, dim) {
@@ -702,6 +716,7 @@
     audio();
     var id = e.currentTarget.dataset.id;
     if (phase === "wait") {
+      window.__echoWantStart = 0;
       gc("echo-cta-play-click", "echo-cta-play-click · pad");
       startRound();
       return;
@@ -971,6 +986,11 @@
     sendLanding();
     if (restoreSnap(readSnap())) return;
     showReady();
+    if (window.__echoWantStart) {
+      window.__echoWantStart = 0;
+      gc("echo-cta-play-click", "echo-cta-play-click · start");
+      startRound();
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
