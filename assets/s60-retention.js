@@ -84,6 +84,7 @@
       scoreNow: "Resultat {n}",
       bestOn: "Rekorden din: {n} ({d})",
       rounds: "{n} runder spilt",
+      rounds1: "1 runde spilt",
       share: "Utfordre en venn",
       copied: "Kopiert. Lim inn hos en venn.",
       random: "Tilfeldig spill 60s"
@@ -109,6 +110,7 @@
       scoreNow: "Score {n}",
       bestOn: "Your best: {n} ({d})",
       rounds: "{n} rounds played",
+      rounds1: "1 round played",
       share: "Challenge a friend",
       copied: "Copied. Paste it to a friend.",
       random: "Random 60s game"
@@ -134,6 +136,7 @@
       scoreNow: "Wynik {n}",
       bestOn: "Twój rekord: {n} ({d})",
       rounds: "Rozegrane rundy: {n}",
+      rounds1: "Rozegrana runda: 1",
       share: "Wyzwij znajomego",
       copied: "Skopiowane. Wklej to znajomemu.",
       random: "Losuj grę 60s"
@@ -381,14 +384,15 @@
       bits.push(ui("bestOn").replace("{n}", String(best.score)).replace("{d}", formatIso(best.at)));
     }
     var n = plays().total | 0;
-    if (n) bits.push(ui("rounds").replace("{n}", String(n)));
-    streakParts().forEach(function (ln) { if (bits.indexOf(ln) < 0) bits.push(ln); });
+    if (n === 1) bits.push(ui("rounds1"));
+    else if (n) bits.push(ui("rounds").replace("{n}", String(n)));
     return bits;
   }
   function homeLine() {
     var bits = streakParts();
     var n = plays().total | 0;
-    if (n) bits.push(ui("rounds").replace("{n}", String(n)));
+    if (n === 1) bits.push(ui("rounds1"));
+    else if (n) bits.push(ui("rounds").replace("{n}", String(n)));
     return bits.join(" · ");
   }
   function formatIso(iso) {
@@ -662,10 +666,10 @@
     var slug = ten.slug;
     var tag = ten.n + "-" + ten.t0;
     if (kind === "survive") {
-      gcOnce("survive-10s", "survive-10s-" + slug + "-" + tag);
+      gcOnce("survive-10s", "agg-survive-10s-" + tag);
       gcOnce("survive-10s-" + slug, "survive-10s-" + slug + "-" + tag);
     } else {
-      gcOnce("drop-10s", "drop-10s-" + slug + "-" + tag);
+      gcOnce("drop-10s", "agg-drop-10s-" + tag);
       gcOnce("drop-10s-" + slug, "drop-10s-" + slug + "-" + tag);
     }
   }
@@ -790,7 +794,7 @@
   }
   function paintIdentity(root, slug) {
     if (!root) return;
-    var host = root.tagName === "DIALOG" ? (root.querySelector(".sheet") || root) : root;
+    var host = endHost(root);
     var bits = identityParts(slug);
     if (!bits.length) return;
     var p = host.querySelector(".s60rt-id");
@@ -817,8 +821,7 @@
     if (scoreBit && msg) msg = scoreBit + ". " + msg;
     else if (scoreBit && !msg) msg = scoreBit;
     if (!msg) return;
-    var host = root || document.getElementById("over") || document.body;
-    if (host && host.tagName === "DIALOG") host = host.querySelector(".sheet") || host;
+    var host = endHost(root || document.getElementById("over") || document.body);
     var p = host.querySelector(".s60rt-record");
     if (!p) {
       p = document.createElement("p");
@@ -832,7 +835,7 @@
   function paintStreakNode(root) {
     var lines = streakParts();
     if (!lines.length || !root) return;
-    var host = root.tagName === "DIALOG" ? (root.querySelector(".sheet") || root) : root;
+    var host = endHost(root);
     var nodes = host.querySelectorAll("#oStreak, #mStreak, [data-s60-streak-line]");
     if (!nodes.length) {
       var p = host.querySelector(".s60rt-streak");
