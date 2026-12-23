@@ -19,9 +19,9 @@
   };
   var LOWER = { echo: 1 };
   var COPY = {
-    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓ fullført", wait: "• venter" },
-    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓ done", wait: "• waiting" },
-    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓ zrobione", wait: "• czeka" }
+    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓ fullført", wait: "• venter", random: "Tilfeldig spill 60s" },
+    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓ done", wait: "• waiting", random: "Random 60s game" },
+    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓ zrobione", wait: "• czeka", random: "Losuj grę 60s" }
   };
 
   function lang() { return R.lang(); }
@@ -258,12 +258,41 @@
     if (window.S60Catalog && S60Catalog.paintCounts) S60Catalog.paintCounts();
   }
 
+  function paintRandom() {
+    var path = location.pathname.replace(/\/index\.html$/, "").replace(/\/+$/, "") || "/";
+    if (path !== "/" && path !== "/pl" && path !== "/en") return;
+    var host = document.querySelector(".hero-cta") || document.querySelector(".hero-compact .wrap");
+    if (!host) return;
+    var btn = document.querySelector("[data-s60-random]");
+    if (!btn) {
+      var wrap = document.querySelector(".hero-random");
+      if (!wrap) {
+        wrap = document.createElement("p");
+        wrap.className = "hero-random";
+        host.parentNode.insertBefore(wrap, host.nextSibling);
+      }
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "s60-random";
+      btn.setAttribute("data-s60-random", "1");
+      wrap.appendChild(btn);
+    }
+    btn.textContent = c().random;
+    btn.setAttribute("aria-label", c().random);
+  }
+  function goRandom() {
+    var pick = R.randomGame ? R.randomGame() : null;
+    if (!pick || !pick.href) return;
+    location.href = pick.href;
+  }
+
   function paint() {
     applySeason();
     paintStats();
     paintContinue();
     paintStatus(document);
     paintCards();
+    paintRandom();
   }
 
   function bindLang() {
@@ -346,6 +375,12 @@
   } catch (e) {}
 
   document.addEventListener("click", function (e) {
+    var rnd = e.target && e.target.closest && e.target.closest("[data-s60-random]");
+    if (rnd) {
+      e.preventDefault();
+      goRandom();
+      return;
+    }
     var jump = e.target && e.target.closest && e.target.closest("a.s60-jump");
     if (jump) {
       var id = (jump.getAttribute("href") || "").replace(/^#/, "");
