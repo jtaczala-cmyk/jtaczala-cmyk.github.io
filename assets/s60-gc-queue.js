@@ -5,9 +5,10 @@
   "use strict";
   if (window.s60GcCount) return;
 
-  var GAP_MS = 380;
+  var GAP_MS = 450;
+  var MIN_GAP_MS = 400;
   var MAX_BURST = 4;
-  var BURST_MS = 1600;
+  var BURST_MS = 2000;
   var WAIT_NATIVE_MS = 5000;
   var queue = [];
   var lastSent = 0;
@@ -59,7 +60,8 @@
     }
     prune(t);
     var wait = 0;
-    if (lastSent && t - lastSent < GAP_MS) wait = GAP_MS - (t - lastSent);
+    if (lastSent && t - lastSent < MIN_GAP_MS) wait = MIN_GAP_MS - (t - lastSent);
+    if (lastSent && t - lastSent < GAP_MS) wait = Math.max(wait, GAP_MS - (t - lastSent));
     if (recent.length >= MAX_BURST) {
       var until = BURST_MS - (t - recent[0]) + 20;
       if (until > wait) wait = until;
