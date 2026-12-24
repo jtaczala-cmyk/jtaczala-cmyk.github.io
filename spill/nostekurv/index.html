@@ -25,30 +25,94 @@
 <meta name="twitter:description" content="Hjelp katten Magic å slippe nøster i mormors kurv. To like ting blir én større. Dagens kurv er lik for alle."/>
 <meta name="twitter:image" content="https://stop60.no/nostekurv/og-no.jpg"/>
 
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Nøstekurv","url":"https://stop60.no/nostekurv/","description":"Hjelp katten Magic å slippe nøster i mormors kurv. To like ting blir én større. Dagens kurv er lik for alle.","inLanguage":"nb","genre":"Puzzle","gamePlatform":"Web browser","operatingSystem":"Any","applicationCategory":"GameApplication","isAccessibleForFree":true,"image":"https://stop60.no/nostekurv/og-no.jpg","publisher":{"@type":"Organization","name":"stop60.no","url":"https://stop60.no/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"}},{"@type":"WebApplication","name":"Nøstekurv","url":"https://stop60.no/spill/nostekurv/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Nøstekurv","url":"https://stop60.no/nostekurv/","description":"Hjelp katten Magic å slippe nøster i mormors kurv. To like ting blir én større. Dagens kurv er lik for alle.","inLanguage":"nb","genre":"Puzzle","gamePlatform":"Web browser","operatingSystem":"Any","applicationCategory":"GameApplication","isAccessibleForFree":true,"image":"https://stop60.no/nostekurv/og-no.jpg","publisher":{"@type":"Organization","name":"stop60.no","url":"https://stop60.no/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"}},{"@type":"WebApplication","name":"Nøstekurv","url":"https://stop60.no/spill/nostekurv/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Er Nøstekurv gratis, og må jeg logge inn?","acceptedAnswer":{"@type":"Answer","text":"Ja. Nøstekurv er gratis i nettleseren på stop60.no. Du trenger ingen konto og ingen innlogging, og det er ingen reklame."}},{"@type":"Question","name":"Kan jeg spille på mobil og på PC?","acceptedAnswer":{"@type":"Answer","text":"Ja. På mobil drar du for å sikte og slipper for å kaste. På PC sikter du med musa og klikker for å slippe. Du kan også bruke piltastene og mellomrom."}},{"@type":"Question","name":"Hva er Dagens kurv, og når kommer en ny?","acceptedAnswer":{"@type":"Answer","text":"Dagens kurv har 40 kast, og alle får den samme rekkefølgen samme dag. Første forsøk teller. Når datoen skifter, kommer en ny kurv."}},{"@type":"Question","name":"Hvor lagres poengene og rekorden min?","acceptedAnswer":{"@type":"Answer","text":"Rekorden og dagens resultat lagres bare på denne enheten. I fritt spill kan du slå din egen rekord. Du trenger ingen konto."}},{"@type":"Question","name":"Hva skjer hvis kurven blir full?","acceptedAnswer":{"@type":"Answer","text":"Hvis tingene blir liggende over den stiplede linjen en liten stund, renner kurven over og runden er ferdig. Da kan du se poengene og prøve fritt spill."}},{"@type":"Question","name":"Hva er forskjellen på Dagens kurv og Fritt spill?","acceptedAnswer":{"@type":"Answer","text":"Dagens kurv har 40 kast og er lik for alle. Fritt spill har ingen kastgrense, og innimellom kommer en UFO som låner et lite nøste."}}]}]}</script>
 <link rel="stylesheet" href="/assets/s60-start.css?v=4">
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+<style>
+.lead + .lead{margin-top:-6px}
+.shot.play{background:#2a1626}
+.shot.play img{aspect-ratio:auto;object-fit:contain;height:auto}
+.shots{display:grid;gap:12px;margin:0 0 18px}
+.shots .shot{margin:0}
+.tips{margin:8px 0 0;padding-left:1.2rem}
+.tips li{margin:.45rem 0}
+.faq h3{margin:16px 0 6px;font:700 1.05rem/1.3 system-ui,sans-serif;color:var(--ink)}
+.faq p{margin:0}
+.motto{margin:18px 0 0;color:var(--gold);font-style:italic}
+.hubs{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.hubs a{display:block;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.hubs small{display:block;color:var(--gold);margin-top:4px}
+@media(min-width:640px){.shots{grid-template-columns:1.15fr .85fr;align-items:start}}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/logo-round.svg" alt="" width="40" height="40" decoding="async"/><span>stop60.no</span></a><nav aria-label="Language"><ul class="lang"><li><a href="/spill/nostekurv/" hreflang="nb" lang="nb" aria-current="page">NO</a></li><li><a href="/en/games/kitty-yarn/" hreflang="en" lang="en">EN</a></li><li><a href="/pl/gry/motki-kotki/" hreflang="pl" lang="pl">PL</a></li></ul></nav></div></header>
 <main><div class="wrap">
 <p class="k">stop60.no</p>
 <h1>Nøstekurv</h1>
-<p class="lead">Nøstekurv er det koselige kurvspillet på stop60.no, med katten Magic og mormor.</p>
+<p class="lead">Har du fem minutter? Sett deg ned med katten Magic og mormor. Magic slipper nøster i kurven, og to like ting blir til én større – en rolig liten pause, uten hastverk.</p>
+<p class="lead">Nøstekurv er gratis, uten konto og uten innlogging. Trykk Start, så er du i gang med én gang, på mobil eller PC.</p>
 
 <p><a class="play s60-start" href="/nostekurv/" aria-label="Start: Nøstekurv">Start</a></p>
-<figure class="shot"><img src="/nostekurv/card.jpg?v=5" alt="Nøstekurv" width="800" height="420" decoding="async" loading="lazy"/></figure>
+<figure class="shot"><img src="/nostekurv/card.jpg?v=5" alt="Nøstekurv: katten Magic med nisselue slipper et garnnøste ned i mormors kurv, mens mormor strikker i godstolen" width="800" height="420" decoding="async"/></figure>
+
 <h2>Slik spiller du</h2>
-<p>Slipp nøster i kurven. Når to like ting treffer hverandre, blir de til én større – helt til julegenseren med reinsdyr. Dagens kurv har 40 kast.</p>
+<p>Magic holder neste ting over kurven. Du sikter og slipper. Når to like ting treffer hverandre, blir de til én større: fingerbøl, knapp, garnnøste, lue med dusk, skjerf, votter og til slutt julegenseren i juletiden – ellers lappeteppet. To av den største tingen blir en stjerne.</p>
+<p>Øverst ser du poeng, hvor mange kast du har igjen, og hva som kommer som Neste. En stiplet linje viser når kurven begynner å bli full.</p>
 <h2>På PC</h2>
-<p>Sikt med musa og klikk for å slippe.</p>
+<p>Flytt musa for å sikte, og klikk for å slippe. Du kan også flytte siktet med piltastene og slippe med mellomrom eller Enter. P eller Escape setter spillet på pause.</p>
 <h2>På mobil</h2>
-<p>Dra for å sikte og slipp for å kaste.</p>
-<h2>Flere spill</h2><ul class="near"><li><a href="/spill/sneaky-bugs/">Sneaky Bugs<small>Om spillet</small></a></li><li><a href="/spill/ren-logikk/">Ren logikk<small>Om spillet</small></a></li></ul>
-<p class="note"><a href="/spill/">Spill på stop60.no</a> · <a href="/personvern/">Personvern og om stop60.no</a></p>
+<p>Dra fingeren dit du vil sikte, og slipp for å la Magic kaste. Hold telefonen på høykant, så får kurven god plass.</p>
+<p>Dagens kurv har 40 kast. Alle får den samme rekkefølgen samme dag, og første forsøk teller. Når de 40 kastene er brukt, får kurven falle til ro, og runden er ferdig. Vil du bare kose deg videre, kan du velge Fritt spill.</p>
+
+<div class="shots">
+<figure class="shot play"><img src="/nostekurv/spill-pc.jpg" alt="Nøstekurv på PC: mormor strikker, Magic med nisselue holder et rosa nøste over kurven, og like ting ligger klare til å slås sammen" width="1200" height="750" decoding="async" loading="lazy"/></figure>
+<figure class="shot play"><img src="/nostekurv/spill-mobil.jpg" alt="Nøstekurv på mobil: kurven er fylt med knapper, garnnøster, luer og skjerf, og 16 kast gjenstår i Dagens kurv" width="720" height="1440" decoding="async" loading="lazy"/></figure>
+</div>
+<figure class="shot"><img src="/nostekurv/og-no.jpg" alt="Nøstekurv i juletiden: mormor i godstolen, en stor julekule med reinsdyr i kurven, og smilende garnnøster langs kanten" width="1200" height="630" decoding="async" loading="lazy"/></figure>
+
+<h2>Tips til en god kurv</h2>
+<ul class="tips">
+<li>Se på Neste før du slipper. Da vet du hva som kommer etterpå, og kan legge igjen plass til like ting.</li>
+<li>Slipp like ting nær hverandre. De må treffe hverandre for å bli én større, så et nøste ved siden av et likt nøste er ofte et godt kast.</li>
+<li>Hold øye med den stiplede linjen. Blir feltet rødt og tingene blir liggende over en liten stund, renner kurven over.</li>
+<li>Bygg deg oppover mot den største tingen. To julegensere, eller to lappetepper utenfor juletiden, blir en stjerne og gir 1500 poeng.</li>
+<li>I Dagens kurv teller første forsøk. Ta deg tid til å sikte – du har 40 kast, og ingen klokke som jager deg.</li>
+</ul>
+
+<h2>Kom tilbake i morgen</h2>
+<p>Dagens kurv er en liten daglig vane: 40 kast, samme utfordring for alle, og et nytt brett når datoen skifter. Spill pausen i dag, se poengene dine, og kom tilbake i morgen for å slå gårsdagens resultat. Rekken din telles når du spiller Dagens kurv flere dager på rad.</p>
+<p><a class="play s60-start" href="/nostekurv/" aria-label="Start: Nøstekurv">Start</a></p>
+
+<h2>Spørsmål og svar</h2>
+<div class="faq">
+<h3>Er Nøstekurv gratis, og må jeg logge inn?</h3>
+<p>Ja. Nøstekurv er gratis i nettleseren på stop60.no. Du trenger ingen konto og ingen innlogging, og det er ingen reklame.</p>
+<h3>Kan jeg spille på mobil og på PC?</h3>
+<p>Ja. På mobil drar du for å sikte og slipper for å kaste. På PC sikter du med musa og klikker for å slippe. Du kan også bruke piltastene og mellomrom.</p>
+<h3>Hva er Dagens kurv, og når kommer en ny?</h3>
+<p>Dagens kurv har 40 kast, og alle får den samme rekkefølgen samme dag. Første forsøk teller. Når datoen skifter, kommer en ny kurv.</p>
+<h3>Hvor lagres poengene og rekorden min?</h3>
+<p>Rekorden og dagens resultat lagres bare på denne enheten. I fritt spill kan du slå din egen rekord. Du trenger ingen konto.</p>
+<h3>Hva skjer hvis kurven blir full?</h3>
+<p>Hvis tingene blir liggende over den stiplede linjen en liten stund, renner kurven over og runden er ferdig. Da kan du se poengene og prøve fritt spill.</p>
+<h3>Hva er forskjellen på Dagens kurv og Fritt spill?</h3>
+<p>Dagens kurv har 40 kast og er lik for alle. Fritt spill har ingen kastgrense, og innimellom kommer en UFO som låner et lite nøste.</p>
+</div>
+
+<h2>Flere koselige spill</h2>
+<ul class="hubs">
+<li><a href="/nostekurv/">Spill Nøstekurv<small>Start med én gang</small></a></li>
+<li><a href="/koselige-spill/">Koselige spill<small>Rolige pauser hos mormor</small></a></li>
+<li><a href="/kattespill/">Kattespill<small>Spill med katten Magic</small></a></li>
+<li><a href="/spill/">Spill på stop60.no<small>Alle spillene samlet</small></a></li>
+</ul>
+<p class="motto">Spill laget av lidenskap</p>
+<p class="note"><a href="/personvern/">Personvern og om stop60.no</a></p>
 </div></main>
 <footer><div class="wrap">© 2026 stop60.no · <a href="/">Til forsiden</a></div></footer>
 <script src="/assets/s60-start.js?v=4" defer></script>
 <script src="/assets/s60-utm.js?v=1" defer></script>
+<script defer src="/assets/s60-guide.js?v=22"></script>
 </body>
 </html>
