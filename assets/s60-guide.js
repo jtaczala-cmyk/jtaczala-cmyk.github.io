@@ -618,14 +618,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       if (maxX < 2) maxX = 2;
       return maxX;
     }
-    function homeDock() {
+    function homePage() {
       return !!document.getElementById("s60-you");
     }
     function laneMin() {
-      if (!homeDock()) return 2;
-      var maxX = lane();
-      var room = Math.max(4, Math.round((metrics.w || 120) * 0.04));
-      return Math.max(2, maxX - room);
+      return 2;
     }
 
     /* Buttons, links and tiles in the walking band. Refreshed on scroll, not every frame. */
@@ -710,6 +707,8 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     /* Lift for Magic at x: avoid controls, but never climb onto text; if the floor itself is under text, pick the lift that covers the least text. */
     function catLift(x) {
+      /* Homepage cards fill the lower viewport; stay on the strip above the ticker. */
+      if (homePage()) return 0;
       var want = clearanceAt(x);
       var feet0 = stage.getBoundingClientRect().bottom;
       var w = metrics.w;
@@ -763,7 +762,6 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         if (reduce && !P.on) S.face = 1;
         if (S.tucked) S.dir = 1;
       } else {
-        if (homeDock() && S.x < minX) S.x = maxX;
         if (S.x < minX) S.x = minX;
         if (S.x > maxX) S.x = maxX;
       }
@@ -1222,7 +1220,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
     function applyLockedPose() {
       var maxX = lane();
-      S.x = homeDock() ? maxX : Math.max(8, Math.round(maxX * 0.28));
+      S.x = Math.max(8, Math.round(maxX * 0.28));
       S.dir = 1;
       S.face = 1;
       S.squash = 0;
@@ -1490,11 +1488,13 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
         }
         var ahead = clearanceAt(nextX);
         var here = clearanceAt(S.x);
-        if (S.mode !== "yarn" && textBlocked(nextX) && !textBlocked(S.x)) {
+        /* Homepage cards and titles sit in the walking band; bouncing off them
+           would pin Magic in a tiny clear pocket. Walk the full bottom strip. */
+        if (!homePage() && S.mode !== "yarn" && textBlocked(nextX) && !textBlocked(S.x)) {
           if (S.vx * S.dir > 0) S.dir = -S.dir;
           nextX = S.x;
         }
-        if (ahead >= 190 && here < 190) {
+        if (!homePage() && ahead >= 190 && here < 190) {
           var backX = S.x - S.dir * sp * dt;
           if (backX < laneMin()) backX = laneMin();
           if (backX > maxX) backX = maxX;
@@ -1958,6 +1958,11 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       paint();
     });
     applySize();
+    if (!poseLock && !reduce && !S.tucked) {
+      var startMax = lane();
+      S.x = Math.max(8, Math.round(startMax * 0.28));
+      if (S.x > startMax) S.x = startMax;
+    }
     S.showSay = false;
     say.hidden = true;
     window.S60GuideSay = function () {};
