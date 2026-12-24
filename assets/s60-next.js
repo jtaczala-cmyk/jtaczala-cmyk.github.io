@@ -1,4 +1,4 @@
-/* Stop60: next-game card, share text, daily streak, and a quiet install hint.
+/* stop60.no: next-game card, share text, daily streak, and a quiet install hint.
    Games include this file. It runs when a run ends (#over, #end, #end-overlay or #endOv becomes visible)
    and when a page calls S60Next.show(). */
 (function () {
@@ -38,8 +38,8 @@
       lead: "Disse spillene kan du også like. Ett trykk, så er du i gang.",
       today: "I dag",
       beat: "Klarer du å slå meg? Jeg heier på deg. Ny runde i morgen.",
-      share: "Del resultatet",
-      copied: "Kopiert. Lim det inn hos en venn.",
+      share: "Utfordre en venn",
+      copied: "Kopiert. Lim inn hos en venn.",
       add: "Legg til på hjemskjermen",
       later: "Ikke nå",
       install: "Legg til på hjemskjermen",
@@ -48,6 +48,7 @@
       streak: "{n} dager på rad. I morgen ligger et nytt brett klart.",
       magic: "Lyst til å prøve et til sammen med meg? I morgen venter et nytt brett.",
       again: "Spill igjen",
+      sprint: "Spill igjen (60 s)",
       next: "Neste spill",
       home: "Til forsiden"
     },
@@ -56,7 +57,7 @@
       lead: "You might enjoy these too. One tap and you're in.",
       today: "Today",
       beat: "Want to beat my score? I'll be glad if you try. A new round tomorrow.",
-      share: "Share result",
+      share: "Challenge a friend",
       copied: "Copied. Paste it to a friend.",
       add: "Add to Home Screen",
       later: "Not now",
@@ -66,6 +67,7 @@
       streak: "{n} days in a row. Tomorrow there's a fresh round waiting.",
       magic: "Want to try another one with me? There's a fresh one tomorrow.",
       again: "Play again",
+      sprint: "Play again (60s)",
       next: "Next game",
       home: "Home"
     },
@@ -74,7 +76,7 @@
       lead: "Te gry też mogą Ci się spodobać. Jedno stuknięcie i grasz.",
       today: "Dziś",
       beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
-      share: "Udostępnij wynik",
+      share: "Wyzwij znajomego",
       copied: "Skopiowane. Wklej to znajomemu.",
       add: "Dodaj do ekranu głównego",
       later: "Nie teraz",
@@ -84,6 +86,7 @@
       streak: "{n} dni z rzędu. Jutro czeka coś nowego.",
       magic: "Chcesz spróbować jeszcze jednej, razem ze mną? Jutro będzie nowa.",
       again: "Zagraj ponownie",
+      sprint: "Zagraj jeszcze raz (60s)",
       next: "Następna gra",
       home: "Strona główna"
     }
@@ -236,13 +239,25 @@
       u.searchParams.set("challenge", dayStamp(new Date()));
     }
     var n = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
-    if (isFinite(n) && n >= 0 && !u.searchParams.get("beat")) u.searchParams.set("beat", String(n));
+    if (isFinite(n) && n >= 0) {
+      if (!u.searchParams.get("beat")) u.searchParams.set("beat", String(n));
+      if (!u.searchParams.get("score")) u.searchParams.set("score", String(n));
+    }
     return u.toString();
   }
   function beatTarget() {
     var n = 0;
-    try { n = parseInt(new URLSearchParams(location.search).get("beat"), 10) || 0; } catch (e) {}
+    try {
+      var q = new URLSearchParams(location.search);
+      n = parseInt(q.get("beat"), 10) || parseInt(q.get("score"), 10) || 0;
+    } catch (e) {}
     return n > 0 ? n : 0;
+  }
+  function rematchLabel() {
+    if (window.S60Retention && S60Retention.rematchCopy) return S60Retention.rematchCopy(currentSlug());
+    var slug = currentSlug();
+    var sprint = { musepote: 1, kometknus: 1, robaki: 1, lavakule: 1, kattesprang: 1, echo: 1, ufobang: 1, stjernestorm: 1, redning: 1, pepperkaketarn: 1, julegaver: 1, aspheris: 1, "dziki-w-warszawie": 1 };
+    return sprint[slug] ? t().sprint : t().again;
   }
   function gapLine(score) {
     var beat = beatTarget();
@@ -339,7 +354,7 @@
     gcEvent("challenge-" + (currentSlug() || "site"));
     var obj = { title: built.name, text: built.text };
     if (navigator.share) {
-      navigator.share(obj).catch(function (err) {
+      navigator.share(obj).then(function () { toast(t().copied); }).catch(function (err) {
         if (!err || err.name !== "AbortError") copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
       });
       return;
@@ -446,21 +461,25 @@
     var actions = document.createElement("div");
     actions.className = "s60nx-end";
     var againBtn = (root && root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]")) || document.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]");
+    var againLabel = rematchLabel();
     if (againBtn) {
       againBtn.classList.add("s60nx-again");
-      if (!againBtn.textContent || /jeszcze raz|once more|en gang til/i.test(againBtn.textContent)) againBtn.textContent = ui.again;
+      againBtn.textContent = againLabel;
     }
-    var madeAgain = document.createElement("button");
-    madeAgain.type = "button";
-    madeAgain.className = "s60nx-again";
-    madeAgain.textContent = ui.again;
-    madeAgain.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (againBtn) againBtn.click();
-      else location.reload();
-    });
-    actions.appendChild(madeAgain);
+    var dockHasRematch = document.querySelector("#s60rt-dock .s60rt-again");
+    if (!dockHasRematch) {
+      var madeAgain = document.createElement("button");
+      madeAgain.type = "button";
+      madeAgain.className = "s60nx-again";
+      madeAgain.textContent = againLabel;
+      madeAgain.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (againBtn) againBtn.click();
+        else location.reload();
+      });
+      actions.appendChild(madeAgain);
+    }
     var nextItem = suggestions()[0];
     if (nextItem) {
       var nextA = document.createElement("a");
@@ -508,7 +527,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "s60nx-share";
-        btn.textContent = ui.share;
+        btn.textContent = (window.S60Retention && S60Retention.t && S60Retention.t("share")) || ui.share;
         btn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
@@ -551,6 +570,7 @@
       (function (btn) {
         if (btn.dataset.s60nx) return;
         btn.dataset.s60nx = "1";
+        btn.textContent = (window.S60Retention && S60Retention.t && S60Retention.t("share")) || t().share;
         btn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -652,7 +672,7 @@
       var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, .s60-start");
       if (b && currentSlug()) markPlayed();
       var again = e.target && e.target.closest && e.target.closest("#againBtn, #replayBtn, #retryBtn, .s60-again");
-      if (again && currentSlug()) gcEvent("replay-" + currentSlug());
+      if (again && currentSlug() && !(window.S60Retention && S60Retention.noteRoundStart)) gcEvent("replay-" + currentSlug());
     }, true);
     if ("serviceWorker" in navigator) {
       var host = location.hostname;
@@ -668,7 +688,7 @@
       return;
     }
     var s = document.createElement("script");
-    s.src = "/assets/s60-retention.js?v=5";
+    s.src = "/assets/s60-retention.js?v=7";
     s.onload = boot;
     s.onerror = boot;
     document.head.appendChild(s);

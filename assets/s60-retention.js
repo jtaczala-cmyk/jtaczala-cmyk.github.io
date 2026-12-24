@@ -1,6 +1,7 @@
-/* stop60.no player retention (17.12.2026).
+/* stop60.no player retention (23.12.2026).
    One Oslo-day streak, per-game daily seed, recent games, per-mode records,
    a thumb-level rematch, and a spoiler-free result card. localStorage only.
+   Also tracks same-session replay, 10-second survival, and next-day return.
    Games in other repositories pick this up when they load /assets/s60-next.js. */
 (function () {
   "use strict";
@@ -13,6 +14,16 @@
   var GUIDE_KEY = "s60-guide";
   var RETURN_KEY = "s60-return-fired";
   var ROUND_KEY = "s60-session-rounds";
+  var PLAYS_KEY = "s60-plays";
+  var START_KEY = "s60-session-starts";
+  var GC_KEY = "s60-gc-once";
+  var SPRINT = {
+    musepote: 1, kometknus: 1, robaki: 1, lavakule: 1, kattesprang: 1, echo: 1,
+    ufobang: 1, stjernestorm: 1, redning: 1, pepperkaketarn: 1, julegaver: 1,
+    aspheris: 1, "dziki-w-warszawie": 1
+  };
+  var RANDOM_SKIP = { "midnight-whispers-ar": 1 };
+  var SEASONAL = { pepperkaketarn: 1, julegaver: 1, kometknus: 1 };
 
   /* slug, titles no|en|pl, paths no|en|pl, image, polish-only, lively */
   var RAW = [
@@ -55,7 +66,7 @@
     no: {
       recent: "Nylig spilt",
       again: "Spill igjen",
-      sprint: "Spill igjen: 60 sekunder",
+      sprint: "Spill igjen (60 s)",
       calm: "En rolig runde: {name}",
       lively: "En rask runde: {name}",
       record: "Ny rekord!",
@@ -63,18 +74,25 @@
       close: "Du er i slag!",
       broke: "En ny serie starter i dag. Magic heier på deg!",
       day1: "dag", dayN: "dager",
-      streak: "Serie: {n} {d}",
+      streak: "Serie: {n} {d} på rad",
       best: "Beste serie: {n} {d}",
       recShort: "Rekord {n}",
       dayShort: "Dagens {n}",
-      gap: "Bare {n} unna rekorden",
+      gap: "Bare {n} poeng unna rekorden din",
       gapLive: "{n} igjen til rekorden",
-      gapBeat: "Rekorden er slått!"
+      gapBeat: "Rekorden er slått!",
+      scoreNow: "Resultat {n}",
+      bestOn: "Rekorden din: {n} ({d})",
+      rounds: "{n} runder spilt",
+      rounds1: "1 runde spilt",
+      share: "Utfordre en venn",
+      copied: "Kopiert. Lim inn hos en venn.",
+      random: "Tilfeldig spill 60s"
     },
     en: {
       recent: "Recently played",
       again: "Play again",
-      sprint: "Play again: 60 seconds",
+      sprint: "Play again (60s)",
       calm: "A calmer round: {name}",
       lively: "A quicker round: {name}",
       record: "New personal best!",
@@ -82,32 +100,46 @@
       close: "You're in fine form!",
       broke: "A new streak starts today. Magic is cheering you on!",
       day1: "day", dayN: "days",
-      streak: "Streak: {n} {d}",
+      streak: "Streak: {n} {d} in a row",
       best: "Best streak: {n} {d}",
       recShort: "Best {n}",
       dayShort: "Daily {n}",
-      gap: "Only {n} from your best",
+      gap: "Only {n} points from your best",
       gapLive: "{n} to beat your best",
-      gapBeat: "Best beaten!"
+      gapBeat: "Best beaten!",
+      scoreNow: "Score {n}",
+      bestOn: "Your best: {n} ({d})",
+      rounds: "{n} rounds played",
+      rounds1: "1 round played",
+      share: "Challenge a friend",
+      copied: "Copied. Paste it to a friend.",
+      random: "Random 60s game"
     },
     pl: {
       recent: "Ostatnio grane",
       again: "Zagraj ponownie",
-      sprint: "Zagraj ponownie: 60 sekund",
+      sprint: "Zagraj jeszcze raz (60s)",
       calm: "Na spokojnie: {name}",
       lively: "Na rozruszanie: {name}",
-      record: "Masz nowy rekord!",
+      record: "Nowy rekord!",
       recordDaily: "Dziś pada Twój rekord!",
       close: "Jesteś w formie!",
       broke: "Nowa seria zaczyna się dziś. Magic trzyma kciuki!",
       day1: "dzień", dayN: "dni",
-      streak: "Seria: {n} {d}",
+      streak: "Seria: {n} {d} z rzędu",
       best: "Najlepsza seria: {n} {d}",
       recShort: "Rekord {n}",
       dayShort: "Dzień {n}",
-      gap: "Brakuje {n} do rekordu",
-      gapLive: "Do rekordu brakuje {n}",
-      gapBeat: "Rekord pobity!"
+      gap: "Brakuje {n} pkt do Twojego rekordu",
+      gapLive: "Do rekordu brakuje {n} pkt",
+      gapBeat: "Rekord pobity!",
+      scoreNow: "Wynik {n}",
+      bestOn: "Twój rekord: {n} ({d})",
+      rounds: "Rozegrane rundy: {n}",
+      rounds1: "Rozegrana runda: 1",
+      share: "Wyzwij znajomego",
+      copied: "Skopiowane. Wklej to znajomemu.",
+      random: "Losuj grę 60s"
     }
   };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -138,6 +170,7 @@
     ".s60rt-alt{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:#fff6ea;text-decoration:none;font:700 .92rem/1.2 system-ui,sans-serif}" +
     ".s60rt-alt img{width:56px;height:36px;object-fit:cover;border-radius:8px;background:#2a1620}" +
     ".s60rt-record{margin:8px 0;text-align:center;font:800 .95rem/1.3 system-ui,sans-serif;color:#f2c14e}" +
+    ".s60rt-id{margin:4px 0 8px;text-align:center;font:700 .82rem/1.35 system-ui,sans-serif;opacity:.92}" +
     ".s60rt-streak{margin:6px 0;text-align:center;font:700 .9rem/1.35 system-ui,sans-serif}";
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -328,7 +361,50 @@
     return lines;
   }
   function streakLine() { return streakParts().join(" · "); }
-  function homeLine() { return streakLine(); }
+  function plays() {
+    var o = readJSON(PLAYS_KEY);
+    if (!o || typeof o !== "object") o = { v: 1, total: 0, games: {} };
+    if (!o.games || typeof o.games !== "object") o.games = {};
+    o.total = o.total | 0;
+    return o;
+  }
+  function bumpPlays(slug) {
+    var o = plays();
+    o.total = (o.total | 0) + 1;
+    if (slug) o.games[slug] = (o.games[slug] | 0) + 1;
+    writeJSON(PLAYS_KEY, o);
+    return o;
+  }
+  function identityParts(slug) {
+    slug = slug || currentSlug();
+    var bits = [];
+    var rec = slug ? records(slug) : {};
+    var best = rec.normal || rec.daily;
+    if (best && best.score) {
+      bits.push(ui("bestOn").replace("{n}", String(best.score)).replace("{d}", formatIso(best.at)));
+    }
+    var n = plays().total | 0;
+    if (n === 1) bits.push(ui("rounds1"));
+    else if (n) bits.push(ui("rounds").replace("{n}", String(n)));
+    return bits;
+  }
+  function homeLine() {
+    var bits = streakParts();
+    var n = plays().total | 0;
+    if (n === 1) bits.push(ui("rounds1"));
+    else if (n) bits.push(ui("rounds").replace("{n}", String(n)));
+    return bits.join(" · ");
+  }
+  function formatIso(iso) {
+    iso = asIso(iso) || osloDate();
+    var p = iso.split("-");
+    if (langOf() === "en") return (+p[2]) + " " + MONTHS[(+p[1]) - 1] + " " + p[0];
+    return (+p[2]) + "." + p[1] + "." + p[0];
+  }
+  function rematchCopy(slug) {
+    slug = slug || currentSlug();
+    return SPRINT[slug] ? ui("sprint") : ui("again");
+  }
 
   function loadRec() {
     var o = readJSON(RECORD_KEY);
@@ -489,11 +565,26 @@
   }
 
   function gc(path) {
-    try {
-      if (window.goatcounter && window.goatcounter.count) {
-        window.goatcounter.count({ path: path, title: path, event: true });
-      }
-    } catch (e) {}
+    var tries = 0;
+    function send() {
+      try {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: path, title: path, event: true });
+          return;
+        }
+      } catch (e) {}
+      if (tries++ < 24) window.setTimeout(send, 250);
+    }
+    send();
+  }
+  function gcOnce(path, key) {
+    key = key || path;
+    var bag = {};
+    try { bag = JSON.parse(sessionStorage.getItem(GC_KEY) || "{}") || {}; } catch (e) { bag = {}; }
+    if (bag[key]) return;
+    bag[key] = 1;
+    try { sessionStorage.setItem(GC_KEY, JSON.stringify(bag)); } catch (e2) {}
+    gc(path);
   }
   function checkReturn() {
     var s = readStreak();
@@ -507,6 +598,100 @@
     gc("return-" + key);
     fired[key] = today;
     writeJSON(RETURN_KEY, fired);
+  }
+  function lastPlayed(slug) {
+    var own = readJSON(RECENT_KEY);
+    var items = own && Array.isArray(own.items) ? own.items : [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] && items[i].slug === slug) return asIso(items[i].at);
+    }
+    return "";
+  }
+  function checkGameReturn(slug) {
+    if (!slug || SKIP[slug]) return;
+    var last = lastPlayed(slug);
+    var today = osloDate();
+    if (!last || last === today) return;
+    if (daysBetween(last, today) !== 1) return;
+    var fired = readJSON(RETURN_KEY) || {};
+    var key = "d1-" + slug;
+    if (fired[key] === today) return;
+    gc("return-d1-" + slug);
+    fired[key] = today;
+    writeJSON(RETURN_KEY, fired);
+  }
+  function sessionStarts() {
+    try { return JSON.parse(sessionStorage.getItem(START_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function noteRoundStart(slug) {
+    slug = slug || currentSlug();
+    if (!slug || SKIP[slug]) return 0;
+    var now = Date.now();
+    if (noteRoundStart.lock && now - noteRoundStart.lock < 700) return sessionStarts()[slug] | 0;
+    noteRoundStart.lock = now;
+    var bag = sessionStarts();
+    var n = (bag[slug] | 0) + 1;
+    bag[slug] = n;
+    bag._all = (bag._all | 0) + 1;
+    try { sessionStorage.setItem(START_KEY, JSON.stringify(bag)); } catch (e) {}
+    bumpPlays(slug);
+    markPlayed(slug);
+    if (n === 1) {
+      gcOnce("start-" + slug, "start-" + slug);
+      if (bag._all === 1) gcOnce("round-first", "round-first");
+    } else {
+      gcOnce("replay-" + slug, "replay-" + slug + "-" + n);
+      gcOnce("round-replay", "round-replay-" + bag._all);
+    }
+    armTen(slug, n);
+    return n;
+  }
+  var ten = { slug: "", n: 0, t0: 0, timer: 0, done: false };
+  function clearTen() {
+    if (ten.timer) window.clearTimeout(ten.timer);
+    ten.timer = 0;
+  }
+  function armTen(slug, n) {
+    if (ten.slug && !ten.done && Date.now() - ten.t0 < 10000) finishTen("drop");
+    clearTen();
+    ten = { slug: slug, n: n || 1, t0: Date.now(), timer: 0, done: false };
+    ten.timer = window.setTimeout(function () { finishTen("survive"); }, 10000);
+  }
+  function finishTen(kind) {
+    if (!ten.slug || ten.done) return;
+    var elapsed = Date.now() - ten.t0;
+    if (kind === "survive" && elapsed < 9500) return;
+    ten.done = true;
+    clearTen();
+    var slug = ten.slug;
+    var tag = ten.n + "-" + ten.t0;
+    if (kind === "survive") {
+      gcOnce("survive-10s", "agg-survive-10s-" + tag);
+      gcOnce("survive-10s-" + slug, "survive-10s-" + slug + "-" + tag);
+    } else {
+      gcOnce("drop-10s", "agg-drop-10s-" + tag);
+      gcOnce("drop-10s-" + slug, "drop-10s-" + slug + "-" + tag);
+    }
+  }
+  function inSeasonNow() {
+    var p = osloParts(new Date());
+    return +p.month === 12 && +p.day <= 26;
+  }
+  function randomGame() {
+    var lang = langOf();
+    var season = inSeasonNow();
+    var pool = GAMES.filter(function (g) {
+      if (!allowed(g, lang) || RANDOM_SKIP[g.slug]) return false;
+      if (SEASONAL[g.slug] && !season) return false;
+      return !!SPRINT[g.slug] || g.lively;
+    });
+    if (!pool.length) {
+      pool = GAMES.filter(function (g) { return allowed(g, lang) && !RANDOM_SKIP[g.slug]; });
+    }
+    if (!pool.length) return null;
+    var i = Math.floor(Math.random() * pool.length);
+    var g = pool[i];
+    return { slug: g.slug, href: g.path[lang], title: g.title[lang] };
   }
 
   function imageOf(g, lang) {
@@ -607,18 +792,36 @@
     if (left <= 0) return ui("gapBeat");
     return ui("gapLive").replace("{n}", String(left));
   }
+  function paintIdentity(root, slug) {
+    if (!root) return;
+    var host = endHost(root);
+    var bits = identityParts(slug);
+    if (!bits.length) return;
+    var p = host.querySelector(".s60rt-id");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "s60rt-id";
+      var rec = host.querySelector(".s60rt-record");
+      if (rec && rec.parentNode) rec.parentNode.insertBefore(p, rec.nextSibling);
+      else if (host.firstChild) host.insertBefore(p, host.firstChild);
+      else host.appendChild(p);
+    }
+    p.textContent = bits.join(" · ");
+  }
   function showRecord(root, result) {
     if (!result) return;
     var msg = "";
+    var scoreBit = result.score ? ui("scoreNow").replace("{n}", String(result.score)) : "";
     if (result.isBest) msg = result.mode === "daily" ? ui("recordDaily") : ui("record");
     else {
       var gap = gapAmount(result);
       if (gap) msg = ui("gap").replace("{n}", String(gap));
       else if (result.close) msg = ui("close");
     }
+    if (scoreBit && msg) msg = scoreBit + ". " + msg;
+    else if (scoreBit && !msg) msg = scoreBit;
     if (!msg) return;
-    var host = root || document.getElementById("over") || document.body;
-    if (host && host.tagName === "DIALOG") host = host.querySelector(".sheet") || host;
+    var host = endHost(root || document.getElementById("over") || document.body);
     var p = host.querySelector(".s60rt-record");
     if (!p) {
       p = document.createElement("p");
@@ -627,11 +830,12 @@
       else host.appendChild(p);
     }
     p.textContent = msg;
+    paintIdentity(host, result.slug);
   }
   function paintStreakNode(root) {
     var lines = streakParts();
     if (!lines.length || !root) return;
-    var host = root.tagName === "DIALOG" ? (root.querySelector(".sheet") || root) : root;
+    var host = endHost(root);
     var nodes = host.querySelectorAll("#oStreak, #mStreak, [data-s60-streak-line]");
     if (!nodes.length) {
       var p = host.querySelector(".s60rt-streak");
@@ -689,11 +893,14 @@
     }
     var extras = dock.querySelectorAll(".s60rt-alt, .s60rt-made");
     for (var ei = 0; ei < extras.length; ei++) extras[ei].remove();
-    var label = rematchLabel || (btn && btn.textContent) || ui("again");
+    var label = rematchLabel || rematchCopy(slug);
     if (btn && !dock.contains(btn)) {
       btn.classList.add("s60rt-again");
-      if (!btn.textContent) btn.textContent = label;
+      btn.textContent = label;
       dock.appendChild(btn);
+    } else if (btn && dock.contains(btn)) {
+      btn.classList.add("s60rt-again");
+      btn.textContent = label;
     } else if (!btn && rematchFn) {
       var made = document.createElement("button");
       made.type = "button";
@@ -702,7 +909,7 @@
       made.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        gc("replay-" + slug);
+        noteRoundStart(slug);
         if (rematchFn) rematchFn();
         else if (btn) btn.click();
       });
@@ -728,10 +935,25 @@
       dock.appendChild(a);
     }
     paintStreakNode(root);
+    paintIdentity(root, slug);
+    if (ten.slug && !ten.done) finishTen(Date.now() - ten.t0 >= 10000 ? "survive" : "drop");
     if (!NO_AUTO[slug] && !opts.skipScore) {
       var raw = readScore(root);
       var score = numOf(raw);
       if (score > 0) noteScore(slug, detectMode(root), score, { root: root });
+    } else {
+      var raw2 = readScore(root);
+      var score2 = numOf(raw2);
+      if (score2 > 0) {
+        var prevBest = records(slug);
+        var mode = detectMode(root);
+        var prev = prevBest[mode] && prevBest[mode].score;
+        showRecord(root, {
+          slug: slug, mode: mode, score: score2, best: prev || score2,
+          isBest: prev == null || score2 > prev, prev: prev == null ? null : prev,
+          close: prev != null && score2 >= prev * 0.8 && score2 <= prev, lower: false
+        });
+      }
     }
   }
   function hideDock() {
@@ -795,6 +1017,7 @@
     migrateStreak();
     migrateRecords(loadRec());
     checkReturn();
+    if (slug) checkGameReturn(slug);
     mountHome();
     paintHomeStreak();
     ["over", "end", "end-overlay", "endOv", "sprintCard"].forEach(function (id) {
@@ -803,9 +1026,16 @@
     });
     syncEnd();
     document.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, #dailyBtn, .s60-start");
-      if (b && slug) markPlayed(slug);
+      var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, #goBtn, #againBtn, #replayBtn, #retryBtn, #echoAgain, #sprintStart, [data-s60-rematch], button.s60-start, .s60rt-again");
+      if (b && slug) noteRoundStart(slug);
     }, true);
+    function leaveEarly() {
+      if (ten.slug && !ten.done && Date.now() - ten.t0 < 10000) finishTen("drop");
+    }
+    window.addEventListener("pagehide", leaveEarly);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") leaveEarly();
+    });
   }
 
   window.S60Retention = {
@@ -837,7 +1067,12 @@
     ok: allowed,
     recordBook: function () { return migrateRecords(loadRec()).games; },
     recordLine: recordLine,
-    liveGapText: liveGapText
+    liveGapText: liveGapText,
+    randomGame: randomGame,
+    rematchCopy: rematchCopy,
+    identityLine: function (slug) { return identityParts(slug).join(" · "); },
+    noteRoundStart: noteRoundStart,
+    plays: plays
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
