@@ -94,8 +94,10 @@ footer details summary{cursor:pointer;color:var(--teal)}
   .hero-compact{padding:10px 0 2px}
   .hero-compact .lead{display:none}
   .s60-you{padding:4px 12px 22px}
-  .s60b{padding:6px 0 2px!important}
-  .s60b .s60bx,.s60b img,.s60b video{max-height:92px;object-fit:cover}
+  .s60b{padding:10px 0 8px!important}
+  .s60b .s60bx{max-height:none}
+  .s60b img{max-height:none;width:100%;height:auto;object-fit:contain;object-position:center}
+  .s60b video{max-height:none;object-fit:contain;object-position:center}
   .xm{padding:6px 0 2px!important}
   .xm-art{aspect-ratio:16/7!important}
   .xm-body h2{font-size:clamp(26px,8vw,36px)!important}
@@ -280,6 +282,10 @@ border-bottom:1px solid rgba(45,212,191,.35)}
 
 .today-more{margin:10px 0 0;font:500 14px/1.4 'IBM Plex Sans',system-ui,sans-serif}
 .today-more a{color:#99f6e4}
+/* Homepage promo banner: keep the full artwork and heading visible at every width. */
+body .s60b .s60bx{max-height:none;overflow:hidden}
+body .s60b img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center}
+body .s60b video.s60bv{max-height:none;object-fit:contain;object-position:center;background:#fff}
 
 @media (max-width:800px), (pointer:coarse){
   .cards .qr, a.im .qr{display:none !important}
