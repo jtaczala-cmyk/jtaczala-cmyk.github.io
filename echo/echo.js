@@ -206,6 +206,10 @@
   }
   function nameOf(id) { return T.colours[+id - 1] || id; }
   function gc(path) {
+    if (window.s60GcCount) {
+      try { window.s60GcCount(path, path); } catch (eQ) {}
+      return;
+    }
     var tries = 0;
     function send() {
       if (window.goatcounter && window.goatcounter.count) {

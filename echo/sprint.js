@@ -378,6 +378,10 @@
   function $(id) { return document.getElementById(id); }
   function gc(path, title) {
     title = title || path;
+    if (window.s60GcCount) {
+      try { window.s60GcCount(path, title); } catch (eQ) {}
+      return;
+    }
     var tries = 0;
     function pixel() {
       try {
