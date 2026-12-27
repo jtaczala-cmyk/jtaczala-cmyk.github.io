@@ -123,8 +123,10 @@ def check_catalog():
         for cat, num in counts.items():
             if int(pills.get(cat, -1)) != num:
                 err(f"{rel}: pill {cat} {pills.get(cat)} != {num}")
-        if 'id="s60-dailies"' not in html or 'data-season-block' not in html:
-            err(f"{rel}: daily/season split missing")
+        if 'id="s60-dailies"' not in html:
+            err(f"{rel}: daily challenges missing")
+        if 'data-season-block' in html or 'data-season="christmas"' in html:
+            err(f"{rel}: seasonal Christmas split still present")
         if "Lawowa kula" in html:
             err(f"{rel}: mixed Lawowa kula")
         slugs = [slug for slug, _ in cards]

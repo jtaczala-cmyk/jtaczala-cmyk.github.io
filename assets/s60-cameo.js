@@ -381,6 +381,7 @@
   var cur = null; // {kind, side, y, t, dur, text}
   function size() { return Math.max(46, Math.min(88, Math.min(cw || W.innerWidth, ch || W.innerHeight) * 0.13)); }
   function start(kind) {
+    if (!XMAS && (kind === 'sleigh' || kind === 'santa' || kind === 'reindeer')) return;
     layer();
     var u = size() / 100;
     if (kind === 'sleigh') {
@@ -453,5 +454,5 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 
   /* read-only hooks for testing */
-  W.S60Cameo = { show: function (k) { start(k || pick()); }, sleigh: function () { start('sleigh'); }, state: function () { return { playing: playing(), sound: soundOn(), play: play, next: nextAt, sleighAt: sleighAt, sleighDone: sleighDone, cur: cur && cur.kind, xmas: XMAS, hist: hist.slice() }; } };
+  W.S60Cameo = { show: function (k) { start(k || pick()); }, sleigh: function () { if (XMAS) start('sleigh'); }, state: function () { return { playing: playing(), sound: soundOn(), play: play, next: nextAt, sleighAt: sleighAt, sleighDone: sleighDone, cur: cur && cur.kind, xmas: XMAS, hist: hist.slice() }; } };
 })();
