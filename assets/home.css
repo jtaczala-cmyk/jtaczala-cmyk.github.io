@@ -285,7 +285,7 @@ border-bottom:1px solid rgba(45,212,191,.35)}
 /* Homepage promo banner: keep the full artwork and heading visible at every width. */
 body .s60b .s60bx{max-height:none;overflow:hidden}
 body .s60b img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center}
-body .s60b video.s60bv{max-height:none;object-fit:contain;object-position:center;background:#fff}
+body .s60b video.s60bv{max-height:none;object-fit:contain;object-position:center;background:transparent}
 
 @media (max-width:800px), (pointer:coarse){
   .cards .qr, a.im .qr{display:none !important}
