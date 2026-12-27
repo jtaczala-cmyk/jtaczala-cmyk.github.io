@@ -1,55 +1,55 @@
-/* Julegaveturen / Misja Mikołaja / Santa's Gift Run – Stop60.
-   Santa's sleigh flies over a snowy village: tap to drop a present and hit the chimneys. */
+/* Pakkeflyet / Lot z paczkami / Parcel Drop – stop60.no.
+   Magic flies a parcel airship over the town and fjord: tap to drop a package and hit the chimneys. */
 (function(){
 "use strict";
 var LANG = (document.documentElement.getAttribute("data-lang") || "no");
 var TX = {
-  no: {name:"Julegaveturen", score:"Poeng", gifts:"Gaver", lives:"Hjerter", mult:"Serie", wind:"Vind",
-    ok:"Levert!", perfect:"Perfekt! +1 🎁", miss:"Bom!", dark:"Ingen hjemme! −❤️", bonk:"Bonk!", stolen:"Stjålet!",
-    gloppo:"Gloppo tok imot! +2 🎁", grand:"Takk, vennen! ×3", hefau:"Hefau-gull!", meow:"Mjau!", puff:"Puff!", bird:"Pip!", calm:"stille",
-    over:"Takk for hjelpen, nisse!", overDark:"Hjertene er brukt opp", rec:"🎉 Ny rekord!", out:"Sekken er tom – godt jobbet!",
-    share:"Jeg leverte {d} julegaver og fikk {n} poeng i Julegaveturen! Lek julenisse og gjør en god gjerning – lever gavene! {u}"},
-  pl: {name:"Misja Mikołaja", score:"Punkty", gifts:"Prezenty", lives:"Serca", mult:"Seria", wind:"Wiatr",
-    ok:"Dostarczony!", perfect:"Idealnie! +1 🎁", miss:"Pudło!", dark:"Nikogo nie ma! −❤️", bonk:"Bęc!", stolen:"Ukradziony!",
-    gloppo:"Gloppo złapał! +2 🎁", grand:"Dziękujemy, kochanie! ×3", hefau:"Złoto Hefau!", meow:"Miau!", puff:"Puf!", bird:"Ćwir!", calm:"cisza",
-    over:"Dzięki za pomoc, Mikołaju!", overDark:"Skończyły się serca", rec:"🎉 Nowy rekord!", out:"Worek pusty – świetna robota!",
-    share:"Mam {n} punktów i {d} dostarczonych prezentów w Misji Mikołaja! Zabaw się w Świętego Mikołaja i zrób dobry uczynek – rozwieź prezenty! {u}"},
-  en: {name:"Santa's Gift Run", score:"Score", gifts:"Gifts", lives:"Hearts", mult:"Streak", wind:"Wind",
-    ok:"Delivered!", perfect:"Perfect! +1 🎁", miss:"Missed!", dark:"Nobody home! −❤️", bonk:"Bonk!", stolen:"Stolen!",
-    gloppo:"Gloppo caught it! +2 🎁", grand:"Thank you, dear! ×3", hefau:"Hefau gold!", meow:"Meow!", puff:"Puff!", bird:"Tweet!", calm:"calm",
-    over:"Thanks for your help, Santa!", overDark:"Out of hearts", rec:"🎉 New best!", out:"The sack is empty – well done!",
-    share:"I delivered {d} presents and scored {n} points in Santa's Gift Run! Play Santa and do a good deed – deliver the presents! {u}"}
+  no: {name:"Pakkeflyet", score:"Poeng", gifts:"Pakker", lives:"Hjerter", mult:"Serie", wind:"Vind",
+    ok:"Levert!", perfect:"Perfekt! +1 📦", miss:"Bom!", dark:"Ingen hjemme! −❤️", bonk:"Bonk!", stolen:"Stjålet!",
+    gloppo:"Gloppo tok imot! +2 📦", grand:"Takk, vennen! ×3", hefau:"Hefau-gull!", meow:"Mjau!", puff:"Puff!", bird:"Pip!", calm:"stille",
+    over:"Takk for hjelpen, Magic!", overDark:"Hjertene er brukt opp", rec:"🎉 Ny rekord!", out:"Lasten er tom – godt jobbet!",
+    share:"Jeg leverte {d} pakker og fikk {n} poeng i Pakkeflyet! Fly med Magic og slipp pakkene i pipene! {u}"},
+  pl: {name:"Lot z paczkami", score:"Punkty", gifts:"Paczki", lives:"Serca", mult:"Seria", wind:"Wiatr",
+    ok:"Dostarczona!", perfect:"Idealnie! +1 📦", miss:"Pudło!", dark:"Nikogo nie ma! −❤️", bonk:"Bęc!", stolen:"Ukradziona!",
+    gloppo:"Gloppo złapał! +2 📦", grand:"Dziękujemy, kochanie! ×3", hefau:"Złoto Hefau!", meow:"Miau!", puff:"Puf!", bird:"Ćwir!", calm:"cisza",
+    over:"Dzięki za pomoc, Magiku!", overDark:"Skończyły się serca", rec:"🎉 Nowy rekord!", out:"Ładunek pusty – świetna robota!",
+    share:"Mam {n} punktów i {d} dostarczonych paczek w Locie z paczkami! Leć z Magikiem i wrzucaj paczki do kominów! {u}"},
+  en: {name:"Parcel Drop", score:"Score", gifts:"Parcels", lives:"Hearts", mult:"Streak", wind:"Wind",
+    ok:"Delivered!", perfect:"Perfect! +1 📦", miss:"Missed!", dark:"Nobody home! −❤️", bonk:"Bonk!", stolen:"Stolen!",
+    gloppo:"Gloppo caught it! +2 📦", grand:"Thank you, dear! ×3", hefau:"Hefau gold!", meow:"Meow!", puff:"Puff!", bird:"Tweet!", calm:"calm",
+    over:"Thanks for flying with Magic!", overDark:"Out of hearts", rec:"🎉 New best!", out:"The hold is empty – well done!",
+    share:"I delivered {d} parcels and scored {n} points in Parcel Drop! Fly with Magic and drop the parcels down the chimneys! {u}"}
 };
 var TX2 = {
-  no: {stageW: "Etappe {n}/5", bonusW: "Bonusrunde", clear: "Etappe fullført!", out: "Alle etapper fullført – god jul!",
-    st: {village: ["Bygda", "Rolig start – treff skorsteinene!"], town: ["Byen", "Skorsteiner som flytter seg og røykpuffer!"], bonus1: ["Gaveregn!", "10 sekunder med gratis gaver!"],
-      fjord: ["Fjorden", "Nordlys og vindkast – se etter varselet!"], night: ["Julenatta", "Mørkt! Lyse vinduer betyr at noen er hjemme."], bonus2: ["Stjerneregn!", "10 sekunder – gratis gaver og dobbel poeng!"],
-      pole: ["Nordpolen", "Finalen! Snøstorm og Sneaky Bugs-angrep!"]},
+  no: {stageW: "Etappe {n}/5", bonusW: "Bonusrunde", clear: "Etappe fullført!", out: "Alle etapper fullført – flott levert!",
+    st: {village: ["Bygda", "Rolig start – treff skorsteinene!"], town: ["Byen", "Skorsteiner som flytter seg og røykpuffer!"], bonus1: ["Pakkeregn!", "10 sekunder med gratis pakker!"],
+      fjord: ["Fjorden", "Nordlys og vindkast – se etter varselet!"], night: ["Kveldsflyging", "Mørkt! Lyse vinduer betyr at noen er hjemme."], bonus2: ["Stjerneregn!", "10 sekunder – gratis pakker og dobbel poeng!"],
+      pole: ["Høyfjellet", "Finalen! Snøstorm og Sneaky Bugs-angrep!"]},
     gust: "⚠ Vindkast!", storm: "❄ Snøstorm!", raid: "🐞 Sneaky Bugs-angrep!", flyby: "Gloppo slipper overraskelser!",
     pw: {magnet: "🧲 Magnet!", slow: "⏳ Sakte tid!", heart: "❤️ Ekstra hjerte!", star: "⭐ Nordstjerna: dobbel poeng!"},
-    combo: ["Fin serie! ×2", "Super! ×3", "Fantastisk! ×4", "Julemagi! ×5"],
-    gnurre: "😠 Gnurre vil stjele gaver!", gnHit: "Gnurre stakk av!", gnSnatch: "Gnurre snappet den!",
-    hintT: "Dra fingeren: til siden – fart, opp/ned – høyde • Trykk – gave", hintK: "← → fart · ↑ ↓ høyde · Mellomrom – gave",
+    combo: ["Fin serie! ×2", "Super! ×3", "Fantastisk! ×4", "Magics magi! ×5"],
+    gnurre: "😠 Gnurre vil stjele pakker!", gnHit: "Gnurre stakk av!", gnSnatch: "Gnurre snappet den!",
+    hintT: "Dra fingeren: til siden – fart, opp/ned – høyde • Trykk – pakke", hintK: "← → fart · ↑ ↓ høyde · Mellomrom – pakke",
     speed: "Fart", music: "Musikk", sfx: "Lyder", on: "på", off: "av"},
-  pl: {stageW: "Etap {n}/5", bonusW: "Runda bonusowa", clear: "Etap zaliczony!", out: "Wszystkie etapy ukończone – wesołych świąt!",
-    st: {village: ["Wioska", "Spokojny start – trafiaj w kominy!"], town: ["Miasteczko", "Ruchome kominy i kłęby dymu!"], bonus1: ["Deszcz prezentów!", "10 sekund darmowych prezentów!"],
-      fjord: ["Fiord", "Zorza i porywy wiatru – uważaj na ostrzeżenie!"], night: ["Wigilijna noc", "Ciemno! Jasne okna znaczą, że ktoś jest w domu."], bonus2: ["Deszcz gwiazd!", "10 sekund – darmowe prezenty i podwójne punkty!"],
-      pole: ["Biegun Północny", "Finał! Śnieżyca i nalot Sneaky Bugs!"]},
+  pl: {stageW: "Etap {n}/5", bonusW: "Runda bonusowa", clear: "Etap zaliczony!", out: "Wszystkie etapy ukończone – świetna dostawa!",
+    st: {village: ["Wioska", "Spokojny start – trafiaj w kominy!"], town: ["Miasteczko", "Ruchome kominy i kłęby dymu!"], bonus1: ["Deszcz paczek!", "10 sekund darmowych paczek!"],
+      fjord: ["Fiord", "Zorza i porywy wiatru – uważaj na ostrzeżenie!"], night: ["Wieczorny lot", "Ciemno! Jasne okna znaczą, że ktoś jest w domu."], bonus2: ["Deszcz gwiazd!", "10 sekund – darmowe paczki i podwójne punkty!"],
+      pole: ["Wysokie góry", "Finał! Śnieżyca i nalot Sneaky Bugs!"]},
     gust: "⚠ Poryw wiatru!", storm: "❄ Śnieżyca!", raid: "🐞 Nalot Sneaky Bugs!", flyby: "Gloppo zrzuca niespodzianki!",
     pw: {magnet: "🧲 Magnes!", slow: "⏳ Zwolniony czas!", heart: "❤️ Dodatkowe serce!", star: "⭐ Gwiazda Polarna: podwójne punkty!"},
-    combo: ["Niezła seria! ×2", "Super! ×3", "Fantastycznie! ×4", "Świąteczna magia! ×5"],
-    gnurre: "😠 Zrzęda chce ukraść prezenty!", gnHit: "Zrzęda uciekł!", gnSnatch: "Zrzęda go złapał!",
-    hintT: "Przesuwaj palcem: w bok – prędkość, w górę/dół – wysokość • Stuknij – prezent", hintK: "← → prędkość · ↑ ↓ wysokość · Spacja – prezent",
+    combo: ["Niezła seria! ×2", "Super! ×3", "Fantastycznie! ×4", "Magia Magica! ×5"],
+    gnurre: "😠 Zrzęda chce ukraść paczki!", gnHit: "Zrzęda uciekł!", gnSnatch: "Zrzęda ją złapał!",
+    hintT: "Przesuwaj palcem: w bok – prędkość, w górę/dół – wysokość • Stuknij – paczka", hintK: "← → prędkość · ↑ ↓ wysokość · Spacja – paczka",
     speed: "Prędkość", music: "Muzyka", sfx: "Dźwięki", on: "wł.", off: "wył."},
-  en: {stageW: "Stage {n}/5", bonusW: "Bonus round", clear: "Stage clear!", out: "All stages complete – merry Christmas!",
-    st: {village: ["The Village", "Easy start – hit the chimneys!"], town: ["The Town", "Moving chimneys and smoke puffs!"], bonus1: ["Gift Rain!", "10 seconds of free presents!"],
-      fjord: ["The Fjord", "Northern lights and wind gusts – watch for the warning!"], night: ["Christmas Night", "Dark! Lit windows mean someone is home."], bonus2: ["Star Shower!", "10 seconds – free presents and double points!"],
-      pole: ["The North Pole", "The finale! A snowstorm and a Sneaky Bugs raid!"]},
+  en: {stageW: "Stage {n}/5", bonusW: "Bonus round", clear: "Stage clear!", out: "All stages complete – lovely delivery!",
+    st: {village: ["The Village", "Easy start – hit the chimneys!"], town: ["The Town", "Moving chimneys and smoke puffs!"], bonus1: ["Parcel Rain!", "10 seconds of free parcels!"],
+      fjord: ["The Fjord", "Northern lights and wind gusts – watch for the warning!"], night: ["Evening Flight", "Dark! Lit windows mean someone is home."], bonus2: ["Star Shower!", "10 seconds – free parcels and double points!"],
+      pole: ["The High Peaks", "The finale! A snowstorm and a Sneaky Bugs raid!"]},
     gust: "⚠ Wind gust!", storm: "❄ Snowstorm!", raid: "🐞 Sneaky Bugs raid!", flyby: "Gloppo drops surprises!",
     pw: {magnet: "🧲 Magnet!", slow: "⏳ Slow time!", heart: "❤️ Extra heart!", star: "⭐ North Star: double points!"},
-    combo: ["Nice streak! ×2", "Super! ×3", "Fantastic! ×4", "Christmas magic! ×5"],
-    gnurre: "😠 Grumpkin wants the presents!", gnHit: "Grumpkin ran off!", gnSnatch: "Grumpkin snatched it!",
-    hintT: "Drag your finger: sideways – speed, up/down – height • Tap – present", hintK: "← → speed · ↑ ↓ height · Space – present",
+    combo: ["Nice streak! ×2", "Super! ×3", "Fantastic! ×4", "Magic's magic! ×5"],
+    gnurre: "😠 Grumpkin wants the parcels!", gnHit: "Grumpkin ran off!", gnSnatch: "Grumpkin snatched it!",
+    hintT: "Drag your finger: sideways – speed, up/down – height • Tap – parcel", hintK: "← → speed · ↑ ↓ height · Space – parcel",
     speed: "Speed", music: "Music", sfx: "Sounds", on: "on", off: "off"}
 };
 for (var lk in TX2) for (var kk in TX2[lk]) TX[lk][kk] = TX2[lk][kk];
@@ -197,16 +197,16 @@ var SFX = {
   speed: function(v){ tone(380 + v * 420, .05, "sine", .06); },
   tick: function(){ tone(1800, .04, "square", .04); },
   start: function(){ arp([523, 659, 784, 1046], .08, "triangle", .16, .18); bells(1.1, .04); },
-  /* end jingle: the last phrase of "We Wish You a Merry Christmas" (traditional) */
-  over: function(){ var n = ["D5", "D5", "E5", "A5", "F#5", "G5"], d = [.19, .19, .38, .38, .38, .9], t = 0;
-    n.forEach(function(x, i){ tone(NOTE[x], d[i] + .1, "triangle", .16, 0, t); tone(NOTE[x] * 2, d[i] * .6, "sine", .04, 0, t); t += d[i]; }); tone(NOTE.G3, 1.2, "sine", .2, 0, t - .9); bells(2.4, .04); }
+  /* end jingle: original stop60.no phrase */
+  over: function(){ var n = ["C5", "E5", "G5", "C6", "G5", "E5"], d = [.18, .18, .28, .36, .28, .8], t = 0;
+    n.forEach(function(x, i){ tone(NOTE[x], d[i] + .1, "triangle", .16, 0, t); tone(NOTE[x] * 2, d[i] * .6, "sine", .04, 0, t); t += d[i]; }); tone(NOTE.C3, 1.2, "sine", .2, 0, t - .8); }
 };
 
-/* ---------- background music: public-domain carols, arranged and synthesized here ---------- */
+/* ---------- background music: original stop60.no tunes, synthesized here ---------- */
 var TUNES = {
-  jingle: {m: 4, mel: "E5:1 E5:1 E5:2 | E5:1 E5:1 E5:2 | E5:1 G5:1 C5:1.5 D5:.5 | E5:4 | F5:1 F5:1 F5:1.5 F5:.5 | F5:1 E5:1 E5:1 E5:.5 E5:.5 | E5:1 D5:1 D5:1 E5:1 | D5:2 G5:2 | E5:1 E5:1 E5:2 | E5:1 E5:1 E5:2 | E5:1 G5:1 C5:1.5 D5:.5 | E5:4 | F5:1 F5:1 F5:1.5 F5:.5 | F5:1 E5:1 E5:1 E5:.5 E5:.5 | G5:1 G5:1 F5:1 D5:1 | C5:4", ch: "C C C C F C G G C C C C F C G C"},
-  deck: {m: 4, mel: "G5:1.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 E5:1 C5:1 | D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 | C5:1 B4:1 C5:2 | G5:1.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 E5:1 C5:1 | D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 | C5:1 B4:1 C5:2 | D5:1.5 E5:.5 F5:1 D5:1 | E5:1.5 F5:.5 G5:1 D5:1 | E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 | B5:1 A5:1 G5:2 | G5:1.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 E5:1 C5:1 | A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 | E5:1 D5:1 C5:2", ch: "C C G C C C G C G C D G C C F C"},
-  wish: {m: 3, mel: "-:2 D5:1 | G5:1 G5:.5 A5:.5 G5:.5 F#5:.5 | E5:1 E5:1 E5:1 | A5:1 A5:.5 B5:.5 A5:.5 G5:.5 | F#5:1 D5:1 D5:1 | B5:1 B5:.5 C6:.5 B5:.5 A5:.5 | G5:1 E5:1 D5:.5 D5:.5 | E5:1 A5:1 F#5:1 | G5:3", ch: "G G C A D Em C D G"}
+  jingle: {m: 4, mel: "C5:1 E5:1 G5:1 E5:1 | A5:1 G5:1 E5:2 | D5:1 F5:1 A5:1 F5:1 | G5:2 E5:2 | C5:1 E5:1 G5:1 C6:1 | B5:1 A5:1 G5:2 | F5:1 E5:1 D5:1 E5:1 | C5:4", ch: "C C F C C Am F C"},
+  deck: {m: 4, mel: "G4:1 B4:1 D5:1 G5:1 | E5:1 D5:1 B4:2 | C5:1 E5:1 G5:1 E5:1 | D5:2 B4:2 | A4:1 C5:1 E5:1 A5:1 | G5:1 E5:1 C5:2 | D5:1 E5:1 F5:1 D5:1 | C5:4", ch: "G G C G Am C G C"},
+  wish: {m: 3, mel: "E5:1 G5:1 B5:1 | A5:1 G5:2 | F5:1 A5:1 C6:1 | B5:1 A5:2 | G5:1 E5:1 D5:1 | C5:3", ch: "C C F F G C"}
 };
 function prepTune(k){
   var tn = TUNES[k]; if (tn.at) return tn;
@@ -240,7 +240,7 @@ function musTick(){
         else if (tn.m === 4 && beatN === 2) toneAt(t, ch[2] / 2, bt * .9, "sine", .22, musBus);
         else { toneAt(t, ch[1], bt * .45, "triangle", .04, musBus); toneAt(t, ch[2], bt * .45, "triangle", .035, musBus); }
       }
-      noiseAt(t, .05, hb % 2 === 0 ? .09 : .05, 7800, "highpass", 0, 0, musBus); // sleigh bells
+      noiseAt(t, .05, hb % 2 === 0 ? .09 : .05, 7800, "highpass", 0, 0, musBus); // light airship chime
       if (hb % 4 === 2) noiseAt(t + bt * .25, .04, .04, 9000, "highpass", 0, 0, musBus);
     }
     MUS.hb++; MUS.nt += bt / 2;
@@ -265,15 +265,6 @@ function smile(c, x, y, r, col, w, open){
 }
 function happyEye(c, x, y, r, col, w){ c.beginPath(); c.arc(x, y + r * .5, r, 1.15 * Math.PI, 1.85 * Math.PI); c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.stroke(); }
 function eye(c, x, y, r, iris){ circ(c, x, y, r, "#fff"); circ(c, x, y + r * .1, r * .68, iris || "#2b2b2b"); circ(c, x, y + r * .1, r * .36, "#111"); circ(c, x - r * .28, y - r * .22, r * .24, "#fff"); }
-/* red Santa hat (same shape as the Stop60 Christmas cast), base centre at x,y, base width w */
-function hat(c, x, y, w, tilt){
-  c.save(); c.translate(x, y); c.rotate(tilt || 0);
-  var g = c.createLinearGradient(-w / 2, 0, w / 2, 0); g.addColorStop(0, "#b3131f"); g.addColorStop(.5, "#e8283a"); g.addColorStop(1, "#a10f1a");
-  c.beginPath(); c.moveTo(-w * .48, 0); c.quadraticCurveTo(-w * .3, -w * .75, w * .1, -w * .95); c.quadraticCurveTo(w * .5, -w * 1.0, w * .62, -w * .55); c.quadraticCurveTo(w * .38, -w * .55, w * .48, 0); c.closePath(); c.fillStyle = g; c.fill();
-  circ(c, w * .62, -w * .52, w * .15, "#fff");
-  c.beginPath(); c.moveTo(-w * .56, 0); c.quadraticCurveTo(0, -w * .12, w * .56, 0); c.lineTo(w * .56, w * .14); c.quadraticCurveTo(0, w * .02, -w * .56, w * .14); c.closePath(); c.fillStyle = "#fff"; c.fill();
-  c.restore();
-}
 
 /* ---------- images: the real game sprites (Gloppo from Ufobang, Sneaky Bugs, Hefau) ---------- */
 var IMG = {};
@@ -281,7 +272,7 @@ var IMG = {};
 function ready(im){ return im && im.complete && im.naturalWidth > 0; }
 
 /* ---------- Magic (Cat Leap standard 29.11): orange tabby, white muzzle and chest, fully green eyes,
-   red bow tie with white polka dots (always red since 04.12.2026), soft smile; Santa hat until 26.12 ---------- */
+   red bow tie with white polka dots (always red since 04.12.2026), soft smile ---------- */
 var BOWC = ["#D3263A", "#F04A5C", "#7E1020"];
 function drawBow(c, x, y, k){
   c.save(); c.translate(x, y); c.scale(k, k);
@@ -338,21 +329,19 @@ function drawCatHead(c, expr, look){
   line(c, [-6, 3, -15, 1], "rgba(255,255,255,.75)", .7); line(c, [-6, 4.5, -15, 5], "rgba(255,255,255,.75)", .7);
   line(c, [6, 3, 15, 1], "rgba(255,255,255,.75)", .7); line(c, [6, 4.5, 15, 5], "rgba(255,255,255,.75)", .7);
   drawBow(c, 0, expr === "laugh" ? 13.6 : 11.4, 1.05);
-  hat(c, -3, -9, 15, -.3); // Christmas hat together with the bow tie (allowed until 26.12)
 }
 /* blink driver: eyes open most of the time, a quick double blink now and then */
 function blinkAt(t, seed){ var p = (t + (seed || 0)) % 3.2; return (p > 2.9 && p < 3.02) || (p > 3.08 && p < 3.18); }
 
 /* ---------- Hefau, the golden cobra (live Hefau sprite) ---------- */
 var HEF = {w: 327, h: 420, eyes: [[130, 82], [197, 82]], top: 14};
-function drawHefau(c, x, y, h, closed, bigEyes, hatOn){
+function drawHefau(c, x, y, h, closed, bigEyes){
   if (!ready(IMG.hefau)) return; // x,y = bottom centre, h = drawn height
   var s = h / HEF.h, w = HEF.w * s;
   c.save(); c.translate(x - w / 2, y - h); c.scale(s, s);
   c.drawImage(IMG.hefau, 0, 0);
   if (bigEyes) hefauEyes(c, closed);
   else if (closed){ HEF.eyes.forEach(function(e){ ell(c, e[0], e[1], 17, 11, "#D9A93A"); line(c, [e[0] - 15, e[1] + 1, e[0], e[1] + 5, e[0] + 15, e[1] + 1], "#5A3A10", 3); }); }
-  if (hatOn) hat(c, 166, HEF.top + 22, 96, .12);
   c.restore();
 }
 function hefauEyes(c, closed){
@@ -373,66 +362,35 @@ function hefauEyes(c, closed){
   circ(c, 110, 112, 9, "rgba(255,120,120,.35)"); circ(c, 218, 112, 9, "rgba(255,120,120,.35)");
 }
 
-/* ---------- Santa, reindeer team with Rudolph, sleigh, Magic ---------- */
-function deerHead(c, x, y, s, rudolph, blink){
-  c.save(); c.translate(x, y); c.scale(s, s);
-  [-1, 1].forEach(function(d){ line(c, [d * 10, -18, d * 18, -36, d * 28, -44], "#D8B98A", 4); line(c, [d * 16, -31, d * 26, -30], "#D8B98A", 3.4); line(c, [d * 20, -39, d * 18, -50], "#D8B98A", 3.4); });
-  ell(c, -22, -10, 10, 5, "#7a4c2a", -.5); ell(c, 22, -10, 10, 5, "#7a4c2a", .5);
-  ell(c, 0, 0, 20, 22, "#8B5A33");
-  ell(c, 0, 12, 14, 11, "#c49a6c");
-  if (blink){ happyEye(c, -8, -6, 4.5, "#3a2210", 2.2); happyEye(c, 8, -6, 4.5, "#3a2210", 2.2); }
-  else { eye(c, -8, -6, 5, "#4a2a14"); eye(c, 8, -6, 5, "#4a2a14"); }
-  circ(c, -14, 6, 3.4, "rgba(240,110,120,.45)"); circ(c, 14, 6, 3.4, "rgba(240,110,120,.45)");
-  if (rudolph){ c.save(); c.shadowColor = "#ff3b3b"; c.shadowBlur = 16; circ(c, 0, 6, 6.5, "#FF3B3B"); c.restore(); circ(c, -1.8, 4.2, 1.8, "#ffc0c0"); }
-  else ell(c, 0, 6, 5, 3.6, "#3a2210");
-  smile(c, 0, 11, 6.5, "#3a2210", 2, true);
-  c.restore();
-}
+/* ---------- Magic's parcel airship over the town and fjord ---------- */
 var magicPaw = 0;
 function drawTeam(c, t){
-  var gal = RM ? 0 : t * 11;
-  var deer = [[230, 0, true], [175, 5, false], [120, 0, false], [65, 5, false]].map(function(d){ return [Math.round(30 + (d[0] - 30) * DSC), d[1], d[2]]; });
-  // Rudolph's red nose lights the way
-  var nx = deer[0][0] + 28, ny = -18;
-  var lg = c.createRadialGradient(nx, ny, 2, nx + 60, ny + 20, 130);
-  lg.addColorStop(0, "rgba(255,90,90,.55)"); lg.addColorStop(1, "rgba(255,60,60,0)");
-  c.fillStyle = lg; c.beginPath(); c.moveTo(nx, ny - 4); c.lineTo(nx + 170, ny - 60); c.lineTo(nx + 190, ny + 70); c.closePath(); c.fill();
-  line(c, [-4, -18, deer[3][0], 2, deer[2][0], -2, deer[1][0], 2, deer[0][0], -2], "#C9A227", 2.2); // reins
-  deer.forEach(function(d, i){
-    var x = d[0], y = d[1] + (RM ? 0 : Math.sin(gal + i * 1.3) * 3), ph = gal + i * 1.3;
-    [[-12, 0], [-6, 1], [10, 2], [16, 3]].forEach(function(L){ var sw = Math.sin(ph + L[1] * 1.6) * .6; line(c, [x + L[0], y + 6, x + L[0] + Math.sin(sw) * 12, y + 22], "#5e3a1f", 3.4); });
-    ell(c, x, y, 24, 11, "#8B5A33"); ell(c, x - 20, y - 3, 4.5, 3.4, "#f3e6d2");
-    c.fillStyle = "#d42232"; c.fillRect(x - 6, y - 11, 5, 22);
-    circ(c, x - 3.5, y + 12, 3.2, "#F2C14E");
-    line(c, [x + 15, y - 4, x + 21, y - 17], "#8B5A33", 9);
-    deerHead(c, x + 23, y - 24, .66, d[2], !RM && blinkAt(t, i * .7));
-  });
-  // runners
-  line(c, [-74, 34, 28, 34], "#F2C14E", 4); c.beginPath(); c.arc(30, 25, 9, -1.2, 1.57); c.strokeStyle = "#F2C14E"; c.lineWidth = 4; c.stroke();
-  line(c, [-52, 22, -52, 34], "#F2C14E", 3); line(c, [12, 22, 12, 34], "#F2C14E", 3);
-  // sack with presents
-  ell(c, -50, -16, 20, 18, "#8a5a2b"); c.fillStyle = "#2e9e56"; c.fillRect(-64, -34, 13, 13); c.fillStyle = "#2f6fd1"; c.fillRect(-50, -38, 13, 15); line(c, [-43.5, -38, -43.5, -23], "#ffd84a", 2); c.fillStyle = "#E8283A"; c.fillRect(-60, -44, 11, 11);
-  // Magic at the back of the sleigh, handing out the presents
-  c.save(); c.translate(-64, -36); c.scale(1.3, 1.3);
+  var bob = RM ? 0 : Math.sin(t * 2.2) * 4;
+  // balloon envelope
+  var eg = c.createLinearGradient(-70, -90, 40, -20);
+  eg.addColorStop(0, "#3D8BFF"); eg.addColorStop(.55, "#2F6FE0"); eg.addColorStop(1, "#1E4FB0");
+  c.fillStyle = eg; c.beginPath(); c.ellipse(-8, -62 + bob, 62, 38, 0, 0, 6.2832); c.fill();
+  c.fillStyle = "rgba(255,255,255,.22)"; c.beginPath(); c.ellipse(-22, -74 + bob, 22, 12, -.4, 0, 6.2832); c.fill();
+  c.strokeStyle = "#F2C14E"; c.lineWidth = 2.2; c.beginPath(); c.ellipse(-8, -62 + bob, 62, 38, 0, 0, 6.2832); c.stroke();
+  // gondola ropes
+  line(c, [-48, -30 + bob, -42, 6], "#C9A227", 1.8); line(c, [28, -30 + bob, 18, 6], "#C9A227", 1.8);
+  // parcel crates
+  c.fillStyle = "#C9843A"; c.fillRect(-70, -22, 16, 14); c.fillStyle = "#2F6FD1"; c.fillRect(-52, -26, 14, 16); line(c, [-45, -26, -45, -10], "#ffd84a", 2);
+  // Magic in the basket, dropping parcels
+  c.save(); c.translate(-28, -28); c.scale(1.25, 1.25);
   drawCatHead(c, magicPaw > 0 ? "laugh" : (blinkAt(t, 1.3) ? "blink" : "normal"), .5);
   c.restore();
-  if (magicPaw > 0){ var pp = Math.sin(Math.min(1, magicPaw) * Math.PI); line(c, [-60, -18, -54 + pp * 6, -32 - pp * 8], DARK, 7.4); line(c, [-60, -18, -54 + pp * 6, -32 - pp * 8], FUR, 6); ell(c, -53 + pp * 6, -33 - pp * 8, 4.4, 3.4, LIGHT); circ(c, -53 + pp * 6, -31 - pp * 8, 1, "#E8919B"); }
-  // Santa (front-facing, waving)
-  var wave = RM ? 0 : Math.sin(t * 7) * .45;
-  ell(c, -10, -12, 22, 19, "#d42232");
-  c.save(); c.translate(4, -20); c.rotate(-.4 + wave); c.fillStyle = "#d42232"; c.fillRect(-4.5, -24, 9, 24); c.fillStyle = "#fff"; c.fillRect(-5, -25, 10, 5); circ(c, 0, -28, 6, "#f6c8a8"); c.restore();
-  circ(c, -10, -38, 14, "#f6c8a8");
-  [[-23, -30, 7.5], [3, -30, 7.5], [-16, -23, 8.5], [-4, -23, 8.5], [-10, -19, 9]].forEach(function(b){ circ(c, b[0], b[1], b[2], "#fff"); });
-  c.beginPath(); c.arc(-10, -29, 5, .05 * Math.PI, .95 * Math.PI); c.closePath(); c.fillStyle = "#6a1f1f"; c.fill();
-  ell(c, -15, -32, 5.5, 2.8, "#fff", .25); ell(c, -5, -32, 5.5, 2.8, "#fff", -.25);
-  ell(c, -10, -35, 3, 2.4, "#ee9c8a");
-  happyEye(c, -15, -41, 3, "#2b1a10", 1.9); happyEye(c, -5, -41, 3, "#2b1a10", 1.9);
-  circ(c, -20, -35, 2.6, "rgba(240,90,100,.45)"); circ(c, 0, -35, 2.6, "rgba(240,90,100,.45)");
-  hat(c, -10, -49, 30, .1);
-  // sleigh body
-  var g = c.createLinearGradient(0, -6, 0, 24); g.addColorStop(0, "#F0384A"); g.addColorStop(1, "#8e0f19");
-  c.beginPath(); c.moveTo(-78, -8); c.lineTo(10, -8); c.quadraticCurveTo(34, -8, 32, -26); c.quadraticCurveTo(46, -6, 22, 22); c.lineTo(-70, 22); c.quadraticCurveTo(-82, 10, -78, -8); c.closePath(); c.fillStyle = g; c.fill();
-  c.strokeStyle = "#F2C14E"; c.lineWidth = 2.6; c.stroke(); flake(c, -30, 7, 6, "#F2C14E"); flake(c, -56, 7, 4, "#F2C14E");
+  if (magicPaw > 0){ var pp = Math.sin(Math.min(1, magicPaw) * Math.PI); line(c, [-22, -8, -14 + pp * 6, -22 - pp * 8], DARK, 7.4); line(c, [-22, -8, -14 + pp * 6, -22 - pp * 8], FUR, 6); ell(c, -13 + pp * 6, -23 - pp * 8, 4.4, 3.4, LIGHT); circ(c, -13 + pp * 6, -21 - pp * 8, 1, "#E8919B"); }
+  // basket
+  var g = c.createLinearGradient(0, -6, 0, 24); g.addColorStop(0, "#E8B86A"); g.addColorStop(1, "#8A5420");
+  c.beginPath(); c.moveTo(-62, -4); c.lineTo(24, -4); c.quadraticCurveTo(34, 8, 22, 22); c.lineTo(-56, 22); c.quadraticCurveTo(-70, 10, -62, -4); c.closePath(); c.fillStyle = g; c.fill();
+  c.strokeStyle = "#F2C14E"; c.lineWidth = 2.4; c.stroke();
+  // headlamp for evening flights
+  var nx = 30, ny = -8;
+  var lg = c.createRadialGradient(nx, ny, 2, nx + 70, ny + 24, 140);
+  lg.addColorStop(0, "rgba(255,230,140,.55)"); lg.addColorStop(1, "rgba(255,210,80,0)");
+  c.fillStyle = lg; c.beginPath(); c.moveTo(nx, ny - 6); c.lineTo(nx + 170, ny - 50); c.lineTo(nx + 190, ny + 70); c.closePath(); c.fill();
+  circ(c, nx, ny, 6, "#FFE9A0"); circ(c, nx - 1.4, ny - 1.4, 2, "#fff");
 }
 
 /* ---------- grandma (cozy-series look) in her lusekofte; grandpa is the shared Stop60 Bestefar ---------- */
@@ -461,10 +419,9 @@ function drawGrandmaBust(c, t, cheer){
   else { circ(c, -8, hy + 2, 2.2, "#2a1a1a"); circ(c, 8, hy + 2, 2.2, "#2a1a1a"); circ(c, -8.7, hy + 1.2, .7, "#fff"); circ(c, 7.3, hy + 1.2, .7, "#fff"); }
   circ(c, -14, hy + 10, 4, "rgba(255,120,140,.45)"); circ(c, 14, hy + 10, 4, "rgba(255,120,140,.45)");
   smile(c, 0, hy + 9, 5, "#7a2a2a", 1.6, !!cheer);
-  hat(c, 2, hy - 20, 34, -.08);
 }
 
-/* ---------- stages: village -> town -> bonus -> fjord -> Christmas night -> bonus -> North Pole ---------- */
+/* ---------- stages: village -> town -> bonus -> fjord -> evening flight -> bonus -> high peaks ---------- */
 var STG = [
   {k: "village", sty: "village", dur: 32, gifts: 12, base: 112, ramp: 22, tune: "jingle", bpm: 150, dark: .1, bugs: .12, smoke: .12, ant: .1, ev: [[19, "flyby"], [26, "gnurre"]]},
   {k: "town", sty: "town", dur: 34, gifts: 14, base: 132, ramp: 26, tune: "deck", bpm: 138, dark: .16, mv: .42, smoke: .45, ant: .3, bugs: .26, ev: [[13, "raid"], [23, "gnurre"]]},
@@ -694,7 +651,7 @@ document.addEventListener("visibilitychange", function(){
   if (silentEl){ try { if (document.hidden) silentEl.pause(); else { var p = silentEl.play(); if (p && p.catch) p.catch(function(){}); } } catch(e){} }
 });
 
-/* ---------- Gnurre / Zrzęda / Grumpkin: an original grumpy Christmas thief (Stop60 character) ----------
+/* ---------- Gnurre / Zrzęda / Grumpkin: an original grumpy parcel thief (Stop60 character) ----------
    Teal-green skin, blue knitted beanie with a snowflake, purple-and-white striped scarf, bushy brows, amber eyes, patched sack. */
 var gn = null, gnWant = 0, CNT = {gnHit: 0, gnSnatch: 0, pw: 0, gust: 0, storm: 0, raid: 0, flyby: 0, gnurre: 0};
 function startGnurre(){
@@ -1074,21 +1031,19 @@ function drawIce(S){
     }
   }
   var o2 = camX * .3, k1 = Math.floor(o2 / 110);
-  for (k = k1; k < k1 + Math.ceil(W / 110) + 2; k++){ // candy canes
+  for (k = k1; k < k1 + Math.ceil(W / 110) + 2; k++){ // lamp posts
     var cx = k * 110 - o2 + hsh(k) * 40, cy = GY - 64, hh = 48 + hsh(k + 1) * 20;
-    line(ctx, [cx, cy, cx, cy - hh], "#FFFFFF", 7); for (var j = 0; j < hh; j += 10) line(ctx, [cx - 3.5, cy - j, cx + 3.5, cy - j - 5], "#E8283A", 3);
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx + 9, cy - hh, 9, Math.PI, 0); ctx.stroke(); ctx.strokeStyle = "#E8283A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + 9, cy - hh, 9, Math.PI, Math.PI * 1.4); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 9, cy - hh, 9, Math.PI * 1.65, Math.PI * 1.95); ctx.stroke();
+    line(ctx, [cx, cy, cx, cy - hh], "#D8DEEA", 4);
+    circ(ctx, cx, cy - hh - 4, 6, "#FFE9A0");
   }
 }
-function pine(c, x, y, h, col, lights, sd){
+function pine(c, x, y, h, col){
+  c.fillStyle = "#6B4226";
+  c.fillRect(x - 3, y - h * .34, 6, h * .36);
   c.fillStyle = col;
-  for (var i = 0; i < 3; i++){ var w = h * (.5 - i * .11), yy = y - i * h * .26; c.beginPath(); c.moveTo(x - w, yy); c.lineTo(x, yy - h * .42); c.lineTo(x + w, yy); c.closePath(); c.fill(); }
-  if (lights){
-    c.fillStyle = "#5A3418"; c.fillRect(x - 4, y, 8, 8);
-    c.fillStyle = "rgba(255,255,255,.9)"; for (i = 0; i < 3; i++){ var yy2 = y - i * h * .26, w2 = h * (.5 - i * .11); c.beginPath(); c.moveTo(x - w2 + 2, yy2); c.lineTo(x + w2 - 2, yy2); c.lineTo(x + w2 * .6, yy2 - 4); c.lineTo(x - w2 * .6, yy2 - 4); c.closePath(); c.fill(); }
-    for (i = 0; i < 9; i++){ var on = ((tt * 3 + i + (sd || 0)) | 0) % 3 !== 0; var lx = x + Math.sin(i * 2.3 + (sd || 0)) * h * .3 * (1 - i / 11), ly = y - 6 - i * h * .075; circ(c, lx, ly, 2.6, on ? ["#FF4B5C", "#FFE14B", "#4BD3FF", "#7CFF7A"][i % 4] : "#444C6A"); }
-    star(c, x, y - h * .9, 7, "#FFE14B", 5, .45);
-  }
+  c.beginPath(); c.ellipse(x, y - h * .58, h * .36, h * .30, 0, 0, 6.283); c.fill();
+  c.beginPath(); c.ellipse(x - h * .18, y - h * .44, h * .22, h * .18, 0, 0, 6.283); c.fill();
+  c.beginPath(); c.ellipse(x + h * .18, y - h * .44, h * .22, h * .18, 0, 0, 6.283); c.fill();
 }
 function drawHouse(h){
   var x = h.x - camX, w = h.w, top = h.top, c = h.ch, cx = c.x - camX, dark = h.kind === "dark", k;
@@ -1105,29 +1060,13 @@ function drawHouse(h){
     else {
       var gl = ctx.createRadialGradient(q[0] + ww / 2, q[1] + wh / 2, 2, q[0] + ww / 2, q[1] + wh / 2, ww); gl.addColorStop(0, "#FFF6B0"); gl.addColorStop(1, "#FFB23A");
       rr(ctx, q[0], q[1], ww, wh, 3, gl);
-      // advent candle bridge in the window
-      var bx = q[0] + ww / 2, by = q[1] + wh - 3;
-      ctx.fillStyle = "#7A3A10"; ctx.beginPath(); ctx.arc(bx, by, ww * .42, Math.PI, 0); ctx.lineTo(bx + ww * .42, by + 2); ctx.lineTo(bx - ww * .42, by + 2); ctx.closePath(); ctx.fill();
-      for (var j = -2; j <= 2; j++){ var cx2 = bx + j * ww * .15, cy2 = by - Math.cos(j / 2.6) * ww * .33; ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cx2 - 1.2, cy2 - 4, 2.4, 4); circ(ctx, cx2, cy2 - 6 + Math.sin(tt * 9 + j) * .5, 1.8, "#FFE14B"); }
     }
     line(ctx, [q[0] + ww / 2, q[1], q[0] + ww / 2, q[1] + wh * .45], "#FFFFFF", 1.6);
   });
-  // door with wreath
+  // door
   var dw = Math.min(30, w * .2), dx = x + w * .5 - dw / 2, dh = Math.min(48, (GY - top) * .42);
   rr(ctx, dx, GY - dh, dw, dh, 6, dark ? "#3A3048" : "#7A3A1A"); circ(ctx, dx + dw - 6, GY - dh / 2, 2, "#F2C14E");
-  if (!dark){
-    var wx = dx + dw / 2, wy = GY - dh + 14;
-    ctx.strokeStyle = "#1F8F4A"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(wx, wy, 8, 0, 6.28); ctx.stroke();
-    for (k = 0; k < 6; k++) circ(ctx, wx + Math.cos(k) * 8, wy + Math.sin(k) * 8, 1.6, "#FF3B4B");
-    ctx.fillStyle = "#E8283A"; ctx.beginPath(); ctx.moveTo(wx - 4, wy + 6); ctx.lineTo(wx + 4, wy + 6); ctx.lineTo(wx + 6, wy + 14); ctx.lineTo(wx, wy + 9); ctx.lineTo(wx - 6, wy + 14); ctx.closePath(); ctx.fill();
-    var sy = top + 64;
-    if (sy < GY - dh - 20 && h.kind !== "grand" && h.sty !== "town"){ // stockings on a little line
-      line(ctx, [x + 8, sy, x + w - 8, sy], "rgba(255,255,255,.7)", 1.2);
-      for (k = 0; k < 3; k++){ var sx = x + w * (.25 + k * .25), col = ["#E8283A", "#1FBF6A", "#2F7BFF"][k];
-        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(sx - 4, sy); ctx.lineTo(sx + 4, sy); ctx.lineTo(sx + 4, sy + 11); ctx.quadraticCurveTo(sx + 11, sy + 12, sx + 10, sy + 16); ctx.lineTo(sx - 1, sy + 16); ctx.quadraticCurveTo(sx - 5, sy + 15, sx - 4, sy + 10); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(sx - 5, sy - 1, 10, 4); }
-    }
-  } else {
+  if (dark){
     ctx.fillStyle = "rgba(200,210,255,.6)"; ctx.font = "700 13px Oswald, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Zz", dx + dw / 2, GY - dh - 6);
   }
   if (h.kind === "grand") drawGrandWindow(h, x, top, w);
@@ -1148,10 +1087,6 @@ function drawHouse(h){
   if (h.sty === "bonus"){ ctx.globalAlpha = .45 + .3 * Math.sin(tt * 6 + h.seed); ell(ctx, cx + c.w / 2, c.top - 2, c.w * .7, 10, "#FFE36B"); ctx.globalAlpha = 1; }
   if (h.sty === "pole"){ ctx.fillStyle = "#E6F7FF"; for (var ic = 0; ic < 7; ic++){ var ix = x - 8 + ic * (w + 16) / 6; ctx.beginPath(); ctx.moveTo(ix - 4, top + 3); ctx.lineTo(ix + 4, top + 3); ctx.lineTo(ix, top + 12 + (ic % 3) * 4); ctx.closePath(); ctx.fill(); } }
   if (!dark && h.glow > 0){ ctx.globalAlpha = Math.min(1, h.glow); ell(ctx, cx + c.w / 2, c.top, c.w * .8, 14, "rgba(255,230,120,.6)"); ctx.globalAlpha = 1; }
-  if (!dark){ // Christmas lights along the eaves
-    var n = Math.floor(w / 14) + 2;
-    for (k = 0; k <= n; k++){ var u = k / n, lx = x - 10 + u * (w + 20), ly = roofY(h, h.x - 10 + u * (w + 20)) + 7; var on = ((tt * 2.5 + k + h.seed) | 0) % 2; circ(ctx, lx, ly, 3, on ? ["#FF3B4B", "#FFE14B", "#3BD3FF", "#5CFF7A", "#FF8AE0"][k % 5] : "rgba(255,255,255,.25)"); }
-  }
   if (h.ant){ var ax = h.ant.x - camX, at = h.ant.top; line(ctx, [ax, roofY(h, h.ant.x), ax, at], "#8A94B8", 3); line(ctx, [ax - 14, at + 8, ax + 14, at + 8], "#8A94B8", 2.6); line(ctx, [ax - 9, at + 16, ax + 9, at + 16], "#8A94B8", 2.2); circ(ctx, ax, at, 2.6, Math.floor(tt * 2) % 2 ? "#FF3B4B" : "#6A2030"); }
   if (h.kind === "hefau") drawHefauChimney(h, cx, c, base);
 }
@@ -1164,14 +1099,12 @@ function drawGrandWindow(h, x, top, w){
   if (window.S60Bestefar){ try { S60Bestefar.draw(ctx, wx + ww * .3, wy + 74, .5); } catch(e){} }
   ctx.save(); ctx.translate(wx + ww * .72, wy + wh + 4); ctx.scale(.52, .52); drawGrandmaBust(ctx, tt, h.cheer > 0); ctx.restore();
   ctx.restore();
-  for (var k = 0; k <= 8; k++){ var gx = wx + k * ww / 8, gy = wy - 4 + Math.sin(k / 8 * Math.PI) * 7; circ(ctx, gx, gy, 5, "#1F8F4A"); if (k % 2) circ(ctx, gx, gy + 3, 2, "#FF3B4B"); }
-  ctx.save(); ctx.translate(x + w * .5, top - h.rh * .35); ctx.fillStyle = "#FF5B7A"; ctx.beginPath(); ctx.moveTo(0, 7); ctx.bezierCurveTo(-13, -3, -7, -13, 0, -5); ctx.bezierCurveTo(7, -13, 13, -3, 0, 7); ctx.fill(); ctx.restore();
 }
 function drawHefauChimney(h, cx, c, base){
-  // the golden cobra wrapped around its chimney, in a Santa hat
+  // the golden cobra wrapped around its chimney
   var mid = c.top + (base - c.top) * .5, hx = cx + c.w + 30, closed = blinkAt(tt, .9);
   ctx.save(); ctx.shadowColor = "rgba(255,210,80,.9)"; ctx.shadowBlur = 16 + Math.sin(tt * 4) * 6;
-  drawHefau(ctx, hx, Math.min(base, mid + 30), 112, closed, false, true);
+  drawHefau(ctx, hx, Math.min(base, mid + 30), 112, closed, false);
   ctx.restore();
   // the tail coiled around the chimney (in front)
   [mid - 2, mid + 14].forEach(function(yy){
@@ -1182,7 +1115,7 @@ function drawHefauChimney(h, cx, c, base){
   line(ctx, [cx + c.w + 8, mid + 14, hx - 18, Math.min(base, mid + 30) - 6], "#E3B23C", 9);
   var p = .5 + .5 * Math.sin(tt * 5); ctx.globalAlpha = .45 + p * .4; star(ctx, cx + c.w / 2, c.top - 24, 10 + p * 3, "#FFE36B", 4, .3); ctx.globalAlpha = 1;
 }
-function drawTree(t){ var x = t.x - camX; if (x < -60 || x > W + 60) return; pine(ctx, x, GY - 8, t.hgt, "#178A4A", true, t.seed); }
+function drawTree(t){ var x = t.x - camX; if (x < -60 || x > W + 60) return; pine(ctx, x, GY - 8, t.hgt, "#2F6A3A", false, t.seed); }
 function drawGift(g){
   var x = g.x - camX, y = g.y;
   ctx.save();
@@ -1311,8 +1244,8 @@ function drawNight(){
   c.fillStyle = "rgba(2,4,22," + (.74 * nightK) + ")"; c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = "destination-out";
   function hole(x, y, r, a){ var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(0,0,0," + a + ")"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
-  // Rudolph's nose lights the way ahead
-  var bob = RM ? 0 : Math.sin(tt * 2.2) * 6, nx = SX + (DSC * 230 + 28) * SS, ny = SY - 18 * SS + bob;
+  // the airship headlamp lights the way ahead
+  var bob = RM ? 0 : Math.sin(tt * 2.2) * 6, nx = SX + 30 * SS, ny = SY - 8 * SS + bob;
   hole(SX, SY + bob, 150 * SS + 40, .95); hole(nx + 120, ny + 150, 190, .9); hole(nx + 40, ny + 40, 90, 1);
   houses.forEach(function(h){ var x = h.x - camX; if (x > W + 60 || x + h.w < -60 || h.kind === "dark") return;
     hole(x + h.w * .26, h.top + 39, 56, .9); hole(x + h.w * .74, h.top + 39, 56, .9); hole(h.ch.x - camX + h.ch.w / 2, h.ch.top, 50, .8); });
@@ -1381,7 +1314,7 @@ function drawCloseup(){
   var hf = closeup.k === "hefau", gg = ctx.createRadialGradient(0, 0, R * .2, 0, 0, R); gg.addColorStop(0, hf ? "#2A5AB8" : "#FFB45C"); gg.addColorStop(1, hf ? "#0B1A55" : "#C2502A");
   ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.28); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = "#FFD34D"; ctx.stroke();
   ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R - 3, 0, 6.28); ctx.clip();
-  if (hf){ if (ready(IMG.hefau)){ var sc = R * 2.2 / 200; ctx.scale(sc, sc); ctx.translate(-166, -92); ctx.drawImage(IMG.hefau, 0, 0); hefauEyes(ctx, closed); hat(ctx, 166, HEF.top + 22, 96, .12); } }
+  if (hf){ if (ready(IMG.hefau)){ var sc = R * 2.2 / 200; ctx.scale(sc, sc); ctx.translate(-166, -92); ctx.drawImage(IMG.hefau, 0, 0); hefauEyes(ctx, closed); } }
   else { ctx.translate(0, 10); ctx.scale(R / 17, R / 17); drawCatHead(ctx, closed ? "blink" : t > 1.25 ? "laugh" : "normal", 0); }
   ctx.restore(); ctx.restore();
   ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.font = "700 24px Oswald, sans-serif"; ctx.textAlign = "center";
@@ -1483,7 +1416,7 @@ $("resumeBtn").onclick = function(){ SFX.click(); togglePause(); };
 $("playBtn").onclick = function(){ unlock(); start(); };
 $("againBtn").onclick = function(){ unlock(); start(); };
 $("bestM").textContent = fmt(best);
-if (window.S60Bestefar) try { S60Bestefar.init({xmas: true, game: "julegaver", mode: function(){ return "menu"; }}); } catch(e){}
+if (window.S60Bestefar) try { S60Bestefar.init({xmas: false, game: "julegaver", mode: function(){ return "menu"; }}); } catch(e){}
 var qrEl = $("qr"); if (qrEl && window.S60Social && window.qrcode) try { qrEl.innerHTML = S60Social.qrSVG(URL0); } catch(e){}
 function shareText(){ return T.share.replace("{d}", delivered).replace("{n}", fmt(score)).replace("{u}", URL0); }
 if (window.S60ScoreShare) S60ScoreShare.bind($("scoreShare"), {game: "julegaver", links: $("scoreLinks"), lang: LANG, gameName: T.name, url: URL0, score: function(){ return score; }, text: shareText});

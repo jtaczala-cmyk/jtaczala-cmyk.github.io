@@ -422,7 +422,7 @@ GAMES = [
         "slug": {"no": "nostekurv", "en": "kitty-yarn", "pl": "motki-kotki"},
         "play": {"no": "/nostekurv/", "en": "/nostekurv/en/", "pl": "/nostekurv/pl/"},
         "name": {"no": "Nøstekurv", "en": "Kitty Yarn", "pl": "Motki kotki"},
-        "img": "/nostekurv/card.jpg?v=5",
+        "img": "/nostekurv/card.jpg?v=6",
         "og": {"no": "/nostekurv/og-no.jpg", "en": "/nostekurv/og-en.jpg", "pl": "/nostekurv/og-pl.jpg"},
         "genre": "Puzzle",
         "title": {
@@ -441,9 +441,9 @@ GAMES = [
             "pl": "Motki kotki to przytulna gra z koszykiem na stop60.no, z kotem Magikiem i babcią.",
         },
         "how": {
-            "no": "Slipp nøster i kurven. Når to like ting treffer hverandre, blir de til én større – helt til julegenseren med reinsdyr. Dagens kurv har 40 kast.",
-            "en": "Drop yarn into the basket. When two matching things meet, they become one bigger thing – all the way to the reindeer sweater. Today’s basket has 40 throws.",
-            "pl": "Wrzucaj kłębki do koszyka. Gdy dwie takie same rzeczy się spotkają, łączą się w większą – aż do swetra z reniferem. Dzisiejszy koszyk ma 40 rzutów.",
+            "no": "Slipp nøster i kurven. Når to like ting treffer hverandre, blir de til én større – helt til lappeteppet. Dagens kurv har 40 kast.",
+            "en": "Drop yarn into the basket. When two matching things meet, they become one bigger thing – all the way to the patchwork quilt. Today’s basket has 40 throws.",
+            "pl": "Wrzucaj kłębki do koszyka. Gdy dwie takie same rzeczy się spotkają, łączą się w większą – aż do patchworkowej narzuty. Dzisiejszy koszyk ma 40 rzutów.",
         },
         "pc": {
             "no": "Sikt med musa og klikk for å slippe.",
