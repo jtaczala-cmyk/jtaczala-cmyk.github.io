@@ -406,29 +406,57 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     return -5.08 + (288 - body) / 512 * 100;
   }
 
+  var MAGIC_ASSET_V = "3";
   function magicFrame(name, ext) {
-    return "/assets/magic/magic_" + name + "." + ext;
+    return "/assets/magic/magic_" + name + "." + ext + "?v=" + MAGIC_ASSET_V;
+  }
+
+  function spriteSrcOk(src) {
+    src = String(src || "");
+    return src.indexOf("/assets/magic/magic_") >= 0 && src.indexOf("magic-avatar") < 0;
   }
 
   var magicImgs = {};
   var walkReady = false;
   var onMagicFrame = null;
 
-  function noteMagic(name, im) {
-    if (magicImgs[name]) return;
-    magicImgs[name] = im;
-    var n, ready = true;
+  function anyWalkFrame() {
+    var n, name;
     for (n = 1; n <= WALK_COUNT; n++) {
-      if (!magicImgs["walk_" + pad2(n)]) { ready = false; break; }
+      name = "walk_" + pad2(n);
+      if (magicImgs[name] && spriteSrcOk(magicImgs[name].src)) return name;
     }
-    if (ready) walkReady = true;
+    return "";
+  }
+
+  function noteMagic(name, im) {
+    if (!im || !spriteSrcOk(im.src) || !(im.naturalWidth > 0)) return;
+    if (magicImgs[name] && spriteSrcOk(magicImgs[name].src)) return;
+    magicImgs[name] = im;
+    /* One decoded walk pose is enough to show and move him; later frames fill in. */
+    if (anyWalkFrame()) walkReady = true;
     if (onMagicFrame) onMagicFrame();
   }
 
   function preloadMagic() {
+    var queue = MAGIC_NAMES.slice();
+    queue.sort(function (a, b) {
+      var aw = a.indexOf("walk_") === 0 ? 0 : 1;
+      var bw = b.indexOf("walk_") === 0 ? 0 : 1;
+      if (aw !== bw) return aw - bw;
+      return 0;
+    });
+    var active = 0;
+    var LIMIT = 4;
+    function pump() {
+      while (active < LIMIT && queue.length) arm(queue.shift());
+    }
     function arm(name) {
+      active++;
       var im = new Image();
       var step = "webp";
+      var tries = 0;
+      var settled = false;
       im.className = "s60g-fr";
       im.alt = "";
       im.width = 512;
@@ -436,33 +464,44 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       im.decoding = "async";
       im.draggable = false;
       im.setAttribute("draggable", "false");
-      function ready() { noteMagic(name, im); }
-      function decoded() {
+      function finish() {
+        if (settled) return;
+        settled = true;
+        active--;
+        pump();
+      }
+      function ready() {
+        if (im.naturalWidth > 0 && spriteSrcOk(im.src)) noteMagic(name, im);
+        finish();
+      }
+      im.onload = function () {
         if (im.decode) im.decode().then(ready, ready);
         else ready();
-      }
-      im.onload = decoded;
+      };
       im.onerror = function () {
+        tries++;
         if (step === "webp") {
           step = "png";
           im.src = magicFrame(name, "png");
           return;
         }
-        if (step === "png") {
-          step = "avatar";
-          im.onerror = null;
-          im.onload = ready;
-          im.src = "/assets/magic-avatar.png";
+        if (tries < 4) {
+          window.setTimeout(function () {
+            im.src = magicFrame(name, "png") + "&r=" + tries;
+          }, 160 * tries);
           return;
         }
-        ready();
+        /* Keep the square avatar out of the roaming sprite, even if a file fails. */
+        finish();
       };
       im.src = magicFrame(name, "webp");
     }
-    var i;
-    for (i = 0; i < MAGIC_NAMES.length; i++) arm(MAGIC_NAMES[i]);
+    pump();
     /* A stuck file must not freeze him on the first frame forever. */
-    window.setTimeout(function () { walkReady = true; if (onMagicFrame) onMagicFrame(); }, 8000);
+    window.setTimeout(function () {
+      if (anyWalkFrame()) walkReady = true;
+      if (onMagicFrame) onMagicFrame();
+    }, 2500);
   }
   preloadMagic();
 
@@ -582,12 +621,40 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     catImg.height = 512;
     catImg.draggable = false;
     catImg.setAttribute("draggable", "false");
+    catImg.addEventListener("error", function () {
+      var src = catImg.getAttribute("src") || "";
+      if (src.indexOf("magic-avatar") >= 0) {
+        catImg.removeAttribute("src");
+        return;
+      }
+      if (src.indexOf(".webp") >= 0) {
+        catImg.setAttribute("src", src.replace(".webp", ".png"));
+        return;
+      }
+      var fallback = anyWalkFrame();
+      if (fallback && magicImgs[fallback] && magicImgs[fallback].src && magicImgs[fallback].src !== src) {
+        catImg.setAttribute("src", magicImgs[fallback].src);
+      }
+    });
     sprite.appendChild(catImg);
     var shown = "";
+    function resolveFrame(name) {
+      if (name && magicImgs[name] && spriteSrcOk(magicImgs[name].src)) return name;
+      if (name && name.indexOf("blink_") === 0) {
+        var walk = "walk_" + name.slice(6);
+        if (magicImgs[walk] && spriteSrcOk(magicImgs[walk].src)) return walk;
+      }
+      var any = anyWalkFrame();
+      if (any) return any;
+      if (magicImgs.greet_01 && spriteSrcOk(magicImgs.greet_01.src)) return "greet_01";
+      return "";
+    }
     function showFrame(name) {
-      if (!name || !magicImgs[name]) return;
-      if (name === shown && catImg.getAttribute("src")) return;
-      var src = magicImgs[name].src || magicFrame(name, "webp");
+      name = resolveFrame(name);
+      if (!name) return;
+      if (name === shown && catImg.getAttribute("src") && spriteSrcOk(catImg.getAttribute("src"))) return;
+      var src = magicImgs[name].src;
+      if (!spriteSrcOk(src)) src = magicFrame(name, "png");
       if (catImg.getAttribute("src") !== src) catImg.setAttribute("src", src);
       var posed = name.indexOf("walk_") === 0 || name.indexOf("blink_") === 0;
       if (posed) {
@@ -2061,7 +2128,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=22";
+      css.href = "/assets/s60-guide.css?v=23";
       document.head.appendChild(css);
     }
     if (!document.getElementById("s60-start-css")) {
