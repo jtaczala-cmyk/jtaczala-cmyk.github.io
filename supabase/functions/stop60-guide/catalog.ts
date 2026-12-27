@@ -238,7 +238,7 @@ export const GAMES: Game[] = [
     slug: "robaki",
     moods: ["quick"],
     title: { no: "Sneaky Bugs", en: "Sneaky Bugs", pl: "Sneaky Bugs" },
-    path: { no: "/robaki/en/", en: "/robaki/en/", pl: "/robaki/" },
+    path: { no: "/robaki/no/", en: "/robaki/en/", pl: "/robaki/" },
     blurb: {
       no: "Kjør lastebilen og knus de svarte krypene. 60 sekunder.",
       en: "Drive the truck and squash the black bugs. 60 seconds.",

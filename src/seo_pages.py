@@ -380,26 +380,26 @@ GAMES = [
     {
         "id": "robaki",
         "slug": {"no": "sneaky-bugs", "en": "sneaky-bugs", "pl": "sneaky-bugs"},
-        "play": {"no": "/robaki/en/", "en": "/robaki/en/", "pl": "/robaki/"},
+        "play": {"no": "/robaki/no/", "en": "/robaki/en/", "pl": "/robaki/"},
         "name": {"no": "Sneaky Bugs", "en": "Sneaky Bugs", "pl": "Sneaky Bugs"},
         "img": "/assets/games/hero-bug.webp?v=5",
         "og": {"no": "/robaki/intro.jpg", "en": "/robaki/intro.jpg", "pl": "/robaki/intro.jpg"},
         "genre": "Arcade",
-        "langs_note": {"no": "EN / PL", "en": "EN / PL", "pl": "EN / PL"},
+        "langs_note": {"no": "norsk, engelsk, polsk", "en": "Norwegian, English, Polish", "pl": "norweski, angielski, polski"},
         "title": {
             "no": "Sneaky Bugs – 60 sekunders arkade på stop60.no",
             "en": "Sneaky Bugs – 60-second arcade on stop60.no",
             "pl": "Sneaky Bugs – zręcznościówka na 60 sekund na stop60.no",
         },
         "desc": {
-            "no": "Kjør lastebilen over et nattlig truck-anlegg og knus svarte kryp. 60 sekunder, spillet finnes på engelsk og polsk.",
-            "en": "Drive a truck across a night-time truck park and squash black bugs. 60 seconds, English and Polish.",
-            "pl": "Jedź ciężarówką po nocnym parkingu i rozgniataj czarne robaki. 60 sekund, gra jest po angielsku i po polsku.",
+            "no": "Kjør lastebilen over et nattlig truck-anlegg og knus svarte kryp. 60 sekunder, spillet finnes på norsk, engelsk og polsk.",
+            "en": "Drive a truck across a night-time truck park and squash black bugs. 60 seconds, Norwegian, English and Polish.",
+            "pl": "Jedź ciężarówką po nocnym parkingu i rozgniataj czarne robaki. 60 sekund, gra jest po norwesku, angielsku i polsku.",
         },
         "lead": {
-            "no": "Sneaky Bugs er 60-sekundersrunden på stop60.no. Spillet har engelsk og polsk tekst, merket EN / PL.",
-            "en": "Sneaky Bugs is the 60-second round on stop60.no. The game text is English and Polish, marked EN / PL.",
-            "pl": "Sneaky Bugs to runda na 60 sekund na stop60.no. Gra ma teksty po angielsku i po polsku, z oznaczeniem EN / PL.",
+            "no": "Sneaky Bugs er 60-sekundersrunden på stop60.no. Spillet har norsk, engelsk og polsk tekst.",
+            "en": "Sneaky Bugs is the 60-second round on stop60.no. The game text is Norwegian, English and Polish.",
+            "pl": "Sneaky Bugs to runda na 60 sekund na stop60.no. Gra ma teksty po norwesku, angielsku i polsku.",
         },
         "how": {
             "no": "Hold fingeren der lastebilen skal kjøre. Kjør over så mange svarte kryp du kan, og unngå giften. Runden starter på 60 sekunder.",
@@ -661,7 +661,7 @@ PRIVACY = {
         "links": [
             ("Hefau", "/hefau/personvern/"),
             ("Ren logikk", "/logikk/personvern/"),
-            ("Sneaky Bugs (engelsk)", "/robaki/en/privacy/"),
+            ("Sneaky Bugs", "/robaki/no/personvern/"),
             ("Ufobang", "/ufobang/personvern/"),
             ("Redning", "/redning/personvern/"),
             ("Lavakule", "/lavakule/personvern/"),

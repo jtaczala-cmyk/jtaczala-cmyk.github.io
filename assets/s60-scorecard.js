@@ -94,7 +94,7 @@
   }
   function gameURL(game, lang) {
     var slug = String(game || "").replace(/^\/+|\/+$/g, "");
-    if (slug === "robaki") return "https://stop60.no/robaki/" + (lang === "en" ? "en/" : "");
+    if (slug === "robaki") return "https://stop60.no/robaki/" + (lang === "en" ? "en/" : lang === "no" ? "no/" : "");
     var path = "/" + slug + "/";
     if (lang === "en" || lang === "pl") path += lang + "/";
     return "https://stop60.no" + path;

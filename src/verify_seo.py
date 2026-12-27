@@ -160,6 +160,7 @@ def main():
         BASE + "/stjernestorm/",
         BASE + "/robaki/",
         BASE + "/robaki/en/",
+        BASE + "/robaki/no/",
     ]
     for url in needed:
         if url not in locs:

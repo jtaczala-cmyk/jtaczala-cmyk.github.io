@@ -36,7 +36,7 @@
 - [Star Storm](https://stop60.no/stjernestorm/en/): steer a spaceship with your finger while it shoots by itself; upgrades and a boss every fifth stage
 - [Sky Rescue](https://stop60.no/redning/en/): shoot the grabbers, catch the falling people and set them down safely
 - [Ufobang](https://stop60.no/ufobang/en/): short space-shooter rounds with one laser cannon
-- [Sneaky Bugs](https://stop60.no/robaki/en/): 60-second truck-park arcade game
+- [Sneaky Bugs](https://stop60.no/robaki/no/): 60-second truck-park arcade game
 - [Comet Crusher](https://stop60.no/kometknus/en/): space arcade, Magic flies a starship through the comets
 - [Parcel Drop](https://stop60.no/julegaver/en/): fly with Magic and drop parcels down the chimneys
 - [Aspheris](https://stop60.no/aspheris/en/): steer Lumen, a glowing orb, through cosmic worlds

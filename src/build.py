@@ -278,10 +278,10 @@ GAMES = [
             "pl": "Krótka gra akcji: przejdź przez ruchliwą budowę w 60 sekund i łap po drodze krótkie hasła BHP."},
       modes={"no": "Én spiller · runder på 60 s", "en": "Single player · 60-second rounds", "pl": "Jeden gracz · rundy po 60 s"},
       versions=[("no", "STRØM", "/strom/"), ("en", "POWER", "/power/"), ("pl", "PRĄD", "/prad/")]),
- dict(id="robaki", cats=["action"], langs=["pl", "en"],
-      url={"no": "/robaki/en/", "en": "/robaki/en/", "pl": "/robaki/"},
+ dict(id="robaki", cats=["action"], langs=["no", "en", "pl"],
+      url={"no": "/robaki/no/", "en": "/robaki/en/", "pl": "/robaki/"},
       og={l: "/robaki/intro.jpg" for l in LANGS},
-      versions=[("pl", "Sneaky Bugs", "/robaki/"), ("en", "Sneaky Bugs", "/robaki/en/")],
+      versions=[("no", "Sneaky Bugs", "/robaki/no/"), ("pl", "Sneaky Bugs", "/robaki/"), ("en", "Sneaky Bugs", "/robaki/en/")],
       img={l: "robaki" for l in LANGS},
       name={"no": "Sneaky Bugs", "en": "Sneaky Bugs", "pl": "Sneaky Bugs"},
       sub={"no": "Angrep av de svarte krypene", "en": "Attack of the Black Bugs", "pl": "Atak Czarnych Robaków"},
@@ -296,7 +296,7 @@ GAMES = [
 GAMES_ALL = GAMES
 GAMES = [g for g in GAMES_ALL if not g.get("hidden")]
 # Privacy pages linked in the footer, in the page's language (2026-10-11: all games, not only STRØM/Hefau)
-PRIV = {"no": [("STRØM", "/strom/personvern/"), ("Hefau", "/hefau/personvern/"), ("Ren logikk", "/logikk/personvern/"), ("Sneaky Bugs (engelsk)", "/robaki/en/privacy/"), ("Ufobang", "/ufobang/personvern/"), ("Redning", "/redning/personvern/"), ("Lavakule", "/lavakule/personvern/"), ("Aspheris", "/aspheris/personvern/")],
+PRIV = {"no": [("STRØM", "/strom/personvern/"), ("Hefau", "/hefau/personvern/"), ("Ren logikk", "/logikk/personvern/"), ("Sneaky Bugs", "/robaki/no/personvern/"), ("Ufobang", "/ufobang/personvern/"), ("Redning", "/redning/personvern/"), ("Lavakule", "/lavakule/personvern/"), ("Aspheris", "/aspheris/personvern/")],
         "en": [("POWER", "/power/privacy/"), ("Hefau", "/hefau/en/privacy/"), ("Pure Logic", "/logikk/en/privacy/"), ("Sneaky Bugs", "/robaki/en/privacy/"), ("Ufobang", "/ufobang/en/privacy/"), ("Redning", "/redning/en/privacy/"), ("Lava Marble", "/lavakule/en/privacy/"), ("Aspheris", "/aspheris/en/privacy/")],
         "pl": [("PRĄD", "/prad/prywatnosc/"), ("Hefau", "/hefau/prywatnosc/"), ("Czysta logika", "/logikk/prywatnosc/"), ("Sneaky Bugs", "/robaki/prywatnosc/"), ("Ufobang", "/ufobang/prywatnosc/"), ("Redning", "/redning/prywatnosc/"), ("Lawowa kulka", "/lavakule/prywatnosc/"), ("Aspheris", "/aspheris/prywatnosc/")]}
 
@@ -320,8 +320,12 @@ def lockup(t, rel, cls):
             f'<span class="wm"><b>stop60.no</b><i lang="{HREFLANG[t["_l"]]}">{e(t["tagline"])}</i></span></span>')
 
 def hl(href):
-    """Robaki has no Norwegian page; live home pages always mark /robaki/en/ with hreflang=en."""
-    return ' hreflang="en"' if "/robaki/" in href and href.rstrip("/").endswith("/en") else ""
+    """Robaki language editions keep their own hreflang."""
+    if href.rstrip("/").endswith("/robaki/en"):
+        return ' hreflang="en"'
+    if href.rstrip("/").endswith("/robaki/no"):
+        return ' hreflang="nb"'
+    return ""
 
 def card(g, l, t, rel):
     cats = " ".join(g["cats"])
@@ -537,7 +541,7 @@ def page(l):
 </div></section>
 </main>
 {footer(t)}
-<script defer src="/assets/s60-guide.js?v=25"></script>
+<script defer src="/assets/s60-guide.js?v=26"></script>
 </body>
 </html>
 '''
@@ -585,7 +589,7 @@ def page404():
 </div></section></main>
 {footer(t)}
 <script defer src="/assets/contact.js?v=2"></script>
-<script defer src="/assets/s60-guide.js?v=25"></script>
+<script defer src="/assets/s60-guide.js?v=26"></script>
 </body>
 </html>
 '''
@@ -606,10 +610,10 @@ def sitemap():
         parts.append(block([f"{slug}/", f"{slug}/pl/", f"{slug}/en/"], paths, day))
     power = [("nb", "strom/"), ("pl", "prad/"), ("en", "power/"), ("x-default", "strom/")]
     parts.append(block(["strom/", "power/", "prad/"], power, "2026-10-26"))
-    robaki = [("pl", "robaki/"), ("en", "robaki/en/"), ("x-default", "robaki/")]
+    robaki = [("nb", "robaki/no/"), ("pl", "robaki/"), ("en", "robaki/en/"), ("x-default", "robaki/")]
     # Odyniec atakuje (Polish-only), officially launched 2026-12-14. Its tile is only on the Polish home page (pl/index.html).
     parts.append('<url><loc>{0}dziki-w-warszawie/</loc><lastmod>2026-12-14</lastmod><xhtml:link rel="alternate" hreflang="pl" href="{0}dziki-w-warszawie/"/><xhtml:link rel="alternate" hreflang="x-default" href="{0}dziki-w-warszawie/"/></url>\n'.format(BASE))
-    parts.append(block(["robaki/", "robaki/en/"], robaki, "2026-11-14"))
+    parts.append(block(["robaki/", "robaki/en/", "robaki/no/"], robaki, "2026-12-27"))
     for slug in ("aximore", "stjernestorm"):
         paths, day = game(slug, "2026-11-12")
         parts.append(block([f"{slug}/", f"{slug}/pl/", f"{slug}/en/"], paths, day))

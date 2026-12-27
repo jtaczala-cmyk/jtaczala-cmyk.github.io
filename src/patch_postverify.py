@@ -63,7 +63,7 @@ PRIV_GAMES = {
     "no": [
         ("Hefau", "/hefau/personvern/"),
         ("Ren logikk", "/logikk/personvern/"),
-        ("Sneaky Bugs", "/robaki/en/privacy/"),
+        ("Sneaky Bugs", "/robaki/no/personvern/"),
         ("Ufobang", "/ufobang/personvern/"),
         ("Redning", "/redning/personvern/"),
         ("Lavakule", "/lavakule/personvern/"),
