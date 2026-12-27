@@ -116,13 +116,19 @@ def check_catalog():
         pills = dict(re.findall(r'data-c="([^"]+)"[^>]*>[^<]*<span>(\d+)</span>', filters.group(0)))
         if int(pills.get("all", -1)) != n:
             err(f"{rel}: Wszystkie/All pill {pills.get('all')} != {n}")
-        counts = {}
-        for slug, cat in cards:
-            for c in cat.split():
-                counts[c] = counts.get(c, 0) + 1
+        modes = re.findall(r'<li class="card" data-slug="([^"]+)" data-cat="([^"]+)"[^>]*data-mode="([^"]+)"', html)
+        if len(modes) != n:
+            err(f"{rel}: cards missing data-mode")
+        counts = {"sprint": 0, "daily": 0, "calm": 0}
+        for _slug, _cat, mode in modes:
+            for c in mode.split():
+                if c in counts:
+                    counts[c] += 1
         for cat, num in counts.items():
             if int(pills.get(cat, -1)) != num:
                 err(f"{rel}: pill {cat} {pills.get(cat)} != {num}")
+        if any(k in pills for k in ("action", "logic", "board")):
+            err(f"{rel}: old category pills still present")
         if 'id="s60-dailies"' not in html:
             err(f"{rel}: daily challenges missing")
         if 'data-season-block' in html or 'data-season="christmas"' in html:
