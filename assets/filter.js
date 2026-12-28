@@ -1,4 +1,4 @@
-/* © 2026 stop60.no – category filter and live catalog counts */
+/* © 2026 stop60.no – mode filter and live catalog counts */
 (function(){
 var cards=[].slice.call(document.querySelectorAll('#spill .cards .card'));
 function inSeason(){
@@ -26,13 +26,16 @@ function applySeason(){
   var seasonal=document.querySelector('[data-season-block]');
   if(seasonal) seasonal.hidden=!on;
 }
+function modesOf(el){
+  return (el.getAttribute('data-mode')||el.dataset.cat||'').split(/\s+/).filter(Boolean);
+}
 function visibleCards(){
   return cards.filter(function(el){return !el.hidden && el.getAttribute('data-season-off')!=='1';});
 }
-function countFor(cat){
-  var list=visibleCards();
-  if(cat==='all') return list.length;
-  return list.filter(function(el){return (el.dataset.cat||'').split(' ').indexOf(cat)>-1;}).length;
+function countFor(mode){
+  var list=cards.filter(function(el){return el.getAttribute('data-season-off')!=='1';});
+  if(mode==='all') return list.length;
+  return list.filter(function(el){return modesOf(el).indexOf(mode)>-1;}).length;
 }
 function paintCounts(){
   var n=countFor('all');
@@ -51,21 +54,42 @@ function paintCounts(){
     if(span) span.textContent=String(countFor(b.dataset.c||'all'));
   });
 }
+function syncGroups(){
+  var heads=document.querySelectorAll('#spill .pace-h');
+  for(var i=0;i<heads.length;i++){
+    var h=heads[i];
+    if(h.id==='s60-dailies') continue;
+    var list=h.nextElementSibling;
+    while(list && !(list.classList && list.classList.contains('cards'))) list=list.nextElementSibling;
+    if(!list) continue;
+    var any=false;
+    var items=list.querySelectorAll('.card');
+    for(var j=0;j<items.length;j++){
+      if(!items[j].hidden){ any=true; break; }
+    }
+    h.hidden=!any;
+    list.hidden=!any;
+  }
+}
 var f=document.querySelector('.filters');
 if(f){
   f.hidden=false;
   function set(c){
+    var y=window.scrollY||0;
     [].forEach.call(f.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.c===c?'true':'false');});
     cards.forEach(function(el){
       if(el.getAttribute('data-season-off')==='1'){el.hidden=true;return;}
-      el.hidden=!(c==='all'||(el.dataset.cat||'').split(' ').indexOf(c)>-1);
+      el.hidden=!(c==='all'||modesOf(el).indexOf(c)>-1);
     });
+    syncGroups();
     if(history.replaceState)history.replaceState(null,'',location.pathname+location.search+(c==='all'?'':'#'+c));
+    window.scrollTo(0,y);
   }
   f.addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(b.dataset.c);});
   var h=location.hash.slice(1);if(f.querySelector('[data-c="'+h+'"]'))set(h);
 }
 applySeason();
 paintCounts();
+syncGroups();
 window.S60Catalog={paintCounts:paintCounts,countFor:countFor,applySeason:applySeason};
 })();
