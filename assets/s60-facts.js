@@ -7,8 +7,10 @@
   try { if (sessionStorage.getItem("s60f-off") === "1" || localStorage.getItem("s60f-off") === "1") return; } catch(e){}
   var LABEL = { no:["DAGENS","FAKTA"], en:["FACT OF","THE DAY"], pl:["CIEKAWOSTKA","DNIA"] }[L];
   var CLOSE = { no:"Lukk", en:"Close", pl:"Zamknij" }[L], NEXT = { no:"Neste", en:"Next", pl:"Następna" }[L];
+  var OPEN = { no:"Dagens fakta", en:"Fact of the day", pl:"Ciekawostka dnia" }[L];
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
   var FINE = window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches;
+  var MOBILE = window.matchMedia && matchMedia("(max-width:800px), (hover: none), (pointer: coarse)").matches;
   var SPEED = 80; /* px per second */
   var css = ".s60f{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0b0a09;border-top:3px solid #e11d2a;box-shadow:0 -6px 24px rgba(0,0,0,.55);color:#fff;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);font:700 22px/1.2 'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}"+
   ".s60f-in{display:flex;align-items:stretch;height:64px}"+
@@ -25,8 +27,46 @@
   ".s60f.rm .s60f-n{display:block}.s60f.rm .s60f-in{height:auto;flex-wrap:wrap;align-items:center}"+
   ".s60f.rm .s60f-l{flex:1;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;align-self:stretch;min-height:44px}.s60f.rm .s60f-l:after,.s60f.rm .s60f-l small{display:none}"+
   ".s60f.rm .s60f-tr{flex:1 0 100%;order:5}.s60f.rm .s60f-it{position:static;white-space:normal;flex-wrap:wrap;gap:6px 10px;padding:8px 12px 10px;font-size:17px;line-height:1.3}.s60f.rm .s60f-gr{display:none}"+
-  "@media(min-width:760px){.s60f{font-size:24px}.s60f-in{height:60px}.s60f-l{font-size:16px;padding:0 20px}.s60f-gr{font-size:15px}.s60f-g{font-size:17px}}";
+  "@media(min-width:760px){.s60f{font-size:24px}.s60f-in{height:60px}.s60f-l{font-size:16px;padding:0 20px}.s60f-gr{font-size:15px}.s60f-g{font-size:17px}}"+
+  ".s60-facts-m{max-width:72rem;margin:8px auto 12px;padding:0 max(16px,env(safe-area-inset-left,0px))}"+
+  ".s60-facts-m-box{border:1px solid rgba(242,193,78,.4);border-radius:14px;background:#161412;padding:8px 10px}"+
+  ".s60-facts-m-bar{display:flex;align-items:center;gap:8px}"+
+  ".s60-facts-m-toggle{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:#f2c14e;font:700 .92rem/1.2 'IBM Plex Sans',system-ui,sans-serif;text-align:left;cursor:pointer;padding:8px 6px}"+
+  ".s60-facts-m-x,.s60-facts-m-n{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:#1c1a17;color:#d6d3d1;font:600 20px/1 system-ui,sans-serif;cursor:pointer;padding:0}"+
+  ".s60-facts-m-panel{margin:6px 2px 4px;color:#f5f1e8;font:500 .95rem/1.4 'IBM Plex Sans',system-ui,sans-serif}"+
+  ".s60-facts-m-panel[hidden]{display:none}";
   function el(t,c,txt){var e=d.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e;}
+  function dismiss(node, st){
+    if (node) node.remove();
+    if (st) st.remove();
+    try { sessionStorage.setItem("s60f-off","1"); localStorage.setItem("s60f-off","1"); } catch(e){}
+  }
+  function startMobile(data){
+    var F = data.facts; if (!F || !F.length) return;
+    var st = el("style"); st.textContent = css; d.head.appendChild(st);
+    var wrap = el("section","s60-facts-m"); wrap.setAttribute("aria-label", OPEN);
+    var box = el("div","s60-facts-m-box");
+    var bar = el("div","s60-facts-m-bar");
+    var toggle = el("button","s60-facts-m-toggle", OPEN); toggle.type = "button"; toggle.setAttribute("aria-expanded","false");
+    var nx = el("button","s60-facts-m-n","›"); nx.type = "button"; nx.setAttribute("aria-label", NEXT); nx.hidden = true;
+    var x = el("button","s60-facts-m-x","×"); x.type = "button"; x.setAttribute("aria-label", CLOSE);
+    var panel = el("p","s60-facts-m-panel"); panel.hidden = true;
+    bar.appendChild(toggle); bar.appendChild(nx); bar.appendChild(x);
+    box.appendChild(bar); box.appendChild(panel); wrap.appendChild(box);
+    var host = d.getElementById("spill");
+    if (host && host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling);
+    else d.body.appendChild(wrap);
+    var k = Math.floor(Math.random() * F.length);
+    function show(){ panel.textContent = F[k % F.length].t; }
+    function setOpen(on){
+      panel.hidden = !on; nx.hidden = !on;
+      toggle.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) show();
+    }
+    toggle.addEventListener("click", function(){ setOpen(panel.hidden); });
+    nx.addEventListener("click", function(){ k++; show(); });
+    x.addEventListener("click", function(){ dismiss(wrap, st); });
+  }
   function start(data){
     var F = data.facts, U = data.ui, G = data.groups; if (!F || !F.length) return;
     var st = el("style"); st.textContent = css; d.head.appendChild(st);
@@ -72,7 +112,7 @@
     tr.addEventListener("keydown", function(e){ if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (reduced) fill(); else setPause(!paused); } });
     if (FINE) { tr.addEventListener("mouseenter", function(){ hover = true; }); tr.addEventListener("mouseleave", function(){ hover = false; }); }
     nx.addEventListener("click", function(){ fill(); });
-    x.addEventListener("click", function(){ cancelAnimationFrame(raf); bar.remove(); st.remove(); d.body.style.paddingBottom = pad0 ? pad0 + "px" : ""; try { sessionStorage.setItem("s60f-off","1"); localStorage.setItem("s60f-off","1"); } catch(e){} });
+    x.addEventListener("click", function(){ cancelAnimationFrame(raf); dismiss(bar, st); d.body.style.paddingBottom = pad0 ? pad0 + "px" : ""; });
     if (RM && RM.addEventListener) RM.addEventListener("change", mode);
     mode(); fill();
     if (!reduced) { xpos = Math.round(tr.clientWidth * 0.35); place(); }
@@ -81,7 +121,7 @@
   }
   function load(){
     var src = (CS && CS.dataset.src) || ("/assets/facts/s60-facts-" + L + ".json?v=3");
-    fetch(src, { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) start(j); }).catch(function(){});
+    fetch(src, { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (!j) return; if (MOBILE) startMobile(j); else start(j); }).catch(function(){});
   }
   if (d.readyState === "complete") load(); else window.addEventListener("load", load);
 })();

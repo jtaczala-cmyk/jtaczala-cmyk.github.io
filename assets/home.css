@@ -287,6 +287,26 @@ body .s60b .s60bx{max-height:none;overflow:hidden}
 body .s60b img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center}
 body .s60b video.s60bv{max-height:none;object-fit:contain;object-position:center;background:transparent}
 
-@media (max-width:800px), (pointer:coarse){
-  .cards .qr, a.im .qr{display:none !important}
+/* QR is a desktop extra; phones already have Start. */
+.card .im .qr, .cards .qr, a.im .qr{display:none !important}
+@media (min-width:901px) and (hover:hover) and (pointer:fine){
+  .card .im .qr, a.im .qr{display:block !important}
 }
+
+/* Uniform catalog cards */
+.card{height:100%}
+.card .body{display:flex;flex-direction:column;flex:1;min-height:168px}
+.card h3{min-height:2.4em}
+.card .sub{display:none}
+.card .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;min-height:24px}
+.card .chips span{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;border:1px solid rgba(242,193,78,.55);color:#f2c14e;font:700 .72rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.card p.d,.card:hover p.d,.card:focus-within p.d,.card.is-open p.d{
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
+  max-height:1.45em;margin:0 0 10px;opacity:1;overflow:hidden;color:#d6d3d1;font-size:14px;line-height:1.45
+}
+.card .s60-more,.card .meta,.card .s60-info,.card .cat,.card .play a.o,.s60-langbadge,.card .badges{display:none !important}
+.card .play{margin-top:auto;justify-content:center}
+.card .s60-rec{min-height:0}
+.filters{margin:0 0 16px}
+#spill .pace-h[hidden],#spill .cards[hidden]{display:none}
+.s60-daily-v1{margin-top:8px}
