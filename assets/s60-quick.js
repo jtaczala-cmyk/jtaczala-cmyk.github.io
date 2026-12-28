@@ -417,5 +417,12 @@
   });
   window.addEventListener("pageshow", restore);
 
-  window.S60Quick = { doneToday: doneToday, paint: paint };
+  function dailyProgress() {
+    if (R.dailyProgress) return R.dailyProgress();
+    var slugs = ["lavakule", "echo", "logikk", "nostekurv", "kakeboksen", "pepperkaketarn"];
+    var done = 0;
+    slugs.forEach(function (slug) { if (doneToday(slug)) done++; });
+    return { done: done, total: slugs.length };
+  }
+  window.S60Quick = { doneToday: doneToday, paint: paint, dailyProgress: dailyProgress };
 })();
