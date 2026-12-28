@@ -252,9 +252,9 @@ export const GAMES: Game[] = [
     title: { no: "Kometknus", en: "Comet Crusher", pl: "Kometknus" },
     path: { no: "/kometknus/", en: "/kometknus/en/", pl: "/kometknus/pl/" },
     blurb: {
-      no: "Magic flyr juleslede og knuser snøkometer. 60 sekunder.",
-      en: "Magic flies the sleigh and crushes snow comets. 60 seconds.",
-      pl: "Magic leci saniami i rozbija śnieżne komety. 60 sekund.",
+      no: "Magic flyr stjerneskip og knuser kometer. 60 sekunder.",
+      en: "Magic flies a starship and crushes comets. 60 seconds.",
+      pl: "Magic leci statkiem i rozbija komety. 60 sekund.",
     },
     alias: ["comet", "komet", "crusher"],
   },
@@ -285,14 +285,14 @@ export const GAMES: Game[] = [
   {
     slug: "julegaver",
     moods: ["funny", "quick"],
-    title: { no: "Julegaveturen", en: "Santa's Gift Run", pl: "Misja Mikołaja" },
+    title: { no: "Pakkeflyet", en: "Parcel Drop", pl: "Lot z paczkami" },
     path: { no: "/julegaver/", en: "/julegaver/en/", pl: "/julegaver/pl/" },
     blurb: {
-      no: "Styr sleden og slipp gavene ned i pipene.",
-      en: "Steer the sleigh and drop the presents down the chimneys.",
-      pl: "Prowadź sanie i wrzucaj prezenty do kominów.",
+      no: "Fly med Magic og slipp pakkene ned i pipene.",
+      en: "Fly with Magic and drop the parcels down the chimneys.",
+      pl: "Leć z Magikiem i wrzucaj paczki do kominów.",
     },
-    alias: ["santa", "mikołaj", "mikolaj", "nisse", "julegave"],
+    alias: ["pakke", "parcel", "paczka", "magic", "luftskip"],
   },
   {
     slug: "sjakk",
