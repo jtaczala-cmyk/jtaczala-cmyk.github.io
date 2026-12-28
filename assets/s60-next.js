@@ -38,7 +38,7 @@
       lead: "Disse spillene kan du også like. Ett trykk, så er du i gang.",
       today: "I dag",
       beat: "Klarer du å slå meg? Jeg heier på deg. Ny runde i morgen.",
-      share: "Utfordre en venn",
+      share: "Del resultatet",
       copied: "Kopiert. Lim inn hos en venn.",
       add: "Legg til på hjemskjermen",
       later: "Ikke nå",
@@ -50,15 +50,18 @@
       again: "Spill igjen",
       sprint: "Spill igjen (60 s)",
       next: "Neste spill",
+      nextDaily: "Neste daglige spill",
       home: "Til forsiden",
-      daily: "Dagens utfordringer: {x} / {y} fullført"
+      daily: "Dagens utfordringer: {x} / {y} fullført",
+      tomorrow: "I morgen kommer neste utfordring.",
+      dailyShare: "Dagens sett: {x} av {y}"
     },
     en: {
       title: "One more with Magic?",
       lead: "You might enjoy these too. One tap and you're in.",
       today: "Today",
       beat: "Want to beat my score? I'll be glad if you try. A new round tomorrow.",
-      share: "Challenge a friend",
+      share: "Share result",
       copied: "Copied. Paste it to a friend.",
       add: "Add to Home Screen",
       later: "Not now",
@@ -70,15 +73,18 @@
       again: "Play again",
       sprint: "Play again (60s)",
       next: "Next game",
+      nextDaily: "Next daily game",
       home: "Home",
-      daily: "Daily challenges: {x} / {y} done"
+      daily: "Daily challenges: {x} / {y} done",
+      tomorrow: "Tomorrow brings the next challenge.",
+      dailyShare: "Today's set: {x} of {y}"
     },
     pl: {
       title: "Jeszcze jedna, jeśli masz ochotę",
       lead: "Te gry też mogą Ci się spodobać. Jedno stuknięcie i grasz.",
       today: "Dziś",
       beat: "Pobijesz mój wynik? Trzymam kciuki. Jutro nowa runda.",
-      share: "Wyzwij znajomego",
+      share: "Udostępnij wynik",
       copied: "Skopiowane. Wklej to znajomemu.",
       add: "Dodaj do ekranu głównego",
       later: "Nie teraz",
@@ -90,8 +96,11 @@
       again: "Zagraj ponownie",
       sprint: "Zagraj jeszcze raz (60s)",
       next: "Następna gra",
+      nextDaily: "Następna gra dnia",
       home: "Strona główna",
-      daily: "Dzisiejsze wyzwania: {x} / {y} ukończone"
+      daily: "Dzisiejsze wyzwania: {x} / {y} ukończone",
+      tomorrow: "Jutro czeka kolejne wyzwanie.",
+      dailyShare: "Dzisiejszy zestaw: {x} z {y}"
     }
   };
   var LANGS = ["no", "en", "pl"];
@@ -115,14 +124,20 @@
     ".s60nx-preview{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);font:600 .78rem/1.35 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}" +
     ".s60nx-share{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:0;cursor:pointer;" +
     "font:800 .95rem/1.2 system-ui,sans-serif;background:#f2c14e;color:#3a1208}" +
-    ".s60nx-install{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}" +
-    ".s60nx-install p{margin:0 0 8px}" +
-    ".s60nx-install button{min-height:40px;margin:0 6px 0 0;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font:700 .9rem system-ui,sans-serif}" +
+    ".s60nx-install{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10000;" +
+    "display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:min(420px,calc(100% - 20px));box-sizing:border-box;" +
+    "margin:0;padding:10px 12px;border-radius:14px;background:#1c1612;color:#fff8ee;border:1px solid rgba(242,193,78,.55);" +
+    "box-shadow:0 8px 24px rgba(0,0,0,.35)}" +
+    ".s60nx-install p{margin:0;flex:1 1 160px;font:700 .86rem/1.3 system-ui,sans-serif}" +
+    ".s60nx-install button{min-height:44px;margin:0;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font:700 .9rem system-ui,sans-serif}" +
     ".s60nx-add{background:#f2c14e;color:#3a1208}.s60nx-later{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.35)!important}" +
+    ".s60nx-feedback{margin:0 0 8px;font:700 .9rem/1.35 system-ui,sans-serif}" +
+    ".s60nx-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}" +
+    ".s60nx-actions .s60nx-share,.s60nx-actions .s60nx-next,.s60nx-actions .s60nx-again{flex:1 1 140px;width:auto;margin:0}" +
     ".s60nx-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10002;" +
     "background:#1c1612;color:#fff8ee;padding:10px 14px;border-radius:12px;font:600 14px/1.3 system-ui,sans-serif;max-width:88vw;text-align:center}" +
     ".s60nx-end{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px auto 4px;max-width:420px}" +
-    ".s60nx-end a,.s60nx-end button{min-height:44px;padding:10px 14px;border-radius:12px;border:0;cursor:pointer;font:800 .92rem/1.2 system-ui,sans-serif;text-decoration:none}" +
+    ".s60nx-end a,.s60nx-end button,.s60nx-actions a,.s60nx-actions button{min-height:44px;padding:10px 14px;border-radius:12px;border:0;cursor:pointer;font:800 .92rem/1.2 system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}" +
     ".s60nx-again{background:#f2c14e;color:#3a1208}" +
     ".s60nx-next{background:#2a1620;color:#fff6ea;border:1px solid rgba(242,193,78,.55)!important}" +
     ".s60nx-home{display:inline-flex;align-items:center;gap:8px;background:transparent;color:inherit}" +
@@ -301,16 +316,22 @@
     if (url.indexOf("ref=share") < 0) {
       url += (url.indexOf("?") >= 0 ? "&" : "?") + "ref=share";
     }
+    var text;
     if (opts.text) {
-      var text = String(opts.text);
-      if (text.indexOf(url) < 0) text = text.replace(/\s+$/, "") + " " + url;
-      return { name: name, text: text, url: url };
+      text = String(opts.text);
+      if (text.indexOf(url) < 0) text = text.replace(/\s+$/, "") + "\n" + url;
+    } else {
+      lines.push(url);
+      text = lines.join("\n");
     }
-    lines.push(url);
-    var text = lines.join("\n");
     if (window.S60Retention && S60Retention.decorateCard) {
       text = S60Retention.decorateCard(text, { name: name, url: url, score: score, slug: (g && g.slug) || currentSlug() });
+    } else {
+      var prog = { done: 0, total: 6 };
+      text = text.replace(/\s+$/, "") + "\n" + t().dailyShare.replace("{x}", String(prog.done)).replace("{y}", String(prog.total)) +
+        "\n" + t().tomorrow + "\nstop60.no";
     }
+    text = String(text).replace(/\bStop60\b/g, "stop60.no");
     return { name: name, text: text, url: url };
   }
   function css() {
@@ -356,13 +377,6 @@
   }
   function doShare(built) {
     gcEvent("challenge-" + (currentSlug() || "site"));
-    var obj = { title: built.name, text: built.text };
-    if (navigator.share) {
-      navigator.share(obj).then(function () { toast(t().copied); }).catch(function (err) {
-        if (!err || err.name !== "AbortError") copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
-      });
-      return;
-    }
     copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
   }
   function readScore(root) {
@@ -388,16 +402,25 @@
     var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     return ios && !standalone;
   }
-  function installRow(parent) {
+  function completedRounds() {
+    if (window.S60Retention && S60Retention.doneRounds) return S60Retention.doneRounds();
+    var n = 0;
+    try { n = parseInt(localStorage.getItem("s60-rounds-done") || "0", 10); } catch (e) { n = 0; }
+    return n > 0 ? n : 0;
+  }
+  function installBar() {
     if (document.querySelector(".s60nx-install")) return;
+    if (completedRounds() < 2) return;
     try { if (localStorage.getItem("s60-install-asked")) return; } catch (e) {}
     var ios = iosHint();
     if (!deferred && !ios) return;
     var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (standalone) return;
+    css();
     var ui = t();
     var box = document.createElement("div");
     box.className = "s60nx-install";
+    box.setAttribute("role", "status");
     var p = document.createElement("p");
     p.textContent = ios && !deferred ? ui.ios : ui.install;
     box.appendChild(p);
@@ -424,7 +447,7 @@
     later.textContent = ui.later;
     later.addEventListener("click", done);
     box.appendChild(later);
-    parent.appendChild(box);
+    document.body.appendChild(box);
   }
   function card(root, opts) {
     css();
@@ -435,47 +458,64 @@
     var box = document.createElement("section");
     box.className = "s60nx";
     box.setAttribute("aria-label", ui.title);
-    var h = document.createElement("h2");
-    h.textContent = ui.title;
-    var lead = document.createElement("p");
-    lead.textContent = ui.lead;
-    var ul = document.createElement("ul");
-    ul.className = "s60nx-row";
     var lang = langOf();
-    suggestions().forEach(function (item) {
-      var g = item.game;
-      var li = document.createElement("li");
-      var a = document.createElement("a");
-      a.href = item.href;
-      var img = document.createElement("img");
-      img.src = item.image;
-      img.alt = "";
-      img.width = 160;
-      img.height = 84;
-      var name = document.createElement("span");
-      name.textContent = (item.daily ? ui.today + " · " : "") + g.title[lang];
-      a.appendChild(img);
-      a.appendChild(name);
-      li.appendChild(a);
-      ul.appendChild(li);
-    });
-    box.appendChild(h);
-    box.appendChild(lead);
-    box.appendChild(ul);
-    var actions = document.createElement("div");
-    actions.className = "s60nx-end";
-    var againBtn = (root && root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]")) || document.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]");
-    var againLabel = rematchLabel();
-    if (againBtn) {
-      againBtn.classList.add("s60nx-again");
-      againBtn.textContent = againLabel;
+    var scoreNow = opts && opts.score != null ? opts.score : (root ? readScore(root) : "");
+    var feedback = [];
+    if (window.S60Retention && S60Retention.compareLines) {
+      feedback = S60Retention.compareLines(currentSlug(), scoreNow) || [];
     }
-    var dockHasRematch = document.querySelector("#s60rt-dock .s60rt-again");
-    if (!dockHasRematch) {
+    var gap = gapLine(scoreNow);
+    if (gap && feedback.length < 2) feedback.push(gap);
+    feedback.slice(0, 2).forEach(function (line) {
+      var p = document.createElement("p");
+      p.className = "s60nx-feedback";
+      p.textContent = line;
+      box.appendChild(p);
+    });
+    var dailyLine = document.createElement("p");
+    dailyLine.className = "s60nx-daily";
+    dailyLine.setAttribute("data-s60-daily-progress", "1");
+    if (window.S60Retention && S60Retention.dailyProgress) {
+      var prog = S60Retention.dailyProgress();
+      dailyLine.textContent = ui.daily.replace("{x}", String(prog.done)).replace("{y}", String(prog.total));
+    } else if (window.S60Retention && S60Retention.dailyProgressLine) {
+      dailyLine.textContent = S60Retention.dailyProgressLine();
+    } else {
+      dailyLine.hidden = true;
+    }
+    box.appendChild(dailyLine);
+    var built = build({
+      text: (opts && opts.text) || (root && root.getAttribute && root.getAttribute("data-s60-share")) || "",
+      url: (opts && opts.url) || (root && root.getAttribute && root.getAttribute("data-s60-url")) || "",
+      score: scoreNow,
+      grid: opts && opts.grid != null ? opts.grid : (root ? readGrid(root) : ""),
+      name: opts && opts.name
+    });
+    var actions = document.createElement("div");
+    actions.className = "s60nx-actions";
+    var shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "s60nx-share";
+    shareBtn.textContent = ui.share;
+    shareBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      doShare(built);
+    });
+    actions.appendChild(shareBtn);
+    var nextDaily = window.S60Retention && S60Retention.nextDaily ? S60Retention.nextDaily(currentSlug()) : null;
+    var againBtn = (root && root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]")) || document.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]");
+    if (nextDaily) {
+      var nextA = document.createElement("a");
+      nextA.className = "s60nx-next";
+      nextA.href = nextDaily.href;
+      nextA.textContent = ui.nextDaily;
+      actions.appendChild(nextA);
+    } else {
       var madeAgain = document.createElement("button");
       madeAgain.type = "button";
       madeAgain.className = "s60nx-again";
-      madeAgain.textContent = againLabel;
+      madeAgain.textContent = rematchLabel();
       madeAgain.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -484,14 +524,9 @@
       });
       actions.appendChild(madeAgain);
     }
-    var nextItem = suggestions()[0];
-    if (nextItem) {
-      var nextA = document.createElement("a");
-      nextA.className = "s60nx-next";
-      nextA.href = nextItem.href;
-      nextA.textContent = ui.next;
-      actions.appendChild(nextA);
-    }
+    box.appendChild(actions);
+    var homeWrap = document.createElement("div");
+    homeWrap.className = "s60nx-end";
     var home = document.createElement("a");
     home.className = "s60nx-home";
     home.href = lang === "pl" ? "/pl/" : lang === "en" ? "/en/" : "/";
@@ -505,54 +540,8 @@
     homeTxt.textContent = "stop60.no";
     home.appendChild(logo);
     home.appendChild(homeTxt);
-    actions.appendChild(home);
-    var dailyLine = document.createElement("p");
-    dailyLine.className = "s60nx-daily";
-    dailyLine.setAttribute("data-s60-daily-progress", "1");
-    if (window.S60Retention && S60Retention.dailyProgress) {
-      var prog = S60Retention.dailyProgress();
-      dailyLine.textContent = ui.daily.replace("{x}", String(prog.done)).replace("{y}", String(prog.total));
-    } else if (window.S60Retention && S60Retention.dailyProgressLine) {
-      dailyLine.textContent = S60Retention.dailyProgressLine();
-    } else {
-      dailyLine.hidden = true;
-    }
-    actions.appendChild(dailyLine);
-    box.appendChild(actions);
-    var gap = gapLine(opts && opts.score != null ? opts.score : (root ? readScore(root) : ""));
-    if (gap) {
-      var gapEl = document.createElement("p");
-      gapEl.className = "s60nx-gap";
-      gapEl.textContent = gap;
-      box.appendChild(gapEl);
-    }
-    var preview = document.createElement("pre");
-    preview.className = "s60nx-preview";
-    var built = build({
-      text: (opts && opts.text) || (root && root.getAttribute && root.getAttribute("data-s60-share")) || "",
-      url: (opts && opts.url) || (root && root.getAttribute && root.getAttribute("data-s60-url")) || "",
-      score: opts && opts.score != null ? opts.score : (root ? readScore(root) : ""),
-      grid: opts && opts.grid != null ? opts.grid : (root ? readGrid(root) : ""),
-      name: opts && opts.name
-    });
-    var hasShare = root && root.querySelector("#scoreShare, #shareBtn, #endShare, #chalBtn, #menuShare, [data-t='shareScore'], [data-t='share'], .s60sc-share, .s6s-sh");
-    if (!(opts && opts.ownShare)) {
-      preview.textContent = built.text;
-      box.appendChild(preview);
-      if (!hasShare) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "s60nx-share";
-        btn.textContent = (window.S60Retention && S60Retention.t && S60Retention.t("share")) || ui.share;
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          doShare(built);
-        });
-        box.appendChild(btn);
-      }
-    }
-    installRow(box);
+    homeWrap.appendChild(home);
+    box.appendChild(homeWrap);
     /* End overlays are often a flex row (.ov) with one .card. The next-game
        block belongs inside that card, otherwise it sits beside the card and
        spills off the screen. */
@@ -561,19 +550,14 @@
       var inner = host.querySelector(":scope > .card, :scope > .sheet") || host.querySelector(".card, .sheet");
       if (inner) panel = inner;
     }
-    if (panel !== host) {
-      var parked = panel.querySelectorAll(".s60nx-share");
-      for (var pi = 0; pi < parked.length; pi++) {
-        if (!box.contains(parked[pi])) parked[pi].remove();
-      }
-      var early = box.querySelector(".s60nx-share");
-      var stats = panel.querySelector("#endStats, .stats-end");
-      if (early && stats && stats.parentNode) stats.parentNode.insertBefore(early, stats.nextSibling);
-    }
     var love = panel.querySelector("#overLove, .love");
     if (love && love.parentNode === panel) panel.insertBefore(box, love);
     else panel.appendChild(box);
-    if (window.S60Magic && S60Magic.say && !box.querySelector(".s60nx-install")) S60Magic.say(ui.magic);
+    var dock = document.getElementById("s60rt-dock");
+    if (dock) dock.hidden = true;
+    var extras = (root || document).querySelectorAll("#scoreShare, #shareBtn, #endShare, #echoShare, [data-t='shareScore'], .s60sc-share, .s6s-sh");
+    for (var xi = 0; xi < extras.length; xi++) extras[xi].hidden = true;
+    if (window.S60Magic && S60Magic.say) S60Magic.say(ui.magic);
     ["pointerdown", "touchstart", "mousedown", "click"].forEach(function (ev) {
       box.addEventListener(ev, function (e) { e.stopPropagation(); });
     });
@@ -613,12 +597,15 @@
   }
   function show(opts) {
     tellSet(opts);
-    markPlayed();
-    paintStreak();
     var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay") || document.getElementById("endOv") || document.getElementById("win");
+    var scoreNow = (opts && opts.score != null) ? opts.score : (root ? readScore(root) : "");
+    if (window.S60Retention && S60Retention.noteRoundDone) S60Retention.noteRoundDone(currentSlug(), scoreNow);
+    else markPlayed();
+    paintStreak();
     if (root && seen.indexOf(root) < 0) seen.push(root);
     var built = card(root || document.body, opts || {});
     if (!(opts && opts.ownShare)) upgrade(root, built);
+    installBar();
   }
   function visible(el) {
     if (!el || el.hidden) return false;
@@ -704,7 +691,7 @@
       return;
     }
     var s = document.createElement("script");
-    s.src = "/assets/s60-retention.js?v=9";
+    s.src = "/assets/s60-retention.js?v=10";
     s.onload = boot;
     s.onerror = boot;
     document.head.appendChild(s);

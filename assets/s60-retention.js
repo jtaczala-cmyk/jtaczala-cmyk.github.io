@@ -17,6 +17,11 @@
   var PLAYS_KEY = "s60-plays";
   var START_KEY = "s60-session-starts";
   var GC_KEY = "s60-gc-once";
+  var DAY_GAMES_KEY = "s60-day-games";
+  var LAST_RUN_KEY = "s60-last-run";
+  var DONE_KEY = "s60-rounds-done";
+  var ENTRY_KEY = "s60-entry";
+  var LOWER_BETTER = { echo: 1, rebus: 1, tall: 1 };
   var SPRINT = {
     musepote: 1, kometknus: 1, robaki: 1, lavakule: 1, kattesprang: 1, echo: 1,
     ufobang: 1, stjernestorm: 1, redning: 1, pepperkaketarn: 1, julegaver: 1,
@@ -85,9 +90,22 @@
       bestOn: "Rekorden din: {n} ({d})",
       rounds: "{n} runder spilt",
       rounds1: "1 runde spilt",
-      share: "Utfordre en venn",
+      share: "Del resultatet",
       copied: "Kopiert. Lim inn hos en venn.",
-      random: "Tilfeldig spill 60s"
+      random: "Tilfeldig spill 60s",
+      nextDaily: "Neste daglige spill",
+      freezeOn: "Seriepause klar denne måneden.",
+      freezeReady: "Seriepausen dekker én hoppet dag.",
+      freezeUsed: "Seriepausen holdt serien i live.",
+      vsPrev: "{n} mer enn forrige runde.",
+      vsPrevLess: "{n} mindre enn forrige runde.",
+      vsYday: "{n} mer enn i går.",
+      vsYdayLess: "{n} mindre enn i går.",
+      vsSame: "Samme som forrige runde.",
+      vsBest: "Bare {n} unna rekorden din.",
+      vsBestBeat: "Ny rekord!",
+      tomorrow: "I morgen kommer neste utfordring.",
+      dailyShare: "Dagens sett: {x} av {y}"
     },
     en: {
       recent: "Recently played",
@@ -111,9 +129,22 @@
       bestOn: "Your best: {n} ({d})",
       rounds: "{n} rounds played",
       rounds1: "1 round played",
-      share: "Challenge a friend",
+      share: "Share result",
       copied: "Copied. Paste it to a friend.",
-      random: "Random 60s game"
+      random: "Random 60s game",
+      nextDaily: "Next daily game",
+      freezeOn: "A streak freeze is ready this month.",
+      freezeReady: "Your streak freeze covers one missed day.",
+      freezeUsed: "Your streak freeze kept the run alive.",
+      vsPrev: "{n} more than last round.",
+      vsPrevLess: "{n} fewer than last round.",
+      vsYday: "{n} more than yesterday.",
+      vsYdayLess: "{n} fewer than yesterday.",
+      vsSame: "Same as last round.",
+      vsBest: "Only {n} short of your best.",
+      vsBestBeat: "New personal best!",
+      tomorrow: "Tomorrow brings the next challenge.",
+      dailyShare: "Today's set: {x} of {y}"
     },
     pl: {
       recent: "Ostatnio grane",
@@ -137,9 +168,22 @@
       bestOn: "Twój rekord: {n} ({d})",
       rounds: "Rozegrane rundy: {n}",
       rounds1: "Rozegrana runda: 1",
-      share: "Wyzwij znajomego",
+      share: "Udostępnij wynik",
       copied: "Skopiowane. Wklej to znajomemu.",
-      random: "Losuj grę 60s"
+      random: "Losuj grę 60s",
+      nextDaily: "Następna gra dnia",
+      freezeOn: "Zamrożenie serii jest gotowe w tym miesiącu.",
+      freezeReady: "Zamrożenie pokryje jeden opuszczony dzień.",
+      freezeUsed: "Zamrożenie uratowało Twoją serię.",
+      vsPrev: "O {n} więcej niż w poprzedniej rundzie.",
+      vsPrevLess: "O {n} mniej niż w poprzedniej rundzie.",
+      vsYday: "O {n} więcej niż wczoraj.",
+      vsYdayLess: "O {n} mniej niż wczoraj.",
+      vsSame: "Tyle samo co w poprzedniej rundzie.",
+      vsBest: "Brakuje {n} do Twojego rekordu.",
+      vsBestBeat: "Nowy rekord!",
+      tomorrow: "Jutro czeka kolejne wyzwanie.",
+      dailyShare: "Dzisiejszy zestaw: {x} z {y}"
     }
   };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -270,7 +314,26 @@
     return s.replace("{n}", String(n)).replace("{d}", dayWord(n));
   }
 
-  function blankStreak() { return { v: 2, last: "", n: 0, best: 0, broke: false }; }
+  function monthStamp(iso) {
+    iso = asIso(iso) || osloDate();
+    return String(iso).slice(0, 7);
+  }
+  function blankStreak() {
+    return { v: 3, last: "", n: 0, best: 0, broke: false, freeze: 0, freezeMonth: "", freezeUsed: "" };
+  }
+  function packStreak(o) {
+    o = o || {};
+    return {
+      v: 3,
+      last: asIso(o.last),
+      n: o.n | 0,
+      best: o.best | 0,
+      broke: !!o.broke,
+      freeze: o.freeze ? 1 : 0,
+      freezeMonth: String(o.freezeMonth || ""),
+      freezeUsed: asIso(o.freezeUsed) || ""
+    };
+  }
   function consider(box, last, n, best) {
     last = asIso(last);
     n = n | 0;
@@ -314,26 +377,36 @@
     }
     delete box._alive;
     if (!box.n && box.best) box.last = "";
-    box.v = 2;
-    writeJSON(STREAK_KEY, box);
-    return box;
+    var packed = packStreak(cur && typeof cur === "object" ? cur : box);
+    packed.last = box.last;
+    packed.n = box.n;
+    packed.best = box.best;
+    packed.broke = !!box.broke;
+    writeJSON(STREAK_KEY, packed);
+    return packed;
   }
   function readStreak() {
     var o = readJSON(STREAK_KEY);
-    if (!o || o.v !== 2) return migrateStreak();
-    return { v: 2, last: asIso(o.last), n: o.n | 0, best: o.best | 0, broke: !!o.broke };
+    if (!o || (o.v !== 2 && o.v !== 3)) return migrateStreak();
+    return packStreak(o);
   }
   function markPlayed(slug) {
     slug = slug || currentSlug();
     if (SKIP[slug]) return readStreak();
     var today = osloDate();
     var prev = readStreak();
-    var state = { v: 2, last: today, n: prev.n || 0, best: prev.best || 0, broke: false };
+    var state = packStreak(prev);
+    state.last = today;
+    state.broke = false;
     if (prev.last === today) {
       state.n = prev.n || 1;
       state.broke = !!prev.broke;
     } else if (prev.last === shiftIso(today, -1)) {
       state.n = (prev.n || 0) + 1;
+    } else if (prev.freeze && prev.last === shiftIso(today, -2) && (prev.n || 0) > 0) {
+      state.n = (prev.n || 0) + 1;
+      state.freeze = 0;
+      state.freezeUsed = today;
     } else {
       state.n = 1;
       state.broke = !!prev.last;
@@ -347,9 +420,25 @@
     var s = readStreak();
     var today = osloDate();
     if (s.last && s.last !== today && s.last !== shiftIso(today, -1)) {
-      return { v: 2, last: s.last, n: 0, best: s.best || 0, broke: false, paused: true };
+      if (s.freeze && s.last === shiftIso(today, -2) && s.n) {
+        s.freezeReady = true;
+        return s;
+      }
+      return packStreak({ last: s.last, n: 0, best: s.best || 0, freeze: s.freeze, freezeMonth: s.freezeMonth, freezeUsed: s.freezeUsed, paused: true });
     }
     return s;
+  }
+  function freezeLine() {
+    var s = readStreak();
+    var c = t();
+    var today = osloDate();
+    if (s.freezeUsed === today) return c.freezeUsed;
+    if (s.freeze) {
+      var live = streak();
+      if (live.freezeReady) return c.freezeReady;
+      return c.freezeOn;
+    }
+    return "";
   }
   function streakParts() {
     var s = streak();
@@ -359,6 +448,8 @@
     if (s.n) lines.push(fill(c.streak, s.n));
     /* Best only when it adds information: a paused streak, or a best above today. */
     if (s.best && (!s.n || s.best > s.n)) lines.push(fill(c.best, s.best));
+    var freeze = freezeLine();
+    if (freeze) lines.push(freeze);
     return lines;
   }
   function streakLine() { return streakParts().join(" · "); }
@@ -405,6 +496,155 @@
   function rematchCopy(slug) {
     slug = slug || currentSlug();
     return SPRINT[slug] ? ui("sprint") : ui("again");
+  }
+  function dayGames() {
+    var o = readJSON(DAY_GAMES_KEY);
+    var today = osloDate();
+    if (!o || o.date !== today || !Array.isArray(o.slugs)) return { date: today, slugs: [] };
+    return { date: today, slugs: o.slugs.filter(Boolean) };
+  }
+  function noteDayGame(slug) {
+    if (!slug || SKIP[slug]) return dayGames();
+    var o = dayGames();
+    if (o.slugs.indexOf(slug) < 0) o.slugs.push(slug);
+    writeJSON(DAY_GAMES_KEY, o);
+    maybeEarnFreeze(o);
+    return o;
+  }
+  function maybeEarnFreeze(day) {
+    day = day || dayGames();
+    if ((day.slugs || []).length < 3) return readStreak();
+    var s = readStreak();
+    var month = monthStamp();
+    if (s.freeze) return s;
+    if (s.freezeMonth === month) return s;
+    s.freeze = 1;
+    s.freezeMonth = month;
+    writeJSON(STREAK_KEY, packStreak(s));
+    return s;
+  }
+  function doneRounds() {
+    var n = 0;
+    try { n = parseInt(localStorage.getItem(DONE_KEY) || "0", 10); } catch (e) { n = 0; }
+    if (!n) n = plays().total | 0;
+    return n > 0 ? n : 0;
+  }
+  function bumpDoneRounds() {
+    var n = doneRounds() + 1;
+    try { localStorage.setItem(DONE_KEY, String(n)); } catch (e) {}
+    return n;
+  }
+  function lastRuns() {
+    var o = readJSON(LAST_RUN_KEY);
+    if (!o || typeof o !== "object") o = { v: 1, games: {} };
+    if (!o.games || typeof o.games !== "object") o.games = {};
+    return o;
+  }
+  function firstNum(v) {
+    var m = String(v == null ? "" : v).match(/-?\d+/);
+    return m ? parseInt(m[0], 10) : 0;
+  }
+  function noteLastRun(slug, score) {
+    slug = slug || currentSlug();
+    score = firstNum(score);
+    if (!slug || SKIP[slug] || score <= 0) return null;
+    var book = lastRuns();
+    var prev = book.games[slug] || null;
+    book.games[slug] = {
+      score: score,
+      at: osloDate(),
+      prev: prev ? prev.score : null,
+      prevAt: prev ? prev.at : ""
+    };
+    writeJSON(LAST_RUN_KEY, book);
+    return { prev: prev, now: book.games[slug] };
+  }
+  function compareLines(slug, score) {
+    slug = slug || currentSlug();
+    score = firstNum(score);
+    var c = t();
+    var lines = [];
+    var lower = !!LOWER_BETTER[slug];
+    var book = lastRuns();
+    var saved = slug && book.games[slug];
+    if (saved && saved.prev != null && score > 0) {
+      var delta = lower ? (saved.prev - score) : (score - saved.prev);
+      var yday = saved.prevAt === shiftIso(osloDate(), -1);
+      if (delta === 0) lines.push(c.vsSame);
+      else if (delta > 0) lines.push((yday ? c.vsYday : c.vsPrev).replace("{n}", String(delta)));
+      else lines.push((yday ? c.vsYdayLess : c.vsPrevLess).replace("{n}", String(Math.abs(delta))));
+    }
+    if (!lines.length) {
+      var rec = slug ? records(slug) : {};
+      var best = (rec.daily && rec.daily.score) || (rec.normal && rec.normal.score) || 0;
+      if (score > 0 && best) {
+        if ((!lower && score > best) || (lower && score < best)) lines.push(c.vsBestBeat);
+        else {
+          var gap = lower ? (score - best) : (best - score);
+          if (gap > 0) lines.push(c.vsBest.replace("{n}", String(gap)));
+        }
+      }
+    }
+    return lines.slice(0, 2);
+  }
+  function nextDaily(here) {
+    here = here || currentSlug();
+    var lang = langOf();
+    for (var i = 0; i < DAILY_HOME.length; i++) {
+      var slug = DAILY_HOME[i];
+      if (slug === here || doneToday(slug)) continue;
+      var g = bySlug(slug);
+      if (!g || !allowed(g, lang)) continue;
+      var href = g.path[lang];
+      if (slug === "logikk" || slug === "lavakule") href += "?daily=1";
+      return { slug: slug, href: href, title: g.title[lang] };
+    }
+    return null;
+  }
+  function detectEntry() {
+    try {
+      var saved = sessionStorage.getItem(ENTRY_KEY);
+      if (saved === "daily" || saved === "catalog") return saved;
+    } catch (e) {}
+    var path = location.pathname || "";
+    var search = location.search || "";
+    if (/\/daily\/?$/.test(path) || /[?&]daily=1(?:&|$)/.test(search)) return "daily";
+    try {
+      var ref = document.referrer || "";
+      if (/stop60\.no\/(?:en\/|pl\/)?daily\/?/.test(ref) || /[?&]daily=1(?:&|$)/.test(ref)) return "daily";
+    } catch (e2) {}
+    return "catalog";
+  }
+  function setEntry(src) {
+    src = src === "daily" ? "daily" : "catalog";
+    try { sessionStorage.setItem(ENTRY_KEY, src); } catch (e) {}
+    writeJSON(ENTRY_KEY, { src: src, day: osloDate() });
+    return src;
+  }
+  function entrySrc() {
+    var src = detectEntry();
+    try {
+      if (!sessionStorage.getItem(ENTRY_KEY)) setEntry(src);
+      else src = sessionStorage.getItem(ENTRY_KEY) || src;
+    } catch (e) { setEntry(src); }
+    return src === "daily" ? "daily" : "catalog";
+  }
+  function lastEntrySrc() {
+    var o = readJSON(ENTRY_KEY);
+    if (o && (o.src === "daily" || o.src === "catalog")) return o.src;
+    return entrySrc();
+  }
+  function bindEntryClicks() {
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (a.hasAttribute("data-daily") || /[?&]daily=1(?:&|$)/.test(href) || /\/daily\/?$/.test(href.split("?")[0])) {
+        setEntry("daily");
+        return;
+      }
+      if (a.closest && (a.closest(".card") || a.closest("#spill") || a.closest(".s60-cont"))) setEntry("catalog");
+    }, true);
   }
 
   function loadRec() {
@@ -550,13 +790,18 @@
     }
     var haveStreak = lines.some(function (ln) { return /Seria:|Serie:|Streak:/.test(ln); });
     if (!haveStreak) streakParts().forEach(function (ln) { if (lines.indexOf(ln) < 0) lines.push(ln); });
+    var daily = ui("dailyShare").replace("{x}", String(dailyProgress().done)).replace("{y}", String(dailyProgress().total));
+    if (lines.indexOf(daily) < 0) lines.push(daily);
+    var hook = ui("tomorrow");
+    if (lines.indexOf(hook) < 0) lines.push(hook);
+    if (!lines.some(function (ln) { return /stop60\.no/.test(ln); })) lines.push("stop60.no");
     var url = "";
     for (var i = 0; i < lines.length; i++) if (specificLink(lines[i])) url = lines[i].trim();
     if (!url) {
       url = opts.url && specificLink(opts.url) ? String(opts.url).trim() : gameUrl(opts.slug);
       lines.push(url);
     }
-    return lines.join("\n");
+    return lines.join("\n").replace(/\bStop60\b/g, "stop60.no");
   }
   function cardFoot(slug) {
     var lines = [dateLabel()];
@@ -597,6 +842,8 @@
     var fired = readJSON(RETURN_KEY) || {};
     if (fired[key] === today) return;
     gc("return-" + key);
+    var src = lastEntrySrc();
+    if (key === "d1" || key === "d7") gc("return-" + key + "-" + src);
     fired[key] = today;
     writeJSON(RETURN_KEY, fired);
   }
@@ -637,12 +884,17 @@
     try { sessionStorage.setItem(START_KEY, JSON.stringify(bag)); } catch (e) {}
     bumpPlays(slug);
     markPlayed(slug);
+    var src = entrySrc();
     if (n === 1) {
       gcOnce("start-" + slug, "start-" + slug);
-      if (bag._all === 1) gcOnce("round-first", "round-first");
+      if (bag._all === 1) {
+        gcOnce("round-first", "round-first");
+        gcOnce("round-first-" + src, "round-first-" + src);
+      }
     } else {
       gcOnce("replay-" + slug, "replay-" + slug + "-" + n);
       gcOnce("round-replay", "round-replay-" + bag._all);
+      gcOnce("round-replay-" + src, "round-replay-" + src + "-" + bag._all);
     }
     armTen(slug, n);
     return n;
@@ -874,6 +1126,7 @@
     if (root.dataset.s60rtRound !== "1") {
       root.dataset.s60rtRound = "1";
       bumpRounds(slug);
+      noteRoundDone(slug, readScore(root));
     }
     /* Keep the rematch row inside the result card. A viewport-fixed bar
        covered the board, the result buttons and the next-game links. */
@@ -916,27 +1169,9 @@
       });
       dock.appendChild(made);
     }
-    var n = roundCount(slug);
-    var haveRematch = !!(btn || rematchFn);
-    var alt = (n >= 2 || !haveRematch) ? suggest(slug) : null;
-    if (alt) {
-      var lang = langOf();
-      var a = document.createElement("a");
-      a.className = "s60rt-alt";
-      a.href = alt.path[lang];
-      var img = document.createElement("img");
-      img.src = imageOf(alt, lang);
-      img.alt = "";
-      var span = document.createElement("span");
-      var here = bySlug(slug);
-      var phrase = here && here.lively ? ui("calm") : ui("lively");
-      span.textContent = phrase.replace("{name}", alt.title[lang]);
-      a.appendChild(img);
-      a.appendChild(span);
-      dock.appendChild(a);
-    }
     paintStreakNode(root);
     paintIdentity(root, slug);
+    if (document.querySelector(".s60nx")) dock.hidden = true;
     if (ten.slug && !ten.done) finishTen(Date.now() - ten.t0 >= 10000 ? "survive" : "drop");
     if (!NO_AUTO[slug] && !opts.skipScore) {
       var raw = readScore(root);
@@ -1017,6 +1252,9 @@
     if (SKIP[slug]) return;
     migrateStreak();
     migrateRecords(loadRec());
+    entrySrc();
+    gcOnce("src-" + entrySrc(), "src-" + entrySrc());
+    bindEntryClicks();
     checkReturn();
     if (slug) checkGameReturn(slug);
     mountHome();
@@ -1075,8 +1313,27 @@
     noteRoundStart: noteRoundStart,
     plays: plays,
     dailyProgress: dailyProgress,
-    dailyProgressLine: dailyProgressLine
+    dailyProgressLine: dailyProgressLine,
+    compareLines: compareLines,
+    nextDaily: nextDaily,
+    noteRoundDone: noteRoundDone,
+    doneRounds: doneRounds,
+    freezeLine: freezeLine,
+    entrySrc: entrySrc
   };
+
+  var doneLock = { slug: "", t: 0 };
+  function noteRoundDone(slug, score) {
+    slug = slug || currentSlug();
+    var now = Date.now();
+    if (doneLock.slug === slug && now - doneLock.t < 900) return doneRounds();
+    doneLock = { slug: slug, t: now };
+    var n = bumpDoneRounds();
+    if (slug) noteDayGame(slug);
+    if (score != null && score !== "") noteLastRun(slug, score);
+    markPlayed(slug);
+    return n;
+  }
 
   var DAILY_HOME = ["lavakule", "echo", "logikk", "nostekurv", "kakeboksen", "pepperkaketarn"];
   var DAILY_EPOCH = {
