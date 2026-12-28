@@ -9,7 +9,8 @@
   body .kd-c{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:24px;row-gap:2px;align-items:center;text-align:left;padding:16px 22px}
   body .kd-c>h2{grid-column:1;grid-row:1 / span 2;white-space:nowrap}
   body .kd-c>p:first-of-type{grid-column:2;grid-row:1;margin:0}
-  body .kd-c>#kodyHome{grid-column:3;grid-row:1 / span 2}
+  body .kd-c>#kodyHome{grid-column:3;grid-row:1 / span 3}
+  body .kd-c .s6k{max-width:340px}
   body .kd-c>p:last-of-type{grid-column:2;grid-row:2}
   /* Dagens spill: 4 columns, featured tile spans two rows */
   body .today{padding:22px 0 10px}

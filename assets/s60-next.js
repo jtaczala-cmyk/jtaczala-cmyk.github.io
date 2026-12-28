@@ -50,7 +50,8 @@
       again: "Spill igjen",
       sprint: "Spill igjen (60 s)",
       next: "Neste spill",
-      home: "Til forsiden"
+      home: "Til forsiden",
+      daily: "Dagens utfordringer: {x} / {y} fullført"
     },
     en: {
       title: "One more with Magic?",
@@ -69,7 +70,8 @@
       again: "Play again",
       sprint: "Play again (60s)",
       next: "Next game",
-      home: "Home"
+      home: "Home",
+      daily: "Daily challenges: {x} / {y} done"
     },
     pl: {
       title: "Jeszcze jedna, jeśli masz ochotę",
@@ -88,7 +90,8 @@
       again: "Zagraj ponownie",
       sprint: "Zagraj jeszcze raz (60s)",
       next: "Następna gra",
-      home: "Strona główna"
+      home: "Strona główna",
+      daily: "Dzisiejsze wyzwania: {x} / {y} ukończone"
     }
   };
   var LANGS = ["no", "en", "pl"];
@@ -123,7 +126,8 @@
     ".s60nx-again{background:#f2c14e;color:#3a1208}" +
     ".s60nx-next{background:#2a1620;color:#fff6ea;border:1px solid rgba(242,193,78,.55)!important}" +
     ".s60nx-home{display:inline-flex;align-items:center;gap:8px;background:transparent;color:inherit}" +
-    ".s60nx-home img{width:36px;height:36px;border-radius:50%}";
+    ".s60nx-home img{width:36px;height:36px;border-radius:50%}" +
+    ".s60nx-daily{flex:1 1 100%;margin:2px 0 0;text-align:center;font:800 .82rem/1.3 system-ui,sans-serif;color:#f2c14e}";
 
   function langOf() {
     var path = location.pathname;
@@ -502,6 +506,18 @@
     home.appendChild(logo);
     home.appendChild(homeTxt);
     actions.appendChild(home);
+    var dailyLine = document.createElement("p");
+    dailyLine.className = "s60nx-daily";
+    dailyLine.setAttribute("data-s60-daily-progress", "1");
+    if (window.S60Retention && S60Retention.dailyProgress) {
+      var prog = S60Retention.dailyProgress();
+      dailyLine.textContent = ui.daily.replace("{x}", String(prog.done)).replace("{y}", String(prog.total));
+    } else if (window.S60Retention && S60Retention.dailyProgressLine) {
+      dailyLine.textContent = S60Retention.dailyProgressLine();
+    } else {
+      dailyLine.hidden = true;
+    }
+    actions.appendChild(dailyLine);
     box.appendChild(actions);
     var gap = gapLine(opts && opts.score != null ? opts.score : (root ? readScore(root) : ""));
     if (gap) {
@@ -688,7 +704,7 @@
       return;
     }
     var s = document.createElement("script");
-    s.src = "/assets/s60-retention.js?v=8";
+    s.src = "/assets/s60-retention.js?v=9";
     s.onload = boot;
     s.onerror = boot;
     document.head.appendChild(s);

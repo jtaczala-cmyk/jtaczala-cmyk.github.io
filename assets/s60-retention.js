@@ -171,7 +171,8 @@
     ".s60rt-alt img{width:56px;height:36px;object-fit:cover;border-radius:8px;background:#2a1620}" +
     ".s60rt-record{margin:8px 0;text-align:center;font:800 .95rem/1.3 system-ui,sans-serif;color:#f2c14e}" +
     ".s60rt-id{margin:4px 0 8px;text-align:center;font:700 .82rem/1.35 system-ui,sans-serif;opacity:.92}" +
-    ".s60rt-streak{margin:6px 0;text-align:center;font:700 .9rem/1.35 system-ui,sans-serif}";
+    ".s60rt-streak{margin:6px 0;text-align:center;font:700 .9rem/1.35 system-ui,sans-serif}" +
+    ".s60nx-daily{flex:1 1 100%;margin:0;text-align:center;font:800 .82rem/1.3 system-ui,sans-serif;color:#f2c14e}";
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function langOf() {
@@ -1072,8 +1073,73 @@
     rematchCopy: rematchCopy,
     identityLine: function (slug) { return identityParts(slug).join(" · "); },
     noteRoundStart: noteRoundStart,
-    plays: plays
+    plays: plays,
+    dailyProgress: dailyProgress,
+    dailyProgressLine: dailyProgressLine
   };
+
+  var DAILY_HOME = ["lavakule", "echo", "logikk", "nostekurv", "kakeboksen", "pepperkaketarn"];
+  var DAILY_EPOCH = {
+    nostekurv: "2026-10-31",
+    pepperkaketarn: "2026-10-31",
+    kakeboksen: "2026-11-23",
+    "mormors-hage": "2026-11-23",
+    syltetoyhylla: "2026-11-23",
+    sokkeskuffen: "2026-11-23"
+  };
+  var DAILY_KEY = {
+    nostekurv: "nostekurv.v1",
+    pepperkaketarn: "pepperkaketarn.v1",
+    kakeboksen: "kakeboksen.v1",
+    "mormors-hage": "mormors-hage.v1",
+    syltetoyhylla: "syltetoy.v1",
+    sokkeskuffen: "sokkeskuffen.v1"
+  };
+  function localIsoDay() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function grandmaDone(slug) {
+    var key = DAILY_KEY[slug];
+    var epoch = DAILY_EPOCH[slug];
+    if (!key || !epoch) return false;
+    var saved = readJSON(key);
+    if (!saved || !saved.daily) return false;
+    return saved.daily.day === daysBetween(epoch, osloDate());
+  }
+  function doneToday(slug) {
+    var iso = osloDate();
+    if (DAILY_KEY[slug]) return grandmaDone(slug);
+    if (slug === "lavakule") {
+      var n = 0;
+      try { n = parseInt(localStorage.getItem("lavakule_daily_" + osloKey()) || "0", 10); } catch (e) { n = 0; }
+      return n > 0;
+    }
+    if (slug === "echo") {
+      var echo = readJSON("echo.v1");
+      var ep = echo && echo.progress;
+      return !!(ep && ep.date === iso && ep.over);
+    }
+    if (slug === "logikk") {
+      var stats = readJSON("logikk_stats_v1");
+      if (!stats || !stats.daily) return false;
+      var local = localIsoDay();
+      return !!(stats.daily[iso] || (local !== iso && stats.daily[local]));
+    }
+    return false;
+  }
+  function dailyProgress() {
+    var done = 0;
+    for (var i = 0; i < DAILY_HOME.length; i++) if (doneToday(DAILY_HOME[i])) done++;
+    return { done: done, total: DAILY_HOME.length };
+  }
+  function dailyProgressLine() {
+    var p = dailyProgress();
+    var lang = langOf();
+    if (lang === "pl") return "Dzisiejsze wyzwania: " + p.done + " / " + p.total + " ukończone";
+    if (lang === "en") return "Daily challenges: " + p.done + " / " + p.total + " done";
+    return "Dagens utfordringer: " + p.done + " / " + p.total + " fullført";
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
