@@ -85,6 +85,7 @@
       recordDaily: "I dag er det din rekord!",
       close: "Du er i slag!",
       broke: "En ny serie starter i dag. Magic heier på deg!",
+      backAfter: "Du kom tilbake etter {n} {d} — start en ny serie.",
       day1: "dag", dayN: "dager",
       streak: "Serie: {n} {d} på rad",
       best: "Beste serie: {n} {d}",
@@ -101,9 +102,9 @@
       copied: "Kopiert. Lim inn hos en venn.",
       random: "Tilfeldig spill 60s",
       nextDaily: "Neste daglige spill",
-      freezeOn: "Seriepause klar denne måneden.",
-      freezeReady: "Seriepausen dekker én hoppet dag.",
-      freezeUsed: "Seriepausen holdt serien i live.",
+      freezeOn: "Beskyttelsesdag klar denne uken.",
+      freezeReady: "Beskyttelsesdagen dekker én hoppet dag.",
+      freezeUsed: "Beskyttelsesdagen holdt serien i live.",
       vsPrev: "{n} mer enn forrige runde.",
       vsPrevLess: "{n} mindre enn forrige runde.",
       vsYday: "{n} mer enn i går.",
@@ -124,6 +125,7 @@
       recordDaily: "That's your best on today's challenge!",
       close: "You're in fine form!",
       broke: "A new streak starts today. Magic is cheering you on!",
+      backAfter: "You came back after {n} {d} — start a new streak.",
       day1: "day", dayN: "days",
       streak: "Streak: {n} {d} in a row",
       best: "Best streak: {n} {d}",
@@ -140,9 +142,9 @@
       copied: "Copied. Paste it to a friend.",
       random: "Random 60s game",
       nextDaily: "Next daily game",
-      freezeOn: "A streak freeze is ready this month.",
-      freezeReady: "Your streak freeze covers one missed day.",
-      freezeUsed: "Your streak freeze kept the run alive.",
+      freezeOn: "A protection day is ready this week.",
+      freezeReady: "Your protection day covers one missed day.",
+      freezeUsed: "Your protection day kept the streak alive.",
       vsPrev: "{n} more than last round.",
       vsPrevLess: "{n} fewer than last round.",
       vsYday: "{n} more than yesterday.",
@@ -163,6 +165,7 @@
       recordDaily: "Dziś pada Twój rekord!",
       close: "Jesteś w formie!",
       broke: "Nowa seria zaczyna się dziś. Magic trzyma kciuki!",
+      backAfter: "Wróciłeś po {n} {d} — zacznij nową serię.",
       day1: "dzień", dayN: "dni",
       streak: "Seria: {n} {d} z rzędu",
       best: "Najlepsza seria: {n} {d}",
@@ -179,9 +182,9 @@
       copied: "Skopiowane. Wklej to znajomemu.",
       random: "Losuj grę 60s",
       nextDaily: "Następna gra dnia",
-      freezeOn: "Zamrożenie serii jest gotowe w tym miesiącu.",
-      freezeReady: "Zamrożenie pokryje jeden opuszczony dzień.",
-      freezeUsed: "Zamrożenie uratowało Twoją serię.",
+      freezeOn: "Dzień ochrony jest gotowy w tym tygodniu.",
+      freezeReady: "Dzień ochrony pokryje jeden opuszczony dzień.",
+      freezeUsed: "Dzień ochrony uratował Twoją serię.",
       vsPrev: "O {n} więcej niż w poprzedniej rundzie.",
       vsPrevLess: "O {n} mniej niż w poprzedniej rundzie.",
       vsYday: "O {n} więcej niż wczoraj.",
@@ -275,6 +278,36 @@
     var p = osloParts(d || new Date());
     return p.year + "-" + p.month + "-" + p.day;
   }
+  function playDate() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var d = asIso(q.get("d") || "");
+      if (d) return d;
+    } catch (e) {}
+    return osloDate();
+  }
+  function dayNumber(iso) {
+    iso = asIso(iso) || playDate();
+    return daysBetween("2026-01-01", iso) + 1;
+  }
+  function msUntilOsloMidnight(now) {
+    now = now || new Date();
+    var p = osloParts(now);
+    var asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+    var offset = asUtc - now.getTime();
+    var next = Date.UTC(+p.year, +p.month - 1, +p.day + 1, 0, 0, 0) - offset;
+    return Math.max(0, next - now.getTime());
+  }
+  function countdownText(ms) {
+    ms = ms == null ? msUntilOsloMidnight() : ms;
+    var total = Math.max(0, Math.floor(ms / 60000));
+    var h = Math.floor(total / 60);
+    var m = total % 60;
+    var lang = langOf();
+    if (lang === "pl") return "za " + h + "h " + pad(m) + "m";
+    if (lang === "no") return "om " + h + "t " + pad(m) + "m";
+    return "in " + h + "h " + pad(m) + "m";
+  }
   function osloKey(d) {
     var p = osloParts(d || new Date());
     return (+p.year) * 10000 + (+p.month) * 100 + (+p.day);
@@ -307,7 +340,7 @@
   }
   /* Same number for every language, unless opts.lang is set (word games such as the rebus). */
   function seed(slug, opts) {
-    var key = String(slug || currentSlug() || "stop60") + "@" + osloDate();
+    var key = String(slug || currentSlug() || "stop60") + "@" + playDate();
     if (opts && opts.lang) key += "@" + opts.lang;
     return hash(key);
   }
@@ -325,21 +358,51 @@
     iso = asIso(iso) || osloDate();
     return String(iso).slice(0, 7);
   }
+  function weekStamp(iso) {
+    iso = asIso(iso) || osloDate();
+    var p = iso.split("-");
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    var day = dt.getUTCDay() || 7;
+    dt.setUTCDate(dt.getUTCDate() + 4 - day);
+    var yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+    var week = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+    return dt.getUTCFullYear() + "-W" + pad(week);
+  }
   function blankStreak() {
-    return { v: 3, last: "", n: 0, best: 0, broke: false, freeze: 0, freezeMonth: "", freezeUsed: "" };
+    return { v: 4, last: "", n: 0, best: 0, broke: false, away: 0, freeze: 0, freezeWeek: "", freezeMonth: "", freezeUsed: "" };
   }
   function packStreak(o) {
     o = o || {};
     return {
-      v: 3,
+      v: 4,
       last: asIso(o.last),
       n: o.n | 0,
       best: o.best | 0,
       broke: !!o.broke,
+      away: o.away | 0,
       freeze: o.freeze ? 1 : 0,
+      freezeWeek: String(o.freezeWeek || ""),
       freezeMonth: String(o.freezeMonth || ""),
       freezeUsed: asIso(o.freezeUsed) || ""
     };
+  }
+  function syncLoopStore(s) {
+    s = s || readStreak();
+    writeJSON("s60-loop", {
+      streakCount: s.n | 0,
+      lastPlayedDate: s.last || "",
+      freezeAvailable: s.freeze ? 1 : 0,
+      bestScore: (function () {
+        var rec = loadRec();
+        var out = {};
+        Object.keys((rec && rec.games) || {}).forEach(function (slug) {
+          var g = rec.games[slug] || {};
+          var n = (g.normal && g.normal.score) || (g.daily && g.daily.score) || 0;
+          if (n) out[slug] = n;
+        });
+        return out;
+      })()
+    });
   }
   function consider(box, last, n, best) {
     last = asIso(last);
@@ -394,8 +457,20 @@
   }
   function readStreak() {
     var o = readJSON(STREAK_KEY);
-    if (!o || (o.v !== 2 && o.v !== 3)) return migrateStreak();
-    return packStreak(o);
+    if (!o || (o.v !== 2 && o.v !== 3 && o.v !== 4)) return migrateStreak();
+    var packed = packStreak(o);
+    packed = grantWeeklyFreeze(packed);
+    return packed;
+  }
+  function grantWeeklyFreeze(s) {
+    s = packStreak(s);
+    var week = weekStamp();
+    if (s.freezeWeek !== week) {
+      s.freeze = 1;
+      s.freezeWeek = week;
+      writeJSON(STREAK_KEY, s);
+    }
+    return s;
   }
   function markPlayed(slug) {
     slug = slug || currentSlug();
@@ -414,12 +489,16 @@
       state.n = (prev.n || 0) + 1;
       state.freeze = 0;
       state.freezeUsed = today;
+      state.away = 0;
+      gcOnce("streak-freeze-used", "streak-freeze-used-" + today);
     } else {
       state.n = 1;
       state.broke = !!prev.last;
+      state.away = prev.last ? daysBetween(prev.last, today) : 0;
     }
     if (state.n > state.best) state.best = state.n;
     writeJSON(STREAK_KEY, state);
+    syncLoopStore(state);
     if (slug) remember(slug);
     return state;
   }
@@ -431,7 +510,7 @@
         s.freezeReady = true;
         return s;
       }
-      return packStreak({ last: s.last, n: 0, best: s.best || 0, freeze: s.freeze, freezeMonth: s.freezeMonth, freezeUsed: s.freezeUsed, paused: true });
+      return packStreak({ last: s.last, n: 0, best: s.best || 0, freeze: s.freeze, freezeWeek: s.freezeWeek, freezeMonth: s.freezeMonth, freezeUsed: s.freezeUsed, away: daysBetween(s.last, today), paused: true });
     }
     return s;
   }
@@ -451,7 +530,12 @@
     var s = streak();
     var c = t();
     var lines = [];
-    if (s.broke && s.n) lines.push(c.broke);
+    if (s.broke && s.n) {
+      var away = s.away | 0;
+      if (!away && s.last) away = daysBetween(s.last, osloDate());
+      if (away >= 2) lines.push(c.backAfter.replace("{n}", String(away)).replace("{d}", dayWord(away)));
+      else lines.push(c.broke);
+    }
     if (s.n) lines.push(fill(c.streak, s.n));
     /* Best only when it adds information: a paused streak, or a best above today. */
     if (s.best && (!s.n || s.best > s.n)) lines.push(fill(c.best, s.best));
@@ -519,16 +603,7 @@
     return o;
   }
   function maybeEarnFreeze(day) {
-    day = day || dayGames();
-    if ((day.slugs || []).length < 3) return readStreak();
-    var s = readStreak();
-    var month = monthStamp();
-    if (s.freeze) return s;
-    if (s.freezeMonth === month) return s;
-    s.freeze = 1;
-    s.freezeMonth = month;
-    writeJSON(STREAK_KEY, packStreak(s));
-    return s;
+    return grantWeeklyFreeze(readStreak());
   }
   function doneRounds() {
     var n = 0;
@@ -1016,7 +1091,7 @@
   }
   function findRematch(root) {
     if (!root) return null;
-    return root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, [data-s60-rematch]");
+    return root.querySelector("#againBtn, #replayBtn, #retryBtn, #echoAgain, #sprintAgain, [data-s60-rematch]");
   }
   function detectMode(root) {
     var over = document.getElementById("over");
@@ -1286,6 +1361,10 @@
 
   window.S60Retention = {
     osloDate: osloDate,
+    playDate: playDate,
+    dayNumber: dayNumber,
+    msUntilOsloMidnight: msUntilOsloMidnight,
+    countdownText: countdownText,
     osloKey: osloKey,
     shiftIso: shiftIso,
     seed: seed,
@@ -1326,7 +1405,9 @@
     noteRoundDone: noteRoundDone,
     doneRounds: doneRounds,
     freezeLine: freezeLine,
-    entrySrc: entrySrc
+    entrySrc: entrySrc,
+    weekStamp: weekStamp,
+    syncLoopStore: syncLoopStore
   };
 
   var doneLock = { slug: "", t: 0 };

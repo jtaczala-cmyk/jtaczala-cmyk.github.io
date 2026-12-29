@@ -157,7 +157,7 @@
 
   var state = load();
   var stats = state.stats;
-  var today = L.osloDate(new Date());
+  var today = (window.S60Retention && S60Retention.playDate) ? S60Retention.playDate() : L.osloDate(new Date());
   if (!state.progress || state.progress.date !== today) state.progress = fresh(today);
   var progress = state.progress;
   var day = L.dayFor(today);

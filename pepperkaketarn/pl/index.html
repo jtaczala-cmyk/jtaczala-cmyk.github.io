@@ -225,6 +225,8 @@ var lang = T[P.lang] ? P.lang : "no";
 /* ---------- calendar day (Europe/Oslo), season ---------- */
 function today(){
   var d = new Date();
+  var forced = QS.get("d") || "";
+  if (/^\d{4}-\d\d-\d\d$/.test(forced)){ var fp = forced.split("-"); return new Date(+fp[0], +fp[1] - 1, +fp[2], 12, 0, 0); }
   if (DEBUG && /^\d{4}-\d\d-\d\d$/.test(QS.get("date") || "")){ var p = QS.get("date").split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0); }
   var iso = "";
   try {
@@ -920,8 +922,8 @@ window.__pk = {
 <script src="/assets/s60-start.js?v=4" defer></script>
 <script src="/assets/s60-mode.js?v=1" defer></script>
 <script src="/assets/s60-seasonal.js?v=1"></script>
-<script src="/assets/s60-retention.js?v=11" defer></script>
-<script src="/assets/s60-next.js?v=17" defer></script>
+<script src="/assets/s60-retention.js?v=12" defer></script>
+<script src="/assets/s60-next.js?v=18" defer></script>
 <script>
 /* House icon on the shared back-to-games control becomes the stop60.no round mark, at the same size.
    The end-screen replay bar is tucked into the card so it cannot cover the board or Magic. */
