@@ -168,7 +168,7 @@
   }
 
   var state = load();
-  var today = L.osloDate(new Date());
+  var today = (window.S60Retention && S60Retention.playDate) ? S60Retention.playDate() : L.osloDate(new Date());
   if (!state.byDate[today]) state.byDate[today] = { steps: {}, seconds: 0, finished: false };
   var run = state.byDate[today];
   run.steps = run.steps || {};

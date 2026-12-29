@@ -1100,8 +1100,11 @@ function seedFromChallenge(seed) {
 }
 function reset() {
   var ch = challengeInfo();
-  if (ch.seed && /^\d{4}-\d{2}-\d{2}$/.test(ch.seed) && ch.seed.replace(/-/g, "") === String(todayKey())) daily = true;
-  seedState = daily ? todayKey() * 2654435761 : (ch.seed ? seedFromChallenge(ch.seed) * 2654435761 : (Math.random() * 4294967296) | 0);
+  var dayParam = "";
+  try { dayParam = (new URLSearchParams(location.search).get("d") || "").trim(); } catch (e) {}
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dayParam)) { daily = true; ch.seed = dayParam; }
+  if (ch.seed && /^\d{4}-\d{2}-\d{2}$/.test(ch.seed)) daily = true;
+  seedState = daily && ch.seed && /^\d{4}-\d{2}-\d{2}$/.test(ch.seed) ? ((+ch.seed.replace(/-/g, "")) * 2654435761) : (daily ? todayKey() * 2654435761 : (ch.seed ? seedFromChallenge(ch.seed) * 2654435761 : (Math.random() * 4294967296) | 0));
   clearWorld();
   for (const sh of shards) scene.remove(sh.m); shards.length = 0;
   setCracks(0); shellMesh.visible = false; halo.visible = false; bubble.visible = false; glass.visible = true; marble.visible = true; marble.scale.setScalar(1);
@@ -1564,7 +1567,7 @@ try {
   if (/(?:[?&]daily=1(?:&|$))|(?:#daily(?:\b|$))/.test((location.search || '') + (location.hash || ''))) {
     var db = $('dailyBtn');
     setMode(true);
-  } else if (challengeInfo().seed && /^\d{4}-\d{2}-\d{2}$/.test(challengeInfo().seed) && challengeInfo().seed.replace(/-/g, "") === String(todayKey())) {
+  } else if ((challengeInfo().seed && /^\d{4}-\d{2}-\d{2}$/.test(challengeInfo().seed)) || /(?:[?&]d=\d{4}-\d{2}-\d{2}(?:&|$))/.test(location.search || "")) {
     setMode(true);
   }
 } catch (e) {}
