@@ -42,6 +42,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   ];
   /* Polish-only games are offered only on Polish pages. */
   var PL_ONLY = { "dziki-w-warszawie": true };
+  /* Restore Pakkeflyet: set julegaver to false in /assets/s60-seasonal.js. */
+  function hiddenGame(slug) {
+    var map = window.S60_HIDDEN_GAMES;
+    if (!map) return slug === "julegaver";
+    return !!map[slug];
+  }
 
   var LANGS = ["no", "en", "pl"];
   var GAMES = RAW.map(function (row) {
@@ -117,6 +123,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   var CRISIS = /suicid|selvmord|selvskad|samob[oó]j|kill myself|want to die|end my life|hurt myself|self-harm|chc[eę] umrze|nie chc[eę] [zż]y[cć]|zabi[cć] si[eę]|vil d[øo]\b|orke[rt] ikke|panic attack|atak paniki|panikkanfall|depresj|depress|anxiety|\bangst\b|psycholog|psykolog|terapi|\btherapy\b|medical advice|medisinsk|lekarsk|kryzys|\bcrisis\b/i;
 
   function availableHere(g) {
+    if (hiddenGame(g.slug)) return false;
     return !PL_ONLY[g.slug] || lang === "pl";
   }
 

@@ -4,6 +4,12 @@
 (function () {
   "use strict";
   var SKIP = { strom: 1, power: 1, prad: 1, eddie: 1, "eddie-dice": 1, "eddies-dice": 1, terninger: 1 };
+  /* Restore Pakkeflyet: set julegaver to false in /assets/s60-seasonal.js. */
+  function hiddenGame(slug) {
+    var map = window.S60_HIDDEN_GAMES;
+    if (!map) return slug === "julegaver";
+    return !!map[slug];
+  }
   /* slug, titles no|en|pl, paths no|en|pl, image, polish-only */
   var RAW = [
     ["nostekurv", "Nøstekurv|Kitty Yarn|Motki kotki", "/nostekurv/|/nostekurv/en/|/nostekurv/pl/", "/nostekurv/card.jpg?v=6"],
@@ -212,7 +218,7 @@
     return h;
   }
   function allowed(g, lang, here) {
-    if (!g || SKIP[g.slug] || g.slug === here) return false;
+    if (!g || SKIP[g.slug] || hiddenGame(g.slug) || g.slug === here) return false;
     if (g.plOnly && lang !== "pl") return false;
     if (/eddie|dice|strøm|strom|\bpower\b|prąd|\bprad\b/i.test(g.title.no + " " + g.title.en + " " + g.title.pl)) return false;
     return true;
@@ -691,7 +697,7 @@
       return;
     }
     var s = document.createElement("script");
-    s.src = "/assets/s60-retention.js?v=10";
+    s.src = "/assets/s60-retention.js?v=11";
     s.onload = boot;
     s.onerror = boot;
     document.head.appendChild(s);

@@ -15,6 +15,8 @@ export interface Game {
   alias: string[];
   /** Polish-only game: offered only when the page/conversation language is Polish. */
   plOnly?: boolean;
+  /** Hidden from Magic recommendations. Restore Pakkeflyet: set hidden to false. */
+  hidden?: boolean;
 }
 
 export const GAMES: Game[] = [
@@ -284,6 +286,7 @@ export const GAMES: Game[] = [
   },
   {
     slug: "julegaver",
+    hidden: true, // Restore for Christmas 2027: set hidden to false.
     moods: ["funny", "quick"],
     title: { no: "Pakkeflyet", en: "Parcel Drop", pl: "Lot z paczkami" },
     path: { no: "/julegaver/", en: "/julegaver/en/", pl: "/julegaver/pl/" },
@@ -356,9 +359,9 @@ export function assertCatalogSafe(): void {
 
 /** Games Magic may offer in this language. Polish-only games are left out for Norwegian and English. */
 export function gamesForLang(lang: Lang): Game[] {
-  return GAMES.filter((g) => !g.plOnly || lang === "pl");
+  return GAMES.filter((g) => !g.hidden && (!g.plOnly || lang === "pl"));
 }
 
 export function gameAllowedInLang(game: Game, lang: Lang): boolean {
-  return !game.plOnly || lang === "pl";
+  return !game.hidden && (!game.plOnly || lang === "pl");
 }
