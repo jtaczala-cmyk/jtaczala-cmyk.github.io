@@ -255,7 +255,7 @@
     return { date: date, rows: [], current: [], over: false, won: false, counted: false, started: false };
   }
   var state = load();
-  var today = L.osloDate(new Date());
+  var today = (window.S60Retention && S60Retention.playDate) ? S60Retention.playDate() : L.osloDate(new Date());
   if (!state.progress || state.progress.date !== today) state.progress = freshProgress(today);
   var progress = state.progress;
   var secret = L.sequenceFor(today);
