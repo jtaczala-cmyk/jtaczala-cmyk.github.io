@@ -29,6 +29,13 @@
   };
   var RANDOM_SKIP = { "midnight-whispers-ar": 1 };
   var SEASONAL = {};
+  /* Hidden games stay in RAW so a bookmarked /julegaver/ URL still resolves.
+     Restore Pakkeflyet: set julegaver to false in /assets/s60-seasonal.js. */
+  function hiddenGame(slug) {
+    var map = window.S60_HIDDEN_GAMES;
+    if (!map) return slug === "julegaver";
+    return !!map[slug];
+  }
 
   /* slug, titles no|en|pl, paths no|en|pl, image, polish-only, lively */
   var RAW = [
@@ -243,7 +250,7 @@
     return null;
   }
   function allowed(g, lang) {
-    if (!g || SKIP[g.slug]) return false;
+    if (!g || SKIP[g.slug] || hiddenGame(g.slug)) return false;
     if (g.plOnly && lang !== "pl") return false;
     return true;
   }
@@ -805,10 +812,10 @@
     var out = [];
     items.forEach(function (it) {
       var slug = it && it.slug;
-      if (slug && !SKIP[slug] && bySlug(slug) && out.indexOf(slug) < 0) out.push(slug);
+      if (slug && !SKIP[slug] && !hiddenGame(slug) && bySlug(slug) && out.indexOf(slug) < 0) out.push(slug);
     });
     fromGuide.forEach(function (slug) {
-      if (slug && !SKIP[slug] && bySlug(slug) && out.indexOf(slug) < 0) out.push(slug);
+      if (slug && !SKIP[slug] && !hiddenGame(slug) && bySlug(slug) && out.indexOf(slug) < 0) out.push(slug);
     });
     return out;
   }

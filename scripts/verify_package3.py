@@ -50,7 +50,6 @@ GAMES = {
         "en": "/midnight-whispers-ar/en/",
         "pl": "/midnight-whispers-ar/pl/",
     },
-    "julegaver": {"nb": "/julegaver/", "en": "/julegaver/en/", "pl": "/julegaver/pl/"},
     "sjakk": {"nb": "/sjakk/", "en": "/sjakk/en/", "pl": "/sjakk/pl/"},
     "musepote": {"nb": "/musepote/", "en": "/musepote/en/", "pl": "/musepote/pl/"},
     "echo": {"nb": "/echo/", "en": "/echo/en/", "pl": "/echo/pl/"},
