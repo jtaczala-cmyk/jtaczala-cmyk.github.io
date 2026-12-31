@@ -21,7 +21,7 @@
   var LAST_RUN_KEY = "s60-last-run";
   var DONE_KEY = "s60-rounds-done";
   var ENTRY_KEY = "s60-entry";
-  var LOWER_BETTER = { echo: 1, rebus: 1, tall: 1 };
+  var LOWER_BETTER = { echo: 1, rebus: 1, tall: 1, perlestien: 1 };
   var SPRINT = {
     musepote: 1, kometknus: 1, robaki: 1, lavakule: 1, kattesprang: 1, echo: 1,
     ufobang: 1, stjernestorm: 1, redning: 1, pepperkaketarn: 1, julegaver: 1,
@@ -55,6 +55,7 @@
     ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg?v=5", 0, 1],
     ["rebus", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg?v=5", 0, 0],
     ["tall", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg?v=5", 0, 0],
+    ["perlestien", "Perlestien|Pearl Path|Perłowa ścieżka", "/perlestien/|/perlestien/en/|/perlestien/pl/", "/perlestien/card.jpg?v=1", 0, 0],
     ["trening", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg?v=5", 0, 0],
     ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/assets/games/hefau-card.webp?v=5", 0, 0],
     ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/no/|/robaki/en/|/robaki/", "/assets/games/robaki-card.webp?v=5", 0, 1],
@@ -197,7 +198,7 @@
     }
   };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var NO_AUTO = { echo: 1, rebus: 1, tall: 1, trening: 1, sjakk: 1, aximore: 1 };
+  var NO_AUTO = { echo: 1, rebus: 1, tall: 1, perlestien: 1, trening: 1, sjakk: 1, aximore: 1 };
   var GRANDMA = [
     ["nostekurv.v1", "nostekurv", "2026-10-31"],
     ["kakeboksen.v1", "kakeboksen", "2026-11-23"],
