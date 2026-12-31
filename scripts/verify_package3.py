@@ -55,6 +55,7 @@ GAMES = {
     "echo": {"nb": "/echo/", "en": "/echo/en/", "pl": "/echo/pl/"},
     "rebus": {"nb": "/rebus/", "en": "/rebus/en/", "pl": "/rebus/pl/"},
     "tall": {"nb": "/tall/", "en": "/tall/en/", "pl": "/tall/pl/"},
+    "perlestien": {"nb": "/perlestien/", "en": "/perlestien/en/", "pl": "/perlestien/pl/"},
     "trening": {"nb": "/trening/", "en": "/trening/en/", "pl": "/trening/pl/"},
     "hefau": {"nb": "/hefau/", "en": "/hefau/en/", "pl": "/hefau/pl/"},
     "logikk": {"nb": "/logikk/", "en": "/logikk/en/", "pl": "/logikk/pl/"},

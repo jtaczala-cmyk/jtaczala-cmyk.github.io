@@ -29,6 +29,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     ["echo", "puzzle,quick", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg?v=5", "Gjett dagens rekke av fem farger på seks forsøk.|Guess today's row of five colours in six tries.|Odgadnij dzisiejszy rząd pięciu kolorów w sześciu próbach.", "echo,farger,colours,kolory,sekvens"],
     ["rebus", "puzzle,quick", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg?v=5", "Et bilde og noen bokstaver blir til et ord.|A picture and a few letters turn into a word.|Obrazek i kilka liter składają się w słowo.", "rebus,rebusen"],
     ["tall", "puzzle,quick", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg?v=5", "Finn tallet som mangler, og lag et sant regnestykke.|Find the missing number, then make a true equation.|Znajdź brakującą liczbę, a potem ułóż prawdziwe równanie.", "tall,liczba,number"],
+    ["perlestien", "puzzle,relax", "Perlestien|Pearl Path|Perłowa ścieżka", "/perlestien/|/perlestien/en/|/perlestien/pl/", "/perlestien/card.jpg?v=1", "Trekk én sti gjennom alle rutene, med perlene i rekkefølge.|Draw one path through every square, pearls in order.|Poprowadź jedną ścieżkę przez wszystkie pola, z perłami po kolei.", "perle,pearl,ścieżka,sti"],
     ["trening", "puzzle,quick", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg?v=5", "Fire små oppgaver på rad, til en god start på dagen.|Four small puzzles in a row, a gentle start to the day.|Cztery małe zadania z rzędu, na dobry początek dnia.", "trening,morning,poranny,sett"],
     ["hefau", "relax,puzzle", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/assets/games/hefau-card.webp?v=5", "Før tre løver langs den kveilede gullkobraen.|Race three lions along the coiled golden cobra.|Poprowadź trzy lwy po zwiniętej złotej kobrze.", "cobra,kobra,brettspill"],
     ["robaki", "quick", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/no/|/robaki/en/|/robaki/", "/assets/games/robaki-card.webp?v=5", "Kjør lastebilen og knus de svarte krypene. 60 sekunder.|Drive the truck and squash the black bugs. 60 seconds.|Jedź ciężarówką i rozgniataj czarne robaki. 60 sekund.", "bugs,robaki,sneaky,kryp"],
@@ -132,7 +133,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   var FEATURED_SLUGS = [
     "nostekurv", "echo", "pepperkaketarn", "kakeboksen", "mormors-hage",
     "syltetoyhylla", "sokkeskuffen", "lavakule", "musepote", "kometknus",
-    "stjernestorm", "kattesprang", "julegaver", "rebus", "tall", "sjakk",
+    "stjernestorm", "kattesprang", "julegaver", "rebus", "tall", "perlestien", "sjakk",
     "dziki-w-warszawie", "aspheris", "aximore"
   ];
 

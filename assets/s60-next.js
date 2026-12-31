@@ -28,6 +28,7 @@
     ["echo", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg?v=5"],
     ["rebus", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg?v=5"],
     ["tall", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg?v=5"],
+    ["perlestien", "Perlestien|Pearl Path|Perłowa ścieżka", "/perlestien/|/perlestien/en/|/perlestien/pl/", "/perlestien/card.jpg?v=1"],
     ["trening", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg?v=5"],
     ["hefau", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/assets/games/hefau-card.webp?v=5"],
     ["robaki", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/no/|/robaki/en/|/robaki/", "/assets/games/robaki-card.webp?v=5"],
@@ -257,7 +258,7 @@
     return null;
   }
   var GROUP = {
-    logikk: "puzzle", echo: "puzzle", rebus: "puzzle", tall: "puzzle", trening: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
+    logikk: "puzzle", echo: "puzzle", rebus: "puzzle", tall: "puzzle", perlestien: "puzzle", trening: "puzzle", nostekurv: "puzzle", "mormors-hage": "puzzle", pepperkaketarn: "puzzle",
     kakeboksen: "puzzle", syltetoyhylla: "puzzle", sokkeskuffen: "puzzle", aximore: "puzzle",
     sjakk: "puzzle", hefau: "puzzle",
     kattesprang: "cat", musepote: "cat", kometknus: "cat",
@@ -433,7 +434,7 @@
   function isDailyNow() {
     if (/[?&](daily=1|d=\d{4}-\d{2}-\d{2})(?:&|$)/.test(location.search)) return true;
     var slug = currentSlug();
-    return slug === "echo" || slug === "rebus" || slug === "tall" || slug === "trening" || slug === "logikk";
+    return slug === "echo" || slug === "rebus" || slug === "tall" || slug === "perlestien" || slug === "trening" || slug === "logikk";
   }
   function isSprintNow() {
     var slug = currentSlug();

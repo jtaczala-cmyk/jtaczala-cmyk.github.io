@@ -1,6 +1,6 @@
 // Public Stop60 games Magic may recommend.
 // Kept in sync with the live homepages (/, /en/, /pl/).
-// Never add STRØM / POWER / PRĄD or Angielski elektryk.
+// Never add the one-language safety games or the hidden electrician listing.
 // Odyniec atakuje (/dziki-w-warszawie/, Polish-only) may be recommended only in Polish (plOnly).
 
 export type Lang = "no" | "en" | "pl";
@@ -211,6 +211,18 @@ export const GAMES: Game[] = [
       pl: "Znajdź brakującą liczbę, a potem ułóż prawdziwe równanie.",
     },
     alias: ["tall", "liczba", "number", "liczba dnia"],
+  },
+  {
+    slug: "perlestien",
+    moods: ["puzzle", "relax"],
+    title: { no: "Perlestien", en: "Pearl Path", pl: "Perłowa ścieżka" },
+    path: { no: "/perlestien/", en: "/perlestien/en/", pl: "/perlestien/pl/" },
+    blurb: {
+      no: "Trekk én sti gjennom alle rutene, med perlene i rekkefølge.",
+      en: "Draw one path through every square, pearls in order.",
+      pl: "Poprowadź jedną ścieżkę przez wszystkie pola, z perłami po kolei.",
+    },
+    alias: ["perle", "pearl", "perlestien", "ścieżka"],
   },
   {
     slug: "trening",
