@@ -21,16 +21,18 @@
       nextPearl: "Neste perle: {n}",
       hintOn: "Neste rute lyser. Følg den.",
       hintBack: "Stien gikk feil vei. Dra tilbake, eller nullstill.",
-      solvedFast: "Så kjapt! Stien lå pent for deg.",
-      solved: "Brettet er fullt. Du fant veien.",
-      solvedSlow: "Du tok deg tid, og stien satt til slutt.",
+      solvedFast: "For en fart!",
+      solvedGood: "Du er i form!",
+      solved: "Bra jobba!",
+      solvedSlow: "Du klarte det — raskere i morgen?",
       record: "Ny rekord på denne størrelsen!",
-      beat: "Klarer du en raskere sti?",
+      beat: "Klarer du å slå tiden din?",
       again: "Spill igjen",
       newBoard: "Ny sti",
       share: "Del resultatet",
       copied: "Kopiert. Lim det inn hos en venn.",
       tomorrow: "I morgen ligger en ny sti klar, lik for alle.",
+      streakOne: "Serie: 1 dag",
       streak: "Serie: {n} dager",
       love: "Spill laget av lidenskap",
       privacy: "Personvern",
@@ -53,16 +55,18 @@
       nextPearl: "Next pearl: {n}",
       hintOn: "The next square is lit. Follow it.",
       hintBack: "The path left the trail. Drag back, or reset.",
-      solvedFast: "That was quick! The path sat neatly for you.",
-      solved: "The board is full. You found the way.",
-      solvedSlow: "You took your time, and the path settled in the end.",
+      solvedFast: "What a pace!",
+      solvedGood: "You're on form!",
+      solved: "Well done!",
+      solvedSlow: "Solved — faster tomorrow?",
       record: "A new record for this size!",
-      beat: "Can you beat that time?",
+      beat: "Can you beat your time?",
       again: "Play again",
       newBoard: "New path",
       share: "Share result",
       copied: "Copied. Paste it to a friend.",
       tomorrow: "Tomorrow a new path is ready, the same for everyone.",
+      streakOne: "Streak: 1 day",
       streak: "Streak: {n} days",
       love: "Games made out of passion",
       privacy: "Privacy",
@@ -85,16 +89,19 @@
       nextPearl: "Następna perła: {n}",
       hintOn: "Następne pole świeci. Idź za nim.",
       hintBack: "Ścieżka zeszła z tropu. Cofnij palcem albo zacznij od nowa.",
-      solvedFast: "Ale szybko! Ścieżka ułożyła się sama.",
-      solved: "Plansza pełna. Droga jest.",
-      solvedSlow: "Spokojnie, bez pośpiechu — i ścieżka w końcu siadła.",
+      solvedFast: "Ale tempo!",
+      solvedGood: "Jesteś w formie!",
+      solved: "Dobra robota!",
+      solvedSlow: "Udało się — jutro szybciej?",
       record: "Nowy rekord na tej planszy!",
-      beat: "Da się pobić ten czas?",
+      beat: "Pobijesz ten czas?",
       again: "Jeszcze raz",
       newBoard: "Nowa ścieżka",
       share: "Udostępnij wynik",
       copied: "Skopiowane. Wklej to znajomemu.",
       tomorrow: "Jutro czeka nowa ścieżka, ta sama dla wszystkich.",
+      streakOne: "Seria: 1 dzień",
+      streakFew: "Seria: {n} dni",
       streak: "Seria: {n} dni",
       love: "Gry tworzone z pasji",
       privacy: "Prywatność",
@@ -182,7 +189,15 @@
     if (window.S60Retention && S60Retention.playDate) return S60Retention.playDate();
     return L.osloDate();
   }
-  function resize() { draw(); }
+  function fitBoard() {
+    var stage = document.querySelector(".stage");
+    if (!stage || !canvas) return;
+    var size = Math.floor(Math.min(stage.clientWidth - 4, stage.clientHeight - 4, window.innerWidth - 8));
+    if (size < 180) size = 180;
+    canvas.style.width = size + "px";
+    canvas.style.height = size + "px";
+  }
+  function resize() { fitBoard(); draw(); }
   function cellAt(clientX, clientY) {
     var r = canvas.getBoundingClientRect();
     var x = clientX - r.left;
@@ -281,10 +296,27 @@
     showEnd(sec, isRecord);
   }
   function verdict(sec) {
-    var par = state.puzzle.n * state.puzzle.n * 1.6;
-    if (sec <= par) return T.solvedFast;
-    if (sec <= par * 2.2) return T.solved;
+    var cells = state.puzzle.n * state.puzzle.n;
+    if (sec <= cells * 1.2) return T.solvedFast;
+    if (sec <= cells * 2) return T.solvedGood;
+    if (sec <= cells * 3.2) return T.solved;
     return T.solvedSlow;
+  }
+  function streakText(n) {
+    if (!n) return "";
+    if (n === 1) return T.streakOne;
+    return T.streak.replace("{n}", String(n));
+  }
+  function compactEnd() {
+    var card = end.querySelector(".card");
+    if (!card) return;
+    var boxes = card.querySelectorAll(".s60nx");
+    for (var b = 1; b < boxes.length; b++) boxes[b].remove();
+    var hide = card.querySelectorAll(".row, .love, .small, #endStreak, .s60B, .s60F");
+    for (var i = 0; i < hide.length; i++) {
+      hide[i].hidden = true;
+      hide[i].style.display = "none";
+    }
   }
   function showEnd(sec, isRecord) {
     $("endTitle").textContent = verdict(sec);
@@ -293,13 +325,16 @@
     $("endRecord").textContent = isRecord ? T.record : T.beat;
     $("endNext").textContent = state.mode === "daily" ? T.tomorrow : T.dailyDone;
     var st = save.streak || 0;
-    $("endStreak").textContent = st ? T.streak.replace("{n}", String(st)) : "";
+    $("endStreak").textContent = streakText(st);
+    $("endStreak").hidden = true;
     end.hidden = false;
     try {
       if (window.S60Next && S60Next.show) {
         S60Next.show({ root: end.querySelector(".card"), ownShare: true, name: T.title, score: fmt(state.elapsed) });
       }
     } catch (e) {}
+    compactEnd();
+    setTimeout(compactEnd, 50);
   }
   function shareText() {
     var iso = today();
@@ -345,8 +380,8 @@
       for (var c = 0; c < n; c++) {
         var id = r * n + c;
         var el = cells[id];
-        el.className = "cell" + ((r + c) % 2 ? " alt" : "") + (state.trail.indexOf(id) >= 0 ? " on" : "") + (state.hintCell === id ? " hint" : "");
         var mark = state.puzzle.marks[id];
+        el.className = "cell" + ((r + c) % 2 ? " alt" : "") + (state.trail.indexOf(id) >= 0 ? " on" : "") + (state.hintCell === id ? " hint" : "") + (mark ? " has-pearl" : "");
         if (mark) {
           el.innerHTML = '<span class="pearl' + (state.trail.indexOf(id) >= 0 ? " lit" : "") + '">' + mark + "</span>";
         } else el.innerHTML = "";
