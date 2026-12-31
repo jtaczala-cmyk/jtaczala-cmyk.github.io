@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nb" data-lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b3d4a">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Perlestien er et gratis daglig spill på stop60.no. Trekk én sti gjennom alle rutene, og la de nummererte perlene komme i rekkefølge. Samme sti for alle, uten reklame og uten konto.">
+<link rel="canonical" href="https://stop60.no/perlestien/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/perlestien/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/perlestien/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/perlestien/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/perlestien/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="stop60.no">
+<meta property="og:title" content="Perlestien – perler i rekkefølge | gratis spill uten reklame">
+<meta property="og:description" content="Perlestien er et gratis daglig spill på stop60.no. Trekk én sti gjennom alle rutene, og la de nummererte perlene komme i rekkefølge. Samme sti for alle, uten reklame og uten konto.">
+<meta property="og:url" content="https://stop60.no/perlestien/">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:image" content="https://stop60.no/perlestien/og-no.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Perlestien: et turkist brett med gylne perler og en oransje sti">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Perlestien – perler i rekkefølge | gratis spill uten reklame">
+<meta name="twitter:description" content="Perlestien er et gratis daglig spill på stop60.no. Trekk én sti gjennom alle rutene, og la de nummererte perlene komme i rekkefølge. Samme sti for alle, uten reklame og uten konto.">
+<meta name="twitter:image" content="https://stop60.no/perlestien/og-no.jpg">
+<title>Perlestien – perler i rekkefølge | gratis spill uten reklame</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Perlestien","url":"https://stop60.no/perlestien/","description":"Perlestien er et gratis daglig spill på stop60.no. Trekk én sti gjennom alle rutene, og la de nummererte perlene komme i rekkefølge. Samme sti for alle, uten reklame og uten konto.","inLanguage":"nb","genre":["Puzzle"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"},"publisher":{"@type":"Organization","name":"stop60.no","url":"https://stop60.no/"},"image":"https://stop60.no/perlestien/og-no.jpg"}</script>
+<link rel="icon" href="/perlestien/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/perlestien/icon-32.png">
+<link rel="apple-touch-icon" href="/perlestien/apple-touch-icon.png">
+<link rel="manifest" href="/perlestien/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
+<link rel="stylesheet" href="/perlestien/game.css?v=11">
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="36" height="36" alt="stop60.no"><span>stop60.no</span></a>
+  <nav class="langs" aria-label="Språk"><a href="/perlestien/" hreflang="nb" lang="nb" aria-current="page">NO</a><a href="/perlestien/en/" hreflang="en" lang="en">EN</a><a href="/perlestien/pl/" hreflang="pl" lang="pl">PL</a></nav>
+</header>
+<div class="mode">
+  <button type="button" id="modeDaily" aria-pressed="true">Dagens sti</button>
+  <button type="button" id="modePractice" aria-pressed="false">Øving</button>
+</div>
+<div class="hud">
+  <span class="chip">Tid <b id="timeV">0:00</b></span>
+  <span class="chip">Trekk <b id="movesV">0</b></span>
+  <span class="chip" id="sizeV"></span>
+  <span class="chip" id="needV"></span>
+</div>
+<div class="stage"><div id="board" role="application" aria-label="Perlestien"></div></div>
+<p class="hintline" id="hintLine" role="status"></p>
+<div class="tools">
+  <button type="button" id="undoBtn">Angre</button>
+  <button type="button" id="resetBtn">Nullstill</button>
+  <button type="button" id="hintBtn">Hint</button>
+  <button type="button" class="ghost" id="muteBtn">Lyd av</button>
+</div>
+<p class="seo">Perlestien er et gratis spill i nettleseren. Du trekker én sammenhengende sti som fyller hele brettet, og perlene 1, 2, 3 og videre må komme i den rekkefølgen. Dagens sti er den samme for alle.</p>
+</div>
+<div id="menu">
+  <div class="card">
+    <img src="/assets/logo-round.svg" width="52" height="52" alt="stop60.no">
+    <h1>Perlestien</h1>
+    <p class="lead">Trekk en sti gjennom alle rutene. Perlene må komme i rekkefølge.</p>
+    <svg class="hero" viewBox="0 0 420 220" aria-hidden="true"><rect width="420" height="220" rx="18" fill="#0e4d52"/><polyline points="48,150 120,70 210,150 300,60 372,140" fill="none" stroke="#ff7a18" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="48,150 120,70 210,150 300,60 372,140" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Trebuchet MS,sans-serif" font-weight="800" font-size="20" text-anchor="middle"><g><circle cx="48" cy="150" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="48" y="157" fill="#3a2208">1</text></g><g><circle cx="120" cy="70" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="120" y="77" fill="#3a2208">2</text></g><g><circle cx="210" cy="150" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="210" y="157" fill="#3a2208">3</text></g><g><circle cx="300" cy="60" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="300" y="67" fill="#3a2208">4</text></g><g><circle cx="372" cy="140" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="372" y="147" fill="#3a2208">5</text></g></g></svg>
+    <button type="button" class="s60-start" id="startBtn">START</button>
+    <p class="tap">Trykk START</p>
+    <nav class="langs" aria-label="Språk"><a href="/perlestien/" hreflang="nb" lang="nb" aria-current="page">NO</a><a href="/perlestien/en/" hreflang="en" lang="en">EN</a><a href="/perlestien/pl/" hreflang="pl" lang="pl">PL</a></nav>
+    <p class="love">Spill laget av lidenskap</p>
+    <p class="small"><a href="/perlestien/personvern/">Personvern</a> · <a href="/">stop60.no</a> · © 2026 stop60.no</p>
+  </div>
+</div>
+<div id="end" hidden>
+  <div class="card">
+    <img class="logo" src="/assets/logo-round.svg" width="40" height="40" alt="stop60.no">
+    <h2 class="verdict" id="endTitle"></h2>
+    <div class="stats"><span id="endTime"></span><span id="endMoves"></span></div>
+    <p class="beat" id="endRecord"></p>
+    <p id="endNext"></p>
+    <p id="endStreak"></p>
+    <div class="row">
+      <button type="button" id="againBtn">Spill igjen</button>
+      <button type="button" class="alt" id="dailyBtn">Dagens sti</button>
+      <button type="button" class="alt" id="shareBtn">Del resultatet</button>
+    </div>
+    <p class="love">Spill laget av lidenskap</p>
+    <p class="small"><a href="/perlestien/personvern/">Personvern</a> · <a href="/">stop60.no</a></p>
+  </div>
+</div>
+<p id="toast" hidden role="status"></p>
+<script>window.PERLE_LANG="no";</script>
+<script src="/perlestien/logic.js?v=1" defer></script>
+<script src="/assets/s60-seasonal.js?v=1"></script>
+<script src="/assets/s60-retention.js?v=12" defer></script>
+<script src="/assets/s60-next.js?v=18" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="perlestien" data-corner="0" data-end="before:#againBtn" defer></script>
+<script src="/perlestien/game.js?v=5" defer></script>
+<script src="/assets/s60-guide.js?v=27" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body>
+</html>

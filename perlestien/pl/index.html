@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl" data-lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b3d4a">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Perłowa ścieżka to darmowa codzienna gra na stop60.no. Poprowadź jedną ścieżkę przez wszystkie pola i zbieraj ponumerowane perły po kolei. Ta sama ścieżka dla wszystkich, bez reklam i bez konta.">
+<link rel="canonical" href="https://stop60.no/perlestien/pl/">
+<link rel="alternate" hreflang="nb" href="https://stop60.no/perlestien/">
+<link rel="alternate" hreflang="en" href="https://stop60.no/perlestien/en/">
+<link rel="alternate" hreflang="pl" href="https://stop60.no/perlestien/pl/">
+<link rel="alternate" hreflang="x-default" href="https://stop60.no/perlestien/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="stop60.no">
+<meta property="og:title" content="Perłowa ścieżka – perły po kolei | darmowa gra bez reklam">
+<meta property="og:description" content="Perłowa ścieżka to darmowa codzienna gra na stop60.no. Poprowadź jedną ścieżkę przez wszystkie pola i zbieraj ponumerowane perły po kolei. Ta sama ścieżka dla wszystkich, bez reklam i bez konta.">
+<meta property="og:url" content="https://stop60.no/perlestien/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://stop60.no/perlestien/og-pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Perłowa ścieżka: turkusowa plansza ze złotymi perłami i pomarańczowym śladem">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Perłowa ścieżka – perły po kolei | darmowa gra bez reklam">
+<meta name="twitter:description" content="Perłowa ścieżka to darmowa codzienna gra na stop60.no. Poprowadź jedną ścieżkę przez wszystkie pola i zbieraj ponumerowane perły po kolei. Ta sama ścieżka dla wszystkich, bez reklam i bez konta.">
+<meta name="twitter:image" content="https://stop60.no/perlestien/og-pl.jpg">
+<title>Perłowa ścieżka – perły po kolei | darmowa gra bez reklam</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Perłowa ścieżka","url":"https://stop60.no/perlestien/pl/","description":"Perłowa ścieżka to darmowa codzienna gra na stop60.no. Poprowadź jedną ścieżkę przez wszystkie pola i zbieraj ponumerowane perły po kolei. Ta sama ścieżka dla wszystkich, bez reklam i bez konta.","inLanguage":"pl","genre":["Puzzle"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"},"publisher":{"@type":"Organization","name":"stop60.no","url":"https://stop60.no/"},"image":"https://stop60.no/perlestien/og-pl.jpg"}</script>
+<link rel="icon" href="/perlestien/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/perlestien/icon-32.png">
+<link rel="apple-touch-icon" href="/perlestien/apple-touch-icon.png">
+<link rel="manifest" href="/perlestien/pl/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/s60-start.css?v=4">
+<link rel="stylesheet" href="/perlestien/game.css?v=11">
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/logo-round.svg" width="36" height="36" alt="stop60.no"><span>stop60.no</span></a>
+  <nav class="langs" aria-label="Język"><a href="/perlestien/" hreflang="nb" lang="nb">NO</a><a href="/perlestien/en/" hreflang="en" lang="en">EN</a><a href="/perlestien/pl/" hreflang="pl" lang="pl" aria-current="page">PL</a></nav>
+</header>
+<div class="mode">
+  <button type="button" id="modeDaily" aria-pressed="true">Ścieżka dnia</button>
+  <button type="button" id="modePractice" aria-pressed="false">Ćwiczenie</button>
+</div>
+<div class="hud">
+  <span class="chip">Czas <b id="timeV">0:00</b></span>
+  <span class="chip">Ruchy <b id="movesV">0</b></span>
+  <span class="chip" id="sizeV"></span>
+  <span class="chip" id="needV"></span>
+</div>
+<div class="stage"><div id="board" role="application" aria-label="Perłowa ścieżka"></div></div>
+<p class="hintline" id="hintLine" role="status"></p>
+<div class="tools">
+  <button type="button" id="undoBtn">Cofnij</button>
+  <button type="button" id="resetBtn">Od nowa</button>
+  <button type="button" id="hintBtn">Podpowiedź</button>
+  <button type="button" class="ghost" id="muteBtn">Cisza</button>
+</div>
+<p class="seo">Perłowa ścieżka to darmowa gra w przeglądarce. Prowadzisz jedną ciągłą ścieżkę, która wypełnia całą planszę, a perły 1, 2, 3 i kolejne muszą pojawić się w tej kolejności. Dzisiejsza ścieżka jest taka sama dla wszystkich.</p>
+</div>
+<div id="menu">
+  <div class="card">
+    <img src="/assets/logo-round.svg" width="52" height="52" alt="stop60.no">
+    <h1>Perłowa ścieżka</h1>
+    <p class="lead">Poprowadź jedną ścieżkę przez wszystkie pola. Perły muszą iść po kolei.</p>
+    <svg class="hero" viewBox="0 0 420 220" aria-hidden="true"><rect width="420" height="220" rx="18" fill="#0e4d52"/><polyline points="48,150 120,70 210,150 300,60 372,140" fill="none" stroke="#ff7a18" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="48,150 120,70 210,150 300,60 372,140" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Trebuchet MS,sans-serif" font-weight="800" font-size="20" text-anchor="middle"><g><circle cx="48" cy="150" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="48" y="157" fill="#3a2208">1</text></g><g><circle cx="120" cy="70" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="120" y="77" fill="#3a2208">2</text></g><g><circle cx="210" cy="150" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="210" y="157" fill="#3a2208">3</text></g><g><circle cx="300" cy="60" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="300" y="67" fill="#3a2208">4</text></g><g><circle cx="372" cy="140" r="22" fill="#ffe08a" stroke="#7a4a12" stroke-width="3"/><text x="372" y="147" fill="#3a2208">5</text></g></g></svg>
+    <button type="button" class="s60-start" id="startBtn">START</button>
+    <p class="tap">Naciśnij START</p>
+    <nav class="langs" aria-label="Język"><a href="/perlestien/" hreflang="nb" lang="nb">NO</a><a href="/perlestien/en/" hreflang="en" lang="en">EN</a><a href="/perlestien/pl/" hreflang="pl" lang="pl" aria-current="page">PL</a></nav>
+    <p class="love">Gry tworzone z pasji</p>
+    <p class="small"><a href="/perlestien/prywatnosc/">Prywatność</a> · <a href="/">stop60.no</a> · © 2026 stop60.no</p>
+  </div>
+</div>
+<div id="end" hidden>
+  <div class="card">
+    <img class="logo" src="/assets/logo-round.svg" width="40" height="40" alt="stop60.no">
+    <h2 class="verdict" id="endTitle"></h2>
+    <div class="stats"><span id="endTime"></span><span id="endMoves"></span></div>
+    <p class="beat" id="endRecord"></p>
+    <p id="endNext"></p>
+    <p id="endStreak"></p>
+    <div class="row">
+      <button type="button" id="againBtn">Jeszcze raz</button>
+      <button type="button" class="alt" id="dailyBtn">Ścieżka dnia</button>
+      <button type="button" class="alt" id="shareBtn">Udostępnij wynik</button>
+    </div>
+    <p class="love">Gry tworzone z pasji</p>
+    <p class="small"><a href="/perlestien/prywatnosc/">Prywatność</a> · <a href="/">stop60.no</a></p>
+  </div>
+</div>
+<p id="toast" hidden role="status"></p>
+<script>window.PERLE_LANG="pl";</script>
+<script src="/perlestien/logic.js?v=1" defer></script>
+<script src="/assets/s60-seasonal.js?v=1"></script>
+<script src="/assets/s60-retention.js?v=12" defer></script>
+<script src="/assets/s60-next.js?v=18" defer></script>
+<script src="/assets/s60-start.js?v=4" defer></script>
+<script src="/assets/s60-back.js?v=5" data-game="perlestien" data-corner="0" data-end="before:#againBtn" defer></script>
+<script src="/perlestien/game.js?v=5" defer></script>
+<script src="/assets/s60-guide.js?v=27" defer></script>
+<script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
+</body>
+</html>

@@ -19,9 +19,9 @@
   };
   var LOWER = { echo: 1 };
   var COPY = {
-    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓ fullført", wait: "• venter", random: "Tilfeldig spill 60s" },
-    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓ done", wait: "• waiting", random: "Random 60s game" },
-    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓ zrobione", wait: "• czeka", random: "Losuj grę 60s" }
+    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓ fullført", wait: "• venter", random: "Tilfeldig spill 60s", today: "I dag: {name}", cont: "Fortsett" },
+    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓ done", wait: "• waiting", random: "Random 60s game", today: "Today: {name}", cont: "Continue" },
+    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓ zrobione", wait: "• czeka", random: "Losuj grę 60s", today: "Dziś: {name}", cont: "Kontynuuj" }
   };
 
   function lang() { return R.lang(); }
@@ -150,6 +150,53 @@
     });
     return out.filter(allowedSlug).slice(0, 3);
   }
+  var DAY_ROTATE = ["logikk", "echo", "lavakule", "robaki"];
+  function dayTitleSlug() {
+    var iso = R.osloDate ? R.osloDate() : "";
+    var n = 0;
+    if (R.dayNumber) n = R.dayNumber(iso);
+    else n = iso ? iso.replace(/-/g, "") : 0;
+    return DAY_ROTATE[Math.abs(n) % DAY_ROTATE.length];
+  }
+  function sprintSlug() {
+    var pool = ["lavakule", "robaki", "musepote", "kometknus"];
+    var iso = R.osloDate ? R.osloDate() : "";
+    var n = R.dayNumber ? R.dayNumber(iso) : 0;
+    for (var i = 0; i < pool.length; i++) {
+      var slug = pool[(Math.abs(n) + i) % pool.length];
+      if (allowedSlug(slug)) return slug;
+    }
+    return "lavakule";
+  }
+  function paintHero() {
+    var slug = dayTitleSlug();
+    var g = R.game(slug);
+    var title = document.querySelector("[data-s60-daytitle]");
+    if (title && g) title.textContent = c().today.replace("{name}", g.title[lang()]);
+    var start = document.querySelector("[data-s60-hero-start]");
+    var sprint = R.game(sprintSlug());
+    if (start && sprint) {
+      start.href = sprint.path[lang()];
+      start.setAttribute("aria-label", "Start: " + sprint.title[lang()]);
+    }
+  }
+  function paintLast() {
+    var box = document.querySelector("[data-s60-continue]");
+    var link = document.querySelector("[data-s60-continue-link]");
+    var name = document.querySelector("[data-s60-continue-name]");
+    if (!box || !link) return;
+    var slugs = (R.recent ? R.recent() : []).filter(allowedSlug);
+    if (!slugs.length) {
+      box.hidden = true;
+      return;
+    }
+    var g = R.game(slugs[0]);
+    if (!g) { box.hidden = true; return; }
+    var daily = slugs[0] === "logikk" || slugs[0] === "lavakule";
+    link.href = g.path[lang()] + (daily ? "?daily=1" : "");
+    if (name) name.textContent = g.title[lang()];
+    box.hidden = false;
+  }
   function paintContinue() {
     var wrap = document.querySelector("[data-s60-next]");
     var ul = wrap && wrap.querySelector("ul");
@@ -259,6 +306,7 @@
   }
 
   function paintRandom() {
+    return;
     var path = location.pathname.replace(/\/index\.html$/, "").replace(/\/+$/, "") || "/";
     if (path !== "/" && path !== "/pl" && path !== "/en") return;
     var host = document.querySelector(".hero-cta") || document.querySelector(".hero-compact .wrap");
@@ -289,6 +337,8 @@
   function paint() {
     applySeason();
     paintStats();
+    paintHero();
+    paintLast();
     paintContinue();
     paintStatus(document);
     paintCards();
@@ -408,14 +458,32 @@
 
   bindLang();
   paint();
-  function settle() { paint(); restore(); armRestore(); }
+  function settle() {
+    paint();
+    restore();
+    armRestore();
+    if (!anchor && !location.hash) window.scrollTo(0, 0);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", settle);
   else settle();
   window.addEventListener("load", function () {
     restore();
     setTimeout(restore, 60);
+    if (!anchor && !location.hash) window.scrollTo(0, 0);
+    setTimeout(function () { if (!anchor && !location.hash) window.scrollTo(0, 0); }, 120);
+    setTimeout(function () { if (!anchor && !location.hash) window.scrollTo(0, 0); }, 400);
   });
-  window.addEventListener("pageshow", restore);
+  window.addEventListener("pageshow", function () {
+    restore();
+    if (!anchor && !location.hash) window.scrollTo(0, 0);
+  });
 
-  window.S60Quick = { doneToday: doneToday, paint: paint };
+  function dailyProgress() {
+    if (R.dailyProgress) return R.dailyProgress();
+    var slugs = ["lavakule", "echo", "logikk", "nostekurv", "kakeboksen", "pepperkaketarn"];
+    var done = 0;
+    slugs.forEach(function (slug) { if (doneToday(slug)) done++; });
+    return { done: done, total: slugs.length };
+  }
+  window.S60Quick = { doneToday: doneToday, paint: paint, dailyProgress: dailyProgress };
 })();

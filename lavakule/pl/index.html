@@ -43,7 +43,7 @@
 <canvas id="c"></canvas>
 <div id="flash"></div>
 <div id="timeWarn" hidden></div>
-<nav class="langs"><a href="/lavakule/" class="" aria-label="Norsk">🇳🇴</a><a href="/lavakule/pl/" class="cur" aria-label="Polski">🇵🇱</a><a href="/lavakule/en/" class="" aria-label="English">🇬🇧</a></nav>
+<nav class="langs" aria-label="Język"><a href="/lavakule/" hreflang="nb" lang="nb" aria-label="Norsk">🇳🇴</a><a href="/lavakule/pl/" class="cur" hreflang="pl" lang="pl" aria-label="Polski" aria-current="page">🇵🇱</a><a href="/lavakule/en/" hreflang="en" lang="en" aria-label="English">🇬🇧</a></nav>
 <section id="menu" class="card">
   <h1 class="sr-only" data-t="title">Lawowa kulka</h1>
   <p class="seo-lead">Lawowa kulka to darmowa gra bez reklam w przeglądarce. Prowadź świecącą szklaną kulkę wąskim torem nad lawą. Omijaj przeszkody, zbieraj monety i zajedź jak najdalej – bez konta i bez aplikacji, od razu na stop60.no.</p>
@@ -120,15 +120,16 @@
 </section>
 <div id="pops"></div>
 <div id="toast"></div>
-<script src="/assets/score-share.js?v=3"></script>
-<script type="module" src="/lavakule/game.js?v=17"></script>
+<script src="/assets/score-share.js?v=4"></script>
+<script type="module" src="/lavakule/game.js?v=18"></script>
 <script>S60ScoreShare.bind(document.getElementById("scoreShare"),{game:"lavakule",links:document.getElementById("scoreLinks"),lang:function(){return document.documentElement.dataset.lang||"pl"},gameName:function(){var h=document.querySelector("h1");return (h&&h.textContent)||"Lawowa kulka"},score:function(){return document.getElementById("ovScore").textContent||"0"},text:function(){var g=document.getElementById("overGrid");return (g&&g.textContent)||""}});</script>
 <script src="/assets/s60-back.js?v=5" data-game="lavakule" data-pos="tl" data-compact="1" data-end="after:#againBtn|in:#pauseBox" defer></script>
-<script src="/assets/s60-cameo.js?v=4" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
+<script src="/assets/s60-cameo.js?v=5" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
 <script src="/assets/s60-start.js?v=4" defer></script>
-<script src="/assets/s60-retention.js?v=5" defer></script>
-<script src="/assets/s60-challenge.js?v=1" defer></script>
-<script src="/assets/s60-next.js?v=11" defer></script>
+<script src="/assets/s60-seasonal.js?v=1"></script>
+<script src="/assets/s60-retention.js?v=12" defer></script>
+<script src="/assets/s60-challenge.js?v=2" defer></script>
+<script src="/assets/s60-next.js?v=18" defer></script>
 <script src="/assets/s60-utm.js?v=1" defer></script>
 </body>
 </html>

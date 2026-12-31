@@ -1,6 +1,6 @@
 // Public Stop60 games Magic may recommend.
 // Kept in sync with the live homepages (/, /en/, /pl/).
-// Never add STRØM / POWER / PRĄD or Angielski elektryk.
+// Never add the one-language safety games or the hidden electrician listing.
 // Odyniec atakuje (/dziki-w-warszawie/, Polish-only) may be recommended only in Polish (plOnly).
 
 export type Lang = "no" | "en" | "pl";
@@ -15,6 +15,8 @@ export interface Game {
   alias: string[];
   /** Polish-only game: offered only when the page/conversation language is Polish. */
   plOnly?: boolean;
+  /** Hidden from Magic recommendations. Restore Pakkeflyet: set hidden to false. */
+  hidden?: boolean;
 }
 
 export const GAMES: Game[] = [
@@ -211,6 +213,18 @@ export const GAMES: Game[] = [
     alias: ["tall", "liczba", "number", "liczba dnia"],
   },
   {
+    slug: "perlestien",
+    moods: ["puzzle", "relax"],
+    title: { no: "Perlestien", en: "Pearl Path", pl: "Perłowa ścieżka" },
+    path: { no: "/perlestien/", en: "/perlestien/en/", pl: "/perlestien/pl/" },
+    blurb: {
+      no: "Trekk én sti gjennom alle rutene, med perlene i rekkefølge.",
+      en: "Draw one path through every square, pearls in order.",
+      pl: "Poprowadź jedną ścieżkę przez wszystkie pola, z perłami po kolei.",
+    },
+    alias: ["perle", "pearl", "perlestien", "ścieżka"],
+  },
+  {
     slug: "trening",
     moods: ["puzzle", "quick"],
     title: { no: "Morgentrening for hodet", en: "Morning Brain Warm-up", pl: "Poranny trening mózgu" },
@@ -238,7 +252,7 @@ export const GAMES: Game[] = [
     slug: "robaki",
     moods: ["quick"],
     title: { no: "Sneaky Bugs", en: "Sneaky Bugs", pl: "Sneaky Bugs" },
-    path: { no: "/robaki/en/", en: "/robaki/en/", pl: "/robaki/" },
+    path: { no: "/robaki/no/", en: "/robaki/en/", pl: "/robaki/" },
     blurb: {
       no: "Kjør lastebilen og knus de svarte krypene. 60 sekunder.",
       en: "Drive the truck and squash the black bugs. 60 seconds.",
@@ -252,9 +266,9 @@ export const GAMES: Game[] = [
     title: { no: "Kometknus", en: "Comet Crusher", pl: "Kometknus" },
     path: { no: "/kometknus/", en: "/kometknus/en/", pl: "/kometknus/pl/" },
     blurb: {
-      no: "Magic flyr juleslede og knuser snøkometer. 60 sekunder.",
-      en: "Magic flies the sleigh and crushes snow comets. 60 seconds.",
-      pl: "Magic leci saniami i rozbija śnieżne komety. 60 sekund.",
+      no: "Magic flyr stjerneskip og knuser kometer. 60 sekunder.",
+      en: "Magic flies a starship and crushes comets. 60 seconds.",
+      pl: "Magic leci statkiem i rozbija komety. 60 sekund.",
     },
     alias: ["comet", "komet", "crusher"],
   },
@@ -284,15 +298,16 @@ export const GAMES: Game[] = [
   },
   {
     slug: "julegaver",
+    hidden: true, // Restore for Christmas 2027: set hidden to false.
     moods: ["funny", "quick"],
-    title: { no: "Julegaveturen", en: "Santa's Gift Run", pl: "Misja Mikołaja" },
+    title: { no: "Pakkeflyet", en: "Parcel Drop", pl: "Lot z paczkami" },
     path: { no: "/julegaver/", en: "/julegaver/en/", pl: "/julegaver/pl/" },
     blurb: {
-      no: "Styr sleden og slipp gavene ned i pipene.",
-      en: "Steer the sleigh and drop the presents down the chimneys.",
-      pl: "Prowadź sanie i wrzucaj prezenty do kominów.",
+      no: "Fly med Magic og slipp pakkene ned i pipene.",
+      en: "Fly with Magic and drop the parcels down the chimneys.",
+      pl: "Leć z Magikiem i wrzucaj paczki do kominów.",
     },
-    alias: ["santa", "mikołaj", "mikolaj", "nisse", "julegave"],
+    alias: ["pakke", "parcel", "paczka", "magic", "luftskip"],
   },
   {
     slug: "sjakk",
@@ -356,9 +371,9 @@ export function assertCatalogSafe(): void {
 
 /** Games Magic may offer in this language. Polish-only games are left out for Norwegian and English. */
 export function gamesForLang(lang: Lang): Game[] {
-  return GAMES.filter((g) => !g.plOnly || lang === "pl");
+  return GAMES.filter((g) => !g.hidden && (!g.plOnly || lang === "pl"));
 }
 
 export function gameAllowedInLang(game: Game, lang: Lang): boolean {
-  return !game.plOnly || lang === "pl";
+  return !game.hidden && (!game.plOnly || lang === "pl");
 }

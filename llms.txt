@@ -17,6 +17,7 @@
 - [Echo](https://stop60.no/echo/en/): daily row of five colours, six guesses, the same puzzle for everyone
 - [Guess the Rebus](https://stop60.no/rebus/en/): a daily picture-and-letters puzzle, six tries, the same rebus for everyone
 - [Number of the Day](https://stop60.no/tall/en/): find the missing number, then make a true equation; the same puzzle for everyone
+- [Pearl Path](https://stop60.no/perlestien/en/): draw one path through every square, with numbered pearls in order; a daily path
 - [Morning Brain Warm-up](https://stop60.no/trening/en/): four of today's puzzles in a row, about five minutes, with a playful challenge for your boss
 - [Kitty Yarn](https://stop60.no/nostekurv/en/): Magic the cat drops yarn into Grandma's basket; two matching things join into a bigger one; today's basket is the same for everyone
 - [Cookie Tin](https://stop60.no/kakeboksen/en/): help Magic and Grandma fill the cookie tin by tapping matching things that touch
@@ -24,7 +25,7 @@
 - [Jam Shelf](https://stop60.no/syltetoyhylla/en/): pour fruit between jars on Grandma's pantry shelf until every jar holds one fruit
 - [Sock Drawer](https://stop60.no/sokkeskuffen/en/): tap two matching socks to tidy Grandma's drawers before time runs out
 - [Aximore](https://stop60.no/aximore/en/): slide until you hit a wall and find the way to the portal through seven worlds
-- [Gingerbread Tower](https://stop60.no/pepperkaketarn/en/): Christmas game, drop cookies to build a gingerbread tower; daily tower
+- [Gingerbread Tower](https://stop60.no/pepperkaketarn/en/): drop cookies to build a gingerbread tower; daily tower
 
 ## Board games
 
@@ -36,9 +37,8 @@
 - [Star Storm](https://stop60.no/stjernestorm/en/): steer a spaceship with your finger while it shoots by itself; upgrades and a boss every fifth stage
 - [Sky Rescue](https://stop60.no/redning/en/): shoot the grabbers, catch the falling people and set them down safely
 - [Ufobang](https://stop60.no/ufobang/en/): short space-shooter rounds with one laser cannon
-- [Sneaky Bugs](https://stop60.no/robaki/en/): 60-second truck-park arcade game
-- [Comet Crusher](https://stop60.no/kometknus/en/): Christmas space game, Magic flies a sleigh through snowy comets
-- [Santa's Gift Run](https://stop60.no/julegaver/en/): Christmas game, drop presents down the chimneys
+- [Sneaky Bugs](https://stop60.no/robaki/no/): 60-second truck-park arcade game
+- [Comet Crusher](https://stop60.no/kometknus/en/): space arcade, Magic flies a starship through the comets
 - [Aspheris](https://stop60.no/aspheris/en/): steer Lumen, a glowing orb, through cosmic worlds
 - [Lava Marble](https://stop60.no/lavakule/en/): steer a glass marble along a narrow track over lava
 - [Odyniec atakuje (in Polish)](https://stop60.no/dziki-w-warszawie/): pick a route across Warsaw and dodge wild boars on the pavement

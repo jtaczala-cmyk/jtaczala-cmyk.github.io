@@ -13,12 +13,12 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
 
   /* slug, moods, titles no|en|pl, paths no|en|pl, image, blurbs no|en|pl, extra aliases */
   var RAW = [
-    ["nostekurv", "relax,funny,puzzle", "Nøstekurv|Kitty Yarn|Motki kotki", "/nostekurv/|/nostekurv/en/|/nostekurv/pl/", "/nostekurv/card.jpg?v=5", "Slipp nøster i mormors kurv – to like blir til én større.|Drop yarn into grandma's basket – two of a kind merge into one.|Wrzucaj kłębki do koszyka babci – dwa takie same łączą się w jeden.", "yarn,motki,nøster"],
-    ["kakeboksen", "relax,funny,puzzle", "Kakeboksen|Cookie Tin|Babcina puszka ciastek", "/kakeboksen/|/kakeboksen/en/|/kakeboksen/pl/", "/kakeboksen/card.jpg?v=5", "Trykk på like ting som ligger inntil hverandre, helt til det blir kake.|Tap matching neighbours until sugar and eggs turn into cake.|Dotykaj sąsiadujących takich samych rzeczy, aż powstanie ciasto.", "cookie,kake,ciastek"],
-    ["mormors-hage", "relax,puzzle", "Mormors hage|Grandma's Garden|Ogródek babci", "/mormors-hage/|/mormors-hage/en/|/mormors-hage/pl/", "/mormors-hage/card.jpg?v=5", "Dra en plante over en lik plante, så vokser den – rolig tempo.|Drag a plant onto its match and watch it grow. No clock.|Przeciągnij roślinę na taką samą, a urośnie. Bez pośpiechu.", "garden,hage,ogródek"],
-    ["syltetoyhylla", "relax,puzzle", "Syltetøyhylla|Jam Shelf|Babcine przetwory", "/syltetoyhylla/|/syltetoyhylla/en/|/syltetoyhylla/pl/", "/syltetoyhylla/card.jpg?v=5", "Sorter syltetøyglassene slik at hvert glass bare har én frukt.|Sort the jam jars until each glass holds one kind of fruit.|Ułóż słoiki tak, by w każdym był tylko jeden rodzaj owoców.", "jam,syltetøy,przetwor"],
-    ["sokkeskuffen", "funny,puzzle,quick", "Sokkeskuffen|Sock Drawer|Skarpetkowa szuflada", "/sokkeskuffen/|/sokkeskuffen/en/|/sokkeskuffen/pl/", "/sokkeskuffen/card.jpg?v=5", "Magic har spredd sokkene. Finn parene før tiden renner ut.|Magic scattered the socks. Match the pairs before time runs out.|Magic porozrzucał skarpetki. Dobierz pary, zanim minie czas.", "sock,sokker,skarpet"],
-    ["pepperkaketarn", "funny,relax,quick", "Pepperkaketårn|Gingerbread Tower|Babcine pierniki", "/pepperkaketarn/|/pepperkaketarn/en/|/pepperkaketarn/pl/", "/pepperkaketarn/card.jpg?v=5", "Slipp pepperkakene og bygg et vaklende tårn. Midt i blinken gir glasur.|Drop gingerbread biscuits and stack a wobbly tower.|Upuszczaj pierniki i buduj chybotliwą wieżę.", "gingerbread,piernik,pepperkake"],
+    ["nostekurv", "relax,funny,puzzle", "Nøstekurv|Kitty Yarn|Motki kotki", "/nostekurv/|/nostekurv/en/|/nostekurv/pl/", "/nostekurv/card.jpg?v=6", "Slipp nøster i mormors kurv – to like blir til én større.|Drop yarn into grandma's basket – two of a kind merge into one.|Wrzucaj kłębki do koszyka babci – dwa takie same łączą się w jeden.", "yarn,motki,nøster"],
+    ["kakeboksen", "relax,funny,puzzle", "Kakeboksen|Cookie Tin|Babcina puszka ciastek", "/kakeboksen/|/kakeboksen/en/|/kakeboksen/pl/", "/kakeboksen/card.jpg?v=6", "Trykk på like ting som ligger inntil hverandre, helt til det blir kake.|Tap matching neighbours until sugar and eggs turn into cake.|Dotykaj sąsiadujących takich samych rzeczy, aż powstanie ciasto.", "cookie,kake,ciastek"],
+    ["mormors-hage", "relax,puzzle", "Mormors hage|Grandma's Garden|Ogródek babci", "/mormors-hage/|/mormors-hage/en/|/mormors-hage/pl/", "/mormors-hage/card.jpg?v=6", "Dra en plante over en lik plante, så vokser den – rolig tempo.|Drag a plant onto its match and watch it grow. No clock.|Przeciągnij roślinę na taką samą, a urośnie. Bez pośpiechu.", "garden,hage,ogródek"],
+    ["syltetoyhylla", "relax,puzzle", "Syltetøyhylla|Jam Shelf|Babcine przetwory", "/syltetoyhylla/|/syltetoyhylla/en/|/syltetoyhylla/pl/", "/syltetoyhylla/card.jpg?v=6", "Sorter syltetøyglassene slik at hvert glass bare har én frukt.|Sort the jam jars until each glass holds one kind of fruit.|Ułóż słoiki tak, by w każdym był tylko jeden rodzaj owoców.", "jam,syltetøy,przetwor"],
+    ["sokkeskuffen", "funny,puzzle,quick", "Sokkeskuffen|Sock Drawer|Skarpetkowa szuflada", "/sokkeskuffen/|/sokkeskuffen/en/|/sokkeskuffen/pl/", "/sokkeskuffen/card.jpg?v=6", "Magic har spredd sokkene. Finn parene før tiden renner ut.|Magic scattered the socks. Match the pairs before time runs out.|Magic porozrzucał skarpetki. Dobierz pary, zanim minie czas.", "sock,sokker,skarpet"],
+    ["pepperkaketarn", "funny,relax,quick", "Pepperkaketårn|Gingerbread Tower|Babcine pierniki", "/pepperkaketarn/|/pepperkaketarn/en/|/pepperkaketarn/pl/", "/pepperkaketarn/card.jpg?v=6", "Slipp pepperkakene og bygg et vaklende tårn. Midt i blinken gir glasur.|Drop gingerbread biscuits and stack a wobbly tower.|Upuszczaj pierniki i buduj chybotliwą wieżę.", "gingerbread,piernik,pepperkake"],
     ["aximore", "puzzle", "Aximore|Aximore|Aximore", "/aximore/|/aximore/en/|/aximore/pl/", "/aximore/card.jpg?v=5", "Axi sklir til veggen. Planlegg veien til portalen.|Axi slides until a wall stops them. Plan the path to the portal.|Axi sunie aż do ściany. Zaplanuj drogę do portalu.", "axi"],
     ["stjernestorm", "quick", "Stjernestorm|Star Storm|Gwiezdna burza", "/stjernestorm/|/stjernestorm/en/|/stjernestorm/pl/", "/stjernestorm/card.jpg?v=5", "Skipet skyter selv – du bare dukker unna. Korte, kvikke runder.|The ship fires on its own – you just dodge. Short, quick rounds.|Statek strzela sam – ty tylko unikasz. Krótkie, szybkie rundy.", "star storm,gwiezdna,stjerne"],
     ["aspheris", "quick", "Aspheris|Aspheris|Aspheris", "/aspheris/|/aspheris/en/|/aspheris/pl/", "/aspheris/card.jpg?v=5", "Styr en glødende energikule gjennom kosmos.|Steer a glowing energy orb through the cosmos.|Prowadź świecącą kulę energii przez kosmos.", "orb,kosmos,cosmos"],
@@ -29,19 +29,26 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     ["echo", "puzzle,quick", "Echo|Echo|Echo", "/echo/|/echo/en/|/echo/pl/", "/echo/card.jpg?v=5", "Gjett dagens rekke av fem farger på seks forsøk.|Guess today's row of five colours in six tries.|Odgadnij dzisiejszy rząd pięciu kolorów w sześciu próbach.", "echo,farger,colours,kolory,sekvens"],
     ["rebus", "puzzle,quick", "Gjett rebusen|Guess the Rebus|Odgadnij rebus", "/rebus/|/rebus/en/|/rebus/pl/", "/rebus/card.jpg?v=5", "Et bilde og noen bokstaver blir til et ord.|A picture and a few letters turn into a word.|Obrazek i kilka liter składają się w słowo.", "rebus,rebusen"],
     ["tall", "puzzle,quick", "Dagens tall|Number of the Day|Liczba dnia", "/tall/|/tall/en/|/tall/pl/", "/tall/card.jpg?v=5", "Finn tallet som mangler, og lag et sant regnestykke.|Find the missing number, then make a true equation.|Znajdź brakującą liczbę, a potem ułóż prawdziwe równanie.", "tall,liczba,number"],
+    ["perlestien", "puzzle,relax", "Perlestien|Pearl Path|Perłowa ścieżka", "/perlestien/|/perlestien/en/|/perlestien/pl/", "/perlestien/card.jpg?v=1", "Trekk én sti gjennom alle rutene, med perlene i rekkefølge.|Draw one path through every square, pearls in order.|Poprowadź jedną ścieżkę przez wszystkie pola, z perłami po kolei.", "perle,pearl,ścieżka,sti"],
     ["trening", "puzzle,quick", "Morgentrening for hodet|Morning Brain Warm-up|Poranny trening mózgu", "/trening/|/trening/en/|/trening/pl/", "/trening/card.jpg?v=5", "Fire små oppgaver på rad, til en god start på dagen.|Four small puzzles in a row, a gentle start to the day.|Cztery małe zadania z rzędu, na dobry początek dnia.", "trening,morning,poranny,sett"],
     ["hefau", "relax,puzzle", "Hefau|Hefau|Hefau", "/hefau/|/hefau/en/|/hefau/pl/", "/assets/games/hefau-card.webp?v=5", "Før tre løver langs den kveilede gullkobraen.|Race three lions along the coiled golden cobra.|Poprowadź trzy lwy po zwiniętej złotej kobrze.", "cobra,kobra,brettspill"],
-    ["robaki", "quick", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/en/|/robaki/en/|/robaki/", "/assets/games/robaki-card.webp?v=5", "Kjør lastebilen og knus de svarte krypene. 60 sekunder.|Drive the truck and squash the black bugs. 60 seconds.|Jedź ciężarówką i rozgniataj czarne robaki. 60 sekund.", "bugs,robaki,sneaky,kryp"],
-    ["kometknus", "quick,funny", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg?v=5", "Magic flyr juleslede og knuser snøkometer. 60 sekunder.|Magic flies the sleigh and crushes snow comets. 60 seconds.|Magic leci saniami i rozbija śnieżne komety. 60 sekund.", "comet,komet,crusher"],
+    ["robaki", "quick", "Sneaky Bugs|Sneaky Bugs|Sneaky Bugs", "/robaki/no/|/robaki/en/|/robaki/", "/assets/games/robaki-card.webp?v=5", "Kjør lastebilen og knus de svarte krypene. 60 sekunder.|Drive the truck and squash the black bugs. 60 seconds.|Jedź ciężarówką i rozgniataj czarne robaki. 60 sekund.", "bugs,robaki,sneaky,kryp"],
+    ["kometknus", "quick,funny", "Kometknus|Comet Crusher|Kometknus", "/kometknus/|/kometknus/en/|/kometknus/pl/", "/kometknus/card.jpg?v=6", "Magic flyr stjerneskip og knuser kometer. 60 sekunder.|Magic flies a starship and crushes comets. 60 seconds.|Magic leci statkiem i rozbija komety. 60 sekund.", "comet,komet,crusher"],
     ["kattesprang", "quick,funny", "Kattesprang|Cat Leap|Koci Skok", "/kattesprang/|/kattesprang/en/|/kattesprang/pl/", "/kattesprang/card.jpg?v=5", "Hopp med Magic over tak, balkonger og klessnorer.|Leap with Magic across rooftops, balconies and clotheslines.|Skacz z Magicem po dachach, balkonach i sznurach.", "cat leap,koci skok"],
     ["midnight-whispers-ar", "", "Midnight Whispers AR|Midnight Whispers AR|Midnight Whispers AR", "/midnight-whispers-ar/|/midnight-whispers-ar/en/|/midnight-whispers-ar/pl/", "/midnight-whispers-ar/card.jpg?v=5", "Se deg rundt med kameraet og jag bort hviskerne. 13+.|Look around through the camera and chase off the whispers. 13+.|Rozejrzyj się kamerą i odgoń szepty. 13+.", "midnight,whispers,skummel,strasz"],
-    ["julegaver", "funny,quick", "Julegaveturen|Santa's Gift Run|Misja Mikołaja", "/julegaver/|/julegaver/en/|/julegaver/pl/", "/julegaver/card.jpg?v=5", "Styr sleden og slipp gavene ned i pipene.|Steer the sleigh and drop the presents down the chimneys.|Prowadź sanie i wrzucaj prezenty do kominów.", "santa,mikołaj,mikolaj,nisse,julegave"],
+    ["julegaver", "funny,quick", "Pakkeflyet|Parcel Drop|Lot z paczkami", "/julegaver/|/julegaver/en/|/julegaver/pl/", "/julegaver/card.jpg?v=6", "Fly med Magic og slipp pakkene ned i pipene.|Fly with Magic and drop the parcels down the chimneys.|Leć z Magikiem i wrzucaj paczki do kominów.", "pakke,parcel,paczka,magic,luftskip"],
     ["sjakk", "relax,puzzle", "Rampesjakk|Mischief Chess|Psotne Szachy", "/sjakk/|/sjakk/en/|/sjakk/pl/", "/sjakk/card.jpg?v=5", "Sjakk med figurene fra stop60.no. Mot maskinen eller to på én telefon.|Chess with the stop60.no pieces. Versus the computer, or two on one phone.|Szachy figurami ze stop60.no. Z komputerem albo we dwoje na jednym telefonie.", "chess,sjakk,szachy"],
     ["musepote", "quick,funny", "Musepote|Mouse Paws|Mysie Łapki", "/musepote/|/musepote/en/|/musepote/pl/", "/musepote/card.jpg?v=5", "Hjelp Magic å fange mus på 60 sekunder.|Help Magic catch the mice in 60 seconds.|Pomóż Magicowi łapać myszy w 60 sekund.", "mouse,mysie,łapki,lapki"],
     ["dziki-w-warszawie", "quick", "Odyniec atakuje|Odyniec atakuje|Odyniec atakuje", "/dziki-w-warszawie/|/dziki-w-warszawie/|/dziki-w-warszawie/", "/dziki-w-warszawie/card.jpg?v=5", "Odyniec atakuje er bare på polsk.|Odyniec atakuje is in Polish only.|Uciekaj przed szarżującym odyńcem i watahą dzików w Warszawie. Za darmo, bez rejestracji, w przeglądarce.", "odyniec,odyńc,dziki,dzików,dzikow,dzikami,dzik"]
   ];
   /* Polish-only games are offered only on Polish pages. */
   var PL_ONLY = { "dziki-w-warszawie": true };
+  /* Restore Pakkeflyet: set julegaver to false in /assets/s60-seasonal.js. */
+  function hiddenGame(slug) {
+    var map = window.S60_HIDDEN_GAMES;
+    if (!map) return slug === "julegaver";
+    return !!map[slug];
+  }
 
   var LANGS = ["no", "en", "pl"];
   var GAMES = RAW.map(function (row) {
@@ -117,6 +124,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   var CRISIS = /suicid|selvmord|selvskad|samob[oó]j|kill myself|want to die|end my life|hurt myself|self-harm|chc[eę] umrze|nie chc[eę] [zż]y[cć]|zabi[cć] si[eę]|vil d[øo]\b|orke[rt] ikke|panic attack|atak paniki|panikkanfall|depresj|depress|anxiety|\bangst\b|psycholog|psykolog|terapi|\btherapy\b|medical advice|medisinsk|lekarsk|kryzys|\bcrisis\b/i;
 
   function availableHere(g) {
+    if (hiddenGame(g.slug)) return false;
     return !PL_ONLY[g.slug] || lang === "pl";
   }
 
@@ -125,7 +133,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
   var FEATURED_SLUGS = [
     "nostekurv", "echo", "pepperkaketarn", "kakeboksen", "mormors-hage",
     "syltetoyhylla", "sokkeskuffen", "lavakule", "musepote", "kometknus",
-    "stjernestorm", "kattesprang", "julegaver", "rebus", "tall", "sjakk",
+    "stjernestorm", "kattesprang", "julegaver", "rebus", "tall", "perlestien", "sjakk",
     "dziki-w-warszawie", "aspheris", "aximore"
   ];
 
@@ -406,29 +414,57 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     return -5.08 + (288 - body) / 512 * 100;
   }
 
+  var MAGIC_ASSET_V = "3";
   function magicFrame(name, ext) {
-    return "/assets/magic/magic_" + name + "." + ext;
+    return "/assets/magic/magic_" + name + "." + ext + "?v=" + MAGIC_ASSET_V;
+  }
+
+  function spriteSrcOk(src) {
+    src = String(src || "");
+    return src.indexOf("/assets/magic/magic_") >= 0 && src.indexOf("magic-avatar") < 0;
   }
 
   var magicImgs = {};
   var walkReady = false;
   var onMagicFrame = null;
 
-  function noteMagic(name, im) {
-    if (magicImgs[name]) return;
-    magicImgs[name] = im;
-    var n, ready = true;
+  function anyWalkFrame() {
+    var n, name;
     for (n = 1; n <= WALK_COUNT; n++) {
-      if (!magicImgs["walk_" + pad2(n)]) { ready = false; break; }
+      name = "walk_" + pad2(n);
+      if (magicImgs[name] && spriteSrcOk(magicImgs[name].src)) return name;
     }
-    if (ready) walkReady = true;
+    return "";
+  }
+
+  function noteMagic(name, im) {
+    if (!im || !spriteSrcOk(im.src) || !(im.naturalWidth > 0)) return;
+    if (magicImgs[name] && spriteSrcOk(magicImgs[name].src)) return;
+    magicImgs[name] = im;
+    /* One decoded walk pose is enough to show and move him; later frames fill in. */
+    if (anyWalkFrame()) walkReady = true;
     if (onMagicFrame) onMagicFrame();
   }
 
   function preloadMagic() {
+    var queue = MAGIC_NAMES.slice();
+    queue.sort(function (a, b) {
+      var aw = a.indexOf("walk_") === 0 ? 0 : 1;
+      var bw = b.indexOf("walk_") === 0 ? 0 : 1;
+      if (aw !== bw) return aw - bw;
+      return 0;
+    });
+    var active = 0;
+    var LIMIT = 4;
+    function pump() {
+      while (active < LIMIT && queue.length) arm(queue.shift());
+    }
     function arm(name) {
+      active++;
       var im = new Image();
       var step = "webp";
+      var tries = 0;
+      var settled = false;
       im.className = "s60g-fr";
       im.alt = "";
       im.width = 512;
@@ -436,33 +472,44 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       im.decoding = "async";
       im.draggable = false;
       im.setAttribute("draggable", "false");
-      function ready() { noteMagic(name, im); }
-      function decoded() {
+      function finish() {
+        if (settled) return;
+        settled = true;
+        active--;
+        pump();
+      }
+      function ready() {
+        if (im.naturalWidth > 0 && spriteSrcOk(im.src)) noteMagic(name, im);
+        finish();
+      }
+      im.onload = function () {
         if (im.decode) im.decode().then(ready, ready);
         else ready();
-      }
-      im.onload = decoded;
+      };
       im.onerror = function () {
+        tries++;
         if (step === "webp") {
           step = "png";
           im.src = magicFrame(name, "png");
           return;
         }
-        if (step === "png") {
-          step = "avatar";
-          im.onerror = null;
-          im.onload = ready;
-          im.src = "/assets/magic-avatar.png";
+        if (tries < 4) {
+          window.setTimeout(function () {
+            im.src = magicFrame(name, "png") + "&r=" + tries;
+          }, 160 * tries);
           return;
         }
-        ready();
+        /* Keep the square avatar out of the roaming sprite, even if a file fails. */
+        finish();
       };
       im.src = magicFrame(name, "webp");
     }
-    var i;
-    for (i = 0; i < MAGIC_NAMES.length; i++) arm(MAGIC_NAMES[i]);
+    pump();
     /* A stuck file must not freeze him on the first frame forever. */
-    window.setTimeout(function () { walkReady = true; if (onMagicFrame) onMagicFrame(); }, 8000);
+    window.setTimeout(function () {
+      if (anyWalkFrame()) walkReady = true;
+      if (onMagicFrame) onMagicFrame();
+    }, 2500);
   }
   preloadMagic();
 
@@ -582,12 +629,40 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
     catImg.height = 512;
     catImg.draggable = false;
     catImg.setAttribute("draggable", "false");
+    catImg.addEventListener("error", function () {
+      var src = catImg.getAttribute("src") || "";
+      if (src.indexOf("magic-avatar") >= 0) {
+        catImg.removeAttribute("src");
+        return;
+      }
+      if (src.indexOf(".webp") >= 0) {
+        catImg.setAttribute("src", src.replace(".webp", ".png"));
+        return;
+      }
+      var fallback = anyWalkFrame();
+      if (fallback && magicImgs[fallback] && magicImgs[fallback].src && magicImgs[fallback].src !== src) {
+        catImg.setAttribute("src", magicImgs[fallback].src);
+      }
+    });
     sprite.appendChild(catImg);
     var shown = "";
+    function resolveFrame(name) {
+      if (name && magicImgs[name] && spriteSrcOk(magicImgs[name].src)) return name;
+      if (name && name.indexOf("blink_") === 0) {
+        var walk = "walk_" + name.slice(6);
+        if (magicImgs[walk] && spriteSrcOk(magicImgs[walk].src)) return walk;
+      }
+      var any = anyWalkFrame();
+      if (any) return any;
+      if (magicImgs.greet_01 && spriteSrcOk(magicImgs.greet_01.src)) return "greet_01";
+      return "";
+    }
     function showFrame(name) {
-      if (!name || !magicImgs[name]) return;
-      if (name === shown && catImg.getAttribute("src")) return;
-      var src = magicImgs[name].src || magicFrame(name, "webp");
+      name = resolveFrame(name);
+      if (!name) return;
+      if (name === shown && catImg.getAttribute("src") && spriteSrcOk(catImg.getAttribute("src"))) return;
+      var src = magicImgs[name].src;
+      if (!spriteSrcOk(src)) src = magicFrame(name, "png");
       if (catImg.getAttribute("src") !== src) catImg.setAttribute("src", src);
       var posed = name.indexOf("walk_") === 0 || name.indexOf("blink_") === 0;
       if (posed) {
@@ -2061,7 +2136,7 @@ const STOP60_GUIDE_CONFIG = { mode: "ai" /* set to "local" to disable API calls 
       var css = document.createElement("link");
       css.id = "s60-guide-css";
       css.rel = "stylesheet";
-      css.href = "/assets/s60-guide.css?v=22";
+      css.href = "/assets/s60-guide.css?v=23";
       document.head.appendChild(css);
     }
     if (!document.getElementById("s60-start-css")) {

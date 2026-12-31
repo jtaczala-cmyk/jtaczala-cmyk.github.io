@@ -58,7 +58,8 @@
   function read() {
     var q = params();
     if (!q) return { seed: "", score: 0 };
-    return { seed: cleanSeed(q.get("challenge")), score: cleanScore(q.get("score")) };
+    var seed = cleanSeed(q.get("challenge")) || cleanSeed(q.get("d"));
+    return { seed: seed, score: cleanScore(q.get("score")) };
   }
   function dailySeed() {
     if (window.S60Retention && S60Retention.osloDate) return S60Retention.osloDate();
@@ -85,6 +86,7 @@
     try { u = new URL(location.origin + gamePath()); } catch (e) { u = { searchParams: { set: function () {} }, toString: function () { return location.href; } }; }
     try {
       u.searchParams.set("challenge", seed);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(seed)) u.searchParams.set("d", seed);
       if (score > 0) u.searchParams.set("score", String(score));
       u.searchParams.set("ref", "share");
     } catch (e2) {}

@@ -17,15 +17,15 @@
 <meta property="og:description" content="Free puzzle game with no ads in your browser: help Magic the cat and Grandma fill the cookie tin. Tap matching things that touch – sugar turns into egg, butter, dough, cookie and finally cake. Today's tin: 30 moves, the same for everyone.">
 <meta property="og:url" content="https://stop60.no/kakeboksen/en/">
 <meta property="og:locale" content="en_GB">
-<meta property="og:image" content="https://stop60.no/kakeboksen/og-en.jpg?v=4">
+<meta property="og:image" content="https://stop60.no/kakeboksen/og-en.jpg?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cookie Tin: Grandma with her mixing bowl, Magic the cat in a Santa hat and a tin full of smiling cookies, cupcakes and cakes">
+<meta property="og:image:alt" content="Cookie Tin: Grandma with her mixing bowl, Magic the cat and a tin full of smiling cookies, cupcakes and cakes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Cookie Tin | free puzzle game, no ads">
 <meta name="twitter:description" content="Free puzzle game with no ads in your browser: help Magic the cat and Grandma fill the cookie tin. Tap matching things that touch – sugar turns into egg, butter, dough, cookie and finally cake. Today's tin: 30 moves, the same for everyone.">
-<meta name="twitter:image" content="https://stop60.no/kakeboksen/og-en.jpg?v=4">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Cookie Tin", "alternateName": "Kakeboksen", "url": "https://stop60.no/kakeboksen/en/", "description": "Free puzzle game with no ads in your browser: help Magic the cat and Grandma fill the cookie tin. Tap matching things that touch – sugar turns into egg, butter, dough, cookie and finally cake. Today's tin: 30 moves, the same for everyone.", "inLanguage": "en", "genre": ["Puzzle", "Casual"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "author": {"@type": "Person", "name": "Jacek Taczala"}, "publisher": {"@type": "Organization", "name": "stop60.no", "url": "https://stop60.no/"}, "image": "https://stop60.no/kakeboksen/og-en.jpg?v=2"}</script>
+<meta name="twitter:image" content="https://stop60.no/kakeboksen/og-en.jpg?v=6">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Cookie Tin", "alternateName": "Kakeboksen", "url": "https://stop60.no/kakeboksen/en/", "description": "Free puzzle game with no ads in your browser: help Magic the cat and Grandma fill the cookie tin. Tap matching things that touch – sugar turns into egg, butter, dough, cookie and finally cake. Today's tin: 30 moves, the same for everyone.", "inLanguage": "en", "genre": ["Puzzle", "Casual"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "author": {"@type": "Person", "name": "Jacek Taczala"}, "publisher": {"@type": "Organization", "name": "stop60.no", "url": "https://stop60.no/"}, "image": "https://stop60.no/kakeboksen/og-en.jpg?v=6"}</script>
 <meta name="theme-color" content="#2A1626">
 <title>Cookie Tin | free puzzle game, no ads</title>
 <link rel="icon" href="/kakeboksen/favicon.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/kakeboksen/icon-32.png?v=1"><link rel="apple-touch-icon" href="/kakeboksen/apple-touch-icon.png?v=1"><link rel="manifest" href="/kakeboksen/manifest.webmanifest">
@@ -189,8 +189,8 @@ button,.langs button,#muteBtn,#pauseBtn{touch-action:manipulation}
 <div id="toast"></div>
 <script src="/assets/vendor/qrcode/qrcode.min.js"></script>
 <script src="/assets/s60-social.js?v=3"></script>
-<script src="/assets/score-share.js?v=2"></script>
-<script src="/assets/s60-kody.js?v=2"></script>
+<script src="/assets/score-share.js?v=3"></script>
+<script src="/assets/s60-kody.js?v=4"></script>
 <script>
 var LANG0 = "en";
 var PAGE_URL = "https://stop60.no/kakeboksen/en/";
@@ -210,6 +210,8 @@ var lang = T[LANG0] ? LANG0 : "no";
 /* ---------- day + season ---------- */
 function today(){
   var d = new Date();
+  var forced = QS.get("d") || "";
+  if (/^\d{4}-\d\d-\d\d$/.test(forced)){ var fp = forced.split("-"); return new Date(+fp[0], +fp[1] - 1, +fp[2], 12, 0, 0); }
   if (DEBUG && /^\d{4}-\d\d-\d\d$/.test(QS.get("date") || "")){ var p = QS.get("date").split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0); }
   var iso = "";
   try {
@@ -908,10 +910,12 @@ window.__kb = {
 <script>addEventListener("load",function(){window.StopWisdom&&StopWisdom.show({lang:document.documentElement.dataset.lang||"no",after:document.getElementById("s60After")})});</script>
 <script data-goatcounter="https://jtaczala-games.goatcounter.com/count" async src="/count.js"></script>
 <script src="/assets/s60-back.js?v=5" data-game="kakeboksen" data-pos="tl" data-dy="52" data-compact="1" data-end="after:#retryBtn|in:#pause" defer></script>
-<script src="/assets/s60-cameo.js?v=4" data-game="kakeboksen" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
+<script src="/assets/s60-cameo.js?v=5" data-game="kakeboksen" data-play="mode==='play'" data-sound="!mute" data-top="60" defer></script>
 <script>/* keep the address in step with the language buttons: /game/ = norsk, /game/pl/ = polski, /game/en/ = English */(function(){var b=location.pathname.replace(/index\.html$/,"").replace(/(pl|en)\/$/,"");function sync(l){try{var p=b+(l==="pl"||l==="en"?l+"/":"");if(p!==location.pathname)history.replaceState(history.state,"",p+location.search+location.hash);}catch(e){}document.querySelectorAll("a[data-home]").forEach(function(a){a.href=l==="pl"?"/pl/":l==="en"?"/en/":"/";});}document.querySelectorAll(".langs button[data-l]").forEach(function(x){x.addEventListener("click",function(){sync(x.getAttribute("data-l"));});});})();</script>
 <script src="/assets/s60-start.js?v=4" defer></script>
-<script src="/assets/s60-retention.js?v=5" defer></script>
-<script src="/assets/s60-next.js?v=11" defer></script>
+<script src="/assets/s60-mode.js?v=1" defer></script>
+<script src="/assets/s60-seasonal.js?v=1"></script>
+<script src="/assets/s60-retention.js?v=12" defer></script>
+<script src="/assets/s60-next.js?v=18" defer></script>
 </body>
 </html>

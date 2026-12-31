@@ -94,8 +94,10 @@ footer details summary{cursor:pointer;color:var(--teal)}
   .hero-compact{padding:10px 0 2px}
   .hero-compact .lead{display:none}
   .s60-you{padding:4px 12px 22px}
-  .s60b{padding:6px 0 2px!important}
-  .s60b .s60bx,.s60b img,.s60b video{max-height:92px;object-fit:cover}
+  .s60b{padding:10px 0 8px!important}
+  .s60b .s60bx{max-height:none}
+  .s60b img{max-height:none;width:100%;height:auto;object-fit:contain;object-position:center}
+  .s60b video{max-height:none;object-fit:contain;object-position:center}
   .xm{padding:6px 0 2px!important}
   .xm-art{aspect-ratio:16/7!important}
   .xm-body h2{font-size:clamp(26px,8vw,36px)!important}
@@ -184,10 +186,25 @@ body:has(#s60-you) .starter{display:none}
 .box h3{font:600 19px/1.2 'Oswald',sans-serif;color:var(--ink);margin:0 0 6px;letter-spacing:.02em}
 .box p{margin:0;font-size:15px;color:#d6d3d1}
 .note{color:var(--mut);font-size:14px;margin:16px 0 0;max-width:46rem}
-footer{border-top:1px solid var(--line);padding:28px 0 calc(env(safe-area-inset-bottom,0px) + 32px);color:var(--mut);font-size:13px}
-footer h2{font-size:17px;letter-spacing:.04em;margin:0 0 6px}
+footer{border-top:1px solid var(--line);padding:28px 0 calc(env(safe-area-inset-bottom,0px) + 40px);color:var(--mut);font-size:14px}
+footer h2{font:600 15px/1.2 'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;color:var(--ink)}
 footer p{margin:0 0 10px;max-width:46rem}
 footer .row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px}
+footer.site-foot .foot-grid{display:grid;grid-template-columns:1fr;gap:22px 28px}
+footer.site-foot .foot-col ul{margin:0;padding:0;list-style:none}
+footer.site-foot .foot-col li{margin:0}
+footer.site-foot .foot-col a{display:inline-flex;align-items:center;min-height:36px;color:#d6d3d1;text-decoration:none}
+footer.site-foot .foot-col a:hover,footer.site-foot .foot-col a:focus-visible{color:var(--teal);text-decoration:underline}
+footer.site-foot .foot-col a[aria-current="page"]{color:var(--ink);font-weight:600}
+footer.site-foot .thx{margin:22px 0 0;max-width:none}
+footer.site-foot .row{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+@media (min-width:640px){
+  footer.site-foot .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:960px){
+  footer.site-foot .foot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}
+  footer.site-foot .foot-col a{min-height:32px}
+}
 a.em{color:var(--teal)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}.card:hover{transform:none}}
 
@@ -280,7 +297,57 @@ border-bottom:1px solid rgba(45,212,191,.35)}
 
 .today-more{margin:10px 0 0;font:500 14px/1.4 'IBM Plex Sans',system-ui,sans-serif}
 .today-more a{color:#99f6e4}
+/* Homepage promo banner: keep the full artwork and heading visible at every width. */
+body .s60b .s60bx{max-height:none;overflow:hidden}
+body .s60b img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center}
+body .s60b video.s60bv{max-height:none;object-fit:contain;object-position:center;background:transparent}
 
-@media (max-width:800px), (pointer:coarse){
-  .cards .qr, a.im .qr{display:none !important}
+/* QR is a desktop extra; phones already have Start. */
+.card .im .qr, .cards .qr, a.im .qr{display:none !important}
+@media (min-width:901px) and (hover:hover) and (pointer:fine){
+  .card .im .qr, a.im .qr{display:block !important}
+}
+
+/* Uniform catalog cards */
+.card{height:100%}
+.card .body{display:flex;flex-direction:column;flex:1;min-height:168px}
+.card h3{min-height:2.4em}
+.card .sub{display:none}
+.card .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;min-height:24px}
+.card .chips span{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;border:1px solid rgba(242,193,78,.55);color:#f2c14e;font:700 .72rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.card p.d,.card:hover p.d,.card:focus-within p.d,.card.is-open p.d{
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
+  max-height:1.45em;margin:0 0 10px;opacity:1;overflow:hidden;color:#d6d3d1;font-size:14px;line-height:1.45
+}
+.card .s60-more,.card .meta,.card .s60-info,.card .cat,.card .play a.o,.s60-langbadge,.card .badges{display:none !important}
+.card .play{margin-top:auto;justify-content:center}
+.card .s60-rec{min-height:0}
+.filters{margin:0 0 16px}
+#spill .pace-h[hidden],#spill .cards[hidden]{display:none}
+.s60-daily-v1{margin-top:8px}
+.s60-continue{max-width:760px;margin:8px auto 0;padding:0 16px}
+.s60-continue-a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 14px;border-radius:14px;background:#f2c14e;color:#3a1208;text-decoration:none;font:800 .95rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.s60-daytitle{margin:6px 0 0;text-align:center;color:#f2c14e;font:800 1rem/1.25 'IBM Plex Sans',system-ui,sans-serif}
+.hero-playnow{margin:2px 0 0;text-align:center;color:#fff6ea;font:700 .86rem/1.2 'IBM Plex Sans',system-ui,sans-serif}
+.s60-flags{grid-template-columns:1fr 1fr}
+.s60-flags a{min-height:72px;padding:8px 8px 8px 10px;align-items:center}
+.s60-flags .nm{flex:1 1 auto;min-width:0}
+.s60-flags .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem}
+.s60-flags .s60-start{--s60-size:44px!important;margin:0 0 0 6px!important}
+#s60-you [data-s60-next]{display:none!important}
+.s60-fold{margin:0}
+.s60-fold summary{cursor:pointer;color:#f2c14e;font:800 .95rem/1.3 'IBM Plex Sans',system-ui,sans-serif}
+.s60-thumb{display:none}
+@media (max-width:759px){
+  .s60-thumb{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:6px;justify-content:space-around;align-items:center;
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(18,17,15,.96);border-top:1px solid rgba(255,255,255,.1)}
+  .s60-thumb a,.s60-thumb button{flex:1 1 0;min-height:44px;border:0;border-radius:12px;background:#2a1620;color:#fff6ea;font:800 .78rem/1.1 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .filters{display:none}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  #s60-guide .s60g-stage{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+  .s60-fold:not([open]) .lead,.s60-fold:not([open]) .k{display:none}
+}
+@media (min-width:760px){
+  .s60-fold summary{display:none}
+  .s60-thumb{display:none!important}
 }

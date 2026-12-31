@@ -58,12 +58,12 @@ HOMES = {
     },
 }
 
-SEASON_SLUGS = {"pepperkaketarn", "julegaver", "kometknus"}
+SEASON_SLUGS = set()  # civilian year-round since 27.12.2026
 PRIV_GAMES = {
     "no": [
         ("Hefau", "/hefau/personvern/"),
         ("Ren logikk", "/logikk/personvern/"),
-        ("Sneaky Bugs", "/robaki/en/privacy/"),
+        ("Sneaky Bugs", "/robaki/no/personvern/"),
         ("Ufobang", "/ufobang/personvern/"),
         ("Redning", "/redning/personvern/"),
         ("Lavakule", "/lavakule/personvern/"),
@@ -137,13 +137,16 @@ def split_daily(html, cfg):
             seasonal.append(item)
         else:
             evergreen.append(item)
-    block = (
-        f'{m.group(1)}{cfg["daily_h"]}{m.group(3)}{"".join(evergreen)}</ul>'
-        f'<div data-season-block>'
-        f'<h2 class="pace-h s60-season-h" id="s60-season">{cfg["season_h"]}</h2>'
-        f'<ul class="s60-days s60-days-season">{"".join(seasonal)}</ul>'
-        f"</div>"
-    )
+    if seasonal:
+        block = (
+            f'{m.group(1)}{cfg["daily_h"]}{m.group(3)}{"".join(evergreen)}</ul>'
+            f'<div data-season-block>'
+            f'<h2 class="pace-h s60-season-h" id="s60-season">{cfg["season_h"]}</h2>'
+            f'<ul class="s60-days s60-days-season">{"".join(seasonal)}</ul>'
+            f"</div>"
+        )
+    else:
+        block = f'{m.group(1)}{cfg["daily_h"]}{m.group(3)}{"".join(evergreen + seasonal)}</ul>'
     return html[: m.start()] + block + html[m.end() :]
 
 

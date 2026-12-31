@@ -55,7 +55,7 @@
   function cleanURL(game, lang) {
     var slug = String(game || "").replace(/^\/+|\/+$/g, "");
     var path = "/" + slug + "/";
-    if (slug === "robaki") path = lang === "en" ? "/robaki/en/" : "/robaki/";
+    if (slug === "robaki") path = lang === "en" ? "/robaki/en/" : lang === "no" ? "/robaki/no/" : "/robaki/";
     else if (lang === "en" || lang === "pl") path += lang + "/";
     try {
       var here = location.pathname.replace(/index\.html$/, "");

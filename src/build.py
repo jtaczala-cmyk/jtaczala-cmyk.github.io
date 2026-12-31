@@ -278,10 +278,10 @@ GAMES = [
             "pl": "Krótka gra akcji: przejdź przez ruchliwą budowę w 60 sekund i łap po drodze krótkie hasła BHP."},
       modes={"no": "Én spiller · runder på 60 s", "en": "Single player · 60-second rounds", "pl": "Jeden gracz · rundy po 60 s"},
       versions=[("no", "STRØM", "/strom/"), ("en", "POWER", "/power/"), ("pl", "PRĄD", "/prad/")]),
- dict(id="robaki", cats=["action"], langs=["pl", "en"],
-      url={"no": "/robaki/en/", "en": "/robaki/en/", "pl": "/robaki/"},
+ dict(id="robaki", cats=["action"], langs=["no", "en", "pl"],
+      url={"no": "/robaki/no/", "en": "/robaki/en/", "pl": "/robaki/"},
       og={l: "/robaki/intro.jpg" for l in LANGS},
-      versions=[("pl", "Sneaky Bugs", "/robaki/"), ("en", "Sneaky Bugs", "/robaki/en/")],
+      versions=[("no", "Sneaky Bugs", "/robaki/no/"), ("pl", "Sneaky Bugs", "/robaki/"), ("en", "Sneaky Bugs", "/robaki/en/")],
       img={l: "robaki" for l in LANGS},
       name={"no": "Sneaky Bugs", "en": "Sneaky Bugs", "pl": "Sneaky Bugs"},
       sub={"no": "Angrep av de svarte krypene", "en": "Attack of the Black Bugs", "pl": "Atak Czarnych Robaków"},
@@ -296,7 +296,7 @@ GAMES = [
 GAMES_ALL = GAMES
 GAMES = [g for g in GAMES_ALL if not g.get("hidden")]
 # Privacy pages linked in the footer, in the page's language (2026-10-11: all games, not only STRØM/Hefau)
-PRIV = {"no": [("STRØM", "/strom/personvern/"), ("Hefau", "/hefau/personvern/"), ("Ren logikk", "/logikk/personvern/"), ("Sneaky Bugs (engelsk)", "/robaki/en/privacy/"), ("Ufobang", "/ufobang/personvern/"), ("Redning", "/redning/personvern/"), ("Lavakule", "/lavakule/personvern/"), ("Aspheris", "/aspheris/personvern/")],
+PRIV = {"no": [("STRØM", "/strom/personvern/"), ("Hefau", "/hefau/personvern/"), ("Ren logikk", "/logikk/personvern/"), ("Sneaky Bugs", "/robaki/no/personvern/"), ("Ufobang", "/ufobang/personvern/"), ("Redning", "/redning/personvern/"), ("Lavakule", "/lavakule/personvern/"), ("Aspheris", "/aspheris/personvern/")],
         "en": [("POWER", "/power/privacy/"), ("Hefau", "/hefau/en/privacy/"), ("Pure Logic", "/logikk/en/privacy/"), ("Sneaky Bugs", "/robaki/en/privacy/"), ("Ufobang", "/ufobang/en/privacy/"), ("Redning", "/redning/en/privacy/"), ("Lava Marble", "/lavakule/en/privacy/"), ("Aspheris", "/aspheris/en/privacy/")],
         "pl": [("PRĄD", "/prad/prywatnosc/"), ("Hefau", "/hefau/prywatnosc/"), ("Czysta logika", "/logikk/prywatnosc/"), ("Sneaky Bugs", "/robaki/prywatnosc/"), ("Ufobang", "/ufobang/prywatnosc/"), ("Redning", "/redning/prywatnosc/"), ("Lawowa kulka", "/lavakule/prywatnosc/"), ("Aspheris", "/aspheris/prywatnosc/")]}
 
@@ -309,7 +309,7 @@ CODE = {"no": "NO", "en": "EN", "pl": "PL"}
 VEST = {"no": "STRØM", "en": "POWER", "pl": "PRĄD"}  # label on the STRØM player's vest in each language version
 
 # Kode / Kod / Code card (assets/s60-kody.js) – inserted before the motto line
-KODY_CARD = {'no': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Dagens kode</h2><p>Følg <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no på Facebook</a> – der deler vi koder som gir ekstra liv og gullhatt til katten Magic.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Virker i <a href="/nostekurv/">Nøstekurv</a> og <a href="/pepperkaketarn/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"no",hint:false});</script>\n', 'en': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Code of the day</h2><p>Follow <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no on Facebook</a> – we share codes there that give an extra life and a gold hat for Magic the cat.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Works in <a href="/nostekurv/en/">Nøstekurv</a> and <a href="/pepperkaketarn/en/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"en",hint:false});</script>\n', 'pl': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Kod dnia</h2><p>Obserwuj <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no na Facebooku</a> – udostępniamy tam kody, które dają dodatkowe życie i złoty kapelusz dla kota Magica.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Działa w grach <a href="/nostekurv/pl/">Nøstekurv</a> i <a href="/pepperkaketarn/pl/">Pepperkaketårn</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=2"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"pl",hint:false});</script>\n'}
+KODY_CARD = {'no': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Dagens kode</h2><p>Følg <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no på Facebook</a> – der deler vi koder som gir ekstra liv og gullhatt til katten Magic.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Virker i <a href="/nostekurv/">Nøstekurv</a>, <a href="/pepperkaketarn/">Pepperkaketårn</a>, <a href="/kakeboksen/">Kakeboksen</a>, <a href="/mormors-hage/">Mormors hage</a> og <a href="/syltetoyhylla/">Syltetøyhylla</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=4"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"no",hint:false,daily:true});</script>\n', 'en': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Code of the day</h2><p>Follow <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no on Facebook</a> – we share codes there that give an extra life and a gold hat for Magic the cat.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Works in <a href="/nostekurv/en/">Kitty Yarn</a>, <a href="/pepperkaketarn/en/">Gingerbread Tower</a>, <a href="/kakeboksen/en/">Cookie Tin</a>, <a href="/mormors-hage/en/">Grandma\'s Garden</a> and <a href="/syltetoyhylla/en/">Jam Shelf</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=4"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"en",hint:false,daily:true});</script>\n', 'pl': '<section class="kd" aria-label="Kode"><style>.kd{padding:10px 0 2px}.kd .wrap{max-width:560px}.kd-c{border-radius:20px;padding:14px 14px 12px;text-align:center;background:linear-gradient(180deg,rgba(242,193,78,.16),rgba(255,255,255,.05));border:1px solid rgba(242,193,78,.45)}.kd-c h2{margin:0;font:700 1.5rem/1.1 \'Oswald\',system-ui,sans-serif;color:#F2C14E}.kd-c p{margin:4px 0 0;color:#F3E6DA;font-size:.95rem}.kd-c a{color:#F2C14E}.kd .s6k button{font:inherit;color:#FFF4E6;background:linear-gradient(180deg,rgba(110,58,86,.95),rgba(60,28,50,.95));border:1px solid rgba(255,214,170,.35);border-radius:12px;cursor:pointer}</style><div class="wrap"><div class="kd-c"><h2>🎁 Kod dnia</h2><p>Obserwuj <a href="https://www.facebook.com/profile.php?id=61595192884017" rel="noopener" target="_blank">stop60.no na Facebooku</a> – udostępniamy tam kody, które dają dodatkowe życie i złoty kapelusz dla kota Magica.</p><div id="kodyHome"></div><p style="font-size:.85rem;opacity:.85">Działa w grach <a href="/nostekurv/pl/">Motki kotki</a>, <a href="/pepperkaketarn/pl/">Babcine pierniki</a>, <a href="/kakeboksen/pl/">Babcina puszka ciastek</a>, <a href="/mormors-hage/pl/">Ogródek babci</a> i <a href="/syltetoyhylla/pl/">Babcine przetwory</a>.</p></div></div></section>\n<script src="/assets/s60-kody.js?v=4"></script><script>S60Kody.mount(document.getElementById("kodyHome"),{lang:"pl",hint:false,daily:true});</script>\n'}
 def kody_card(l):
     return KODY_CARD.get(l, "")
 
@@ -320,8 +320,12 @@ def lockup(t, rel, cls):
             f'<span class="wm"><b>stop60.no</b><i lang="{HREFLANG[t["_l"]]}">{e(t["tagline"])}</i></span></span>')
 
 def hl(href):
-    """Robaki has no Norwegian page; live home pages always mark /robaki/en/ with hreflang=en."""
-    return ' hreflang="en"' if "/robaki/" in href and href.rstrip("/").endswith("/en") else ""
+    """Robaki language editions keep their own hreflang."""
+    if href.rstrip("/").endswith("/robaki/en"):
+        return ' hreflang="en"'
+    if href.rstrip("/").endswith("/robaki/no"):
+        return ' hreflang="nb"'
+    return ""
 
 def card(g, l, t, rel):
     cats = " ".join(g["cats"])
@@ -537,7 +541,7 @@ def page(l):
 </div></section>
 </main>
 {footer(t)}
-<script defer src="/assets/s60-guide.js?v=18"></script>
+<script defer src="/assets/s60-guide.js?v=26"></script>
 </body>
 </html>
 '''
@@ -585,7 +589,7 @@ def page404():
 </div></section></main>
 {footer(t)}
 <script defer src="/assets/contact.js?v=2"></script>
-<script defer src="/assets/s60-guide.js?v=18"></script>
+<script defer src="/assets/s60-guide.js?v=26"></script>
 </body>
 </html>
 '''
@@ -606,10 +610,10 @@ def sitemap():
         parts.append(block([f"{slug}/", f"{slug}/pl/", f"{slug}/en/"], paths, day))
     power = [("nb", "strom/"), ("pl", "prad/"), ("en", "power/"), ("x-default", "strom/")]
     parts.append(block(["strom/", "power/", "prad/"], power, "2026-10-26"))
-    robaki = [("pl", "robaki/"), ("en", "robaki/en/"), ("x-default", "robaki/")]
+    robaki = [("nb", "robaki/no/"), ("pl", "robaki/"), ("en", "robaki/en/"), ("x-default", "robaki/")]
     # Odyniec atakuje (Polish-only), officially launched 2026-12-14. Its tile is only on the Polish home page (pl/index.html).
     parts.append('<url><loc>{0}dziki-w-warszawie/</loc><lastmod>2026-12-14</lastmod><xhtml:link rel="alternate" hreflang="pl" href="{0}dziki-w-warszawie/"/><xhtml:link rel="alternate" hreflang="x-default" href="{0}dziki-w-warszawie/"/></url>\n'.format(BASE))
-    parts.append(block(["robaki/", "robaki/en/"], robaki, "2026-11-14"))
+    parts.append(block(["robaki/", "robaki/en/", "robaki/no/"], robaki, "2026-12-27"))
     for slug in ("aximore", "stjernestorm"):
         paths, day = game(slug, "2026-11-12")
         parts.append(block([f"{slug}/", f"{slug}/pl/", f"{slug}/en/"], paths, day))

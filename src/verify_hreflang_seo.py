@@ -233,7 +233,7 @@ def switcher_targets(html: str) -> list[tuple[str, str]]:
 
 def game_base(path: str) -> str:
     p = path if path.endswith("/") else path + "/"
-    if p.endswith("/en/") or p.endswith("/pl/"):
+    if p.endswith("/en/") or p.endswith("/pl/") or p.endswith("/no/"):
         return p.rsplit("/", 2)[0] + "/"
     return p
 
@@ -534,7 +534,7 @@ def main() -> int:
         if re.search(r'id=["\']langBtn["\']', html) and "syncLangURL" not in html:
             err(f"{loc}: live langBtn missing syncLangURL")
         if "/robaki/" in path:
-            if "/robaki/" not in html or "/robaki/en/" not in html:
+            if "/robaki/" not in html or "/robaki/en/" not in html or "/robaki/no/" not in html:
                 err(f"{loc}: robaki switcher missing 1:1 paths")
         # Anchor language links, if present, must stay on the same game
         for href in re.findall(r'<a[^>]+hreflang=["\'](?:nb|en|pl)["\'][^>]+href=["\']([^"\']+)["\']', html):
