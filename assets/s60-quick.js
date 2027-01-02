@@ -19,9 +19,9 @@
   };
   var LOWER = { echo: 1 };
   var COPY = {
-    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓ fullført", wait: "• venter", random: "Tilfeldig spill 60s", today: "I dag: {name}", cont: "Fortsett", hub: "{n}/3 i dag", days: "dager", freezeReady: "Serievern: én hoppet dag i denne måneden bryter ikke serien.", freezeUsed: "Serievern er brukt denne måneden." },
-    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓ done", wait: "• waiting", random: "Random 60s game", today: "Today: {name}", cont: "Continue", hub: "{n}/3 today", days: "days", freezeReady: "Streak freeze: one missed day this month keeps the streak.", freezeUsed: "Streak freeze already used this month." },
-    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓ zrobione", wait: "• czeka", random: "Losuj grę 60s", today: "Dziś: {name}", cont: "Kontynuuj", hub: "{n}/3 dziś", days: "dni", freezeReady: "Zamrażacz serii: jeden opuszczony dzień w tym miesiącu nie zrywa serii.", freezeUsed: "Zamrażacz serii jest już użyty w tym miesiącu." }
+    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "ferdig ✓", wait: "klar", random: "Tilfeldig spill 60s", today: "I dag: {name}", cont: "Fortsett", hub: "{n}/3 i dag", day1: "dag", dayN: "dager", freezeReady: "Serievern: én hoppet dag i denne måneden bryter ikke serien.", freezeUsed: "Serievern er brukt denne måneden." },
+    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "done ✓", wait: "to play", random: "Random 60s game", today: "Today: {name}", cont: "Continue", hub: "{n}/3 today", day1: "day", dayN: "days", freezeReady: "Streak freeze: one missed day this month keeps the streak.", freezeUsed: "Streak freeze already used this month." },
+    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "zrobione ✓", wait: "do zagrania", random: "Losuj grę 60s", today: "Dziś: {name}", cont: "Kontynuuj", hub: "{n}/3 dziś", day1: "dzień", dayN: "dni", freezeReady: "Zamrażacz serii: jeden opuszczony dzień w tym miesiącu nie zrywa serii.", freezeUsed: "Zamrażacz serii jest już użyty w tym miesiącu." }
   };
   var HUB_DONE = { logikk: "logic", logic: "logic", rebus: "rebus", tall: "rebus", lavakule: "lavakule" };
 
@@ -144,7 +144,7 @@
     if (window.S60State && S60State.streak) streakN = S60State.streak().current | 0;
     else if (R.streak) streakN = (R.streak().n | 0);
     var top = document.querySelector("[data-s60-topstreak]");
-    if (top) top.innerHTML = "🔥 <b>" + streakN + "</b> · " + prog.done + "/3";
+    if (top) top.innerHTML = "🔥 <b>" + streakN + "</b> " + (streakN === 1 ? ui.day1 : ui.dayN) + " · " + prog.done + "/3";
     var lead = document.querySelector("[data-s60-hub-progress]");
     if (lead) lead.textContent = ui.hub.replace("{n}", String(prog.done));
     var freeze = document.querySelector("[data-s60-freeze]");

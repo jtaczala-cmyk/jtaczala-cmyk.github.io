@@ -60,7 +60,8 @@ function paintCounts(){
     var one=k.getAttribute('data-one')||'';
     var few=k.getAttribute('data-few')||one;
     var many=k.getAttribute('data-many')||few;
-    var word=n===1?one:(n>=2&&n<=4?few:many);
+    var mod10=n%10, mod100=n%100;
+    var word=n===1?one:((mod10>=2&&mod10<=4&&(mod100<12||mod100>14))?few:many);
     k.textContent=k.getAttribute('data-count-label')+' · '+n+' '+word;
   }
   var f=document.querySelector('.filters');

@@ -23,7 +23,7 @@ HUB = {
         "lava_href": "/lavakule/?daily=1",
         "lava_name": "Lavakule",
         "lava_sub": "Dagens løp",
-        "wait": "• venter",
+        "wait": "klar",
         "filters_aria": "Hurtigfiltre",
         "filters": [
             ("all", "Alle"),
@@ -61,7 +61,7 @@ HUB = {
         "lava_href": "/lavakule/en/?daily=1",
         "lava_name": "Lava Marble",
         "lava_sub": "Daily run",
-        "wait": "• waiting",
+        "wait": "to play",
         "filters_aria": "Quick filters",
         "filters": [
             ("all", "All"),
@@ -99,7 +99,7 @@ HUB = {
         "lava_href": "/lavakule/pl/?daily=1",
         "lava_name": "Lawowa kulka",
         "lava_sub": "Bieg dnia",
-        "wait": "• czeka",
+        "wait": "do zagrania",
         "filters_aria": "Szybkie filtry",
         "filters": [
             ("all", "Wszystkie"),
@@ -290,7 +290,8 @@ def patch_file(rel: str) -> None:
     html = patch_cards(html, cfg)
     counts = count_cards(html)
     n = counts["all"]
-    word = cfg["one"] if n == 1 else (cfg["few"] if 2 <= n <= 4 else cfg["many"])
+    mod10, mod100 = n % 10, n % 100
+    word = cfg["one"] if n == 1 else (cfg["few"] if 2 <= mod10 <= 4 and not 12 <= mod100 <= 14 else cfg["many"])
     html = re.sub(
         r'<p class="k" data-count-label="[^"]+" data-one="[^"]+" data-few="[^"]+" data-many="[^"]+">[^<]*</p>'
         r'<div class="filters"[\s\S]*?</div>',
