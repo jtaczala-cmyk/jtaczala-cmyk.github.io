@@ -7,28 +7,37 @@
 
   var UI = {
     no: {
-      beat: "Utfordring: slå {n} poeng!",
+      beat: "Utfordring: slå {n}!",
+      beatTime: "Utfordring: slå tiden {n}!",
       beatPlain: "Utfordring: samme brett, samme løype.",
       share: "Utfordre en venn",
       copied: "Lenken er kopiert.",
       text: "Jeg fikk {n} poeng i {g} på stop60.no. Klarer du å slå det?",
+      textTime: "Jeg brukte {n} i {g} på stop60.no. Klarer du å slå den tiden?",
+      passOn: "Send utfordringen videre",
       textPlain: "Prøv samme utfordring i {g} på stop60.no."
     },
     en: {
       beat: "Challenge: beat {n}!",
+      beatTime: "Challenge: beat {n}!",
       beatPlain: "Challenge: same board, same run.",
       share: "Challenge a friend",
       copied: "Link copied.",
       text: "I scored {n} in {g} on stop60.no. Can you beat it?",
+      textTime: "I finished {g} in {n} on stop60.no. Can you beat that time?",
+      passOn: "Pass the challenge on",
       textPlain: "Try the same challenge in {g} on stop60.no."
     },
     pl: {
       beat: "Wyzwanie: pobij wynik {n}!",
+      beatTime: "Wyzwanie: pobij czas {n}!",
       beatPlain: "Wyzwanie: ta sama plansza, ten sam bieg.",
       share: "Rzuć wyzwanie",
       copied: "Link skopiowany.",
-      text: "Mam {n} pkt w {g} na stop60.no. Pobijesz ten wynik?",
-      textPlain: "Spróbuj tego samego wyzwania w {g} na stop60.no."
+      text: "Wynik {n} pkt — {g} na stop60.no. Pobijesz to?",
+      textTime: "Czas {n} — {g} na stop60.no. Pobijesz to?",
+      passOn: "Podaj wyzwanie dalej",
+      textPlain: "To samo wyzwanie: {g} na stop60.no."
     }
   };
 
@@ -52,14 +61,19 @@
     return v;
   }
   function cleanScore(v) {
-    var n = parseInt(String(v == null ? "" : v).replace(/\s/g, ""), 10);
+    var raw = String(v == null ? "" : v).trim();
+    if (/^\d+:\d{2}$/.test(raw)) return raw;
+    var n = parseInt(raw.replace(/\s/g, ""), 10);
     return isFinite(n) && n >= 0 ? n : 0;
+  }
+  function hasScore(v) {
+    return (typeof v === "string" && /^\d+:\d{2}$/.test(v)) || (typeof v === "number" && v > 0);
   }
   function read() {
     var q = params();
     if (!q) return { seed: "", score: 0 };
     var seed = cleanSeed(q.get("challenge")) || cleanSeed(q.get("d"));
-    return { seed: seed, score: cleanScore(q.get("score")) };
+    return { seed: seed, score: cleanScore(q.get("beat") || q.get("score")) };
   }
   function dailySeed() {
     if (window.S60Retention && S60Retention.osloDate) return S60Retention.osloDate();
@@ -83,11 +97,14 @@
     var seed = cleanSeed(opts.seed) || dailySeed();
     var score = cleanScore(opts.score);
     var u;
-    try { u = new URL(location.origin + gamePath()); } catch (e) { u = { searchParams: { set: function () {} }, toString: function () { return location.href; } }; }
+    try { u = new URL("https://stop60.no" + gamePath()); } catch (e) { u = { searchParams: { set: function () {} }, toString: function () { return location.href; } }; }
     try {
       u.searchParams.set("challenge", seed);
       if (/^\d{4}-\d{2}-\d{2}$/.test(seed)) u.searchParams.set("d", seed);
-      if (score > 0) u.searchParams.set("score", String(score));
+      if (hasScore(score)) {
+        u.searchParams.set("score", String(score));
+        u.searchParams.set("beat", String(score));
+      }
       u.searchParams.set("ref", "share");
     } catch (e2) {}
     return u.toString();
@@ -97,7 +114,10 @@
     var ui = t();
     var name = opts.name || "stop60.no";
     var score = cleanScore(opts.score);
-    var line = score > 0 ? ui.text.replace("{n}", String(score)).replace("{g}", name) : ui.textPlain.replace("{g}", name);
+    var timed = typeof score === "string" && /^\d+:\d{2}$/.test(score);
+    var line = hasScore(score)
+      ? (timed ? ui.textTime : ui.text).replace("{n}", String(score)).replace("{g}", name)
+      : ui.textPlain.replace("{g}", name);
     return line + " " + (opts.url || urlFor(opts));
   }
   function css() {
@@ -145,12 +165,6 @@
   function share(opts) {
     opts = opts || {};
     var built = { name: opts.name || "stop60.no", text: shareText(opts), url: opts.url || urlFor(opts) };
-    if (navigator.share) {
-      navigator.share({ title: built.name, text: built.text, url: built.url }).catch(function (err) {
-        if (!err || err.name !== "AbortError") copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
-      });
-      return built;
-    }
     copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
     return built;
   }
@@ -163,7 +177,8 @@
     var p = document.createElement("p");
     p.id = "s60-challenge";
     p.setAttribute("role", "status");
-    p.textContent = ch.score > 0 ? ui.beat.replace("{n}", String(ch.score)) : ui.beatPlain;
+    var timed = typeof ch.score === "string" && /^\d+:\d{2}$/.test(ch.score);
+    p.textContent = hasScore(ch.score) ? (timed ? ui.beatTime : ui.beat).replace("{n}", String(ch.score)) : ui.beatPlain;
     var first = document.body.firstChild;
     document.body.insertBefore(p, first);
   }
@@ -185,7 +200,7 @@
     preview.textContent = shareText(built);
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = t().share;
+    btn.textContent = hasScore(read().score) ? t().passOn : t().share;
     btn.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
