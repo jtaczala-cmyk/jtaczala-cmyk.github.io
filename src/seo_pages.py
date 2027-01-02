@@ -752,11 +752,17 @@ def privacy_page(lang):
     write(PRIV[lang] + "index.html", html_page)
 
 
+# Hand-enriched pages must not be overwritten by the short generator template.
+SKIP_GAME_PAGES = {("hefau", "no"), ("nostekurv", "no")}
+
+
 def main():
     for lang in LANGS:
         hub_page(lang)
         privacy_page(lang)
         for game in GAMES:
+            if (game["id"], lang) in SKIP_GAME_PAGES:
+                continue
             game_page(game, lang)
     print("wrote", len(GAMES) * 3, "game pages, 3 hubs, 3 privacy pages")
 
