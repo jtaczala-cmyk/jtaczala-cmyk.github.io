@@ -1,4 +1,4 @@
-/* Keep campaign query strings on same-site links (UTM, ref, daily flags). */
+/* Keep same-site play flags on internal links. Campaign UTM keys are dropped. */
 (function () {
   var search = location.search || "";
   if (!search || search === "?") return;
@@ -12,6 +12,7 @@
       var u = new URL(raw, location.href);
       if (u.origin !== location.origin) return href;
       incoming.forEach(function (v, k) {
+        if (/^utm_/i.test(k)) return;
         if (!u.searchParams.has(k)) u.searchParams.set(k, v);
       });
       return u.pathname + u.search + u.hash;

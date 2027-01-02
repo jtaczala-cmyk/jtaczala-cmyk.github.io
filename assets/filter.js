@@ -1,6 +1,11 @@
 /* © 2026 stop60.no – mode filter and live catalog counts */
 (function(){
 var cards=[].slice.call(document.querySelectorAll('#spill .cards .card'));
+function hiddenGame(slug){
+  var map=window.S60_HIDDEN_GAMES;
+  if(!map) return slug==='julegaver';
+  return !!map[slug];
+}
 function inSeason(){
   try{
     var fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',month:'2-digit',day:'2-digit'});
@@ -29,15 +34,24 @@ function applySeason(){
 function modesOf(el){
   return (el.getAttribute('data-mode')||el.dataset.cat||'').split(/\s+/).filter(Boolean);
 }
-function visibleCards(){
-  return cards.filter(function(el){return !el.hidden && el.getAttribute('data-season-off')!=='1';});
+function isSeasonal(el){
+  return el.getAttribute('data-seasonal')==='1' || el.getAttribute('data-slug')==='pepperkaketarn';
+}
+function blocked(el){
+  var slug=el.getAttribute('data-slug')||'';
+  return hiddenGame(slug) || el.getAttribute('data-season-off')==='1';
+}
+function catalogCards(){
+  return cards.filter(function(el){return !blocked(el);});
 }
 function countFor(mode){
-  var list=cards.filter(function(el){return el.getAttribute('data-season-off')!=='1';});
-  if(mode==='all') return list.length;
-  if(mode==='logic') return list.filter(function(el){return el.getAttribute('data-cat')==='logic'||el.getAttribute('data-cat')==='board';}).length;
-  if(mode==='reflex'||mode==='sprint') return list.filter(function(el){return modesOf(el).indexOf('sprint')>-1;}).length;
-  return list.filter(function(el){return modesOf(el).indexOf(mode)>-1;}).length;
+  var list=catalogCards();
+  if(mode==='all') return list.filter(function(el){return !isSeasonal(el);}).length;
+  if(mode==='archive') return list.filter(isSeasonal).length;
+  if(mode==='logic') return list.filter(function(el){return !isSeasonal(el) && (el.getAttribute('data-cat')==='logic'||el.getAttribute('data-cat')==='board');}).length;
+  if(mode==='reflex'||mode==='sprint') return list.filter(function(el){return !isSeasonal(el) && modesOf(el).indexOf('sprint')>-1;}).length;
+  if(mode==='duo') return list.filter(function(el){return !isSeasonal(el) && (modesOf(el).indexOf('duo')>-1 || el.getAttribute('data-cat')==='board');}).length;
+  return list.filter(function(el){return !isSeasonal(el) && modesOf(el).indexOf(mode)>-1;}).length;
 }
 function paintCounts(){
   var n=countFor('all');
@@ -73,18 +87,23 @@ function syncGroups(){
     list.hidden=!any;
   }
 }
+function showCard(el, c){
+  if(blocked(el)){ el.hidden=true; return; }
+  var seasonal=isSeasonal(el);
+  if(c==='archive'){ el.hidden=!seasonal; return; }
+  if(seasonal){ el.hidden=true; return; }
+  var cat=el.getAttribute('data-cat')||'';
+  var ok=c==='all'||(c==='logic'&&(cat==='logic'||cat==='board'))||((c==='reflex'||c==='sprint')&&modesOf(el).indexOf('sprint')>-1)||(c==='duo'&&(modesOf(el).indexOf('duo')>-1||cat==='board'))||modesOf(el).indexOf(c)>-1;
+  el.hidden=!ok;
+}
 var f=document.querySelector('.filters');
 if(f){
   f.hidden=false;
   function set(c){
     var y=window.scrollY||0;
+    document.documentElement.classList.toggle('s60-archive', c==='archive');
     [].forEach.call(f.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.c===c?'true':'false');});
-    cards.forEach(function(el){
-      if(el.getAttribute('data-season-off')==='1'){el.hidden=true;return;}
-      var cat=el.getAttribute('data-cat')||'';
-      var ok=c==='all'||(c==='logic'&&(cat==='logic'||cat==='board'))||((c==='reflex'||c==='sprint')&&modesOf(el).indexOf('sprint')>-1)||modesOf(el).indexOf(c)>-1;
-      el.hidden=!ok;
-    });
+    cards.forEach(function(el){ showCard(el, c); });
     syncGroups();
     if(history.replaceState)history.replaceState(null,'',location.pathname+location.search+(c==='all'?'':'#'+c));
     window.scrollTo(0,y);
@@ -100,7 +119,8 @@ if(f){
       if(catalog) catalog.scrollIntoView({block:'start'});
     });
   }
-  var h=location.hash.slice(1);if(h==='sprint')h='reflex';if(h==='calm')h='logic';if(f.querySelector('[data-c="'+h+'"]'))set(h);
+  var h=location.hash.slice(1);if(h==='sprint')h='sprint';if(h==='calm')h='daily';if(h==='reflex')h='sprint';if(f.querySelector('[data-c="'+h+'"]'))set(h);
+  else set('all');
 }
 applySeason();
 paintCounts();
