@@ -19,10 +19,11 @@
   };
   var LOWER = { echo: 1 };
   var COPY = {
-    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "✓ fullført", wait: "• venter", random: "Tilfeldig spill 60s", today: "I dag: {name}", cont: "Fortsett" },
-    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "✓ done", wait: "• waiting", random: "Random 60s game", today: "Today: {name}", cont: "Continue" },
-    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "✓ zrobione", wait: "• czeka", random: "Losuj grę 60s", today: "Dziś: {name}", cont: "Kontynuuj" }
+    no: { more: "Mer", less: "Mindre", play: "Start", best: "Rekorden din: {name} · {n}", done: "ferdig ✓", wait: "klar", random: "Tilfeldig spill 60s", today: "I dag: {name}", cont: "Fortsett", hub: "{n}/3 i dag", day1: "dag", dayN: "dager", freezeReady: "Serievern: én hoppet dag i denne måneden bryter ikke serien.", freezeUsed: "Serievern er brukt denne måneden." },
+    en: { more: "More", less: "Less", play: "Start", best: "Your best: {name} · {n}", done: "done ✓", wait: "to play", random: "Random 60s game", today: "Today: {name}", cont: "Continue", hub: "{n}/3 today", day1: "day", dayN: "days", freezeReady: "Streak freeze: one missed day this month keeps the streak.", freezeUsed: "Streak freeze already used this month." },
+    pl: { more: "Więcej", less: "Zwiń", play: "Start", best: "Twój rekord: {name} · {n}", done: "zrobione ✓", wait: "do zagrania", random: "Losuj grę 60s", today: "Dziś: {name}", cont: "Kontynuuj", hub: "{n}/3 dziś", day1: "dzień", dayN: "dni", freezeReady: "Zamrażacz serii: jeden opuszczony dzień w tym miesiącu nie zrywa serii.", freezeUsed: "Zamrażacz serii jest już użyty w tym miesiącu." }
   };
+  var HUB_DONE = { logikk: "logic", logic: "logic", rebus: "rebus", tall: "rebus", lavakule: "lavakule" };
 
   function lang() { return R.lang(); }
   function c() { return COPY[lang()] || COPY.en; }
@@ -68,6 +69,7 @@
       return !!(ep && ep.date === iso && ep.over);
     }
     if (slug === "rebus") {
+      if (window.S60State && S60State.doneFromLegacy) return !!S60State.doneFromLegacy("rebus");
       var rebus = read("rebus.v1");
       var bag = rebus && rebus.byLang && rebus.byLang[lang()];
       var rp = bag && bag.progress;
@@ -129,11 +131,45 @@
     return c().best.replace("{name}", best.name).replace("{n}", String(best.sc));
   }
 
+  function hubCount() {
+    if (window.S60State && S60State.hubProgress) return S60State.hubProgress();
+    var done = 0;
+    ["logikk", "rebus", "lavakule"].forEach(function (slug) { if (doneToday(slug)) done++; });
+    return { done: done, total: 3 };
+  }
+  function paintHub() {
+    var ui = c();
+    var prog = hubCount();
+    var streakN = 0;
+    if (window.S60State && S60State.streak) streakN = S60State.streak().current | 0;
+    else if (R.streak) streakN = (R.streak().n | 0);
+    var top = document.querySelector("[data-s60-topstreak]");
+    if (top) top.innerHTML = "🔥 <b>" + streakN + "</b> " + (streakN === 1 ? ui.day1 : ui.dayN) + " · " + prog.done + "/3";
+    var lead = document.querySelector("[data-s60-hub-progress]");
+    if (lead) lead.textContent = ui.hub.replace("{n}", String(prog.done));
+    var freeze = document.querySelector("[data-s60-freeze]");
+    if (freeze && window.S60State && S60State.streak) {
+      var sv = S60State.streak();
+      freeze.textContent = sv.freezeUsed ? ui.freezeUsed : (sv.freezeReady || !sv.freezeUsed ? ui.freezeReady : "");
+    }
+    var nodes = document.querySelectorAll(".s60-hub [data-daily]");
+    for (var i = 0; i < nodes.length; i++) {
+      var slug = nodes[i].getAttribute("data-daily");
+      var st = nodes[i].querySelector("[data-st]");
+      if (!st) continue;
+      var done = doneToday(slug);
+      st.textContent = done ? ui.done : ui.wait;
+      st.classList.toggle("done", !!done);
+      var id = HUB_DONE[slug];
+      if (done && id && window.S60State && S60State.completeDaily) S60State.completeDaily(id);
+    }
+  }
   function paintStats() {
     var line = document.querySelector("[data-s60-line]");
     var best = document.querySelector("[data-s60-best]");
-    if (line) line.textContent = R.homeLine ? R.homeLine() : "";
+    if (line) line.textContent = "";
     if (best) best.textContent = bestLine();
+    paintHub();
     var extras = document.querySelectorAll("#s60-you [data-s60-streak]");
     for (var i = 0; i < extras.length; i++) {
       extras[i].textContent = "";
@@ -334,6 +370,23 @@
     location.href = pick.href;
   }
 
+  function fireHubView() {
+    if (fireHubView.done) return;
+    fireHubView.done = true;
+    var prog = hubCount();
+    var path = "daily_hub_view/" + lang() + "/" + prog.done;
+    var tries = 0;
+    function send() {
+      try {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: path, title: path, event: true });
+          return;
+        }
+      } catch (e) {}
+      if (tries++ < 24) window.setTimeout(send, 250);
+    }
+    send();
+  }
   function paint() {
     applySeason();
     paintStats();
@@ -343,6 +396,23 @@
     paintStatus(document);
     paintCards();
     paintRandom();
+    fireHubView();
+    guardMagic();
+    window.setTimeout(guardMagic, 400);
+    window.setTimeout(guardMagic, 1200);
+  }
+  function guardMagic() {
+    var cat = document.querySelector("#s60-guide .s60g-launch");
+    if (!cat) return;
+    var starts = document.querySelectorAll("a.s60-start, button.s60-start, .s60-hub .s60-start, .card .s60-start");
+    var cr = cat.getBoundingClientRect();
+    var hit = false;
+    for (var i = 0; i < starts.length; i++) {
+      var r = starts[i].getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) continue;
+      if (!(cr.right < r.left || cr.left > r.right || cr.bottom < r.top || cr.top > r.bottom)) { hit = true; break; }
+    }
+    document.documentElement.classList.toggle("s60-magic-clear", hit);
   }
 
   function bindLang() {
@@ -479,11 +549,7 @@
   });
 
   function dailyProgress() {
-    if (R.dailyProgress) return R.dailyProgress();
-    var slugs = ["lavakule", "echo", "logikk", "nostekurv", "kakeboksen", "pepperkaketarn"];
-    var done = 0;
-    slugs.forEach(function (slug) { if (doneToday(slug)) done++; });
-    return { done: done, total: slugs.length };
+    return hubCount();
   }
   window.S60Quick = { doneToday: doneToday, paint: paint, dailyProgress: dailyProgress };
 })();

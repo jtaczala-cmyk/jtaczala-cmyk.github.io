@@ -102,7 +102,8 @@ def check_catalog():
     for rel in HOMES:
         html = read(rel)
         cards = re.findall(r'<li class="card" data-slug="([^"]+)" data-cat="([^"]+)"', html)
-        n = len(cards)
+        seasonal = set(re.findall(r'<li class="card" data-slug="([^"]+)"[^>]*data-seasonal="1"', html))
+        n = len([slug for slug, _ in cards if slug not in seasonal])
         header = re.search(r'data-count-label="[^"]+"[^>]*>[^<]*·\s*(\d+)', html)
         if not header:
             err(f"{rel}: missing catalog header count")
@@ -117,20 +118,32 @@ def check_catalog():
         if int(pills.get("all", -1)) != n:
             err(f"{rel}: Wszystkie/All pill {pills.get('all')} != {n}")
         modes = re.findall(r'<li class="card" data-slug="([^"]+)" data-cat="([^"]+)"[^>]*data-mode="([^"]+)"', html)
-        if len(modes) != n:
+        if len(modes) != len(cards):
             err(f"{rel}: cards missing data-mode")
-        counts = {"sprint": 0, "daily": 0, "calm": 0}
-        for _slug, _cat, mode in modes:
-            for c in mode.split():
-                if c in counts:
-                    counts[c] += 1
+        counts = {"sprint": 0, "daily": 0, "duo": 0, "archive": len(seasonal)}
+        for slug, cat, mode in modes:
+            if slug in seasonal:
+                continue
+            parts = mode.split()
+            if "sprint" in parts:
+                counts["sprint"] += 1
+            if "daily" in parts:
+                counts["daily"] += 1
+            if "duo" in parts or cat == "board":
+                counts["duo"] += 1
         for cat, num in counts.items():
             if int(pills.get(cat, -1)) != num:
                 err(f"{rel}: pill {cat} {pills.get(cat)} != {num}")
-        if any(k in pills for k in ("action", "logic", "board")):
+        if any(k in pills for k in ("action", "logic", "board", "reflex", "calm")):
             err(f"{rel}: old category pills still present")
         if 'id="s60-dailies"' not in html:
             err(f"{rel}: daily challenges missing")
+        if "s60-hub-cards" not in html or html.count('data-hub="') != 3:
+            err(f"{rel}: Daily Hub must have exactly 3 cards")
+        if "data-s60-topstreak" not in html:
+            err(f"{rel}: missing streak counter")
+        if "julegaver" in html or "Pakkeflyet" in html or "Parcel Drop" in html or "Lot z paczkami" in html:
+            err(f"{rel}: hidden seasonal game still listed")
         if 'data-season-block' in html or 'data-season="christmas"' in html:
             err(f"{rel}: seasonal Christmas split still present")
         if "Lawowa kula" in html:
@@ -204,6 +217,11 @@ def check_share_end():
     ret = read("assets/s60-retention.js")
     if "s60-streak" not in ret or "localStorage" not in ret:
         err("streak is not localStorage-only")
+    state = read("assets/s60-state.js")
+    if '"v": 1' not in state and "v: 1" not in state:
+        err("s60-state.js missing schema v:1")
+    if "stop60_state_v1" not in state and "s60-state" not in state:
+        err("s60-state.js missing storage key")
     if "cookie" in ret.lower() and "document.cookie" in ret:
         err("streak uses cookies")
 

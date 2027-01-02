@@ -65,7 +65,12 @@ button.tiltopt{font-size:13px;line-height:1.15;letter-spacing:.02em;padding:8px 
 .skin button:disabled{opacity:.45}#missList{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px;color:#CBD5E1}#missList .done{color:#00E5B8}
 #toast{white-space:pre-line}
 button:active{transform:translateY(2px) scale(.98)}
-.seo-lead,.seo-foot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seo-lead{margin:.2em 0 .6em;color:var(--hud-label);font-size:14px;line-height:1.35}
+.seo-foot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.s60-about{margin:8px 0 4px;text-align:left;color:var(--hud-label);font-size:13px;line-height:1.4}
+.s60-about summary{cursor:pointer;color:#fff;font-weight:700}
+.s60-faq h2{font-size:15px;margin:.6em 0 .3em}
+.s60-faq details{margin:0 0 6px}
 
 #menu.card{
   left:0;top:0;right:0;bottom:0;transform:none;

@@ -35,8 +35,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/lavakule/favicon-32.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/lavakule/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/lavakule/style.css?v=12">
+<link rel="stylesheet" href="/lavakule/style.css?v=13">
 <link rel="stylesheet" href="/assets/s60-start.css?v=4">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You can start at once, with no sign-in."}}, {"@type": "Question", "name": "Is the score saved on this device?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Your best score and streak stay in this browser."}}, {"@type": "Question", "name": "How does a challenge link work?", "acceptedAnswer": {"@type": "Answer", "text": "The link carries today's seed and the score to beat. It is only a target for a friend, not a ranking."}}]}</script>
 </head>
 <body>
 <canvas id="land"></canvas>
@@ -45,8 +46,15 @@
 <div id="timeWarn" hidden></div>
 <nav class="langs" aria-label="Language"><a href="/lavakule/" hreflang="nb" lang="nb" aria-label="Norsk">🇳🇴</a><a href="/lavakule/pl/" hreflang="pl" lang="pl" aria-label="Polski">🇵🇱</a><a href="/lavakule/en/" class="cur" hreflang="en" lang="en" aria-label="English" aria-current="page">🇬🇧</a></nav>
 <section id="menu" class="card">
-  <h1 class="sr-only" data-t="title">Lava Marble</h1>
-  <p class="seo-lead">Lava Marble is a free browser game with no ads. Steer a glowing glass marble along a narrow track over lava. Dodge obstacles, collect coins and go as far as you can – no account, no app, right here on stop60.no.</p>
+  <h1 data-t="title">Lava Marble</h1>
+  <p class="seo-lead">A 60-second run over lava. No account and no ads.</p>
+  <details class="s60-about"><summary>About the game</summary>
+  <p>On a phone you steer by tilting or with the thumb buttons. On a computer you use the arrow keys or the buttons. If the browser blocks motion sensors, touch and keyboard work straight away. Motion stays on the device.</p>
+  <section class="s60-faq"><h2>Questions</h2>
+  <details><summary>Do I need an account?</summary><p>No. You can start at once, with no sign-in.</p></details>
+  <details><summary>Is the score saved on this device?</summary><p>Yes. Your best score and streak stay in this browser.</p></details>
+  <details><summary>How does a challenge link work?</summary><p>The link carries today's seed and the score to beat. It is only a target for a friend, not a ranking.</p></details>
+  </section></details>
   <div class="mode-toggle" role="group" aria-label="Mode">
     <button type="button" id="dailyBtn" data-mode="daily" data-t="daily">Daily Run</button>
     <button type="button" id="practiceBtn" class="on" data-mode="practice" data-t="practice">Practice</button>
@@ -127,8 +135,8 @@
 <script src="/assets/s60-cameo.js?v=5" data-game="lavakule" data-block="#menu,#over,#shop,#miss,#pauseBox" data-snd="1" data-top="60" defer></script>
 <script src="/assets/s60-start.js?v=4" defer></script>
 <script src="/assets/s60-seasonal.js?v=1"></script>
-<script src="/assets/s60-retention.js?v=14" defer></script>
-<script src="/assets/s60-challenge.js?v=3" defer></script>
+<script src="/assets/s60-state.js?v=2"></script><script src="/assets/s60-retention.js?v=15" defer></script>
+<script src="/assets/s60-challenge.js?v=4" defer></script>
 <script src="/assets/s60-next.js?v=19" defer></script>
 <script src="/assets/s60-utm.js?v=1" defer></script>
 </body>

@@ -6,6 +6,14 @@
 (function () {
   "use strict";
   if (window.S60Retention) return;
+  if (!window.S60State) {
+    try {
+      var st = document.createElement("script");
+      st.src = "/assets/s60-state.js?v=2";
+      st.async = false;
+      document.head.appendChild(st);
+    } catch (e0) {}
+  }
 
   var SKIP = { strom: 1, power: 1, prad: 1, eddie: 1, "eddie-dice": 1, "eddies-dice": 1, terninger: 1 };
   var STREAK_KEY = "s60-streak";
@@ -500,6 +508,7 @@
     if (state.n > state.best) state.best = state.n;
     writeJSON(STREAK_KEY, state);
     syncLoopStore(state);
+    if (window.S60State && S60State.noteStreak) S60State.noteStreak(state.n, state.best, state.last);
     if (slug) remember(slug);
     return state;
   }
@@ -785,6 +794,7 @@
     if (better) {
       g[mode] = { score: score, at: osloDate() };
       writeJSON(RECORD_KEY, rec);
+      if (window.S60State && S60State.noteRecord) S60State.noteRecord(slug, score);
     }
     var best = g[mode] ? g[mode].score : score;
     var close = !better && prev != null && !lower && score >= prev * 0.8;
@@ -968,6 +978,18 @@
     bumpPlays(slug);
     markPlayed(slug);
     var src = entrySrc();
+    var mode = "arcade";
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get("daily") === "1" || /[?&]d=/.test(location.search) || src === "daily") mode = "daily";
+      if (q.get("vs") === "1" || /duo|hotseat|2p/.test(String(q.get("mode") || ""))) mode = "vs";
+    } catch (eq) {}
+    var fromCh = "0";
+    try {
+      var qq = new URLSearchParams(location.search);
+      if (qq.get("ref") === "challenge" || qq.get("challenge") || qq.get("beat") || qq.get("target")) fromCh = "1";
+    } catch (ec) {}
+    gc("game_start/" + slug + "/" + mode + "/" + fromCh);
     if (n === 1) {
       gcOnce("start-" + slug, "start-" + slug);
       if (bag._all === 1) {
@@ -1335,6 +1357,7 @@
     if (SKIP[slug]) return;
     migrateStreak();
     migrateRecords(loadRec());
+    if (window.S60State && S60State.load) S60State.load();
     entrySrc();
     gcOnce("src-" + entrySrc(), "src-" + entrySrc());
     bindEntryClicks();
@@ -1421,12 +1444,22 @@
     if (slug) noteDayGame(slug);
     if (score != null && score !== "") noteLastRun(slug, score);
     markPlayed(slug);
+    if (window.S60State && S60State.completeDaily) S60State.completeDaily(slug, score);
+    var recNew = "0";
+    try {
+      var book = records(slug);
+      var best = (book.daily && book.daily.score) || (book.normal && book.normal.score) || 0;
+      if (score != null && score !== "" && Number(score) >= best) recNew = "1";
+    } catch (er) {}
+    var dur = 0;
+    try { if (ten.t0) dur = Math.max(0, Math.round((Date.now() - ten.t0) / 1000)); } catch (ed) {}
+    gc("game_end/" + slug + "/" + String(score == null ? "" : score) + "/" + recNew + "/" + dur);
     /* If the start click was missed, a finished first round still counts. */
     if (slug && !(sessionStarts()[slug] | 0)) noteRoundStart(slug);
     return n;
   }
 
-  var DAILY_HOME = ["lavakule", "echo", "logikk", "nostekurv", "kakeboksen", "pepperkaketarn"];
+  var DAILY_HOME = ["logikk", "rebus", "lavakule"];
   var DAILY_EPOCH = {
     nostekurv: "2026-10-31",
     pepperkaketarn: "2026-10-31",
@@ -1468,6 +1501,13 @@
       var ep = echo && echo.progress;
       return !!(ep && ep.date === iso && ep.over);
     }
+    if (slug === "rebus") {
+      if (window.S60State && S60State.doneFromLegacy) return !!S60State.doneFromLegacy("rebus");
+      var rebus = readJSON("rebus.v1");
+      var bag = rebus && rebus.byLang && (rebus.byLang[langOf()] || rebus.byLang.nb);
+      var rp = bag && bag.progress;
+      return !!(rp && rp.date === iso && rp.over);
+    }
     if (slug === "logikk") {
       var stats = readJSON("logikk_stats_v1");
       if (!stats || !stats.daily) return false;
@@ -1477,6 +1517,7 @@
     return false;
   }
   function dailyProgress() {
+    if (window.S60State && S60State.hubProgress) return S60State.hubProgress();
     var done = 0;
     for (var i = 0; i < DAILY_HOME.length; i++) if (doneToday(DAILY_HOME[i])) done++;
     return { done: done, total: DAILY_HOME.length };

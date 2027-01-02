@@ -1,6 +1,6 @@
 /* Stop60 shell. HTML is network-first so a new deploy shows up at once.
    GoatCounter and counters.json are left to the network. */
-var SHELL = "s60-shell-v27";
+var SHELL = "s60-shell-v29";
 var GAME_URLS = [
   "/dziki-w-warszawie/",
   "/dziki-w-warszawie/index.html",
@@ -34,9 +34,10 @@ var GAME_URLS = [
   "/dziki-w-warszawie/audio/chrup.mp3",
   "/dziki-w-warszawie/manifest.webmanifest",
   "/assets/s60-next.js?v=19",
-  "/assets/s60-retention.js?v=14",
-  "/assets/s60-quick.js?v=16",
-  "/assets/filter.js?v=6",
+  "/assets/s60-state.js?v=2",
+  "/assets/s60-retention.js?v=15",
+  "/assets/s60-quick.js?v=19",
+  "/assets/filter.js?v=8",
   "/assets/s60-kody.js",
   "/assets/s60-mode.js",
   "/assets/s60-back.js",
@@ -55,7 +56,7 @@ var SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/assets/logo-round.
 
 function isGameAsset(url) {
   var p = url.pathname;
-  if (p === "/assets/s60-seasonal.js" || p === "/assets/s60-next.js" || p === "/assets/s60-retention.js" || p === "/assets/s60-back.js" || p === "/assets/s60-guide.js" || p === "/assets/s60-guide.css" || p === "/assets/s60-quick.js" || p === "/assets/s60-kody.js" || p === "/assets/s60-mode.js") return true;
+  if (p === "/assets/s60-seasonal.js" || p === "/assets/s60-state.js" || p === "/assets/s60-next.js" || p === "/assets/s60-retention.js" || p === "/assets/s60-back.js" || p === "/assets/s60-guide.js" || p === "/assets/s60-guide.css" || p === "/assets/s60-quick.js" || p === "/assets/s60-kody.js" || p === "/assets/s60-mode.js" || p === "/assets/filter.js") return true;
   if (p === "/assets/s60-start.js" || p === "/assets/s60-start.css") return true;
   if (p === "/assets/home.css" || p === "/assets/home-desktop.css") return true;
   return p.indexOf("/dziki-w-warszawie/") === 0;
