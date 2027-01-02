@@ -1,6 +1,6 @@
 /* Stop60 shell. HTML is network-first so a new deploy shows up at once.
    GoatCounter and counters.json are left to the network. */
-var SHELL = "s60-shell-v25";
+var SHELL = "s60-shell-v27";
 var GAME_URLS = [
   "/dziki-w-warszawie/",
   "/dziki-w-warszawie/index.html",
@@ -33,8 +33,8 @@ var GAME_URLS = [
   "/dziki-w-warszawie/audio/bus-horn.mp3",
   "/dziki-w-warszawie/audio/chrup.mp3",
   "/dziki-w-warszawie/manifest.webmanifest",
-  "/assets/s60-next.js?v=18",
-  "/assets/s60-retention.js?v=12",
+  "/assets/s60-next.js?v=19",
+  "/assets/s60-retention.js?v=14",
   "/assets/s60-quick.js?v=16",
   "/assets/filter.js?v=6",
   "/assets/s60-kody.js",

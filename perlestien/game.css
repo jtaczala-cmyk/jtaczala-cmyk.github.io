@@ -62,7 +62,9 @@ button,a{font:inherit}
 #end .beat{order:3}
 #end .s60nx{order:4;margin:4px 0 0}
 #end #endNext{order:5;margin:.3rem 0 0;font-size:.92rem}
-#end .s60nx-head,#end .s60nx-score,#end .s60nx-delta,#end .s60nx-stat,#end .s60nx-pace,#end .s60nx-social,#end .s60nx-remind,#end .s60nx-home{display:none!important}
+#end .s60nx-stat,#end .s60nx-pace,#end .s60nx-remind,#end .s60nx-home{display:none!important}
+#end .s60nx-head,#end .s60nx-score,#end .s60nx-delta{display:block!important}
+#end .s60nx-social{display:flex!important}
 #end .s60nx-again{min-height:52px;margin:6px 0}
 #end .s60nx-keep{margin:4px 0 0}
 #menu[hidden],#end[hidden]{display:none}

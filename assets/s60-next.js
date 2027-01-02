@@ -48,6 +48,12 @@
       share: "Kopier resultatet",
       copied: "Lagt i utklippstavlen",
       challenge: "Utfordre en venn",
+      passOn: "Send utfordringen videre",
+      dailyHub: "Dagens utfordring",
+      gapBest: "Bare {n} poeng unna rekorden din",
+      gapBeat: "Mål å slå: {n}",
+      gapLeft: "Det skiller {n} opp til {beat}",
+      gapWon: "Målet {n} er slått",
       copyScore: "Kopier resultatet",
       againNow: "Spill igjen",
       next60: "Neste 60 s-spill",
@@ -86,6 +92,12 @@
       share: "Copy score",
       copied: "Copied",
       challenge: "Challenge a friend",
+      passOn: "Pass the challenge on",
+      dailyHub: "Today's challenge",
+      gapBest: "Only {n} points from your best",
+      gapBeat: "Score to beat: {n}",
+      gapLeft: "The gap to {beat} is {n}",
+      gapWon: "The target {n} is beaten",
       copyScore: "Copy score",
       againNow: "Play again",
       next60: "Next 60s game",
@@ -124,6 +136,12 @@
       share: "Kopiuj wynik",
       copied: "Skopiowano",
       challenge: "Rzuć wyzwanie",
+      passOn: "Podaj wyzwanie dalej",
+      dailyHub: "Wyzwanie dnia",
+      gapBest: "Brakuje {n} pkt do Twojego rekordu",
+      gapBeat: "Cel do pobicia: {n}",
+      gapLeft: "Do celu {beat} brakuje {n}",
+      gapWon: "Cel {n} jest już pobity",
       copyScore: "Kopiuj wynik",
       againNow: "Zagraj jeszcze raz",
       next60: "Kolejna gra 60s",
@@ -169,6 +187,7 @@
     ".s60nx-head{margin:0 0 6px;font:800 .92rem/1.25 system-ui,sans-serif}" +
     ".s60nx-badge{display:inline-block;margin:0 4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(242,193,78,.7);color:#f2c14e;font:800 .72rem/1.2 system-ui,sans-serif}" +
     ".s60nx-score{margin:4px 0 2px;font:800 2.1rem/1 system-ui,sans-serif;letter-spacing:-.03em;color:#f2c14e}" +
+    ".s60nx-social{position:sticky;bottom:0}" +
     ".s60nx-delta{margin:0 0 4px;font:800 .95rem/1.2 system-ui,sans-serif}" +
     ".s60nx-stat{margin:0 0 8px;font:600 .82rem/1.3 system-ui,sans-serif;opacity:.92}" +
     ".s60nx-again{display:block;width:100%;min-height:52px;margin:0 0 8px;border:0;border-radius:14px;cursor:pointer;" +
@@ -192,7 +211,8 @@
     "body.s60nx-on #endGrid,body.s60nx-on #endSeq,body.s60nx-on #endStats,body.s60nx-on #endScore,body.s60nx-on #endCd," +
     "body.s60nx-on .s60rt-record,body.s60nx-on .s60rt-id,body.s60nx-on .s60rt-streak,body.s60nx-on #s60rt-dock," +
     "body.s60nx-on #againBtn,body.s60nx-on #replayBtn,body.s60nx-on #retryBtn,body.s60nx-on #echoAgain,body.s60nx-on #sprintAgain{display:none!important}" +
-    "body.s60nx-on #over,body.s60nx-on #end .sheet,body.s60nx-on #sprintCard{max-height:100dvh;overflow:auto}" +
+    "body.s60nx-on #over,body.s60nx-on #end .sheet,body.s60nx-on #end .card,body.s60nx-on #sprintCard{max-height:100dvh;overflow:auto}" +
+    "body.s60nx-on #end,body.s60nx-on #over{align-items:flex-start;overflow:auto}" +
     ".s60nx-install{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10000;" +
     "display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:min(420px,calc(100% - 20px));box-sizing:border-box;" +
     "margin:0;padding:10px 12px;border-radius:14px;background:#1c1612;color:#fff8ee;border:1px solid rgba(242,193,78,.55);" +
@@ -308,11 +328,10 @@
     return out;
   }
   function shareURL(score) {
-    var u = new URL(location.href);
-    u.hash = "";
-    var path = (u.pathname || "/").replace(/index\.html$/, "");
+    var path = (location.pathname || "/").replace(/index\.html$/, "");
     if (!/\/$/.test(path)) path += "/";
-    u.pathname = path;
+    var u = new URL("https://stop60.no" + path);
+    u.hash = "";
     u.searchParams.set("ref", "share");
     var day = (window.S60Retention && S60Retention.playDate) ? S60Retention.playDate() : dayStamp(new Date());
     if (!u.searchParams.get("d")) u.searchParams.set("d", day);
@@ -320,20 +339,26 @@
       u.searchParams.set("challenge", day);
     }
     if (/[?&]daily=1(?:&|$)/.test(location.search) && !u.searchParams.get("daily")) u.searchParams.set("daily", "1");
-    var n = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
-    if (isFinite(n) && n >= 0) {
+    var rawScore = String(score == null ? "" : score).trim();
+    var n = parseInt(rawScore.replace(/\s/g, ""), 10);
+    if (/^\d+:\d{2}$/.test(rawScore)) {
+      if (!u.searchParams.get("beat")) u.searchParams.set("beat", rawScore);
+      if (!u.searchParams.get("score")) u.searchParams.set("score", rawScore);
+    } else if (isFinite(n) && n >= 0 && rawScore !== "") {
       if (!u.searchParams.get("beat")) u.searchParams.set("beat", String(n));
       if (!u.searchParams.get("score")) u.searchParams.set("score", String(n));
     }
     return u.toString();
   }
   function beatTarget() {
-    var n = 0;
     try {
       var q = new URLSearchParams(location.search);
-      n = parseInt(q.get("beat"), 10) || parseInt(q.get("score"), 10) || 0;
+      var raw = q.get("beat") || q.get("score") || "";
+      if (/^\d+:\d{2}$/.test(raw)) return raw;
+      var n = parseInt(raw, 10) || 0;
+      return n > 0 ? n : 0;
     } catch (e) {}
-    return n > 0 ? n : 0;
+    return 0;
   }
   function rematchLabel() {
     if (window.S60Retention && S60Retention.rematchCopy) return S60Retention.rematchCopy(currentSlug());
@@ -344,8 +369,22 @@
   function gapLine(score) {
     var beat = beatTarget();
     if (!beat) return "";
-    var got = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
     var lang = langOf();
+    var timed = /:/.test(String(beat)) || /:/.test(String(score || ""));
+    if (timed) {
+      var gotT = timeSeconds(score);
+      var beatT = timeSeconds(beat);
+      if (!isFinite(gotT) || !isFinite(beatT)) {
+        if (lang === "pl") return "Cel do pobicia: " + beat + ".";
+        if (lang === "no") return "Mål å slå: " + beat + ".";
+        return "Score to beat: " + beat + ".";
+      }
+      var leftT = gotT - beatT;
+      if (lang === "pl") return leftT > 0 ? "Czas " + score + ". Do celu brakuje " + leftT + " s." : "Czas " + score + ". Cel " + beat + " jest już pobity.";
+      if (lang === "no") return leftT > 0 ? "Tid " + score + ". Det skiller " + leftT + " s opp til " + beat + "." : "Tid " + score + ". Målet " + beat + " er slått.";
+      return leftT > 0 ? "Time " + score + ". The gap to " + beat + " is " + leftT + " s." : "Time " + score + ". The target " + beat + " is beaten.";
+    }
+    var got = parseInt(String(score == null ? "" : score).replace(/\s/g, ""), 10);
     if (!isFinite(got)) {
       if (lang === "pl") return "Cel do pobicia: " + beat + ".";
       if (lang === "no") return "Mål å slå: " + beat + ".";
@@ -382,7 +421,7 @@
     var text;
     text = compactShare({ name: name, score: score, grid: grid, url: url, game: (g && g.slug) || currentSlug() });
     text = String(text).replace(/\bStop60\b/g, "stop60.no");
-    return { name: name, text: text, url: url };
+    return { name: name, text: text, url: url, score: score };
   }
   function css() {
     if (document.getElementById("s60nx-css")) return;
@@ -426,7 +465,9 @@
     } catch (e) {}
   }
   function fmtScore(n) {
-    n = Math.round(Number(String(n == null ? "" : n).replace(/\s/g, "").replace(",", ".")) || 0);
+    var raw = String(n == null ? "" : n);
+    if (/:/.test(raw)) return raw;
+    n = Math.round(Number(raw.replace(/\s/g, "").replace(",", ".")) || 0);
     var lang = langOf();
     var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === "en" ? "," : " ");
     return (n < 0 ? "-" : "") + s;
@@ -474,20 +515,47 @@
       line3 = "⚡ " + tempo + "/s";
     }
     if (rec) line3 = (line3 ? line3 + " " : "") + "(" + (lang === "pl" ? "rekord" : lang === "no" ? "rekord" : "best") + ": " + fmtScore(rec) + ")";
-    var path = (g ? g.path[lang] : location.pathname).replace(/\/$/, "");
-    var link = "stop60.no" + path + "?d=" + day;
-    return [line1, line2, line3, link].filter(Boolean).join("\n").replace(/\bStop60\b/g, "stop60.no");
+    var url = opts.url || shareURL(score);
+    return [line1, line2, line3, url].filter(Boolean).join("\n").replace(/\bStop60\b/g, "stop60.no");
+  }
+  function challengeText(opts) {
+    opts = opts || {};
+    var lang = langOf();
+    var g = bySlug(opts.game || currentSlug());
+    var name = opts.name || (g ? g.title[lang] : "stop60.no");
+    var score = opts.score != null ? opts.score : "";
+    var n = parseInt(String(score).replace(/\s/g, ""), 10);
+    var url = opts.url || shareURL(score);
+    var line;
+    var timed = /:/.test(String(score));
+    if (String(score) !== "" && score != null && (timed || (isFinite(n) && n >= 0))) {
+      var shown = timed ? String(score) : fmtScore(n);
+      if (lang === "pl") line = (timed ? "Czas " : "Wynik ") + shown + (timed ? "" : " pkt") + " — " + name + " na stop60.no. Pobijesz to?";
+      else if (lang === "no") line = "Jeg fikk " + shown + (timed ? "" : " poeng") + " i " + name + " på stop60.no. Klarer du å slå det?";
+      else line = "I scored " + shown + (timed ? "" : "") + " in " + name + " on stop60.no. Can you beat it?";
+    } else {
+      if (lang === "pl") line = "Ta sama gra: " + name + " na stop60.no.";
+      else if (lang === "no") line = "Prøv det samme spillet " + name + " på stop60.no.";
+      else line = "Try the same game, " + name + ", on stop60.no.";
+    }
+    return (line + "\n" + url).replace(/\bStop60\b/g, "stop60.no");
   }
   function shareOrCopy(built, kind) {
     gcEvent((kind === "challenge" ? "challenge-" : "share-") + (currentSlug() || "site"));
-    var payload = { title: built.name || "stop60.no", text: built.text, url: built.url };
+    var text = kind === "challenge" ? challengeText(built) : built.text;
+    var payload = { title: built.name || "stop60.no", text: text, url: built.url };
+    /* Challenge copies ready text with the score-to-beat link, as PETLA asks. */
+    if (kind === "challenge") {
+      copy(text).then(function (ok) { if (ok) toast(t().copied); });
+      return;
+    }
     if (navigator.share && window.matchMedia && matchMedia("(pointer: coarse)").matches) {
       navigator.share(payload).catch(function (err) {
-        if (!err || err.name !== "AbortError") copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
+        if (!err || err.name !== "AbortError") copy(text).then(function (ok) { if (ok) toast(t().copied); });
       });
       return;
     }
-    copy(built.text).then(function (ok) { if (ok) toast(t().copied); });
+    copy(text).then(function (ok) { if (ok) toast(t().copied); });
   }
   function downloadIcs() {
     var day = (window.S60Retention && S60Retention.osloDate) ? S60Retention.osloDate() : dayStamp(new Date());
@@ -529,8 +597,15 @@
   function readScore(root) {
     var el = root.querySelector("#oScore, #ovScore, #finalV, #endScore, #score, [data-score]");
     if (!el) return "";
-    var m = (el.textContent || "").replace(/\s/g, "").match(/-?\d[\d.,]*/);
+    var raw = (el.textContent || "").replace(/\s/g, "");
+    var timed = raw.match(/\d+:\d{2}/);
+    if (timed) return timed[0];
+    var m = raw.match(/-?\d[\d.,]*/);
     return m ? m[0].replace(/[.,](?=\d{3}\b)/g, "") : "";
+  }
+  function timeSeconds(v) {
+    var m = String(v == null ? "" : v).match(/^(\d+):(\d{2})$/);
+    return m ? (+m[1] * 60 + +m[2]) : NaN;
   }
   function readGrid(root) {
     var pre = root.querySelector("#overGrid, #endGrid, pre");
@@ -645,7 +720,7 @@
     box.appendChild(head);
     var scoreEl = document.createElement("p");
     scoreEl.className = "s60nx-score";
-    scoreEl.textContent = scoreNow !== "" && scoreNow != null ? (fmtScore(scoreNow) + " " + ui.pts) : name;
+    scoreEl.textContent = scoreNow !== "" && scoreNow != null ? (/:/.test(String(scoreNow)) ? String(scoreNow) : (fmtScore(scoreNow) + " " + ui.pts)) : name;
     box.appendChild(scoreEl);
     var rec = 0;
     var prevBest = 0;
@@ -657,11 +732,31 @@
     var got = parseInt(String(scoreNow).replace(/\s/g, ""), 10) || 0;
     var delta = document.createElement("p");
     delta.className = "s60nx-delta";
-    if (got && prevBest && got > prevBest) delta.textContent = ui.recNew;
+    var beatNow = beatTarget();
+    var timedScore = /:/.test(String(scoreNow || ""));
+    if (beatNow && (got || timedScore)) {
+      if (timedScore || /:/.test(String(beatNow))) {
+        var gotSec = timeSeconds(scoreNow);
+        var beatSec = timeSeconds(beatNow);
+        if (isFinite(gotSec) && isFinite(beatSec)) {
+          var leftSec = gotSec - beatSec;
+          delta.textContent = leftSec > 0
+            ? ui.gapLeft.replace("{n}", String(leftSec) + " s").replace("{beat}", String(beatNow))
+            : ui.gapWon.replace("{n}", String(beatNow));
+        } else {
+          delta.textContent = ui.gapBeat.replace("{n}", String(beatNow)) + " · " + String(scoreNow || "");
+        }
+      } else {
+        var left = beatNow - got;
+        delta.textContent = left > 0
+          ? ui.gapLeft.replace("{n}", fmtScore(left)).replace("{beat}", fmtScore(beatNow))
+          : ui.gapWon.replace("{n}", fmtScore(beatNow));
+      }
+    } else if (got && prevBest && got > prevBest) delta.textContent = ui.recNew;
     else if (got && prevBest) {
-      var diff = got - prevBest;
-      delta.textContent = (diff > 0 ? "+" : "") + fmtScore(diff);
+      delta.textContent = ui.gapBest.replace("{n}", fmtScore(prevBest - got));
     } else if (got && (!prevBest || got >= prevBest)) delta.textContent = ui.recNew;
+    else if (beatNow) delta.textContent = ui.gapBeat.replace("{n}", fmtScore(beatNow));
     box.appendChild(delta);
     var stat = document.createElement("p");
     stat.className = "s60nx-stat";
@@ -676,6 +771,9 @@
     if (stat.textContent) box.appendChild(stat);
     var rounds = 0;
     try { rounds = window.S60Retention && S60Retention.roundCount ? S60Retention.roundCount(slug) : 0; } catch (e3) {}
+    if (!rounds) {
+      try { rounds = window.S60Retention && S60Retention.doneRounds ? S60Retention.doneRounds() : 0; } catch (eR) {}
+    }
     if (rounds >= 3) {
       var pace = document.createElement("p");
       pace.className = "s60nx-pace";
@@ -717,7 +815,7 @@
     });
     var chalBtn = document.createElement("button");
     chalBtn.type = "button";
-    chalBtn.textContent = ui.challenge;
+    chalBtn.textContent = beatTarget() ? ui.passOn : ui.challenge;
     chalBtn.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -748,7 +846,16 @@
       downloadIcs();
     });
     keep.appendChild(remind);
-    var recGame = recommendOne();
+    var dailyA = document.createElement("a");
+    dailyA.className = "s60nx-rec";
+    dailyA.href = lang === "pl" ? "/pl/daily/" : lang === "en" ? "/en/daily/" : "/daily/";
+    var dailyTx = document.createElement("span");
+    var dailyB = document.createElement("b");
+    dailyB.textContent = ui.dailyHub;
+    dailyTx.appendChild(dailyB);
+    dailyA.appendChild(dailyTx);
+    keep.appendChild(dailyA);
+    var recGame = rounds >= 2 ? recommendOne() : null;
     if (recGame) {
       var recA = document.createElement("a");
       recA.className = "s60nx-rec";
@@ -836,6 +943,9 @@
     tellSet(opts);
     var root = (opts && opts.root) || document.getElementById("over") || document.getElementById("end") || document.getElementById("end-overlay") || document.getElementById("endOv") || document.getElementById("win");
     var scoreNow = (opts && opts.score != null) ? opts.score : (root ? readScore(root) : "");
+    if ((scoreNow === "" || scoreNow == null) && show.lastScore != null && show.lastScore !== "") scoreNow = show.lastScore;
+    if (scoreNow !== "" && scoreNow != null) show.lastScore = scoreNow;
+    if (opts) opts.score = scoreNow;
     if (window.S60Retention && S60Retention.noteRoundDone) S60Retention.noteRoundDone(currentSlug(), scoreNow);
     else markPlayed();
     paintStreak();
@@ -941,7 +1051,7 @@
       return;
     }
     var s = document.createElement("script");
-    s.src = "/assets/s60-retention.js?v=12";
+    s.src = "/assets/s60-retention.js?v=14";
     s.onload = boot;
     s.onerror = boot;
     document.head.appendChild(s);

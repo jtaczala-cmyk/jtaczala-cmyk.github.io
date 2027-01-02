@@ -166,7 +166,7 @@
       recordDaily: "Dziś pada Twój rekord!",
       close: "Jesteś w formie!",
       broke: "Nowa seria zaczyna się dziś. Magic trzyma kciuki!",
-      backAfter: "Wróciłeś po {n} {d} — zacznij nową serię.",
+      backAfter: "Powrót po {n} {d} — nowa seria może się zacząć.",
       day1: "dzień", dayN: "dni",
       streak: "Seria: {n} {d} z rzędu",
       best: "Najlepsza seria: {n} {d}",
@@ -1348,7 +1348,7 @@
     });
     syncEnd();
     document.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, #goBtn, #againBtn, #replayBtn, #retryBtn, #echoAgain, #sprintStart, [data-s60-rematch], button.s60-start, .s60rt-again");
+      var b = e.target && e.target.closest && e.target.closest("#playBtn, #startBtn, #goBtn, #againBtn, #replayBtn, #retryBtn, #echoAgain, #sprintStart, #sprintAgain, [data-s60-rematch], button.s60-start, a.s60-start, .s60rt-again, .s60nx-again");
       if (b && slug) noteRoundStart(slug);
     }, true);
     function leaveEarly() {
@@ -1421,6 +1421,8 @@
     if (slug) noteDayGame(slug);
     if (score != null && score !== "") noteLastRun(slug, score);
     markPlayed(slug);
+    /* If the start click was missed, a finished first round still counts. */
+    if (slug && !(sessionStarts()[slug] | 0)) noteRoundStart(slug);
     return n;
   }
 
